@@ -182,10 +182,21 @@ private theorem isProbabilityMeasure_nullProbMeasure (D : Diamond) {w : Event �
     simp only [nullProbMeasure, smul_apply, smul_eq_mul]
     exact ENNReal.inv_mul_cancel (NeZero.ne _) (measure_ne_top _ _)⟩
 
+private def curvedProbMeasure (D : Diamond) (w : Event → ℝ) : Measure Event :=
+  (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w
+
+private theorem isProbabilityMeasure_curvedProbMeasure (D : Diamond) {w : Event → ℝ}
+    (hw : Continuous w) (hpos : ∀ p, 0 < w p) :
+    IsProbabilityMeasure (curvedProbMeasure D w) := by
+  have : IsFiniteMeasure (curvedVolume D w) := isFiniteMeasure_curvedVolume D hw
+  have : NeZero (curvedVolume D w) := ⟨curvedVolume_ne_zero D hw hpos⟩
+  exact ⟨by
+    simp only [curvedProbMeasure, smul_apply, smul_eq_mul]
+    exact ENNReal.inv_mul_cancel (NeZero.ne _) (measure_ne_top _ _)⟩
+
 private theorem map_event_nullProbMeasure (D : Diamond) {w : Event → ℝ} (hw : Continuous w) :
-    Measure.map D.event (nullProbMeasure D w) =
-      (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w := by
-  rw [nullProbMeasure, Measure.map_smul, map_event_nullCurvedMeasure D hw,
+    Measure.map D.event (nullProbMeasure D w) = curvedProbMeasure D w := by
+  rw [curvedProbMeasure, nullProbMeasure, Measure.map_smul, map_event_nullCurvedMeasure D hw,
     nullCurvedMeasure_univ D hw]
   exact D.measurable_event.aemeasurable
 
@@ -230,11 +241,11 @@ private theorem sampleMap_preserving_curved (D : Diamond) {w : Event → ℝ} (h
     (hpos : ∀ p, 0 < w p) (n : ℕ) :
     MeasurePreserving (@Diamond.sampleMap D n)
       (Measure.pi fun _ : Fin n => nullProbMeasure D w)
-      (Measure.pi fun _ : Fin n => (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w) := by
+      (Measure.pi fun _ : Fin n => curvedProbMeasure D w) := by
   have : IsProbabilityMeasure (nullProbMeasure D w) :=
     isProbabilityMeasure_nullProbMeasure D hw hpos
-  have : IsFiniteMeasure (curvedVolume D w) := isFiniteMeasure_curvedVolume D hw
-  have : NeZero (curvedVolume D w) := ⟨curvedVolume_ne_zero D hw hpos⟩
+  have : IsProbabilityMeasure (curvedProbMeasure D w) :=
+    isProbabilityMeasure_curvedProbMeasure D hw hpos
   exact measurePreserving_pi _ _ fun _ => ⟨D.measurable_event, map_event_nullProbMeasure D hw⟩
 
 private theorem fixedSizeIntervalCount_sampleMap_ae_curved (D : Diamond) {w : Event → ℝ}
@@ -611,7 +622,7 @@ private theorem expected_nullPairIndicator_zero_one_of_prob (Q : Measure NullPoi
 private theorem expected_fixedSizeIntervalCount_add_two_curved (D : Diamond) {w : Event → ℝ}
     (hw : Continuous w) (hpos : ∀ p, 0 < w p) (m k : ℕ) :
     (∫ x, fixedSizeIntervalCount (m + 2) k x
-        ∂Measure.pi fun _ : Fin (m + 2) => (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w) =
+        ∂Measure.pi fun _ : Fin (m + 2) => curvedProbMeasure D w) =
       ((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) *
         ∫ p : NullPoint, ∫ q : NullPoint,
           (if p.1 < q.1 ∧ p.2 < q.2 then
@@ -649,21 +660,23 @@ private theorem expected_fixedSizeIntervalCount_add_two_curved (D : Diamond) {w 
     exact_mod_cast hnat
   rw [hcard]
 
+private def poissonMass (r : ℝ≥0) (n : ℕ) : ℝ :=
+  Real.exp (-(r : ℝ)) * (r : ℝ) ^ n / (n.factorial : ℝ)
+
 private theorem hasSum_poisson_add_two_binomWeight (r : ℝ≥0) (k : ℕ) (x : ℝ) :
     HasSum (fun m : ℕ =>
-      (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 2) / ((m + 2).factorial : ℝ)) *
+      poissonMass r (m + 2) *
         (((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * binomWeight m k x))
-      ((r : ℝ) ^ 2 * (((r : ℝ) * x) ^ k / (k.factorial : ℝ) * Real.exp (-((r : ℝ) * x)))) := by
+      ((r : ℝ) ^ 2 * layerWeight (r : ℝ) k x) := by
   have hs := (hasSum_poisson_succ_binomWeight r k x).mul_left (r : ℝ)
   have htarget : (r : ℝ) * ((r : ℝ) * (((r : ℝ) * x) ^ k / (k.factorial : ℝ) *
       Real.exp (-((r : ℝ) * x)))) =
-      (r : ℝ) ^ 2 * (((r : ℝ) * x) ^ k / (k.factorial : ℝ) * Real.exp (-((r : ℝ) * x))) := by
-    ring
+      (r : ℝ) ^ 2 * layerWeight (r : ℝ) k x := by
+    unfold layerWeight; ring
   rw [htarget] at hs
   refine hs.congr_fun fun m => ?_
   have hw := PoissonCount.weighted_mass_succ r (m + 1)
-  have h1 : (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 2) / ((m + 2).factorial : ℝ)) *
-      ((m + 2 : ℕ) : ℝ) =
+  have h1 : poissonMass r (m + 2) * ((m + 2 : ℕ) : ℝ) =
       (r : ℝ) * (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 1) / ((m + 1).factorial : ℝ)) := hw
   symm
   calc
@@ -671,9 +684,9 @@ private theorem hasSum_poisson_add_two_binomWeight (r : ℝ≥0) (k : ℕ) (x : 
         (((m + 1 : ℕ) : ℝ) * binomWeight m k x))
         = ((r : ℝ) * (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 1) / ((m + 1).factorial : ℝ))) *
             (((m + 1 : ℕ) : ℝ) * binomWeight m k x) := by ring
-    _ = ((Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 2) / ((m + 2).factorial : ℝ)) *
-          ((m + 2 : ℕ) : ℝ)) * (((m + 1 : ℕ) : ℝ) * binomWeight m k x) := by rw [← h1]
-    _ = (Real.exp (-(r : ℝ)) * (r : ℝ) ^ (m + 2) / ((m + 2).factorial : ℝ)) *
+    _ = (poissonMass r (m + 2) * ((m + 2 : ℕ) : ℝ)) *
+          (((m + 1 : ℕ) : ℝ) * binomWeight m k x) := by rw [← h1]
+    _ = poissonMass r (m + 2) *
           (((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) * binomWeight m k x) := by ring
 
 private theorem diamondBoxVol_eq_boxVol {a : ℝ × ℝ → ℝ} (ha : Continuous a) (u₁ v₁ u₂ v₂ : ℝ) :
@@ -749,7 +762,7 @@ private theorem continuous_diamondBoxVol_null {a : ℝ × ℝ → ℝ} (ha : Con
   exact (continuous_diamondBoxVol ha).comp (((h1.prodMk h2).prodMk h3).prodMk h4)
 
 private theorem nullCurvedMeasure_inner_layerWeight (D : Diamond) {w : Event → ℝ}
-    (hw : Continuous w) (hpos : ∀ p, 0 < w p) (density : ℝ≥0) (k : ℕ) (q : NullPoint) :
+    (hw : Continuous w) (density : ℝ≥0) (k : ℕ) (q : NullPoint) :
     (∫ p : NullPoint, diamondDensity D w (p.1, p.2) *
         (if p.1 < q.1 ∧ p.2 < q.2 then
           layerWeight (density : ℝ) k (diamondBoxVol (diamondDensity D w) p.1 p.2 q.1 q.2)
@@ -983,6 +996,8 @@ private theorem expected_sprinkledIntervalCount_curved_eq_nullProd (D : Diamond)
   have hterm_eq : ∀ m, (∫ pq, term m pq ∂Q.prod Q) = g (m + 2) := fun m => by
     rw [integral_prod _ (hterm_int m)]
     dsimp only [g, term]
+    change _ = c (m + 2) * ∫ y, fixedSizeIntervalCount (m + 2) k y
+      ∂Measure.pi fun _ : Fin (m + 2) => curvedProbMeasure D w
     rw [expected_fixedSizeIntervalCount_add_two_curved D hw hpos m k]
     have hmul : c (m + 2) * (((m + 2 : ℕ) : ℝ) * ((m + 1 : ℕ) : ℝ) *
         ∫ p : NullPoint, ∫ q : NullPoint,
@@ -1024,9 +1039,10 @@ private theorem expected_sprinkledIntervalCount_curved_eq_nullProd (D : Diamond)
           diamondBoxVol (diamondDensity D w) pq.1.1 pq.1.2 pq.2.1 pq.2.2) =
           (density : ℝ) * diamondBoxVol (diamondDensity D w) pq.1.1 pq.1.2 pq.2.1 pq.2.2 := by
         rw [← hQbox pq.1 pq.2 hpq.1 hpq.2, hrQbox pq.1 pq.2 hpq.1 hpq.2]
+      unfold layerWeight at hhs
       rw [hval] at hhs
       refine (hhs.congr_fun fun m => ?_).tsum_eq
-      simp only [term, c, ite_eq_left hpq]
+      simp only [term, c, poissonMass, ite_eq_left hpq]
     · rw [ite_eq_right hpq, mul_zero]
       have h0 : ∀ m, term m pq = 0 := fun m => by simp [term, hpq]
       simp [h0]
@@ -1087,7 +1103,7 @@ private theorem expected_sprinkledIntervalCount_curved (D : Diamond) {w : Event 
     integral_withDensity_eq_integral_toReal_smul hddI.measurable.ennreal_ofReal
       (Eventually.of_forall hlt),
     ENNReal.toReal_ofReal (diamondDensity_pos D hpos _).le, smul_eq_mul,
-    nullCurvedMeasure_inner_layerWeight D hw hpos density k]
+    nullCurvedMeasure_inner_layerWeight D hw density k]
   have hboxR := continuous_diamondBoxVol hdd
   have hin1 : Continuous fun r : (ℝ × ℝ) × ℝ =>
       ∫ v₁ in (0 : ℝ)..r.1.2, diamondDensity D w (r.2, v₁) *
@@ -1122,7 +1138,9 @@ private theorem expected_sprinkledElementCount_curved (D : Diamond) {w : Event �
   have : NeZero (nullCurvedMeasure D w) := ⟨nullCurvedMeasure_ne_zero D hw hpos⟩
   have : IsProbabilityMeasure (nullProbMeasure D w) :=
     isProbabilityMeasure_nullProbMeasure D hw hpos
-  let P : Measure Event := (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w
+  have : IsProbabilityMeasure (curvedProbMeasure D w) :=
+    isProbabilityMeasure_curvedProbMeasure D hw hpos
+  let P : Measure Event := curvedProbMeasure D w
   let r : ℝ≥0 := density * (curvedVolume D w Set.univ).toNNReal
   have hae : (fun ζ : ℕ × (ℕ → Event) => ((sprinkledFinset ζ).card : ℝ))
       =ᵐ[PoissonSpatial.spatialLaw r P] fun ζ => (ζ.1 : ℝ) := by
@@ -1278,68 +1296,6 @@ theorem expected_sprinkledAction_curved_eq_nullIntegral (D : Diamond) {w : Event
   dsimp only [G] at hcomb
   linear_combination (-(2 * (density : ℝ) ^ 2)) * hcomb
 
-theorem expected_sprinkledAction_tendsto_conformallyFlat2d (D : Diamond) {w : Event → ℝ}
-    (hw : ContDiff ℝ ∞ w) (hpos : ∀ p, 0 < w p) :
-    Tendsto
-      (fun density : ℝ≥0 =>
-        ∫ ζ, sprinkledAction ζ ∂curvedSprinkling D w hw.continuous hpos density)
-      atTop
-      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
-  sorry
-
-private theorem integral_scalarCurvature_congr (D : Diamond) {w v : Event → ℝ} {W : Set Event}
-    (hW : IsOpen W) (hDW : D.region ⊆ W) (hvw : EqOn v w W) :
-    (∫ y, scalarCurvature v y ∂curvedVolume D v) =
-      ∫ y, scalarCurvature w y ∂curvedVolume D w := by
-  rw [curvedVolume_congr D (hvw.mono hDW)]
-  refine integral_congr_ae ?_
-  have hmem : ∀ᵐ y ∂curvedVolume D w, y ∈ D.region :=
-    (withDensity_absolutelyContinuous _ _) (ae_restrict_mem D.region_measurable)
-  filter_upwards [hmem] with y hy
-  have hnear : v =ᶠ[𝓝 y] w := by
-    filter_upwards [hW.mem_nhds (hDW hy)] with q hq
-    exact hvw hq
-  exact scalarCurvature_congr hnear
-
-theorem expected_sprinkledAction_tendsto_near (D : Diamond)
-    {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w : Event → ℝ}
-    (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p)
-    [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)] :
-    Tendsto
-      (fun density : ℝ≥0 =>
-        ∫ ζ, sprinkledAction ζ ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D w))
-      atTop
-      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
-  obtain ⟨v, W, hv, hv0, hW, hKW, hvw⟩ :=
-    exists_smooth_positive_extension (isCompact_region D) hO hDO hw hpos
-  have h := expected_sprinkledAction_tendsto_conformallyFlat2d D hv hv0
-  rw [integral_scalarCurvature_congr D hW hKW hvw] at h
-  refine h.congr fun density => ?_
-  have : IsFiniteMeasure (curvedVolume D v) := isFiniteMeasure_curvedVolume D hv.continuous
-  have : NeZero (curvedVolume D v) := ⟨curvedVolume_ne_zero D hv.continuous hv0⟩
-  have hm := finiteVolumeLaw_congr (curvedVolume_congr D (hvw.mono hKW)) density
-  exact congrArg (fun P => ∫ ζ, sprinkledAction ζ ∂P) hm
-
-theorem expected_benincasaDowkerAction_two_tendsto_near (D : Diamond)
-    {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w : Event → ℝ}
-    (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p)
-    [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)]
-    {maxK : ℕ} (hmaxK : 2 ≤ maxK) :
-    Tendsto
-      (fun density : ℝ≥0 =>
-        ∫ ζ, @benincasaDowkerAction (SprinkledPoint (sprinkledFinset ζ))
-            (sprinkledPointCausalSet (sprinkledFinset ζ))
-            (Classical.decEq _)
-            (sprinkledPointFintype (sprinkledFinset ζ))
-            (Classical.decRel _)
-            2 maxK
-          ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D w))
-      atTop
-      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
-  have h := expected_sprinkledAction_tendsto_near D hO hDO hw hpos
-  refine h.congr fun density => ?_
-  simp_rw [benincasaDowkerAction_two_eq_sprinkledAction _ hmaxK]
-
 private def placeU (D : Diamond) : Event := (D.widthU / 2, D.widthU / 2)
 
 private def placeV (D : Diamond) : Event := (D.widthV / 2, -(D.widthV / 2))
@@ -1408,17 +1364,31 @@ private theorem mixedST_place (D : Diamond) {φ : Event → ℝ} (hφ : ContDiff
   simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, hsym]
   ring
 
-private theorem corner_mem_region (D : Diamond) {u v : ℝ} (hu : u ∈ Icc (0 : ℝ) 1)
-    (hv : v ∈ Icc (0 : ℝ) 1) : D.place (u, v) ∈ D.region := by
-  change (u, v) ∈ D.place ⁻¹' D.region
-  rw [D.preimage_region]
-  exact ⟨hu, hv⟩
+private def logFn (f : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : ℝ := Real.log (f q)
 
-private theorem integral_scalarCurvature_eq_corner_log_global (D : Diamond) {v : Event → ℝ}
+private def cornerLogSum (D : Diamond) (v : Event → ℝ) : ℝ :=
+  2 * (Real.log (v D.future) + Real.log (v D.past) -
+    Real.log (v (D.place (1, 0))) - Real.log (v (D.place (0, 1))))
+
+private theorem contDiff_diamondDensity (D : Diamond) {w : Event → ℝ} (hw : ContDiff ℝ ∞ w) :
+    ContDiff ℝ ∞ (diamondDensity D w) :=
+  contDiff_const.mul (hw.comp (contDiff_place D))
+
+private theorem mixedST_logFn_diamondDensity (D : Diamond) {v : Event → ℝ}
+    (hv0 : ∀ p, 0 < v p) (q : ℝ × ℝ) :
+    mixedST (logFn (diamondDensity D v)) q = mixedST (fun r => Real.log (v (D.place r))) q := by
+  have hV := (region_volume_real_pos D).ne'
+  have hlog : logFn (diamondDensity D v) =
+      fun r => Real.log ((volume : Measure Event).real D.region) + Real.log (v (D.place r)) := by
+    funext r
+    exact Real.log_mul hV (hv0 (D.place r)).ne'
+  simp only [mixedST, hlog, fderiv_const_add]
+
+private theorem integral_scalarCurvature_eq_double_mixedST (D : Diamond) {v : Event → ℝ}
     (hv : ContDiff ℝ ∞ v) (hv0 : ∀ p, 0 < v p) :
     (∫ y, scalarCurvature v y ∂curvedVolume D v) =
-      2 * (Real.log (v D.future) + Real.log (v D.past) -
-        Real.log (v (D.place (1, 0))) - Real.log (v (D.place (0, 1)))) := by
+      2 * ∫ u in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1,
+        mixedST (logFn (diamondDensity D v)) (u, t) := by
   have hle : (2 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) :=
     WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤)
   have hlogv : ContDiff ℝ ∞ (fun p => Real.log (v p)) := hv.log fun p => (hv0 p).ne'
@@ -1431,18 +1401,6 @@ private theorem integral_scalarCurvature_eq_corner_log_global (D : Diamond) {v :
     have hpos := (hv0 (D.place q)).ne'
     field_simp [hpos]
     ring
-  have hsc_cont : Continuous (scalarCurvature v) := by
-    have h1 : Continuous fun p => minkBox (fun r => Real.log (v r)) p := by
-      unfold minkBox
-      have hfst : ContDiff ℝ ∞ (fun r => fderiv ℝ (fun s => Real.log (v s)) r (1, 0)) :=
-        (ContinuousLinearMap.apply ℝ ℝ ((1, 0) : Event)).contDiff.comp
-          (hlogv.fderiv_right (by simp))
-      have hsnd : ContDiff ℝ ∞ (fun r => fderiv ℝ (fun s => Real.log (v s)) r (0, 1)) :=
-        (ContinuousLinearMap.apply ℝ ℝ ((0, 1) : Event)).contDiff.comp
-          (hlogv.fderiv_right (by simp))
-      exact ((hfst.continuous_fderiv (by simp)).clm_apply continuous_const).neg.add
-        ((hsnd.continuous_fderiv (by simp)).clm_apply continuous_const)
-    exact (hv.continuous.inv₀ fun p => (hv0 p).ne').mul h1 |>.neg
   rw [integral_curvedVolume D hv.continuous hv0, setIntegral_region_eq]
   have hmul : (volume : Measure Event).real D.region *
       (∫ p : NullPoint, v (D.event p) * scalarCurvature v (D.event p)) =
@@ -1456,7 +1414,1462 @@ private theorem integral_scalarCurvature_eq_corner_log_global (D : Diamond) {v :
   simp_rw [hsc_eq]
   have hmix_cont : Continuous (mixedST fun r => Real.log (v (D.place r))) :=
     (contDiff_dS (contDiff_dT hF)).continuous
-  rw [integral_const_mul, integral_nullPoint_eq_double hmix_cont, interval_swap hmix_cont 0 1 0 1]
+  rw [integral_const_mul, integral_nullPoint_eq_double hmix_cont]
+  congr 1
+  refine intervalIntegral.integral_congr fun u _ => intervalIntegral.integral_congr fun t _ => ?_
+  exact (mixedST_logFn_diamondDensity D hv0 (u, t)).symm
+
+section CurvedDiamondLimit
+
+private def shiftA (a : ℝ × ℝ → ℝ) (p q : ℝ × ℝ) : ℝ :=
+  a (p.1 - q.1, p.2 - q.2)
+
+private def scaleA (a : ℝ × ℝ → ℝ) (u₂ v₂ : ℝ) (q : ℝ × ℝ) : ℝ :=
+  u₂ * v₂ * a (u₂ - u₂ * q.1, v₂ - v₂ * q.2)
+
+private theorem contDiff_shiftA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (p : ℝ × ℝ) :
+    ContDiff ℝ ∞ (shiftA a p) :=
+  ha.comp ((contDiff_const.sub contDiff_fst).prodMk (contDiff_const.sub contDiff_snd))
+
+private theorem shiftA_pos {a : ℝ × ℝ → ℝ} (hpos : ∀ p, 0 < a p) (p q : ℝ × ℝ) :
+    0 < shiftA a p q :=
+  hpos _
+
+private theorem contDiff_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (u₂ v₂ : ℝ) :
+    ContDiff ℝ ∞ (scaleA a u₂ v₂) :=
+  contDiff_const.mul (ha.comp
+    ((contDiff_const.sub (contDiff_const.mul contDiff_fst)).prodMk
+      (contDiff_const.sub (contDiff_const.mul contDiff_snd))))
+
+private theorem scaleA_pos {a : ℝ × ℝ → ℝ} (hpos : ∀ p, 0 < a p) {u₂ v₂ : ℝ}
+    (hu : 0 < u₂) (hv : 0 < v₂) (q : ℝ × ℝ) : 0 < scaleA a u₂ v₂ q :=
+  mul_pos (mul_pos hu hv) (hpos _)
+
+private theorem boxVol_scaleA_eq_shiftA (a : ℝ × ℝ → ℝ) (u₂ v₂ s' t' : ℝ) :
+    boxVol (scaleA a u₂ v₂) s' t' = boxVol (shiftA a (u₂, v₂)) (u₂ * s') (v₂ * t') := by
+  unfold boxVol scaleA shiftA
+  have hin : ∀ x' : ℝ, (∫ y' in (0 : ℝ)..t', u₂ * v₂ * a (u₂ - u₂ * x', v₂ - v₂ * y')) =
+      u₂ * ∫ y in (0 : ℝ)..(v₂ * t'), a (u₂ - u₂ * x', v₂ - y) := fun x' => by
+    have h1 := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := t')
+      (f := fun y : ℝ => a (u₂ - u₂ * x', v₂ - y)) v₂
+    rw [mul_zero] at h1
+    have hrw : (fun y' : ℝ => u₂ * v₂ * a (u₂ - u₂ * x', v₂ - v₂ * y')) =
+        fun y' => u₂ * (v₂ * a (u₂ - u₂ * x', v₂ - v₂ * y')) := by funext y'; ring
+    rw [hrw, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, h1]
+  simp_rw [hin]
+  rw [intervalIntegral.integral_const_mul]
+  have hout := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := s')
+    (f := fun x : ℝ => ∫ y in (0 : ℝ)..(v₂ * t'), a (u₂ - x, v₂ - y)) u₂
+  rw [mul_zero] at hout
+  exact hout
+
+private theorem boxVol_shiftA_eq_diamondBoxVol (a : ℝ × ℝ → ℝ) (u₂ v₂ s t : ℝ) :
+    boxVol (shiftA a (u₂, v₂)) s t = diamondBoxVol a (u₂ - s) (v₂ - t) u₂ v₂ := by
+  unfold boxVol shiftA diamondBoxVol
+  have hin : ∀ x : ℝ, (∫ y in (0 : ℝ)..t, a (u₂ - x, v₂ - y)) =
+      ∫ v₁ in (v₂ - t)..v₂, a (u₂ - x, v₁) := fun x => by
+    have h := intervalIntegral.integral_comp_sub_left
+      (fun v₁ => a (u₂ - x, v₁)) v₂ (a := 0) (b := t)
+    simpa [sub_zero] using h
+  simp_rw [hin]
+  have hout := intervalIntegral.integral_comp_sub_left
+    (fun u₁ => ∫ v₁ in (v₂ - t)..v₂, a (u₁, v₁)) u₂ (a := 0) (b := s)
+  simpa [sub_zero] using hout
+
+private theorem boxVol_scaleA_one_one (a : ℝ × ℝ → ℝ) (u₂ v₂ : ℝ) :
+    boxVol (scaleA a u₂ v₂) 1 1 = boxVol a u₂ v₂ := by
+  rw [boxVol_scaleA_eq_shiftA, mul_one, mul_one, boxVol_shiftA_eq_diamondBoxVol,
+    sub_self, sub_self]
+  rfl
+
+private theorem layerMean_scaleA_eq (a : ℝ × ℝ → ℝ) (u₂ v₂ ρ : ℝ) :
+    -(1 / 2 : ℝ) * layerMean (scaleA a u₂ v₂) (fun _ => 1) ρ =
+      ρ - 2 * ρ ^ 2 * ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+        a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂) := by
+  have hint :
+      (∫ s' in (0 : ℝ)..1, ∫ t' in (0 : ℝ)..1,
+        (1 : ℝ) * scaleA a u₂ v₂ (s', t') * layerK (ρ * boxVol (scaleA a u₂ v₂) s' t')) =
+      ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+        a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂) := by
+    have h1 : ∀ s' : ℝ,
+        (∫ t' in (0 : ℝ)..1,
+          (1 : ℝ) * scaleA a u₂ v₂ (s', t') * layerK (ρ * boxVol (scaleA a u₂ v₂) s' t')) =
+        u₂ * ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₂ - u₂ * s', v₁) * layerK (ρ * diamondBoxVol a (u₂ - u₂ * s') v₁ u₂ v₂) := by
+      intro s'
+      have hrew : (fun t' : ℝ =>
+          (1 : ℝ) * scaleA a u₂ v₂ (s', t') * layerK (ρ * boxVol (scaleA a u₂ v₂) s' t')) =
+          fun t' => u₂ * (v₂ * (a (u₂ - u₂ * s', v₂ - v₂ * t') *
+            layerK (ρ * diamondBoxVol a (u₂ - u₂ * s') (v₂ - v₂ * t') u₂ v₂))) := by
+        funext t'
+        rw [scaleA, boxVol_scaleA_eq_shiftA, boxVol_shiftA_eq_diamondBoxVol]
+        ring
+      rw [hrew, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+        (f := fun t : ℝ => a (u₂ - u₂ * s', v₂ - t) *
+          layerK (ρ * diamondBoxVol a (u₂ - u₂ * s') (v₂ - t) u₂ v₂)) v₂
+      rw [mul_zero, mul_one] at hm
+      rw [hm]
+      have hs := intervalIntegral.integral_comp_sub_left
+        (fun v₁ => a (u₂ - u₂ * s', v₁) * layerK (ρ * diamondBoxVol a (u₂ - u₂ * s') v₁ u₂ v₂))
+        v₂ (a := 0) (b := v₂)
+      simpa [sub_self, sub_zero] using congrArg (u₂ * ·) hs
+    simp_rw [h1]
+    rw [intervalIntegral.integral_const_mul]
+    have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+      (f := fun s : ℝ => ∫ v₁ in (0 : ℝ)..v₂,
+        a (u₂ - s, v₁) * layerK (ρ * diamondBoxVol a (u₂ - s) v₁ u₂ v₂)) u₂
+    rw [mul_zero, mul_one] at hm
+    rw [hm]
+    have hs := intervalIntegral.integral_comp_sub_left
+      (fun u₁ => ∫ v₁ in (0 : ℝ)..v₂,
+        a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂)) u₂ (a := 0) (b := u₂)
+    simpa [sub_self, sub_zero] using hs
+  rw [layerMean, hint]
+  ring
+
+attribute [local irreducible] boxVol diamondBoxVol
+
+private def B_dS (f : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  fderiv ℝ f pq ((0, 0), (1, 0))
+
+private def B_dT (f : (ℝ × ℝ) × (ℝ × ℝ) → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  fderiv ℝ f pq ((0, 0), (0, 1))
+
+private def B_avgS (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  ∫ ξ in (0 : ℝ)..1, a (pq.1.1 - ξ * pq.2.1, pq.1.2 - pq.2.2)
+
+private def B_avgT (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  ∫ τ in (0 : ℝ)..1, a (pq.1.1 - pq.2.1, pq.1.2 - τ * pq.2.2)
+
+private def B_volAvg (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  ∫ τ in (0 : ℝ)..1, B_avgS a (pq.1, (pq.2.1, τ * pq.2.2))
+
+private def B_ratioS (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  a (pq.1.1 - pq.2.1, pq.1.2 - pq.2.2) / B_avgS a pq
+
+private def B_ratioT (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  B_volAvg a pq / B_avgT a pq
+
+private def B_edgeS (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  B_ratioS a pq * B_ratioT a pq
+
+private def B_edgeT (a : ℝ × ℝ → ℝ) (pq : (ℝ × ℝ) × (ℝ × ℝ)) : ℝ :=
+  B_dT (B_ratioS a) pq * B_ratioT a pq
+
+private theorem contDiff_B_dS {f : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
+    ContDiff ℝ ∞ (B_dS f) :=
+  (ContinuousLinearMap.apply ℝ ℝ (((0, 0), (1, 0)) : (ℝ × ℝ) × (ℝ × ℝ))).contDiff.comp
+    (hf.fderiv_right (by simp))
+
+private theorem contDiff_B_dT {f : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hf : ContDiff ℝ ∞ f) :
+    ContDiff ℝ ∞ (B_dT f) :=
+  (ContinuousLinearMap.apply ℝ ℝ (((0, 0), (0, 1)) : (ℝ × ℝ) × (ℝ × ℝ))).contDiff.comp
+    (hf.fderiv_right (by simp))
+
+private theorem contDiff_B_avgS {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) :
+    ContDiff ℝ ∞ (B_avgS a) := by
+  have hg : ContDiff ℝ ∞ (Function.uncurry fun (pq : (ℝ × ℝ) × (ℝ × ℝ)) (ξ : ℝ) =>
+      a (pq.1.1 - ξ * pq.2.1, pq.1.2 - pq.2.2)) :=
+    ha.comp ((((contDiff_fst.comp (contDiff_fst.comp contDiff_fst)).sub
+      (contDiff_snd.mul (contDiff_fst.comp (contDiff_snd.comp contDiff_fst)))).prodMk
+      ((contDiff_snd.comp (contDiff_fst.comp contDiff_fst)).sub
+        (contDiff_snd.comp (contDiff_snd.comp contDiff_fst)))))
+  have h := ContDiff.parametric_integral (μ := volume) (isCompact_Icc (a := (0 : ℝ)) (b := 1))
+    (Ioc_subset_Icc_self (a := (0 : ℝ)) (b := 1)) measure_Ioc_lt_top.ne hg
+  have hfun : B_avgS a = fun pq =>
+      ∫ ξ in Ioc (0 : ℝ) 1, a (pq.1.1 - ξ * pq.2.1, pq.1.2 - pq.2.2) :=
+    funext fun _ => intervalIntegral.integral_of_le zero_le_one
+  rw [hfun]
+  exact h
+
+private theorem contDiff_B_avgT {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) :
+    ContDiff ℝ ∞ (B_avgT a) := by
+  have hg : ContDiff ℝ ∞ (Function.uncurry fun (pq : (ℝ × ℝ) × (ℝ × ℝ)) (τ : ℝ) =>
+      a (pq.1.1 - pq.2.1, pq.1.2 - τ * pq.2.2)) :=
+    ha.comp ((((contDiff_fst.comp (contDiff_fst.comp contDiff_fst)).sub
+      (contDiff_fst.comp (contDiff_snd.comp contDiff_fst))).prodMk
+      ((contDiff_snd.comp (contDiff_fst.comp contDiff_fst)).sub
+        (contDiff_snd.mul (contDiff_snd.comp (contDiff_snd.comp contDiff_fst))))))
+  have h := ContDiff.parametric_integral (μ := volume) (isCompact_Icc (a := (0 : ℝ)) (b := 1))
+    (Ioc_subset_Icc_self (a := (0 : ℝ)) (b := 1)) measure_Ioc_lt_top.ne hg
+  have hfun : B_avgT a = fun pq =>
+      ∫ τ in Ioc (0 : ℝ) 1, a (pq.1.1 - pq.2.1, pq.1.2 - τ * pq.2.2) :=
+    funext fun _ => intervalIntegral.integral_of_le zero_le_one
+  rw [hfun]
+  exact h
+
+private theorem contDiff_B_volAvg {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) :
+    ContDiff ℝ ∞ (B_volAvg a) := by
+  have hg : ContDiff ℝ ∞ (Function.uncurry fun (pq : (ℝ × ℝ) × (ℝ × ℝ)) (τ : ℝ) =>
+      B_avgS a (pq.1, (pq.2.1, τ * pq.2.2))) :=
+    (contDiff_B_avgS ha).comp ((contDiff_fst.comp contDiff_fst).prodMk
+      ((contDiff_fst.comp (contDiff_snd.comp contDiff_fst)).prodMk
+        (contDiff_snd.mul (contDiff_snd.comp (contDiff_snd.comp contDiff_fst)))))
+  have h := ContDiff.parametric_integral (μ := volume) (isCompact_Icc (a := (0 : ℝ)) (b := 1))
+    (Ioc_subset_Icc_self (a := (0 : ℝ)) (b := 1)) measure_Ioc_lt_top.ne hg
+  have hfun : B_volAvg a = fun pq =>
+      ∫ τ in Ioc (0 : ℝ) 1, B_avgS a (pq.1, (pq.2.1, τ * pq.2.2)) :=
+    funext fun _ => intervalIntegral.integral_of_le zero_le_one
+  rw [hfun]
+  exact h
+
+private theorem B_avgS_pos {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p)
+    (pq : (ℝ × ℝ) × (ℝ × ℝ)) : 0 < B_avgS a pq :=
+  intervalIntegral.intervalIntegral_pos_of_pos
+    ((ha.comp ((continuous_const.sub (continuous_id.mul continuous_const)).prodMk
+      continuous_const)).intervalIntegrable 0 1)
+    (fun _ => hpos _) zero_lt_one
+
+private theorem B_avgT_pos {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p)
+    (pq : (ℝ × ℝ) × (ℝ × ℝ)) : 0 < B_avgT a pq :=
+  intervalIntegral.intervalIntegral_pos_of_pos
+    ((ha.comp (continuous_const.prodMk
+      (continuous_const.sub (continuous_id.mul continuous_const)))).intervalIntegrable 0 1)
+    (fun _ => hpos _) zero_lt_one
+
+private theorem contDiff_B_ratioS {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ContDiff ℝ ∞ (B_ratioS a) :=
+  (ha.comp (((contDiff_fst.comp contDiff_fst).sub (contDiff_fst.comp contDiff_snd)).prodMk
+    ((contDiff_snd.comp contDiff_fst).sub (contDiff_snd.comp contDiff_snd)))).div
+    (contDiff_B_avgS ha) fun pq => (B_avgS_pos ha.continuous hpos pq).ne'
+
+private theorem contDiff_B_ratioT {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ContDiff ℝ ∞ (B_ratioT a) :=
+  (contDiff_B_volAvg ha).div (contDiff_B_avgT ha) fun pq => (B_avgT_pos ha.continuous hpos pq).ne'
+
+private theorem contDiff_B_edgeS {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ContDiff ℝ ∞ (B_edgeS a) :=
+  (contDiff_B_ratioS ha hpos).mul (contDiff_B_ratioT ha hpos)
+
+private theorem contDiff_B_edgeT {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ContDiff ℝ ∞ (B_edgeT a) :=
+  (contDiff_B_dT (contDiff_B_ratioS ha hpos)).mul (contDiff_B_ratioT ha hpos)
+
+private theorem hasDerivAt_B_dS {F : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hF : ContDiff ℝ ∞ F)
+    (p : ℝ × ℝ) (s t : ℝ) :
+    HasDerivAt (fun x => F (p, (x, t))) (B_dS F (p, (s, t))) s := by
+  have hlin : HasDerivAt (fun x : ℝ => (p, (x, t))) (((0 : ℝ), (0 : ℝ)), ((1 : ℝ), (0 : ℝ))) s :=
+    (hasDerivAt_const s p).prodMk ((hasDerivAt_id' s).prodMk (hasDerivAt_const s t))
+  exact ((hF.differentiable (by simp)) (p, (s, t))).hasFDerivAt.comp_hasDerivAt s hlin
+
+private theorem hasDerivAt_B_dT {F : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hF : ContDiff ℝ ∞ F)
+    (p : ℝ × ℝ) (s t : ℝ) :
+    HasDerivAt (fun y => F (p, (s, y))) (B_dT F (p, (s, t))) t := by
+  have hlin : HasDerivAt (fun y : ℝ => (p, (s, y))) (((0 : ℝ), (0 : ℝ)), ((0 : ℝ), (1 : ℝ))) t :=
+    (hasDerivAt_const t p).prodMk ((hasDerivAt_const t s).prodMk (hasDerivAt_id' t))
+  exact ((hF.differentiable (by simp)) (p, (s, t))).hasFDerivAt.comp_hasDerivAt t hlin
+
+private theorem dS_comp_scale {F : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hF : ContDiff ℝ ∞ F)
+    (u₂ v₂ s' t' : ℝ) :
+    dS (fun q : ℝ × ℝ => F ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) (s', t') =
+      u₂ * B_dS F ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  have hg : ContDiff ℝ ∞ (fun q : ℝ × ℝ => F ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) :=
+    hF.comp (contDiff_const.prodMk
+      ((contDiff_const.mul contDiff_fst).prodMk (contDiff_const.mul contDiff_snd)))
+  have h1 := hasDerivAt_dS hg s' t'
+  have h2 := (hasDerivAt_B_dS hF (u₂, v₂) (u₂ * s') (v₂ * t')).comp s'
+    (((hasDerivAt_id' s').const_mul u₂).congr_deriv (by ring))
+  have heq : (fun x => F ((u₂, v₂), (u₂ * x, v₂ * t'))) =
+      (fun x => F ((u₂, v₂), (x, v₂ * t'))) ∘ (fun x => u₂ * x) := rfl
+  rw [heq] at h1
+  exact (h1.unique h2).trans (mul_comm _ _)
+
+private theorem dT_comp_scale {F : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hF : ContDiff ℝ ∞ F)
+    (u₂ v₂ s' t' : ℝ) :
+    dT (fun q : ℝ × ℝ => F ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) (s', t') =
+      v₂ * B_dT F ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  have hg : ContDiff ℝ ∞ (fun q : ℝ × ℝ => F ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) :=
+    hF.comp (contDiff_const.prodMk
+      ((contDiff_const.mul contDiff_fst).prodMk (contDiff_const.mul contDiff_snd)))
+  have h1 := hasDerivAt_dT hg s' t'
+  have h2 := (hasDerivAt_B_dT hF (u₂, v₂) (u₂ * s') (v₂ * t')).comp t'
+    (((hasDerivAt_id' t').const_mul v₂).congr_deriv (by ring))
+  have heq : (fun y => F ((u₂, v₂), (u₂ * s', v₂ * y))) =
+      (fun y => F ((u₂, v₂), (u₂ * s', y))) ∘ (fun y => v₂ * y) := rfl
+  rw [heq] at h1
+  exact (h1.unique h2).trans (mul_comm _ _)
+
+private theorem dT_snd_eq_B_dT {F : (ℝ × ℝ) × (ℝ × ℝ) → ℝ} (hF : ContDiff ℝ ∞ F)
+    (p : ℝ × ℝ) (s t : ℝ) :
+    dT (fun q : ℝ × ℝ => F (p, q)) (s, t) = B_dT F (p, (s, t)) := by
+  have h1 := hasDerivAt_dT (f := fun q : ℝ × ℝ => F (p, q))
+    (hF.comp (contDiff_const.prodMk contDiff_id)) s t
+  exact h1.unique (hasDerivAt_B_dT hF p s t)
+
+private theorem dT_shiftA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (p : ℝ × ℝ) (s t : ℝ) :
+    dT (shiftA a p) (s, t) = -dT a (p.1 - s, p.2 - t) := by
+  have h1 := hasDerivAt_dT (contDiff_shiftA ha p) s t
+  have h2 := (hasDerivAt_dT ha (p.1 - s) (p.2 - t)).comp t ((hasDerivAt_id' t).const_sub p.2)
+  have heq : (fun y => shiftA a p (s, y)) = (fun y => a (p.1 - s, y)) ∘ (fun y => p.2 - y) := rfl
+  rw [heq] at h1
+  exact (h1.unique h2).trans (by ring)
+
+private theorem avgS_scaleA (a : ℝ × ℝ → ℝ) (u₂ v₂ s' t' : ℝ) :
+    avgS (scaleA a u₂ v₂) (s', t') = u₂ * v₂ * B_avgS a ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  unfold avgS scaleA B_avgS
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun ξ _ => ?_
+  have h1 : u₂ * (ξ * s') = ξ * (u₂ * s') := by ring
+  rw [h1]
+
+private theorem avgT_scaleA (a : ℝ × ℝ → ℝ) (u₂ v₂ s' t' : ℝ) :
+    avgT (scaleA a u₂ v₂) (s', t') = u₂ * v₂ * B_avgT a ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  unfold avgT scaleA B_avgT
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun τ _ => ?_
+  have h1 : v₂ * (τ * t') = τ * (v₂ * t') := by ring
+  rw [h1]
+
+private theorem volAvg_scaleA (a : ℝ × ℝ → ℝ) (u₂ v₂ s' t' : ℝ) :
+    volAvg (scaleA a u₂ v₂) (s', t') = u₂ * v₂ * B_volAvg a ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  unfold volAvg avgT B_volAvg
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun τ _ => ?_
+  rw [avgS_scaleA]
+  have h1 : v₂ * (τ * t') = τ * (v₂ * t') := by ring
+  rw [h1]
+
+private theorem ratioS_scaleA {a : ℝ × ℝ → ℝ} {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    ratioS (scaleA a u₂ v₂) (fun _ => 1) =
+      fun q => B_ratioS a ((u₂, v₂), (u₂ * q.1, v₂ * q.2)) := by
+  funext ⟨s', t'⟩
+  rw [ratioS, one_mul, scaleA, avgS_scaleA, B_ratioS, mul_div_mul_left _ _ (mul_pos hu hv).ne']
+
+private theorem ratioT_scaleA {a : ℝ × ℝ → ℝ} {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    ratioT (scaleA a u₂ v₂) = fun q => B_ratioT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2)) := by
+  funext ⟨s', t'⟩
+  rw [ratioT, volAvg_scaleA, avgT_scaleA, B_ratioT, mul_div_mul_left _ _ (mul_pos hu hv).ne']
+
+private theorem edgeS_scaleA {a : ℝ × ℝ → ℝ} {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    edgeS (scaleA a u₂ v₂) (fun _ => 1) =
+      fun q => B_edgeS a ((u₂, v₂), (u₂ * q.1, v₂ * q.2)) := by
+  funext q
+  rw [edgeS, ratioS_scaleA hu hv, ratioT_scaleA hu hv, B_edgeS]
+
+private theorem dS_edgeS_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) (s' t' : ℝ) :
+    dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', t') =
+      u₂ * B_dS (B_edgeS a) ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  rw [edgeS_scaleA hu hv]
+  exact dS_comp_scale (contDiff_B_edgeS ha hpos) u₂ v₂ s' t'
+
+private theorem edgeT_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    edgeT (scaleA a u₂ v₂) (fun _ => 1) =
+      fun q => v₂ * B_edgeT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2)) := by
+  funext ⟨s', t'⟩
+  rw [edgeT, ratioS_scaleA hu hv, ratioT_scaleA hu hv,
+    dT_comp_scale (contDiff_B_ratioS ha hpos) u₂ v₂ s' t', B_edgeT]
+  ring
+
+private theorem dS_edgeT_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) (s' t' : ℝ) :
+    dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)) (s', t') =
+      u₂ * v₂ * B_dS (B_edgeT a) ((u₂, v₂), (u₂ * s', v₂ * t')) := by
+  rw [edgeT_scaleA ha hpos hu hv]
+  have hF := contDiff_B_edgeT ha hpos
+  have hg : ContDiff ℝ ∞ (fun q : ℝ × ℝ => B_edgeT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) :=
+    hF.comp (contDiff_const.prodMk
+      ((contDiff_const.mul contDiff_fst).prodMk (contDiff_const.mul contDiff_snd)))
+  have h1 := hasDerivAt_dS (f := fun q : ℝ × ℝ => v₂ * B_edgeT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2)))
+    (contDiff_const.mul hg) s' t'
+  have h2 := (hasDerivAt_dS hg s' t').const_mul v₂
+  have hmul : dS (fun q => v₂ * B_edgeT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) (s', t') =
+      v₂ * dS (fun q => B_edgeT a ((u₂, v₂), (u₂ * q.1, v₂ * q.2))) (s', t') := h1.unique h2
+  rw [hmul, dS_comp_scale hF u₂ v₂ s' t']
+  ring
+
+private theorem mixedST_log_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    mixedST (logFn (scaleA a u₂ v₂)) (0, 0) = u₂ * v₂ * mixedST (logFn a) (u₂, v₂) := by
+  have hL : ContDiff ℝ ∞ (logFn a) := ha.log fun p => (hpos p).ne'
+  let ψ : ℝ × ℝ → ℝ := fun q => logFn a (u₂ - u₂ * q.1, v₂ - v₂ * q.2)
+  have hψ : ContDiff ℝ ∞ ψ :=
+    hL.comp ((contDiff_const.sub (contDiff_const.mul contDiff_fst)).prodMk
+      (contDiff_const.sub (contDiff_const.mul contDiff_snd)))
+  have hlog : logFn (scaleA a u₂ v₂) = fun q => Real.log (u₂ * v₂) + ψ q := by
+    funext q
+    exact Real.log_mul (mul_pos hu hv).ne' (hpos _).ne'
+  have hmix_eq : mixedST (logFn (scaleA a u₂ v₂)) (0, 0) = dS (dT ψ) (0, 0) := by
+    simp only [mixedST, hlog, fderiv_const_add]
+    rfl
+  have hdT : dT ψ = fun q => -v₂ * dT (logFn a) (u₂ - u₂ * q.1, v₂ - v₂ * q.2) := by
+    funext ⟨s', t'⟩
+    have h1 := hasDerivAt_dT hψ s' t'
+    have h2 := (hasDerivAt_dT hL (u₂ - u₂ * s') (v₂ - v₂ * t')).comp t'
+      (((hasDerivAt_id' t').const_mul v₂).const_sub v₂)
+    have heq : (fun y => ψ (s', y)) =
+        (fun y => logFn a (u₂ - u₂ * s', y)) ∘ (fun y => v₂ - v₂ * y) := rfl
+    rw [heq] at h1
+    exact (h1.unique h2).trans (by ring)
+  rw [hmix_eq, hdT]
+  have hdTL := contDiff_dT hL
+  have h3 := hasDerivAt_dS
+    (f := fun q : ℝ × ℝ => -v₂ * dT (logFn a) (u₂ - u₂ * q.1, v₂ - v₂ * q.2))
+    (contDiff_const.mul (hdTL.comp
+      ((contDiff_const.sub (contDiff_const.mul contDiff_fst)).prodMk
+        (contDiff_const.sub (contDiff_const.mul contDiff_snd))))) 0 0
+  have h4 := ((hasDerivAt_dS hdTL (u₂ - u₂ * 0) v₂).comp (0 : ℝ)
+    (((hasDerivAt_id' (0 : ℝ)).const_mul u₂).const_sub u₂)).const_mul (-v₂)
+  have heq2 : (fun x => -v₂ * dT (logFn a) (u₂ - u₂ * x, v₂ - v₂ * 0)) =
+      fun x => -v₂ * ((fun y => dT (logFn a) (y, v₂)) ∘ (fun y => u₂ - u₂ * y)) x := by
+    funext x; simp
+  rw [heq2] at h3
+  have hres := h3.unique h4
+  simp only [mul_zero, sub_zero] at hres
+  rw [hres]
+  change _ = u₂ * v₂ * dS (dT (logFn a)) (u₂, v₂)
+  ring
+
+private def curvedF1 (a : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+  a p * B_edgeS a (p, p)
+
+private def curvedH1 (a : ℝ × ℝ → ℝ) (ρ : ℝ) (p : ℝ × ℝ) : ℝ :=
+  -2 * ρ * (curvedF1 a p * layerG (ρ * boxVol a p.1 p.2))
+
+private def curvedH2 (a : ℝ × ℝ → ℝ) (ρ : ℝ) (p : ℝ × ℝ) : ℝ :=
+  2 * a p * (ρ * ∫ s in (0 : ℝ)..p.1,
+    B_dS (B_edgeS a) (p, (s, p.2)) * layerG (ρ * boxVol (shiftA a p) s p.2))
+
+private def curvedH3 (a : ℝ × ℝ → ℝ) (ρ : ℝ) (p : ℝ × ℝ) : ℝ :=
+  2 * a p * (ρ * ∫ t in (0 : ℝ)..p.2,
+    B_edgeT a (p, (p.1, t)) * layerG (ρ * boxVol (shiftA a p) p.1 t))
+
+private def curvedH4 (a : ℝ × ℝ → ℝ) (ρ : ℝ) (p : ℝ × ℝ) : ℝ :=
+  -2 * a p * (ρ * ∫ s in (0 : ℝ)..p.1, ∫ t in (0 : ℝ)..p.2,
+    B_dS (B_edgeT a) (p, (s, t)) * layerG (ρ * boxVol (shiftA a p) s t))
+
+private theorem contDiff_curvedF1 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ContDiff ℝ ∞ (curvedF1 a) :=
+  ha.mul ((contDiff_B_edgeS ha hpos).comp (contDiff_id.prodMk contDiff_id))
+
+private theorem curvedF1_zero {a : ℝ × ℝ → ℝ} (hpos : ∀ p, 0 < a p) :
+    curvedF1 a (0, 0) = a (0, 0) := by
+  have hS : B_avgS a ((0, 0), (0, 0)) = a (0, 0) := by simp [B_avgS]
+  have hT : B_avgT a ((0, 0), (0, 0)) = a (0, 0) := by simp [B_avgT]
+  have hV : B_volAvg a ((0, 0), (0, 0)) = a (0, 0) := by simp [B_volAvg, B_avgS]
+  have hne := (hpos (0, 0)).ne'
+  simp [curvedF1, B_edgeS, B_ratioS, B_ratioT, hS, hT, hV, div_self hne]
+
+private theorem curvedH2_eq_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    curvedH2 a ρ (u₂, v₂) = 2 * a (u₂, v₂) * (ρ * ∫ s' in (0 : ℝ)..1,
+      dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', 1) *
+        layerG (ρ * boxVol (scaleA a u₂ v₂) s' 1)) := by
+  unfold curvedH2
+  congr 2
+  have hrew : (fun s' : ℝ =>
+      dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', 1) *
+        layerG (ρ * boxVol (scaleA a u₂ v₂) s' 1)) =
+      fun s' => u₂ * (B_dS (B_edgeS a) ((u₂, v₂), (u₂ * s', v₂)) *
+        layerG (ρ * boxVol (shiftA a (u₂, v₂)) (u₂ * s') v₂)) := by
+    funext s'
+    rw [dS_edgeS_scaleA ha hpos hu hv, boxVol_scaleA_eq_shiftA, mul_one]
+    ring
+  rw [hrew, intervalIntegral.integral_const_mul]
+  have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+    (f := fun s : ℝ => B_dS (B_edgeS a) ((u₂, v₂), (s, v₂)) *
+      layerG (ρ * boxVol (shiftA a (u₂, v₂)) s v₂)) u₂
+  rw [mul_zero, mul_one] at hm
+  exact hm.symm
+
+private theorem curvedH3_eq_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    curvedH3 a ρ (u₂, v₂) = 2 * a (u₂, v₂) * (ρ * ∫ t' in (0 : ℝ)..1,
+      edgeT (scaleA a u₂ v₂) (fun _ => 1) (1, t') *
+        layerG (ρ * boxVol (scaleA a u₂ v₂) 1 t')) := by
+  unfold curvedH3
+  congr 2
+  have hrew : (fun t' : ℝ =>
+      edgeT (scaleA a u₂ v₂) (fun _ => 1) (1, t') *
+        layerG (ρ * boxVol (scaleA a u₂ v₂) 1 t')) =
+      fun t' => v₂ * (B_edgeT a ((u₂, v₂), (u₂, v₂ * t')) *
+        layerG (ρ * boxVol (shiftA a (u₂, v₂)) u₂ (v₂ * t'))) := by
+    funext t'
+    rw [edgeT_scaleA ha hpos hu hv, boxVol_scaleA_eq_shiftA, mul_one]
+    ring
+  rw [hrew, intervalIntegral.integral_const_mul]
+  have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+    (f := fun t : ℝ => B_edgeT a ((u₂, v₂), (u₂, t)) *
+      layerG (ρ * boxVol (shiftA a (u₂, v₂)) u₂ t)) v₂
+  rw [mul_zero, mul_one] at hm
+  exact hm.symm
+
+private theorem curvedH4_eq_scaleA {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    curvedH4 a ρ (u₂, v₂) = -2 * a (u₂, v₂) * (ρ * ∫ s' in (0 : ℝ)..1, ∫ t' in (0 : ℝ)..1,
+      dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)) (s', t') *
+        layerG (ρ * boxVol (scaleA a u₂ v₂) s' t')) := by
+  unfold curvedH4
+  refine congrArg (fun x => -2 * a (u₂, v₂) * (ρ * x)) ?_
+  have hin : ∀ s' : ℝ,
+      (∫ t' in (0 : ℝ)..1,
+        dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)) (s', t') *
+          layerG (ρ * boxVol (scaleA a u₂ v₂) s' t')) =
+      u₂ * ∫ t in (0 : ℝ)..v₂,
+        B_dS (B_edgeT a) ((u₂, v₂), (u₂ * s', t)) *
+          layerG (ρ * boxVol (shiftA a (u₂, v₂)) (u₂ * s') t) := fun s' => by
+    have hrew : (fun t' : ℝ =>
+        dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)) (s', t') *
+          layerG (ρ * boxVol (scaleA a u₂ v₂) s' t')) =
+        fun t' => u₂ * (v₂ * (B_dS (B_edgeT a) ((u₂, v₂), (u₂ * s', v₂ * t')) *
+          layerG (ρ * boxVol (shiftA a (u₂, v₂)) (u₂ * s') (v₂ * t')))) := by
+      funext t'
+      rw [dS_edgeT_scaleA ha hpos hu hv, boxVol_scaleA_eq_shiftA]
+      ring
+    rw [hrew, intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+    have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+      (f := fun t : ℝ => B_dS (B_edgeT a) ((u₂, v₂), (u₂ * s', t)) *
+        layerG (ρ * boxVol (shiftA a (u₂, v₂)) (u₂ * s') t)) v₂
+    rw [mul_zero, mul_one] at hm
+    rw [hm]
+  simp_rw [hin]
+  rw [intervalIntegral.integral_const_mul]
+  have hm := intervalIntegral.mul_integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
+    (f := fun s : ℝ => ∫ t in (0 : ℝ)..v₂,
+      B_dS (B_edgeT a) ((u₂, v₂), (s, t)) * layerG (ρ * boxVol (shiftA a (u₂, v₂)) s t)) u₂
+  rw [mul_zero, mul_one] at hm
+  exact hm.symm
+
+private theorem layerMean_scaleA_split {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
+    (hpos : ∀ p, 0 < a p) (ρ : ℝ) {u₂ v₂ : ℝ} (hu : 0 < u₂) (hv : 0 < v₂) :
+    a (u₂, v₂) * (-(1 / 2 : ℝ) * layerMean (scaleA a u₂ v₂) (fun _ => 1) ρ) =
+      curvedH1 a ρ (u₂, v₂) + curvedH2 a ρ (u₂, v₂) +
+        curvedH3 a ρ (u₂, v₂) + curvedH4 a ρ (u₂, v₂) := by
+  have hid := layerMean_identity (contDiff_scaleA ha u₂ v₂) (scaleA_pos hpos hu hv)
+    (φ := fun _ => 1) contDiff_const ρ
+  have h1 : edgeS (scaleA a u₂ v₂) (fun _ => 1) (1, 1) = B_edgeS a ((u₂, v₂), (u₂, v₂)) := by
+    rw [edgeS_scaleA hu hv]
+    dsimp only
+    rw [mul_one, mul_one]
+  rw [hid, curvedH2_eq_scaleA ha hpos ρ hu hv, curvedH3_eq_scaleA ha hpos ρ hu hv,
+    curvedH4_eq_scaleA ha hpos ρ hu hv, curvedH1, curvedF1, h1, boxVol_scaleA_one_one]
+  ring
+
+section CurvedHCont
+
+private theorem continuous_boxVol_shiftA {a : ℝ × ℝ → ℝ} (ha : Continuous a) :
+    Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol (shiftA a q.1.1) q.1.2 q.2 := by
+  have heq : (fun q : ((ℝ × ℝ) × ℝ) × ℝ => boxVol (shiftA a q.1.1) q.1.2 q.2) =
+      fun q => diamondBoxVol a (q.1.1.1 - q.1.2) (q.1.1.2 - q.2) q.1.1.1 q.1.1.2 := by
+    funext q; exact boxVol_shiftA_eq_diamondBoxVol a q.1.1.1 q.1.1.2 q.1.2 q.2
+  rw [heq]
+  have hfst3 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => q.1.1.1 :=
+    continuous_fst.comp (continuous_fst.comp continuous_fst)
+  have hsnd3 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => q.1.1.2 :=
+    continuous_snd.comp (continuous_fst.comp continuous_fst)
+  have hmid : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => q.1.2 :=
+    continuous_snd.comp continuous_fst
+  exact (continuous_diamondBoxVol ha).comp
+    (((hfst3.prodMk hsnd3).prodMk (hfst3.sub hmid)).prodMk (hsnd3.sub continuous_snd))
+
+private theorem continuous_curvedH1 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) : Continuous (curvedH1 a ρ) := by
+  unfold curvedH1
+  exact continuous_const.mul ((contDiff_curvedF1 ha hpos).continuous.mul
+    (continuous_layerG.comp (continuous_const.mul
+      (ConformallyFlatDiamond.continuous_boxVol ha.continuous))))
+
+private theorem continuous_curvedH2 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) : Continuous (curvedH2 a ρ) := by
+  unfold curvedH2
+  have hB := (contDiff_B_dS (contDiff_B_edgeS ha hpos)).continuous
+  have hbv := continuous_boxVol_shiftA ha.continuous
+  have hin : Continuous fun q : (ℝ × ℝ) × ℝ =>
+      B_dS (B_edgeS a) (q.1, (q.2, q.1.2)) * layerG (ρ * boxVol (shiftA a q.1) q.2 q.1.2) := by
+    have h1 : Continuous fun q : (ℝ × ℝ) × ℝ => B_dS (B_edgeS a) (q.1, (q.2, q.1.2)) :=
+      hB.comp (continuous_fst.prodMk (continuous_snd.prodMk (continuous_snd.comp continuous_fst)))
+    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.2 q.1.2 :=
+      hbv.comp (continuous_id.prodMk (continuous_snd.comp continuous_fst))
+    exact h1.mul (continuous_layerG.comp (continuous_const.mul h2))
+  have hint := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
+    (f := fun (p : ℝ × ℝ) (s : ℝ) =>
+      B_dS (B_edgeS a) (p, (s, p.2)) * layerG (ρ * boxVol (shiftA a p) s p.2))
+    (a₀ := (0 : ℝ)) (s := fun p => p.1) hin continuous_fst
+  exact (continuous_const.mul ha.continuous).mul (continuous_const.mul hint)
+
+private theorem continuous_curvedH3 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) : Continuous (curvedH3 a ρ) := by
+  unfold curvedH3
+  have hB := (contDiff_B_edgeT ha hpos).continuous
+  have hbv := continuous_boxVol_shiftA ha.continuous
+  have hin : Continuous fun q : (ℝ × ℝ) × ℝ =>
+      B_edgeT a (q.1, (q.1.1, q.2)) * layerG (ρ * boxVol (shiftA a q.1) q.1.1 q.2) := by
+    have h1 : Continuous fun q : (ℝ × ℝ) × ℝ => B_edgeT a (q.1, (q.1.1, q.2)) :=
+      hB.comp (continuous_fst.prodMk ((continuous_fst.comp continuous_fst).prodMk continuous_snd))
+    have h2 : Continuous fun q : (ℝ × ℝ) × ℝ => boxVol (shiftA a q.1) q.1.1 q.2 :=
+      hbv.comp ((continuous_fst.prodMk (continuous_fst.comp continuous_fst)).prodMk continuous_snd)
+    exact h1.mul (continuous_layerG.comp (continuous_const.mul h2))
+  have hint := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
+    (f := fun (p : ℝ × ℝ) (t : ℝ) =>
+      B_edgeT a (p, (p.1, t)) * layerG (ρ * boxVol (shiftA a p) p.1 t))
+    (a₀ := (0 : ℝ)) (s := fun p => p.2) hin continuous_snd
+  exact (continuous_const.mul ha.continuous).mul (continuous_const.mul hint)
+
+private theorem continuous_curvedH4 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (ρ : ℝ) : Continuous (curvedH4 a ρ) := by
+  unfold curvedH4
+  have hB := (contDiff_B_dS (contDiff_B_edgeT ha hpos)).continuous
+  have hbv := continuous_boxVol_shiftA ha.continuous
+  have hin0 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ =>
+      B_dS (B_edgeT a) (q.1.1, (q.1.2, q.2)) * layerG (ρ * boxVol (shiftA a q.1.1) q.1.2 q.2) := by
+    have h1 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ => B_dS (B_edgeT a) (q.1.1, (q.1.2, q.2)) :=
+      hB.comp ((continuous_fst.comp continuous_fst).prodMk
+        ((continuous_snd.comp continuous_fst).prodMk continuous_snd))
+    exact h1.mul (continuous_layerG.comp (continuous_const.mul hbv))
+  have hin1 := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
+    (f := fun (r : (ℝ × ℝ) × ℝ) (t : ℝ) =>
+      B_dS (B_edgeT a) (r.1, (r.2, t)) * layerG (ρ * boxVol (shiftA a r.1) r.2 t))
+    (a₀ := (0 : ℝ)) (s := fun r => r.1.2) hin0 (continuous_snd.comp continuous_fst)
+  have hin2 := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous (μ := volume)
+    (f := fun (p : ℝ × ℝ) (s : ℝ) => ∫ t in (0 : ℝ)..p.2,
+      B_dS (B_edgeT a) (p, (s, t)) * layerG (ρ * boxVol (shiftA a p) s t))
+    (a₀ := (0 : ℝ)) (s := fun p => p.1) hin1 continuous_fst
+  exact (continuous_const.mul ha.continuous).mul (continuous_const.mul hin2)
+
+end CurvedHCont
+
+private theorem tendsto_doubleIntegral_of_dominated {F : ℝ → ℝ × ℝ → ℝ} {L : ℝ × ℝ → ℝ} {C : ℝ}
+    (hFcont : ∀ ρ, Continuous (F ρ))
+    (hbound : ∀ᶠ ρ in atTop, ∀ u ∈ Ioc (0 : ℝ) 1, ∀ v ∈ Ioc (0 : ℝ) 1, ‖F ρ (u, v)‖ ≤ C)
+    (hpt : ∀ u ∈ Ioc (0 : ℝ) 1, ∀ v ∈ Ioc (0 : ℝ) 1,
+      Tendsto (fun ρ => F ρ (u, v)) atTop (𝓝 (L (u, v)))) :
+    Tendsto (fun ρ : ℝ => ∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, F ρ (u, v)) atTop
+      (𝓝 (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, L (u, v))) := by
+  have hinner : ∀ u ∈ Ioc (0 : ℝ) 1,
+      Tendsto (fun ρ : ℝ => ∫ v in (0 : ℝ)..1, F ρ (u, v)) atTop
+        (𝓝 (∫ v in (0 : ℝ)..1, L (u, v))) := fun u hu => by
+    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => C) ?_ ?_
+      intervalIntegrable_const ?_
+    · exact Eventually.of_forall fun ρ =>
+        ((hFcont ρ).comp (Continuous.prodMk_right u)).aestronglyMeasurable
+    · filter_upwards [hbound] with ρ hρ
+      refine Eventually.of_forall fun v hv => ?_
+      rw [uIoc_of_le zero_le_one] at hv
+      exact hρ u hu v hv
+    · refine Eventually.of_forall fun v hv => ?_
+      rw [uIoc_of_le zero_le_one] at hv
+      exact hpt u hu v hv
+  refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => C) ?_ ?_
+    intervalIntegrable_const ?_
+  · exact Eventually.of_forall fun ρ =>
+      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
+        (f := fun u v => F ρ (u, v)) (hFcont ρ) 0 1).aestronglyMeasurable
+  · filter_upwards [hbound] with ρ hρ
+    refine Eventually.of_forall fun u hu => ?_
+    rw [uIoc_of_le zero_le_one] at hu
+    have hle : ‖∫ v in (0 : ℝ)..1, F ρ (u, v)‖ ≤ ∫ _ in (0 : ℝ)..1, C :=
+      intervalIntegral.norm_integral_le_of_norm_le zero_le_one
+        (Eventually.of_forall fun v hv => hρ u hu v hv) intervalIntegrable_const
+    simpa only [intervalIntegral.integral_const, sub_zero, one_smul] using hle
+  · refine Eventually.of_forall fun u hu => ?_
+    rw [uIoc_of_le zero_le_one] at hu
+    exact hinner u hu
+
+private theorem integral_mul_exp_neg_le_one (κ u : ℝ) :
+    (∫ s in (0 : ℝ)..u, κ * Real.exp (-(κ * s))) ≤ 1 := by
+  have hder : ∀ s ∈ uIcc (0 : ℝ) u,
+      HasDerivAt (fun x => -Real.exp (-(κ * x))) (κ * Real.exp (-(κ * s))) s := fun s _ => by
+    refine (((((hasDerivAt_id' s).const_mul κ).fun_neg).exp).fun_neg).congr_deriv ?_
+    ring
+  have hc : Continuous fun s : ℝ => κ * Real.exp (-(κ * s)) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder (hc.intervalIntegrable 0 u),
+    mul_zero, neg_zero, Real.exp_zero]
+  linarith [Real.exp_pos (-(κ * u))]
+
+private theorem boxVol_shiftA_bounds {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p) :
+    ∃ c Γ : ℝ, 0 < c ∧ 0 < Γ ∧
+      (∀ p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1, c ≤ a p ∧ a p ≤ Γ) ∧
+      (∀ u₂ ∈ Icc (0 : ℝ) 1, ∀ v₂ ∈ Icc (0 : ℝ) 1, ∀ s ∈ Icc (0 : ℝ) u₂, ∀ t ∈ Icc (0 : ℝ) v₂,
+        c * s * t ≤ boxVol (shiftA a (u₂, v₂)) s t ∧
+        c ≤ avgS (shiftA a (u₂, v₂)) (s, t) ∧
+        avgS (shiftA a (u₂, v₂)) (s, t) ≤ Γ ∧
+        c * t ≤ t * volAvg (shiftA a (u₂, v₂)) (s, t) ∧
+        t * volAvg (shiftA a (u₂, v₂)) (s, t) ≤ Γ * t) := by
+  have hK : IsCompact (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := isCompact_Icc.prod isCompact_Icc
+  have hne : (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1).Nonempty :=
+    ⟨(0, 0), ⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩
+  obtain ⟨p₀, -, hmin⟩ := hK.exists_isMinOn hne ha.continuousOn
+  obtain ⟨q₀, -, hmax⟩ := hK.exists_isMaxOn hne ha.continuousOn
+  refine ⟨a p₀, a q₀, hpos p₀, hpos q₀, fun p hp => ⟨hmin hp, hmax hp⟩,
+    fun u₂ hu₂ v₂ hv₂ s hs t ht => ?_⟩
+  have havgS_bd : ∀ τ ∈ Icc (0 : ℝ) v₂,
+      a p₀ ≤ avgS (shiftA a (u₂, v₂)) (s, τ) ∧ avgS (shiftA a (u₂, v₂)) (s, τ) ≤ a q₀ := by
+    intro τ hτ
+    have hc : Continuous fun ξ : ℝ => shiftA a (u₂, v₂) (ξ * s, τ) :=
+      ha.comp ((continuous_const.sub (continuous_id.mul continuous_const)).prodMk continuous_const)
+    have hmem : ∀ ξ ∈ Icc (0 : ℝ) 1, (u₂ - ξ * s, v₂ - τ) ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 :=
+      fun ξ hξ => ⟨⟨by nlinarith [hu₂.1, hu₂.2, hs.1, hs.2, hξ.1, hξ.2],
+        by nlinarith [hu₂.1, hu₂.2, hs.1, hs.2, hξ.1, hξ.2]⟩,
+        ⟨by linarith [hv₂.1, hv₂.2, hτ.1, hτ.2], by linarith [hv₂.1, hv₂.2, hτ.1, hτ.2]⟩⟩
+    have hconst : ∀ k : ℝ, (∫ _ in (0 : ℝ)..1, k) = k := fun k => by
+      simp [intervalIntegral.integral_const]
+    constructor
+    · rw [← hconst (a p₀), avgS]
+      exact intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+        (hc.intervalIntegrable 0 1) fun ξ hξ => hmin (hmem ξ hξ)
+    · rw [← hconst (a q₀), avgS]
+      exact intervalIntegral.integral_mono_on zero_le_one (hc.intervalIntegrable 0 1)
+        intervalIntegrable_const fun ξ hξ => hmax (hmem ξ hξ)
+  have hvolAvg_bd : a p₀ ≤ volAvg (shiftA a (u₂, v₂)) (s, t) ∧
+      volAvg (shiftA a (u₂, v₂)) (s, t) ≤ a q₀ := by
+    have hc : Continuous fun τ : ℝ => avgS (shiftA a (u₂, v₂)) (s, τ * t) := by
+      have h1 : Continuous fun (p : ℝ × ℝ) => shiftA a (u₂, v₂) (p.2 * s, p.1 * t) :=
+        ha.comp ((continuous_const.sub (continuous_snd.mul continuous_const)).prodMk
+          (continuous_const.sub (continuous_fst.mul continuous_const)))
+      exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
+        (f := fun τ ξ => shiftA a (u₂, v₂) (ξ * s, τ * t)) h1 0 1
+    have hconst : ∀ k : ℝ, (∫ _ in (0 : ℝ)..1, k) = k := fun k => by
+      simp [intervalIntegral.integral_const]
+    constructor
+    · rw [← hconst (a p₀), volAvg, avgT]
+      exact intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+        (hc.intervalIntegrable 0 1) fun τ hτ =>
+          (havgS_bd (τ * t) ⟨by nlinarith [ht.1, hτ.1], by nlinarith [ht.1, ht.2, hτ.2]⟩).1
+    · rw [← hconst (a q₀), volAvg, avgT]
+      exact intervalIntegral.integral_mono_on zero_le_one (hc.intervalIntegrable 0 1)
+        intervalIntegrable_const fun τ hτ =>
+          (havgS_bd (τ * t) ⟨by nlinarith [ht.1, hτ.1], by nlinarith [ht.1, ht.2, hτ.2]⟩).2
+  have hshift_cont : Continuous (shiftA a (u₂, v₂)) :=
+    ha.comp ((continuous_const.sub continuous_fst).prodMk (continuous_const.sub continuous_snd))
+  have hbox_eq := boxVol_eq_mul hshift_cont s t
+  refine ⟨?_, (havgS_bd t ht).1, (havgS_bd t ht).2,
+    by nlinarith [hvolAvg_bd.1, ht.1], by nlinarith [hvolAvg_bd.2, ht.1]⟩
+  rw [hbox_eq]
+  have hst : 0 ≤ s * t := mul_nonneg hs.1 ht.1
+  have h1 : a p₀ * s * t = (s * t) * a p₀ := by ring
+  have h2 : s * (t * volAvg (shiftA a (u₂, v₂)) (s, t)) =
+      (s * t) * volAvg (shiftA a (u₂, v₂)) (s, t) := by ring
+  rw [h1, h2]
+  exact mul_le_mul_of_nonneg_left hvolAvg_bd.1 hst
+
+private theorem tendsto_curvedH1 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    Tendsto (fun ρ : ℝ => ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH1 a ρ (u₂, v₂))
+      atTop (𝓝 1) := by
+  have hle1 : (1 : WithTop ℕ∞) ≤ (∞ : WithTop ℕ∞) :=
+    WithTop.coe_le_coe.2 (le_top : (1 : ℕ∞) ≤ ⊤)
+  have hF : ContDiff ℝ 1 (curvedF1 a) := (contDiff_curvedF1 ha hpos).of_le hle1
+  have h := (tendsto_layerG_double (ha.of_le hle1) hpos hF).const_mul (-2)
+  have hval : -2 * (-(1 / 2) * curvedF1 a (0, 0) / a (0, 0)) = 1 := by
+    rw [curvedF1_zero hpos]
+    have hne := (hpos (0, 0)).ne'
+    field_simp [hne]
+  rw [hval] at h
+  refine h.congr fun ρ => ?_
+  unfold curvedH1
+  simp only [intervalIntegral.integral_const_mul]
+  ring
+
+private theorem B_edgeS_zero_t {a : ℝ × ℝ → ℝ} (ha : Continuous a) (hpos : ∀ p, 0 < a p)
+    (p : ℝ × ℝ) (s : ℝ) : B_edgeS a (p, (s, 0)) = 1 := by
+  have hT : B_avgT a (p, (s, 0)) = a (p.1 - s, p.2) := by simp [B_avgT]
+  have hV : B_volAvg a (p, (s, 0)) = B_avgS a (p, (s, 0)) := by simp [B_volAvg]
+  have h1 := (hpos (p.1 - s, p.2)).ne'
+  have h2 := (B_avgS_pos ha hpos (p, (s, 0))).ne'
+  rw [B_edgeS, B_ratioS, B_ratioT, sub_zero, hT, hV]
+  field_simp [h1, h2]
+
+private theorem B_dS_edgeS_zero_t {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (p : ℝ × ℝ) (s : ℝ) : B_dS (B_edgeS a) (p, (s, 0)) = 0 := by
+  have h1 := hasDerivAt_B_dS (contDiff_B_edgeS ha hpos) p s 0
+  have heq : (fun x => B_edgeS a (p, (x, 0))) = fun _ => (1 : ℝ) :=
+    funext fun x => B_edgeS_zero_t ha.continuous hpos p x
+  rw [heq] at h1
+  exact h1.unique (hasDerivAt_const s (1 : ℝ))
+
+private theorem bound_curvedH2 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ∃ C : ℝ, ∀ ρ : ℝ, 0 < ρ → ∀ u₂ ∈ Ioc (0 : ℝ) 1, ∀ v₂ ∈ Ioc (0 : ℝ) 1,
+      ‖curvedH2 a ρ (u₂, v₂)‖ ≤ C := by
+  obtain ⟨c, Γ, hc, hΓ, ha_bd, hbox_bd⟩ := boxVol_shiftA_bounds ha.continuous hpos
+  have hG := contDiff_B_dS (contDiff_B_edgeS ha hpos)
+  have hGt := contDiff_B_dT hG
+  have hK : IsCompact ((Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ×ˢ (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1)) :=
+    (isCompact_Icc.prod isCompact_Icc).prod (isCompact_Icc.prod isCompact_Icc)
+  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hGt.continuous.continuousOn
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans
+    (hM ((0, 0), (0, 0)) ⟨⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩,
+      ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩⟩)
+  refine ⟨2 * Γ * (8 * M / c), fun ρ hρ u₂ hu₂ v₂ hv₂ => ?_⟩
+  have huI : u₂ ∈ Icc (0 : ℝ) 1 := ⟨hu₂.1.le, hu₂.2⟩
+  have hvI : v₂ ∈ Icc (0 : ℝ) 1 := ⟨hv₂.1.le, hv₂.2⟩
+  have ha_le : ‖2 * a (u₂, v₂)‖ ≤ 2 * Γ := by
+    rw [Real.norm_of_nonneg (mul_nonneg zero_le_two (hpos _).le)]
+    linarith [(ha_bd (u₂, v₂) ⟨huI, hvI⟩).2]
+  have hlip : ∀ s ∈ Icc (0 : ℝ) u₂, ‖B_dS (B_edgeS a) ((u₂, v₂), (s, v₂))‖ ≤ M * v₂ := by
+    intro s hs
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := v₂)
+      (fun τ _ => hasDerivAt_B_dT hG (u₂, v₂) s τ)
+      ((hGt.continuous.comp (continuous_const.prodMk
+        (continuous_const.prodMk continuous_id))).intervalIntegrable 0 v₂)
+    rw [B_dS_edgeS_zero_t ha hpos (u₂, v₂) s, sub_zero] at hftc
+    rw [← hftc]
+    have hle : ‖∫ τ in (0 : ℝ)..v₂, B_dT (B_dS (B_edgeS a)) ((u₂, v₂), (s, τ))‖ ≤
+        ∫ _ in (0 : ℝ)..v₂, M :=
+      intervalIntegral.norm_integral_le_of_norm_le hv₂.1.le
+        (Eventually.of_forall fun τ hτ => hM ((u₂, v₂), (s, τ))
+          ⟨⟨huI, hvI⟩, ⟨⟨hs.1, hs.2.trans hu₂.2⟩, ⟨hτ.1.le, hτ.2.trans hv₂.2⟩⟩⟩)
+        intervalIntegrable_const
+    simpa only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm] using hle
+  let κ : ℝ := ρ * c * v₂ / 2
+  have hint_le : ‖ρ * ∫ s in (0 : ℝ)..u₂,
+      B_dS (B_edgeS a) ((u₂, v₂), (s, v₂)) *
+        layerG (ρ * boxVol (shiftA a (u₂, v₂)) s v₂)‖ ≤ 8 * M / c := by
+    rw [norm_mul, Real.norm_of_nonneg hρ.le]
+    calc
+      ρ * ‖∫ s in (0 : ℝ)..u₂, B_dS (B_edgeS a) ((u₂, v₂), (s, v₂)) *
+          layerG (ρ * boxVol (shiftA a (u₂, v₂)) s v₂)‖
+          ≤ ρ * ∫ s in (0 : ℝ)..u₂,
+              (M * v₂) * (4 * Real.exp (-(κ * s))) := by
+            refine mul_le_mul_of_nonneg_left ?_ hρ.le
+            refine intervalIntegral.norm_integral_le_of_norm_le hu₂.1.le
+              (Eventually.of_forall fun s hs => ?_)
+              ((by fun_prop : Continuous fun s : ℝ =>
+                (M * v₂) * (4 * Real.exp (-(κ * s)))).intervalIntegrable 0 u₂)
+            have hsI : s ∈ Icc (0 : ℝ) u₂ := ⟨hs.1.le, hs.2⟩
+            have hbv := (hbox_bd u₂ huI v₂ hvI s hsI v₂ ⟨hv₂.1.le, le_rfl⟩).1
+            have hξ0 : 0 ≤ ρ * boxVol (shiftA a (u₂, v₂)) s v₂ :=
+              mul_nonneg hρ.le ((mul_nonneg (mul_nonneg hc.le hsI.1) hv₂.1.le).trans hbv)
+            rw [norm_mul]
+            refine mul_le_mul (hlip s hsI) ?_ (norm_nonneg _) (mul_nonneg hM0 hv₂.1.le)
+            refine (abs_layerG_le hξ0).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
+              (by norm_num))
+            have h1 := mul_le_mul_of_nonneg_left hbv hρ.le
+            dsimp only [κ]
+            linarith
+      _ = (8 * M / c) * ∫ s in (0 : ℝ)..u₂, κ * Real.exp (-(κ * s)) := by
+            rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+            refine intervalIntegral.integral_congr fun s _ => ?_
+            dsimp only [κ]
+            have hcne := hc.ne'
+            field_simp [hcne]
+            ring
+      _ ≤ 8 * M / c := by
+            have hq : 0 ≤ 8 * M / c := div_nonneg (mul_nonneg (by norm_num) hM0) hc.le
+            nlinarith [integral_mul_exp_neg_le_one κ u₂]
+  unfold curvedH2
+  rw [norm_mul]
+  exact mul_le_mul ha_le hint_le (norm_nonneg _) (by positivity)
+
+private theorem tendsto_curvedH2 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    Tendsto (fun ρ : ℝ => ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH2 a ρ (u₂, v₂))
+      atTop (𝓝 0) := by
+  obtain ⟨C, hC⟩ := bound_curvedH2 ha hpos
+  have h := tendsto_doubleIntegral_of_dominated (F := curvedH2 a) (L := fun _ => 0) (C := C)
+    (continuous_curvedH2 ha hpos)
+    (eventually_gt_atTop (0 : ℝ) |>.mono fun ρ hρ => hC ρ hρ)
+    (fun u₂ hu₂ v₂ hv₂ => by
+      have hbd := tendsto_boundary_layerG (contDiff_scaleA ha u₂ v₂).continuous
+        (scaleA_pos hpos hu₂.1 hv₂.1)
+        (m := fun s' => dS (edgeS (scaleA a u₂ v₂) (fun _ => 1)) (s', 1))
+        ((contDiff_dS (contDiff_edgeS (contDiff_scaleA ha u₂ v₂)
+          (scaleA_pos hpos hu₂.1 hv₂.1) contDiff_const)).continuous.comp
+          (Continuous.prodMk_left (1 : ℝ)))
+      have hm := hbd.const_mul (2 * a (u₂, v₂))
+      rw [mul_zero] at hm
+      exact hm.congr fun ρ => (curvedH2_eq_scaleA ha hpos ρ hu₂.1 hv₂.1).symm)
+  simpa only [intervalIntegral.integral_zero] using h
+
+private theorem B_ratioS_zero_s {a : ℝ × ℝ → ℝ} (hpos : ∀ p, 0 < a p)
+    (p : ℝ × ℝ) (t : ℝ) : B_ratioS a (p, (0, t)) = 1 := by
+  have hS : B_avgS a (p, (0, t)) = a (p.1, p.2 - t) := by simp [B_avgS]
+  rw [B_ratioS, sub_zero, hS, div_self (hpos _).ne']
+
+private theorem B_edgeT_zero_s {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p)
+    (p : ℝ × ℝ) (t : ℝ) : B_edgeT a (p, (0, t)) = 0 := by
+  have h1 := hasDerivAt_B_dT (contDiff_B_ratioS ha hpos) p 0 t
+  have heq : (fun y => B_ratioS a (p, (0, y))) = fun _ => (1 : ℝ) :=
+    funext fun y => B_ratioS_zero_s hpos p y
+  rw [heq] at h1
+  rw [B_edgeT, h1.unique (hasDerivAt_const t (1 : ℝ)), zero_mul]
+
+private theorem bound_curvedH3 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ∃ C : ℝ, ∀ ρ : ℝ, 0 < ρ → ∀ u₂ ∈ Ioc (0 : ℝ) 1, ∀ v₂ ∈ Ioc (0 : ℝ) 1,
+      ‖curvedH3 a ρ (u₂, v₂)‖ ≤ C := by
+  obtain ⟨c, Γ, hc, hΓ, ha_bd, hbox_bd⟩ := boxVol_shiftA_bounds ha.continuous hpos
+  have hG := contDiff_B_edgeT ha hpos
+  have hGs := contDiff_B_dS hG
+  have hK : IsCompact ((Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ×ˢ (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1)) :=
+    (isCompact_Icc.prod isCompact_Icc).prod (isCompact_Icc.prod isCompact_Icc)
+  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hGs.continuous.continuousOn
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans
+    (hM ((0, 0), (0, 0)) ⟨⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩,
+      ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩⟩)
+  refine ⟨2 * Γ * (8 * M / c), fun ρ hρ u₂ hu₂ v₂ hv₂ => ?_⟩
+  have huI : u₂ ∈ Icc (0 : ℝ) 1 := ⟨hu₂.1.le, hu₂.2⟩
+  have hvI : v₂ ∈ Icc (0 : ℝ) 1 := ⟨hv₂.1.le, hv₂.2⟩
+  have ha_le : ‖2 * a (u₂, v₂)‖ ≤ 2 * Γ := by
+    rw [Real.norm_of_nonneg (mul_nonneg zero_le_two (hpos _).le)]
+    linarith [(ha_bd (u₂, v₂) ⟨huI, hvI⟩).2]
+  have hlip : ∀ t ∈ Icc (0 : ℝ) v₂, ‖B_edgeT a ((u₂, v₂), (u₂, t))‖ ≤ M * u₂ := by
+    intro t ht
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := u₂)
+      (fun ξ _ => hasDerivAt_B_dS hG (u₂, v₂) ξ t)
+      ((hGs.continuous.comp (continuous_const.prodMk
+        (continuous_id.prodMk continuous_const))).intervalIntegrable 0 u₂)
+    rw [B_edgeT_zero_s ha hpos (u₂, v₂) t, sub_zero] at hftc
+    rw [← hftc]
+    have hle : ‖∫ ξ in (0 : ℝ)..u₂, B_dS (B_edgeT a) ((u₂, v₂), (ξ, t))‖ ≤
+        ∫ _ in (0 : ℝ)..u₂, M :=
+      intervalIntegral.norm_integral_le_of_norm_le hu₂.1.le
+        (Eventually.of_forall fun ξ hξ => hM ((u₂, v₂), (ξ, t))
+          ⟨⟨huI, hvI⟩, ⟨⟨hξ.1.le, hξ.2.trans hu₂.2⟩, ⟨ht.1, ht.2.trans hv₂.2⟩⟩⟩)
+        intervalIntegrable_const
+    simpa only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm] using hle
+  let κ : ℝ := ρ * c * u₂ / 2
+  have hint_le : ‖ρ * ∫ t in (0 : ℝ)..v₂,
+      B_edgeT a ((u₂, v₂), (u₂, t)) *
+        layerG (ρ * boxVol (shiftA a (u₂, v₂)) u₂ t)‖ ≤ 8 * M / c := by
+    rw [norm_mul, Real.norm_of_nonneg hρ.le]
+    calc
+      ρ * ‖∫ t in (0 : ℝ)..v₂, B_edgeT a ((u₂, v₂), (u₂, t)) *
+          layerG (ρ * boxVol (shiftA a (u₂, v₂)) u₂ t)‖
+          ≤ ρ * ∫ t in (0 : ℝ)..v₂,
+              (M * u₂) * (4 * Real.exp (-(κ * t))) := by
+            refine mul_le_mul_of_nonneg_left ?_ hρ.le
+            refine intervalIntegral.norm_integral_le_of_norm_le hv₂.1.le
+              (Eventually.of_forall fun t ht => ?_)
+              ((by fun_prop : Continuous fun t : ℝ =>
+                (M * u₂) * (4 * Real.exp (-(κ * t)))).intervalIntegrable 0 v₂)
+            have htI : t ∈ Icc (0 : ℝ) v₂ := ⟨ht.1.le, ht.2⟩
+            have hbv := (hbox_bd u₂ huI v₂ hvI u₂ ⟨hu₂.1.le, le_rfl⟩ t htI).1
+            have hξ0 : 0 ≤ ρ * boxVol (shiftA a (u₂, v₂)) u₂ t :=
+              mul_nonneg hρ.le ((mul_nonneg (mul_nonneg hc.le hu₂.1.le) htI.1).trans hbv)
+            rw [norm_mul]
+            refine mul_le_mul (hlip t htI) ?_ (norm_nonneg _) (mul_nonneg hM0 hu₂.1.le)
+            refine (abs_layerG_le hξ0).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
+              (by norm_num))
+            have h1 := mul_le_mul_of_nonneg_left hbv hρ.le
+            dsimp only [κ]
+            linarith
+      _ = (8 * M / c) * ∫ t in (0 : ℝ)..v₂, κ * Real.exp (-(κ * t)) := by
+            rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+            refine intervalIntegral.integral_congr fun t _ => ?_
+            dsimp only [κ]
+            have hcne := hc.ne'
+            field_simp [hcne]
+            ring
+      _ ≤ 8 * M / c := by
+            have hq : 0 ≤ 8 * M / c := div_nonneg (mul_nonneg (by norm_num) hM0) hc.le
+            nlinarith [integral_mul_exp_neg_le_one κ v₂]
+  unfold curvedH3
+  rw [norm_mul]
+  exact mul_le_mul ha_le hint_le (norm_nonneg _) (by positivity)
+
+private theorem tendsto_curvedH3 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    Tendsto (fun ρ : ℝ => ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH3 a ρ (u₂, v₂))
+      atTop (𝓝 0) := by
+  obtain ⟨C, hC⟩ := bound_curvedH3 ha hpos
+  have h := tendsto_doubleIntegral_of_dominated (F := curvedH3 a) (L := fun _ => 0) (C := C)
+    (continuous_curvedH3 ha hpos)
+    (eventually_gt_atTop (0 : ℝ) |>.mono fun ρ hρ => hC ρ hρ)
+    (fun u₂ hu₂ v₂ hv₂ => by
+      have hbd := tendsto_boundary_layerG_swap (contDiff_scaleA ha u₂ v₂).continuous
+        (scaleA_pos hpos hu₂.1 hv₂.1)
+        (m := fun t' => edgeT (scaleA a u₂ v₂) (fun _ => 1) (1, t'))
+        ((contDiff_edgeT (contDiff_scaleA ha u₂ v₂)
+          (scaleA_pos hpos hu₂.1 hv₂.1) contDiff_const).continuous.comp
+          (Continuous.prodMk_right (1 : ℝ)))
+      have hm := hbd.const_mul (2 * a (u₂, v₂))
+      rw [mul_zero] at hm
+      exact hm.congr fun ρ => (curvedH3_eq_scaleA ha hpos ρ hu₂.1 hv₂.1).symm)
+  simpa only [intervalIntegral.integral_zero] using h
+
+private def ibpEdge (α F : ℝ × ℝ → ℝ) (s t : ℝ) : ℝ :=
+  F (s, t) / avgS α (s, t)
+
+private def ibpIntegrand (α F : ℝ × ℝ → ℝ) (s t : ℝ) : ℝ :=
+  (dT F (s, t) * avgS α (s, t) - F (s, t) * avgS (dT α) (s, t)) / avgS α (s, t) ^ 2
+
+private def ibpKernel (α : ℝ × ℝ → ℝ) (ρ s t : ℝ) : ℝ :=
+  ρ * (t * volAvg α (s, t)) * Real.exp (-(ρ * (s * (t * volAvg α (s, t)))))
+
+private theorem curved_layer_ibp_inner {α F : ℝ × ℝ → ℝ} (hα : ContDiff ℝ ∞ α)
+    (hpos : ∀ p, 0 < α p) (hF : ContDiff ℝ ∞ F) (ρ s v₂ : ℝ) :
+    ρ * ∫ t in (0 : ℝ)..v₂, F (s, t) * layerG (ρ * boxVol α s t) =
+      -(1 / 2) * (ibpEdge α F s v₂ * ibpKernel α ρ s v₂) +
+        1 / 2 * ∫ t in (0 : ℝ)..v₂, ibpIntegrand α F s t * ibpKernel α ρ s t := by
+  have hαS := (contDiff_avgS hα).continuous
+  have hαS' := (contDiff_avgS (contDiff_dT hα)).continuous
+  have hvol := (contDiff_avgT (contDiff_avgS hα)).continuous
+  have hFc := hF.continuous
+  have hFt := (contDiff_dT hF).continuous
+  have hne : ∀ t, avgS α (s, t) ≠ 0 := fun t => (avgS_pos hα.continuous hpos (s, t)).ne'
+  have hu : ∀ t ∈ uIcc (0 : ℝ) v₂, HasDerivAt (fun τ => ibpEdge α F s τ)
+      (ibpIntegrand α F s t) t := fun t _ => by
+    unfold ibpEdge ibpIntegrand
+    exact (hasDerivAt_dT hF s t).fun_div
+      ((hasDerivAt_dT (contDiff_avgS hα) s t).congr_deriv (dT_avgS hα s t)) (hne t)
+  have hv : ∀ t ∈ uIcc (0 : ℝ) v₂, HasDerivAt (fun τ => ibpKernel α ρ s τ)
+      (-2 * (ρ * (avgS α (s, t) * layerG (ρ * boxVol α s t)))) t := fun t _ => by
+    unfold ibpKernel
+    have h1 := hasDerivAt_mul_volAvg hα s t
+    refine ((h1.const_mul ρ).fun_mul (((h1.const_mul s).const_mul ρ).fun_neg.exp)).congr_deriv ?_
+    rw [layerG, boxVol_eq_mul hα.continuous s t]
+    ring
+  have hu'c : Continuous fun t => ibpIntegrand α F s t := by
+    unfold ibpIntegrand
+    exact (((hFt.comp (Continuous.prodMk_right s)).mul
+      (hαS.comp (Continuous.prodMk_right s))).sub
+      ((hFc.comp (Continuous.prodMk_right s)).mul
+        (hαS'.comp (Continuous.prodMk_right s)))).div
+      ((hαS.comp (Continuous.prodMk_right s)).pow 2) fun t => pow_ne_zero 2 (hne t)
+  have hv'c : Continuous fun t => -2 * (ρ * (avgS α (s, t) * layerG (ρ * boxVol α s t))) := by
+    have hb : Continuous fun t => boxVol α s t :=
+      (ConformallyFlatLayer.continuous_boxVol hα).comp (Continuous.prodMk_right s)
+    exact continuous_const.mul (continuous_const.mul
+      ((hαS.comp (Continuous.prodMk_right s)).mul
+        (continuous_layerG.comp (continuous_const.mul hb))))
+  have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul hu hv
+    (hu'c.intervalIntegrable 0 v₂) (hv'c.intervalIntegrable 0 v₂)
+  have h0 : ibpKernel α ρ s 0 = 0 := by simp [ibpKernel]
+  rw [h0, mul_zero, sub_zero] at hibp
+  have hL : ρ * ∫ t in (0 : ℝ)..v₂, F (s, t) * layerG (ρ * boxVol α s t) =
+      -(1 / 2) * ∫ t in (0 : ℝ)..v₂, ibpEdge α F s t *
+        (-2 * (ρ * (avgS α (s, t) * layerG (ρ * boxVol α s t)))) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    unfold ibpEdge
+    have h := hne t
+    field_simp [h]
+  rw [hL, hibp]
+  ring
+
+private theorem bound_curvedH4 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    ∃ C : ℝ, ∀ ρ : ℝ, 0 < ρ → ∀ u₂ ∈ Ioc (0 : ℝ) 1, ∀ v₂ ∈ Ioc (0 : ℝ) 1,
+      ‖curvedH4 a ρ (u₂, v₂)‖ ≤ C := by
+  obtain ⟨c, Γ, hc, hΓ, ha_bd, hbox_bd⟩ := boxVol_shiftA_bounds ha.continuous hpos
+  have hG := contDiff_B_dS (contDiff_B_edgeT ha hpos)
+  have hGt := contDiff_B_dT hG
+  have hda := contDiff_dT ha
+  have hK2 : IsCompact (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) := isCompact_Icc.prod isCompact_Icc
+  have hK4 : IsCompact ((Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) ×ˢ (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1)) :=
+    hK2.prod hK2
+  obtain ⟨MF, hMF⟩ := hK4.exists_bound_of_continuousOn hG.continuous.continuousOn
+  obtain ⟨MFt, hMFt⟩ := hK4.exists_bound_of_continuousOn hGt.continuous.continuousOn
+  obtain ⟨Mat, hMat⟩ := hK2.exists_bound_of_continuousOn hda.continuous.continuousOn
+  have h02 : ((0 : ℝ), (0 : ℝ)) ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 :=
+    ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩
+  have hMF0 : 0 ≤ MF := (norm_nonneg _).trans (hMF ((0, 0), (0, 0)) ⟨h02, h02⟩)
+  have hMFt0 : 0 ≤ MFt := (norm_nonneg _).trans (hMFt ((0, 0), (0, 0)) ⟨h02, h02⟩)
+  have hMat0 : 0 ≤ Mat := (norm_nonneg _).trans (hMat (0, 0) h02)
+  let MB : ℝ := (MFt * Γ + MF * Mat) / c ^ 2
+  have hMB0 : 0 ≤ MB := by dsimp only [MB]; positivity
+  refine ⟨2 * Γ * ((1 / 2) * ((MF / c) * (Γ / c)) + (1 / 2) * (MB * (Γ / c))),
+    fun ρ hρ u₂ hu₂ v₂ hv₂ => ?_⟩
+  have huI : u₂ ∈ Icc (0 : ℝ) 1 := ⟨hu₂.1.le, hu₂.2⟩
+  have hvI : v₂ ∈ Icc (0 : ℝ) 1 := ⟨hv₂.1.le, hv₂.2⟩
+  let p : ℝ × ℝ := (u₂, v₂)
+  let α : ℝ × ℝ → ℝ := shiftA a p
+  let F : ℝ × ℝ → ℝ := fun q => B_dS (B_edgeT a) (p, q)
+  have hα : ContDiff ℝ ∞ α := contDiff_shiftA ha p
+  have hα0 : ∀ q, 0 < α q := shiftA_pos hpos p
+  have hF : ContDiff ℝ ∞ F := hG.comp (contDiff_const.prodMk contDiff_id)
+  have havgS_dT_le : ∀ s ∈ Icc (0 : ℝ) u₂, ∀ t ∈ Icc (0 : ℝ) v₂,
+      ‖avgS (dT α) (s, t)‖ ≤ Mat := by
+    intro s hs t ht
+    have hle : ‖∫ ξ in (0 : ℝ)..1, dT α (ξ * s, t)‖ ≤ ∫ _ in (0 : ℝ)..1, Mat :=
+      intervalIntegral.norm_integral_le_of_norm_le zero_le_one
+        (Eventually.of_forall fun ξ hξ => by
+          rw [dT_shiftA ha p (ξ * s) t, norm_neg]
+          exact hMat (u₂ - ξ * s, v₂ - t)
+            ⟨⟨by nlinarith [hu₂.1, hu₂.2, hs.1, hs.2, hξ.1, hξ.2],
+              by nlinarith [hu₂.1, hu₂.2, hs.1, hs.2, hξ.1, hξ.2]⟩,
+              ⟨by linarith [hv₂.1, hv₂.2, ht.1, ht.2], by linarith [hv₂.1, hv₂.2, ht.1, ht.2]⟩⟩)
+        intervalIntegrable_const
+    simpa only [avgS, intervalIntegral.integral_const, sub_zero, one_smul] using hle
+  have hEdge_le : ∀ s ∈ Icc (0 : ℝ) u₂, ∀ t ∈ Icc (0 : ℝ) v₂,
+      ‖ibpEdge α F s t‖ ≤ MF / c := by
+    intro s hs t ht
+    have hbd := hbox_bd u₂ huI v₂ hvI s hs t ht
+    have havg_pos : 0 < avgS α (s, t) := hc.trans_le hbd.2.1
+    rw [ibpEdge, norm_div, Real.norm_of_nonneg havg_pos.le]
+    exact div_le_div₀ hMF0
+      (hMF (p, (s, t)) ⟨⟨huI, hvI⟩, ⟨⟨hs.1, hs.2.trans hu₂.2⟩, ⟨ht.1, ht.2.trans hv₂.2⟩⟩⟩)
+      hc hbd.2.1
+  have hInt_le : ∀ s ∈ Icc (0 : ℝ) u₂, ∀ t ∈ Icc (0 : ℝ) v₂,
+      ‖ibpIntegrand α F s t‖ ≤ MB := by
+    intro s hs t ht
+    have hbd := hbox_bd u₂ huI v₂ hvI s hs t ht
+    have havg_pos : 0 < avgS α (s, t) := hc.trans_le hbd.2.1
+    have havg_sq : c ^ 2 ≤ avgS α (s, t) ^ 2 := by nlinarith [hc, hbd.2.1]
+    have hF_bd : ‖F (s, t)‖ ≤ MF :=
+      hMF (p, (s, t)) ⟨⟨huI, hvI⟩, ⟨⟨hs.1, hs.2.trans hu₂.2⟩, ⟨ht.1, ht.2.trans hv₂.2⟩⟩⟩
+    have hFt_bd : ‖dT F (s, t)‖ ≤ MFt := by
+      rw [dT_snd_eq_B_dT hG p s t]
+      exact hMFt (p, (s, t)) ⟨⟨huI, hvI⟩, ⟨⟨hs.1, hs.2.trans hu₂.2⟩, ⟨ht.1, ht.2.trans hv₂.2⟩⟩⟩
+    have hnum : ‖dT F (s, t) * avgS α (s, t) - F (s, t) * avgS (dT α) (s, t)‖ ≤
+        MFt * Γ + MF * Mat := by
+      refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
+      · rw [norm_mul, Real.norm_of_nonneg havg_pos.le]
+        exact mul_le_mul hFt_bd hbd.2.2.1 havg_pos.le hMFt0
+      · rw [norm_mul]
+        exact mul_le_mul hF_bd (havgS_dT_le s hs t ht) (norm_nonneg _) hMF0
+    rw [ibpIntegrand, norm_div, Real.norm_of_nonneg (sq_nonneg _)]
+    exact div_le_div₀ (by positivity) hnum (sq_pos_of_pos hc) havg_sq
+  have hKer_le : ∀ s ∈ Icc (0 : ℝ) u₂, ∀ t ∈ Icc (0 : ℝ) v₂,
+      ‖ibpKernel α ρ s t‖ ≤ (Γ / c) * (ρ * c * t * Real.exp (-(ρ * c * t * s))) := by
+    intro s hs t ht
+    have hbd := hbox_bd u₂ huI v₂ hvI s hs t ht
+    have hV0 : 0 ≤ t * volAvg α (s, t) := (mul_nonneg hc.le ht.1).trans hbd.2.2.2.1
+    rw [ibpKernel, Real.norm_of_nonneg (mul_nonneg (mul_nonneg hρ.le hV0) (Real.exp_pos _).le)]
+    have hcoef : ρ * (t * volAvg α (s, t)) ≤ (Γ / c) * (ρ * c * t) := by
+      have h1 : (Γ / c) * (ρ * c * t) = ρ * (Γ * t) := by field_simp [hc.ne']
+      rw [h1]
+      exact mul_le_mul_of_nonneg_left hbd.2.2.2.2 hρ.le
+    have hexp : Real.exp (-(ρ * (s * (t * volAvg α (s, t))))) ≤ Real.exp (-(ρ * c * t * s)) := by
+      refine Real.exp_le_exp.2 (neg_le_neg ?_)
+      have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hbd.2.2.2.1 hs.1) hρ.le
+      linarith
+    have hrhs : (Γ / c) * (ρ * c * t * Real.exp (-(ρ * c * t * s))) =
+        ((Γ / c) * (ρ * c * t)) * Real.exp (-(ρ * c * t * s)) := by ring
+    rw [hrhs]
+    exact mul_le_mul hcoef hexp (Real.exp_pos _).le
+      (mul_nonneg (div_nonneg hΓ.le hc.le) (mul_nonneg (mul_nonneg hρ.le hc.le) ht.1))
+  have hαS := (contDiff_avgS hα).continuous
+  have hαS' := (contDiff_avgS (contDiff_dT hα)).continuous
+  have hvol := (contDiff_avgT (contDiff_avgS hα)).continuous
+  have hEdge_cont : Continuous fun q : ℝ × ℝ => ibpEdge α F q.1 q.2 :=
+    hF.continuous.div hαS fun q => (avgS_pos hα.continuous hα0 q).ne'
+  have hInt_cont : Continuous fun q : ℝ × ℝ => ibpIntegrand α F q.1 q.2 :=
+    (((contDiff_dT hF).continuous.mul hαS).sub (hF.continuous.mul hαS')).div
+      (hαS.pow 2) fun q => pow_ne_zero 2 (avgS_pos hα.continuous hα0 q).ne'
+  have hKer_cont : Continuous fun q : ℝ × ℝ => ibpKernel α ρ q.1 q.2 :=
+    (continuous_const.mul (continuous_snd.mul hvol)).mul
+      (Real.continuous_exp.comp
+        (continuous_const.mul (continuous_fst.mul (continuous_snd.mul hvol))).neg)
+  have hB_cont : Continuous fun q : ℝ × ℝ => ibpIntegrand α F q.1 q.2 * ibpKernel α ρ q.1 q.2 :=
+    hInt_cont.mul hKer_cont
+  have hsplit : ρ * ∫ s in (0 : ℝ)..u₂, ∫ t in (0 : ℝ)..v₂, F (s, t) * layerG (ρ * boxVol α s t) =
+      -(1 / 2) * (∫ s in (0 : ℝ)..u₂, ibpEdge α F s v₂ * ibpKernel α ρ s v₂) +
+        1 / 2 * ∫ t in (0 : ℝ)..v₂, ∫ s in (0 : ℝ)..u₂,
+          ibpIntegrand α F s t * ibpKernel α ρ s t := by
+    rw [← intervalIntegral.integral_const_mul]
+    simp_rw [curved_layer_ibp_inner hα hα0 hF ρ _ v₂]
+    have hi1 : IntervalIntegrable
+        (fun s => -(1 / 2) * (ibpEdge α F s v₂ * ibpKernel α ρ s v₂)) volume 0 u₂ :=
+      (continuous_const.mul ((hEdge_cont.mul hKer_cont).comp
+        (Continuous.prodMk_left v₂))).intervalIntegrable 0 u₂
+    have hi2 : IntervalIntegrable
+        (fun s => 1 / 2 * ∫ t in (0 : ℝ)..v₂, ibpIntegrand α F s t * ibpKernel α ρ s t)
+        volume 0 u₂ :=
+      (continuous_const.mul
+        (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+          (f := fun s t => ibpIntegrand α F s t * ibpKernel α ρ s t)
+          hB_cont 0 v₂)).intervalIntegrable 0 u₂
+    rw [intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, interval_swap hB_cont 0 u₂ 0 v₂]
+  have hterm1_le : ‖∫ s in (0 : ℝ)..u₂, ibpEdge α F s v₂ * ibpKernel α ρ s v₂‖ ≤
+      (MF / c) * (Γ / c) := by
+    have hle : ‖∫ s in (0 : ℝ)..u₂, ibpEdge α F s v₂ * ibpKernel α ρ s v₂‖ ≤
+        ∫ s in (0 : ℝ)..u₂,
+          (MF / c) * ((Γ / c) * (ρ * c * v₂ * Real.exp (-(ρ * c * v₂ * s)))) :=
+      intervalIntegral.norm_integral_le_of_norm_le hu₂.1.le
+        (Eventually.of_forall fun s hs => by
+          rw [norm_mul]
+          exact mul_le_mul (hEdge_le s ⟨hs.1.le, hs.2⟩ v₂ ⟨hv₂.1.le, le_rfl⟩)
+            (hKer_le s ⟨hs.1.le, hs.2⟩ v₂ ⟨hv₂.1.le, le_rfl⟩) (norm_nonneg _) (by positivity))
+        ((by fun_prop : Continuous fun s : ℝ =>
+          (MF / c) * ((Γ / c) * (ρ * c * v₂ * Real.exp (-(ρ * c * v₂ * s))))).intervalIntegrable
+          0 u₂)
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hle
+    have hq : 0 ≤ (MF / c) * (Γ / c) := by positivity
+    nlinarith [integral_mul_exp_neg_le_one (ρ * c * v₂) u₂]
+  have hterm2_le : ‖∫ t in (0 : ℝ)..v₂, ∫ s in (0 : ℝ)..u₂,
+      ibpIntegrand α F s t * ibpKernel α ρ s t‖ ≤ MB * (Γ / c) := by
+    have hle : ‖∫ t in (0 : ℝ)..v₂, ∫ s in (0 : ℝ)..u₂,
+        ibpIntegrand α F s t * ibpKernel α ρ s t‖ ≤
+        ∫ _ in (0 : ℝ)..v₂, MB * (Γ / c) :=
+      intervalIntegral.norm_integral_le_of_norm_le hv₂.1.le
+        (Eventually.of_forall fun t ht => by
+          have hs_le : ‖∫ s in (0 : ℝ)..u₂, ibpIntegrand α F s t * ibpKernel α ρ s t‖ ≤
+              ∫ s in (0 : ℝ)..u₂,
+                MB * ((Γ / c) * (ρ * c * t * Real.exp (-(ρ * c * t * s)))) :=
+            intervalIntegral.norm_integral_le_of_norm_le hu₂.1.le
+              (Eventually.of_forall fun s hs => by
+                rw [norm_mul]
+                exact mul_le_mul (hInt_le s ⟨hs.1.le, hs.2⟩ t ⟨ht.1.le, ht.2⟩)
+                  (hKer_le s ⟨hs.1.le, hs.2⟩ t ⟨ht.1.le, ht.2⟩) (norm_nonneg _) hMB0)
+              ((by fun_prop : Continuous fun s : ℝ =>
+                MB * ((Γ / c) * (ρ * c * t * Real.exp (-(ρ * c * t * s))))).intervalIntegrable
+                0 u₂)
+          rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hs_le
+          have hq : 0 ≤ MB * (Γ / c) := by positivity
+          nlinarith [integral_mul_exp_neg_le_one (ρ * c * t) u₂])
+        intervalIntegrable_const
+    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hle
+    have hq : 0 ≤ MB * (Γ / c) := by positivity
+    nlinarith [hv₂.2]
+  have htotal : ‖ρ * ∫ s in (0 : ℝ)..u₂, ∫ t in (0 : ℝ)..v₂, F (s, t) * layerG (ρ * boxVol α s t)‖ ≤
+      (1 / 2) * ((MF / c) * (Γ / c)) + (1 / 2) * (MB * (Γ / c)) := by
+    rw [hsplit]
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul, show ‖-(1 / 2 : ℝ)‖ = 1 / 2 by norm_num]
+      exact mul_le_mul_of_nonneg_left hterm1_le (by norm_num)
+    · rw [norm_mul, show ‖(1 / 2 : ℝ)‖ = 1 / 2 by norm_num]
+      exact mul_le_mul_of_nonneg_left hterm2_le (by norm_num)
+  have ha_le : ‖-2 * a p‖ ≤ 2 * Γ := by
+    rw [norm_mul, show ‖(-2 : ℝ)‖ = 2 by norm_num, Real.norm_of_nonneg (hpos p).le]
+    linarith [(ha_bd p ⟨huI, hvI⟩).2]
+  change ‖-2 * a p * (ρ * ∫ s in (0 : ℝ)..u₂, ∫ t in (0 : ℝ)..v₂,
+    F (s, t) * layerG (ρ * boxVol α s t))‖ ≤ _
+  rw [norm_mul]
+  exact mul_le_mul ha_le htotal (norm_nonneg _) (by positivity)
+
+private theorem tendsto_curvedH4 {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (hpos : ∀ p, 0 < a p) :
+    Tendsto (fun ρ : ℝ => ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH4 a ρ (u₂, v₂))
+      atTop (𝓝 (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+        (1 / 2 : ℝ) * mixedST (logFn a) (u₂, v₂))) := by
+  obtain ⟨C, hC⟩ := bound_curvedH4 ha hpos
+  refine tendsto_doubleIntegral_of_dominated (F := curvedH4 a)
+    (L := fun q => (1 / 2 : ℝ) * mixedST (logFn a) q) (C := C)
+    (continuous_curvedH4 ha hpos)
+    (eventually_gt_atTop (0 : ℝ) |>.mono fun ρ hρ => hC ρ hρ)
+    (fun u₂ hu₂ v₂ hv₂ => ?_)
+  have hb := contDiff_scaleA ha u₂ v₂
+  have hb0 := scaleA_pos hpos hu₂.1 hv₂.1
+  have hd := tendsto_layerG_double (hb.of_le (mod_cast le_top)) hb0
+    (F := dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)))
+    ((contDiff_dS (contDiff_edgeT hb hb0 (φ := fun _ => 1) contDiff_const)).of_le (mod_cast le_top))
+  have hm := hd.const_mul (-2 * a (u₂, v₂))
+  have horig := dS_edgeT_origin hb hb0 (φ := fun _ => 1) contDiff_const
+  have h1 : mixedST (fun _ : ℝ × ℝ => (1 : ℝ)) (0, 0) = 0 := by simp [mixedST]
+  rw [h1, zero_add, one_mul] at horig
+  have hval : -2 * a (u₂, v₂) * (-(1 / 2) * dS (edgeT (scaleA a u₂ v₂) (fun _ => 1)) (0, 0) /
+      scaleA a u₂ v₂ (0, 0)) = (1 / 2 : ℝ) * mixedST (logFn a) (u₂, v₂) := by
+    rw [horig]
+    change -2 * a (u₂, v₂) * (-(1 / 2) * (mixedST (logFn (scaleA a u₂ v₂)) (0, 0) / 2) /
+      scaleA a u₂ v₂ (0, 0)) = _
+    rw [mixedST_log_scaleA ha hpos hu₂.1 hv₂.1]
+    have hsc0 : scaleA a u₂ v₂ (0, 0) = u₂ * v₂ * a (u₂, v₂) := by simp [scaleA]
+    rw [hsc0]
+    have hne1 := hu₂.1.ne'
+    have hne2 := hv₂.1.ne'
+    have hne3 := (hpos (u₂, v₂)).ne'
+    field_simp [hne1, hne2, hne3]
+  rw [hval] at hm
+  exact hm.congr fun ρ => (curvedH4_eq_scaleA ha hpos ρ hu₂.1 hv₂.1).symm
+
+private theorem expected_nullIntegral_eq_four_terms {a : ℝ × ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
+    (hpos : ∀ p, 0 < a p) (ρ : ℝ) :
+    ρ * (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, a (u, v)) -
+      2 * ρ ^ 2 * ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+        ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₂, v₂) * a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂) =
+      (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH1 a ρ (u₂, v₂)) +
+      (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH2 a ρ (u₂, v₂)) +
+      (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH3 a ρ (u₂, v₂)) +
+      (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, curvedH4 a ρ (u₂, v₂)) := by
+  have hK : Continuous layerK := by unfold layerK; fun_prop
+  have hbox := continuous_diamondBoxVol ha.continuous
+  have hG0 : Continuous fun q : ((ℝ × ℝ) × ℝ) × ℝ =>
+      a (q.1.2, q.2) * layerK (ρ * diamondBoxVol a q.1.2 q.2 q.1.1.1 q.1.1.2) :=
+    (ha.continuous.comp ((continuous_snd.comp continuous_fst).prodMk continuous_snd)).mul
+      (hK.comp (continuous_const.mul hbox))
+  have hG1 : Continuous fun r : (ℝ × ℝ) × ℝ => ∫ v₁ in (0 : ℝ)..r.1.2,
+      a (r.2, v₁) * layerK (ρ * diamondBoxVol a r.2 v₁ r.1.1 r.1.2) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+      (f := fun (r : (ℝ × ℝ) × ℝ) (v₁ : ℝ) =>
+        a (r.2, v₁) * layerK (ρ * diamondBoxVol a r.2 v₁ r.1.1 r.1.2))
+      (a₀ := (0 : ℝ)) (s := fun r => r.1.2) hG0 (continuous_snd.comp continuous_fst)
+  have hG2 : Continuous fun p : ℝ × ℝ => ∫ u₁ in (0 : ℝ)..p.1, ∫ v₁ in (0 : ℝ)..p.2,
+      a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ p.1 p.2) :=
+    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous
+      (f := fun (p : ℝ × ℝ) (u₁ : ℝ) => ∫ v₁ in (0 : ℝ)..p.2,
+        a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ p.1 p.2))
+      (a₀ := (0 : ℝ)) (s := fun p => p.1) hG1 continuous_fst
+  have hA : Continuous fun p : ℝ × ℝ => ρ * a p := continuous_const.mul ha.continuous
+  have hB : Continuous fun p : ℝ × ℝ =>
+      2 * ρ ^ 2 * (a p * ∫ u₁ in (0 : ℝ)..p.1, ∫ v₁ in (0 : ℝ)..p.2,
+        a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ p.1 p.2)) :=
+    continuous_const.mul (ha.continuous.mul hG2)
+  have hcomb :
+      ρ * (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, a (u, v)) -
+      2 * ρ ^ 2 * ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+        ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₂, v₂) * a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂) =
+      ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+        a (u₂, v₂) * (-(1 / 2 : ℝ) * layerMean (scaleA a u₂ v₂) (fun _ => 1) ρ) := by
+    have hpull : ∀ u₂ v₂ : ℝ,
+        (∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₂, v₂) * a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂)) =
+        a (u₂, v₂) * ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂) := fun u₂ v₂ => by
+      simp_rw [mul_assoc, intervalIntegral.integral_const_mul]
+    simp_rw [hpull]
+    have hA_outer : Continuous fun u => ∫ v in (0 : ℝ)..1, ρ * a (u, v) :=
+      intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+        (f := fun u v => ρ * a (u, v)) hA 0 1
+    have hB_outer : Continuous fun u => ∫ v in (0 : ℝ)..1,
+        2 * ρ ^ 2 * (a (u, v) * ∫ u₁ in (0 : ℝ)..u, ∫ v₁ in (0 : ℝ)..v,
+          a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u v)) :=
+      intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+        (f := fun u v => 2 * ρ ^ 2 * (a (u, v) * ∫ u₁ in (0 : ℝ)..u, ∫ v₁ in (0 : ℝ)..v,
+          a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u v))) hB 0 1
+    have hA_eq : ρ * (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, a (u, v)) =
+        ∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, ρ * a (u, v) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun u _ => ?_
+      rw [← intervalIntegral.integral_const_mul]
+    have hB_eq : 2 * ρ ^ 2 * (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+          a (u₂, v₂) * ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+            a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂)) =
+        ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+          2 * ρ ^ 2 * (a (u₂, v₂) * ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+            a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂)) := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun u₂ _ => ?_
+      rw [← intervalIntegral.integral_const_mul]
+    rw [hA_eq, hB_eq, ← intervalIntegral.integral_sub (hA_outer.intervalIntegrable 0 1)
+      (hB_outer.intervalIntegrable 0 1)]
+    refine intervalIntegral.integral_congr fun u₂ _ => ?_
+    have hiA : IntervalIntegrable (fun v₂ : ℝ => ρ * a (u₂, v₂)) volume 0 1 :=
+      (hA.comp (Continuous.prodMk_right u₂)).intervalIntegrable 0 1
+    have hiB : IntervalIntegrable (fun v₂ : ℝ =>
+        2 * ρ ^ 2 * (a (u₂, v₂) * ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂))) volume 0 1 :=
+      (hB.comp (Continuous.prodMk_right u₂)).intervalIntegrable 0 1
+    rw [← intervalIntegral.integral_sub hiA hiB]
+    refine intervalIntegral.integral_congr fun v₂ _ => ?_
+    rw [layerMean_scaleA_eq]
+    ring
+  rw [hcomb]
+  have h1c := continuous_curvedH1 ha hpos ρ
+  have h2c := continuous_curvedH2 ha hpos ρ
+  have h3c := continuous_curvedH3 ha hpos ρ
+  have h4c := continuous_curvedH4 ha hpos ρ
+  have h12c : Continuous fun p => curvedH1 a ρ p + curvedH2 a ρ p := h1c.add h2c
+  have h123c : Continuous fun p => curvedH1 a ρ p + curvedH2 a ρ p + curvedH3 a ρ p :=
+    h12c.add h3c
+  have hadd_double : ∀ {P Q : ℝ × ℝ → ℝ}, Continuous P → Continuous Q →
+      (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, (P (u, v) + Q (u, v))) =
+        (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, P (u, v)) +
+          ∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, Q (u, v) := fun {P Q} hP hQ => by
+    have hin : ∀ u, (∫ v in (0 : ℝ)..1, (P (u, v) + Q (u, v))) =
+        (∫ v in (0 : ℝ)..1, P (u, v)) + ∫ v in (0 : ℝ)..1, Q (u, v) := fun u =>
+      intervalIntegral.integral_add ((hP.comp (Continuous.prodMk_right u)).intervalIntegrable 0 1)
+        ((hQ.comp (Continuous.prodMk_right u)).intervalIntegrable 0 1)
+    simp_rw [hin]
+    exact intervalIntegral.integral_add
+      ((intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
+        (f := fun u v => P (u, v)) hP 0 1).intervalIntegrable 0 1)
+      ((intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' (μ := volume)
+        (f := fun u v => Q (u, v)) hQ 0 1).intervalIntegrable 0 1)
+  rw [← hadd_double h1c h2c, ← hadd_double h12c h3c, ← hadd_double h123c h4c]
+  refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun u₂ hu₂ => ?_)
+  rw [uIoc_of_le zero_le_one] at hu₂
+  refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun v₂ hv₂ => ?_)
+  rw [uIoc_of_le zero_le_one] at hv₂
+  exact layerMean_scaleA_split ha hpos ρ hu₂.1 hv₂.1
+
+end CurvedDiamondLimit
+
+theorem expected_sprinkledAction_tendsto_conformallyFlat2d (D : Diamond) {w : Event → ℝ}
+    (hw : ContDiff ℝ ∞ w) (hpos : ∀ p, 0 < w p) :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ζ, sprinkledAction ζ ∂curvedSprinkling D w hw.continuous hpos density)
+      atTop
+      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
+  let a : ℝ × ℝ → ℝ := diamondDensity D w
+  have ha : ContDiff ℝ ∞ a := contDiff_diamondDensity D hw
+  have ha0 : ∀ p, 0 < a p := diamondDensity_pos D hpos
+  have h1 := tendsto_curvedH1 ha ha0
+  have h2 := tendsto_curvedH2 ha ha0
+  have h3 := tendsto_curvedH3 ha ha0
+  have h4 := tendsto_curvedH4 ha ha0
+  have hsum := ((h1.add h2).add h3).add h4
+  have hlim : 1 + 0 + 0 +
+      (∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1, (1 / 2 : ℝ) * mixedST (logFn a) (u₂, v₂)) =
+      1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w := by
+    rw [integral_scalarCurvature_eq_double_mixedST D hw hpos]
+    simp_rw [intervalIntegral.integral_const_mul]
+    ring
+  rw [hlim] at hsum
+  have hreal : Tendsto (fun ρ : ℝ =>
+      ρ * (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1, a (u, v)) -
+      2 * ρ ^ 2 * ∫ u₂ in (0 : ℝ)..1, ∫ v₂ in (0 : ℝ)..1,
+        ∫ u₁ in (0 : ℝ)..u₂, ∫ v₁ in (0 : ℝ)..v₂,
+          a (u₂, v₂) * a (u₁, v₁) * layerK (ρ * diamondBoxVol a u₁ v₁ u₂ v₂))
+      atTop (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) :=
+    hsum.congr fun ρ => (expected_nullIntegral_eq_four_terms ha ha0 ρ).symm
+  have hnn : Tendsto (fun density : ℝ≥0 => (density : ℝ)) atTop atTop :=
+    NNReal.tendsto_coe_atTop.2 tendsto_id
+  refine (hreal.comp hnn).congr fun density => ?_
+  exact (expected_sprinkledAction_curved_eq_nullIntegral D hw.continuous hpos density).symm
+
+private theorem integral_scalarCurvature_congr (D : Diamond) {w v : Event → ℝ} {W : Set Event}
+    (hW : IsOpen W) (hDW : D.region ⊆ W) (hvw : EqOn v w W) :
+    (∫ y, scalarCurvature v y ∂curvedVolume D v) =
+      ∫ y, scalarCurvature w y ∂curvedVolume D w := by
+  rw [curvedVolume_congr D (hvw.mono hDW)]
+  refine integral_congr_ae ?_
+  have hmem : ∀ᵐ y ∂curvedVolume D w, y ∈ D.region :=
+    (withDensity_absolutelyContinuous _ _) (ae_restrict_mem D.region_measurable)
+  filter_upwards [hmem] with y hy
+  have hnear : v =ᶠ[𝓝 y] w := by
+    filter_upwards [hW.mem_nhds (hDW hy)] with q hq
+    exact hvw hq
+  exact scalarCurvature_congr hnear
+
+theorem expected_sprinkledAction_tendsto_near (D : Diamond)
+    {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w : Event → ℝ}
+    (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p)
+    [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)] :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ζ, sprinkledAction ζ ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D w))
+      atTop
+      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
+  obtain ⟨v, W, hv, hv0, hW, hKW, hvw⟩ :=
+    exists_smooth_positive_extension (isCompact_region D) hO hDO hw hpos
+  have h := expected_sprinkledAction_tendsto_conformallyFlat2d D hv hv0
+  rw [integral_scalarCurvature_congr D hW hKW hvw] at h
+  refine h.congr fun density => ?_
+  have : IsFiniteMeasure (curvedVolume D v) := isFiniteMeasure_curvedVolume D hv.continuous
+  have : NeZero (curvedVolume D v) := ⟨curvedVolume_ne_zero D hv.continuous hv0⟩
+  have hm := finiteVolumeLaw_congr (curvedVolume_congr D (hvw.mono hKW)) density
+  exact congrArg (fun P => ∫ ζ, sprinkledAction ζ ∂P) hm
+
+theorem expected_benincasaDowkerAction_two_tendsto_near (D : Diamond)
+    {O : Set Event} (hO : IsOpen O) (hDO : D.region ⊆ O) {w : Event → ℝ}
+    (hw : ContDiffOn ℝ ∞ w O) (hpos : ∀ p ∈ O, 0 < w p)
+    [IsFiniteMeasure (curvedVolume D w)] [NeZero (curvedVolume D w)]
+    {maxK : ℕ} (hmaxK : 2 ≤ maxK) :
+    Tendsto
+      (fun density : ℝ≥0 =>
+        ∫ ζ, @benincasaDowkerAction (SprinkledPoint (sprinkledFinset ζ))
+            (sprinkledPointCausalSet (sprinkledFinset ζ))
+            (Classical.decEq _)
+            (sprinkledPointFintype (sprinkledFinset ζ))
+            (Classical.decRel _)
+            2 maxK
+          ∂PoissonSpatial.finiteVolumeLaw density (curvedVolume D w))
+      atTop
+      (𝓝 (1 + (1 / 4 : ℝ) * ∫ y, scalarCurvature w y ∂curvedVolume D w)) := by
+  have h := expected_sprinkledAction_tendsto_near D hO hDO hw hpos
+  refine h.congr fun density => ?_
+  simp_rw [benincasaDowkerAction_two_eq_sprinkledAction _ hmaxK]
+
+private theorem corner_mem_region (D : Diamond) {u v : ℝ} (hu : u ∈ Icc (0 : ℝ) 1)
+    (hv : v ∈ Icc (0 : ℝ) 1) : D.place (u, v) ∈ D.region := by
+  change (u, v) ∈ D.place ⁻¹' D.region
+  rw [D.preimage_region]
+  exact ⟨hu, hv⟩
+
+private theorem integral_scalarCurvature_eq_corner_log_global (D : Diamond) {v : Event → ℝ}
+    (hv : ContDiff ℝ ∞ v) (hv0 : ∀ p, 0 < v p) :
+    (∫ y, scalarCurvature v y ∂curvedVolume D v) = cornerLogSum D v := by
+  have hlogv : ContDiff ℝ ∞ (fun p => Real.log (v p)) := hv.log fun p => (hv0 p).ne'
+  have hF : ContDiff ℝ ∞ (fun q => Real.log (v (D.place q))) := hlogv.comp (contDiff_place D)
+  have hmix_cont : Continuous (mixedST fun r => Real.log (v (D.place r))) :=
+    (contDiff_dS (contDiff_dT hF)).continuous
+  rw [integral_scalarCurvature_eq_double_mixedST D hv hv0]
+  have hrew : (∫ u in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, mixedST (logFn (diamondDensity D v)) (u, t)) =
+      ∫ u in (0 : ℝ)..1, ∫ t in (0 : ℝ)..1, mixedST (fun r => Real.log (v (D.place r))) (u, t) :=
+    intervalIntegral.integral_congr fun u _ => intervalIntegral.integral_congr fun t _ =>
+      mixedST_logFn_diamondDensity D hv0 (u, t)
+  rw [hrew, interval_swap hmix_cont 0 1 0 1]
   have hinner : ∀ t : ℝ, (∫ s in (0 : ℝ)..1, mixedST (fun r => Real.log (v (D.place r))) (s, t)) =
       dT (fun r => Real.log (v (D.place r))) (1, t) -
         dT (fun r => Real.log (v (D.place r))) (0, t) := fun t =>
@@ -1471,7 +2884,7 @@ private theorem integral_scalarCurvature_eq_corner_log_global (D : Diamond) {v :
   rw [intervalIntegral.integral_sub hi1 hi0,
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hasDerivAt_dT hF 1 t) hi1,
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hasDerivAt_dT hF 0 t) hi0,
-    D.place_one, D.place_zero]
+    D.place_one, D.place_zero, cornerLogSum]
   ring
 
 theorem integral_scalarCurvature_eq_corner_log (D : Diamond)
@@ -1494,7 +2907,7 @@ theorem integral_scalarCurvature_eq_corner_log (D : Diamond)
   obtain ⟨v, W, hv, hv0, hW, hKW, hvw⟩ :=
     exists_smooth_positive_extension (isCompact_region D) hO hDO hw hpos
   rw [← integral_scalarCurvature_congr D hW hKW hvw,
-    integral_scalarCurvature_eq_corner_log_global D hv hv0,
+    integral_scalarCurvature_eq_corner_log_global D hv hv0, cornerLogSum,
     hvw (hKW h11), hvw (hKW h00), hvw (hKW h10), hvw (hKW h01)]
 
 theorem exp_half_integral_scalarCurvature_eq_corners (D : Diamond)
@@ -1733,7 +3146,7 @@ theorem expBilinear_curved_diamond_witness :
       (∫ y, scalarCurvature expBilinearFactor y ∂curvedVolume unitDiamond expBilinearFactor) =
         2 * Real.log 2 := by
     rw [integral_scalarCurvature_eq_corner_log_global unitDiamond hsm expBilinearFactor_pos,
-      hc10, hc01]
+      cornerLogSum, hc10, hc01]
     simp only [expBilinearFactor, unitDiamond, Real.log_exp]
     ring
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -1875,7 +3288,7 @@ theorem interiorBump_curved_zero_integral_witness :
   have hint : (∫ y, scalarCurvature interiorBumpFactor y
       ∂curvedVolume unitDiamond interiorBumpFactor) = 0 := by
     rw [integral_scalarCurvature_eq_corner_log_global unitDiamond hsm interiorBumpFactor_pos,
-      hc10, hc01]
+      cornerLogSum, hc10, hc01]
     simp only [interiorBumpFactor, unitDiamond, Real.log_exp]
     ring
   have hlim := expected_sprinkledAction_tendsto_conformallyFlat2d unitDiamond hsm
@@ -1967,7 +3380,9 @@ theorem curvedSprinkling_sprinkledAction_fluctuates {D : Diamond} {w : Event →
   have : NeZero (curvedVolume D w) := ⟨curvedVolume_ne_zero D hw hpos⟩
   have : IsProbabilityMeasure (nullProbMeasure D w) :=
     isProbabilityMeasure_nullProbMeasure D hw hpos
-  let P : Measure Event := (curvedVolume D w Set.univ)⁻¹ • curvedVolume D w
+  have : IsProbabilityMeasure (curvedProbMeasure D w) :=
+    isProbabilityMeasure_curvedProbMeasure D hw hpos
+  let P : Measure Event := curvedProbMeasure D w
   let Q : Measure NullPoint := nullProbMeasure D w
   let r : ℝ≥0 := density * (curvedVolume D w Set.univ).toNNReal
   have hr : 0 < r := by
@@ -2111,6 +3526,23 @@ theorem curvedSprinkling_sprinkledAction_fluctuates {D : Diamond} {w : Event →
   rw [heq0, heq2, PoissonSpatial.spatialLaw, measureReal_prod_prod, measureReal_prod_prod]
   exact ⟨mul_pos hp_pos hcomp_pos, mul_pos hp_pos hincomp_pos⟩
 
+assert_no_sorry benincasaDowkerAction_two_eq_sprinkledAction
+assert_no_sorry integrable_sprinkledAction_curved
+assert_no_sorry expected_sprinkledAction_curved_eq_nullIntegral
+assert_no_sorry expected_sprinkledAction_tendsto_conformallyFlat2d
+assert_no_sorry expected_sprinkledAction_tendsto_near
+assert_no_sorry expected_benincasaDowkerAction_two_tendsto_near
+assert_no_sorry integral_scalarCurvature_eq_corner_log
+assert_no_sorry exp_half_integral_scalarCurvature_eq_corners
+assert_no_sorry integral_scalarCurvature_eq_of_eq_corners
+assert_no_sorry expected_sprinkledAction_same_limit_of_eq_corners
+assert_no_sorry expected_sprinkledAction_tendsto_flat2d
+assert_no_sorry expected_sprinkledAction_tendsto_deSitter2d
+assert_no_sorry deSitter_curved_diamond_witness
+assert_no_sorry expBilinear_curved_diamond_witness
+assert_no_sorry interiorBump_curved_zero_integral_witness
+assert_no_sorry curvedSprinkling_sprinkledAction_fluctuates
+
 assert_pure_kernel diamondDensity
 assert_pure_kernel diamondBoxVol
 assert_pure_kernel unitDiamond
@@ -2122,5 +3554,54 @@ assert_pure_kernel expBilinearFactor_pos
 assert_pure_kernel interiorBumpFactor
 assert_pure_kernel interiorBumpFactor_continuous
 assert_pure_kernel interiorBumpFactor_pos
+assert_pure_kernel benincasaDowkerAction_two_eq_sprinkledAction
+assert_pure_kernel integrable_sprinkledAction_curved
+assert_pure_kernel expected_sprinkledAction_curved_eq_nullIntegral
+assert_pure_kernel expected_sprinkledAction_tendsto_conformallyFlat2d
+assert_pure_kernel expected_sprinkledAction_tendsto_near
+assert_pure_kernel expected_benincasaDowkerAction_two_tendsto_near
+assert_pure_kernel integral_scalarCurvature_eq_corner_log
+assert_pure_kernel exp_half_integral_scalarCurvature_eq_corners
+assert_pure_kernel integral_scalarCurvature_eq_of_eq_corners
+assert_pure_kernel expected_sprinkledAction_same_limit_of_eq_corners
+assert_pure_kernel expected_sprinkledAction_tendsto_flat2d
+assert_pure_kernel expected_sprinkledAction_tendsto_deSitter2d
+assert_pure_kernel deSitter_curved_diamond_witness
+assert_pure_kernel expBilinear_curved_diamond_witness
+assert_pure_kernel interiorBump_curved_zero_integral_witness
+assert_pure_kernel curvedSprinkling_sprinkledAction_fluctuates
+
+assert_statement_coupled benincasaDowkerAction_two_eq_sprinkledAction
+  [benincasaDowkerAction, sprinkledAction, sprinkledFinset]
+assert_statement_coupled integrable_sprinkledAction_curved
+  [sprinkledAction, curvedSprinkling]
+assert_statement_coupled expected_sprinkledAction_curved_eq_nullIntegral
+  [sprinkledAction, curvedSprinkling, diamondDensity, diamondBoxVol, layerK]
+assert_statement_coupled expected_sprinkledAction_tendsto_conformallyFlat2d
+  [sprinkledAction, curvedSprinkling, scalarCurvature, curvedVolume]
+assert_statement_coupled expected_sprinkledAction_tendsto_near
+  [sprinkledAction, PoissonSpatial.finiteVolumeLaw, curvedVolume, scalarCurvature]
+assert_statement_coupled expected_benincasaDowkerAction_two_tendsto_near
+  [benincasaDowkerAction, PoissonSpatial.finiteVolumeLaw, curvedVolume, scalarCurvature]
+assert_statement_coupled integral_scalarCurvature_eq_corner_log
+  [scalarCurvature, curvedVolume]
+assert_statement_coupled exp_half_integral_scalarCurvature_eq_corners
+  [scalarCurvature, curvedVolume]
+assert_statement_coupled integral_scalarCurvature_eq_of_eq_corners
+  [scalarCurvature, curvedVolume]
+assert_statement_coupled expected_sprinkledAction_same_limit_of_eq_corners
+  [sprinkledAction, PoissonSpatial.finiteVolumeLaw, curvedVolume]
+assert_statement_coupled expected_sprinkledAction_tendsto_flat2d
+  [scalarCurvature, curvedVolume, sprinkledAction, curvedSprinkling]
+assert_statement_coupled expected_sprinkledAction_tendsto_deSitter2d
+  [sprinkledAction, deSitterSprinkling, curvedVolume, deSitterFactor]
+assert_statement_coupled deSitter_curved_diamond_witness
+  [scalarCurvature, deSitterFactor, curvedVolume, sprinkledAction, deSitterSprinkling]
+assert_statement_coupled expBilinear_curved_diamond_witness
+  [expBilinearFactor, scalarCurvature, curvedVolume, sprinkledAction, curvedSprinkling]
+assert_statement_coupled interiorBump_curved_zero_integral_witness
+  [interiorBumpFactor, scalarCurvature, curvedVolume, sprinkledAction, curvedSprinkling]
+assert_statement_coupled curvedSprinkling_sprinkledAction_fluctuates
+  [curvedSprinkling, sprinkledAction]
 
 end PhysProof.Pregeometry.CurvedDiamondMeanAction2D
