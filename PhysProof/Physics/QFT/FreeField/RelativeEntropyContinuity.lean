@@ -179,10 +179,7 @@ private theorem hadamardMat_mul_self : hadamardMat * hadamardMat = 1 := by
     norm_num
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [hadamardMat, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    ring_nf <;>
-    try rw [hs] <;>
-    norm_num
+    (simp [hadamardMat, Matrix.mul_apply, Fin.sum_univ_two]; ring_nf; rw [hs]; norm_num)
 
 private def hadamardUnitary : Matrix.unitaryGroup (Fin 2) ℂ :=
   ⟨hadamardMat, by
@@ -259,9 +256,10 @@ private theorem diagSeqParam_tendsto :
       tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat
     have h0' : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
       simpa only [mul_zero] using ht
-    exact h0'.congr (fun n => by ring)
+    exact h0'.congr (fun n => by field_simp)
   have h1 : Tendsto (fun n : ℕ => (1 / 4 : ℝ) + 1 / (8 * ((n : ℝ) + 1))) atTop
       (𝓝 ((1 / 4 : ℝ) + 0)) := tendsto_const_nhds.add h0
+  unfold diagSeqParam
   simpa only [add_zero] using h1
 
 private theorem offDiagSeqParam_tendsto :
@@ -272,9 +270,10 @@ private theorem offDiagSeqParam_tendsto :
       tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat
     have h0' : Tendsto (fun n : ℕ => (1 / 8 : ℝ) * (1 / ((n : ℝ) + 1))) atTop (𝓝 (0 : ℝ)) := by
       simpa only [mul_zero] using ht
-    exact h0'.congr (fun n => by ring)
+    exact h0'.congr (fun n => by field_simp)
   have h1 : Tendsto (fun n : ℕ => (3 / 4 : ℝ) + 1 / (8 * ((n : ℝ) + 1))) atTop
       (𝓝 ((3 / 4 : ℝ) + 0)) := tendsto_const_nhds.add h0
+  unfold offDiagSeqParam
   simpa only [add_zero] using h1
 
 def qubitPerturbedDiag (n : ℕ) : MState (Fin 2) :=
@@ -298,11 +297,8 @@ private theorem qubitOffDiagLimit_mat :
   rw [hadamardMat_conjTranspose]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [diagPairHerm, hadamardMat, HermitianMat.diagonal_mat, Matrix.mul_apply,
-      Matrix.vecMul, dotProduct, Fin.sum_univ_two] <;>
-    ring_nf <;>
-    try rw [hs] <;>
-    norm_num
+    (simp [diagPairHerm, hadamardMat, HermitianMat.diagonal_mat, Matrix.mul_apply,
+      Matrix.vecMul, dotProduct, Fin.sum_univ_two]; ring_nf; rw [hs]; norm_num)
 
 def qubitPsiSeqData (n : ℕ) : RelativeCyclicSeparatingData (HS (Fin 2)) :=
   finiteRelativeData (qubitPerturbedDiag n) qubitOffDiagLimit
@@ -356,12 +352,12 @@ private theorem qubitPerturbedDiag_sqrt_tendsto :
       congrFun₂ (diagPairHerm_sqrt_mat (1 / 4)) i j
     simp_rw [hdiag, hlim]
     fin_cases i <;> fin_cases j
-    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         diagSeqParam_tendsto
     · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
     · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
-    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         (tendsto_const_nhds.sub diagSeqParam_tendsto)
   exact (ofMat_continuous.tendsto _).comp hmat
@@ -374,12 +370,12 @@ private theorem qubitJointSeq_phi_tendsto :
       (𝓝 (diagSqrtMat (3 / 4))) := by
     refine tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => ?_
     fin_cases i <;> fin_cases j
-    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         offDiagSeqParam_tendsto
     · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
     · simp [diagSqrtMat, Matrix.diagonal_apply_ne]
-    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.head_cons]
+    · simp only [diagSqrtMat, Matrix.diagonal_apply_eq]
       exact (Complex.continuous_ofReal.comp Real.continuous_sqrt).continuousAt.tendsto.comp
         (tendsto_const_nhds.sub offDiagSeqParam_tendsto)
   have hconj : Continuous (fun A : Matrix (Fin 2) (Fin 2) ℂ => hadamardMat * A * hadamardMatᴴ) := by
@@ -441,12 +437,12 @@ private theorem qubitJointSeq_phi_ne (n : ℕ) :
         hadamardMat = (diagPairHerm (offDiagSeqParam n)).mat := by
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc hadamardMat hadamardMat, hadamardMat_mul_self, Matrix.one_mul,
-        hadamardMat_mul_self, Matrix.mul_one]
+        Matrix.mul_one]
     have hrhs : hadamardMat * (hadamardMat * (diagPairHerm (3 / 4)).mat * hadamardMat) *
         hadamardMat = (diagPairHerm (3 / 4)).mat := by
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc hadamardMat hadamardMat, hadamardMat_mul_self, Matrix.one_mul,
-        hadamardMat_mul_self, Matrix.mul_one]
+        Matrix.mul_one]
     rw [hlhs, hrhs] at hconj
     exact hconj
   have h00 := congrFun₂ hdiag 0 0
