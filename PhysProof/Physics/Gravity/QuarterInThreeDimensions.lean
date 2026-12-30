@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 
-/-! Why the Number Is One Quarter — With G measured by the force between masses and the field equation taken from the heat rule, entropy per area is a(d)/(Għ) in d space dimensions. The number a(d) is 1/4 for d = 3 and for no other d ≥ 2. -/
+/-! Why the Number Is One Quarter — With G measured by the force between masses, and the field equation the heat rule gives, entropy per area is a(d)/(Għ) in d space dimensions. The number a(d) is 1/4 for d = 3 and for no other d ≥ 2. -/
 
 noncomputable section
 
