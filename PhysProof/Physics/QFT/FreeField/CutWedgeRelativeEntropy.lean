@@ -1351,10 +1351,14 @@ private theorem lintegral_sq_le_of_cos_diff_tendsto
     exact hfatou
   exact (ENNReal.ofReal_le_ofReal_iff hL).mp hof
 
+private def secondDiffQuot (F : ℝ → ℝ) (t : ℝ) : ℝ :=
+  F t / t ^ 2
+
 private theorem second_diff_tendsto_of_deriv_twice {F G : ℝ → ℝ} {L : ℝ}
     (hF0 : F 0 = 0) (hG0 : G 0 = 0) (hFG : ∀ t : ℝ, HasDerivAt F (G t) t)
     (hG_diff : HasDerivAt G (2 * L) 0) :
-    Tendsto (fun t : ℝ => F t / t ^ 2) (𝓝[≠] 0) (𝓝 L) := by
+    Tendsto (secondDiffQuot F) (𝓝[≠] 0) (𝓝 L) := by
+  unfold secondDiffQuot
   have hslope : Tendsto (fun c : ℝ => (G c / c) / 2) (𝓝[≠] 0) (𝓝 L) := by
     have hs := hasDerivAt_iff_tendsto_slope.mp hG_diff
     have hs' : Tendsto (fun c : ℝ => G c / c) (𝓝[≠] 0) (𝓝 (2 * L)) := by
@@ -2085,8 +2089,12 @@ section RouteACauchyRealization
 open FourierTransform LineDeriv
 open scoped ContDiff
 
+private def invTwoOmega (m : ℝ) (hm : 0 < m) (p : Momentum) : ℝ :=
+  1 / (2 * onShellEnergy m hm p)
+
 private theorem invTwoOnShellEnergy_hasTemperateGrowth (m : ℝ) (hm : 0 < m) :
-    Function.HasTemperateGrowth (fun p : Momentum => 1 / (2 * onShellEnergy m hm p)) := by
+    Function.HasTemperateGrowth (invTwoOmega m hm) := by
+  unfold invTwoOmega
   suffices heq : (fun p : Momentum => 1 / (2 * onShellEnergy m hm p)) =
       fun p : Momentum =>
         (1 / (2 * m)) *
@@ -2436,6 +2444,7 @@ private theorem massShellRestrictionFn_realWaveTestFn (m : ℝ) (hm : 0 < m)
     dsimp only
     rw [inner_neg_right, smul_eq_mul]
     congr 3
+    push_cast
     ring
   have hI2 : (∫ z : Position,
       Complex.exp ((2 * Real.pi * inner ℝ z q : ℝ) * Complex.I) * conj (ψ z)) = conj (Φ q) := by
@@ -2463,11 +2472,15 @@ private def classicalAmp0 (m : ℝ) (hm : 0 < m) (h : PauliJordan.SpatialSchwart
 private theorem classicalAmp0_apply (m : ℝ) (hm : 0 < m)
     (h : PauliJordan.SpatialSchwartz) (p : Momentum) :
     classicalAmp0 m hm h p =
-      ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) * PauliJordan.spatialInverseFourier h (-p) := by
+      (invTwoOmega m hm p : ℂ) * PauliJordan.spatialInverseFourier h (-p) := by
   have htg : Function.HasTemperateGrowth
-      (fun p : Momentum => ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ)) :=
+      (fun p : Momentum => (invTwoOmega m hm p : ℂ)) :=
     Complex.ofRealCLM.hasTemperateGrowth.comp (invTwoOnShellEnergy_hasTemperateGrowth m hm)
   unfold classicalAmp0
+  change SchwartzMap.smulLeftCLM ℂ (fun p : Momentum => (invTwoOmega m hm p : ℂ))
+    (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
+      (LinearIsometryEquiv.neg ℝ (E := Momentum)).toContinuousLinearEquiv
+      (PauliJordan.spatialInverseFourier h)) p = _
   rw [SchwartzMap.smulLeftCLM_apply_apply htg]
   rfl
 
@@ -2493,6 +2506,7 @@ private theorem integral_classicalAmp0 (m : ℝ) (hm : 0 < m)
   refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
   dsimp only
   rw [classicalAmp0_apply, Complex.real_smul]
+  unfold invTwoOmega
   ring
 
 private theorem integral_classicalAmp1 (m : ℝ) (hm : 0 < m)
@@ -2530,6 +2544,7 @@ private theorem classicalAmp0_spatialGenerator (m : ℝ) (hm : 0 < m)
       (2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ)) * classicalAmp1 h p := by
   rw [classicalAmp0_apply, classicalAmp1_apply,
     ← PauliJordan.timeMultiplier_twice_spatialInverseFourier m hm h]
+  unfold invTwoOmega
   simp only [PauliJordan.timeMultiplier_apply]
   have hωneg : onShellEnergy m hm (-p) = onShellEnergy m hm p := by
     simp only [onShellEnergy, norm_neg]
@@ -2900,6 +2915,7 @@ private theorem massShellRestrictionFn_cauchyTestFn (m : ℝ) (hm : 0 < m)
         (((1 / (2 * Real.pi) : ℝ) : ℂ) * (classicalAmp1 φ q + classicalAmp0 m hm π q))
     rw [classicalAmp0_spatialGenerator m hm φ q, classicalAmp1_apply π q,
       classicalAmp0_apply m hm π q]
+    unfold invTwoOmega
     have hω : (onShellEnergy m hm q : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm q).ne'
     push_cast
@@ -2946,6 +2962,7 @@ private theorem massShellRestrictionFn_cauchyTestFn (m : ℝ) (hm : 0 < m)
       (2 * ((2 * (Real.pi : ℂ) * Complex.I * (onShellEnergy m hm p : ℂ)) *
         (((1 / (2 * Real.pi) : ℝ) : ℂ) * (classicalAmp1 φ p + classicalAmp0 m hm π p)))) = _
     rw [classicalAmp1_apply φ p, classicalAmp0_apply m hm π p]
+    unfold invTwoOmega
     have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
     have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (onShellEnergy_pos m hm p).ne'
@@ -3054,7 +3071,7 @@ private theorem spatialInverseFourier_waveSliceZero (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) (p : Momentum) :
     PauliJordan.spatialInverseFourier (waveSliceZero m hm f) p =
       Complex.I * (canonicalWaveScale : ℂ) *
-        ((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+        (invTwoOmega m hm p : ℂ) *
         (massShellRestrictionFn m hm f p - conj (massShellRestrictionFn m hm f (-p))) := by
   let F : SchwartzMap Momentum ℂ := massShellRestrictionSchwartz m hm f
   let Fconj : SchwartzMap Momentum ℂ :=
@@ -3065,16 +3082,16 @@ private theorem spatialInverseFourier_waveSliceZero (m : ℝ) (hm : 0 < m)
   let phiHat : SchwartzMap Momentum ℂ :=
     (-Complex.I * (canonicalWaveScale : ℂ)) •
       SchwartzMap.smulLeftCLM ℂ
-        (fun q : Momentum => ((1 / (2 * onShellEnergy m hm q) : ℝ) : ℂ)) (Fconj - Fneg)
+        (fun q : Momentum => (invTwoOmega m hm q : ℂ)) (Fconj - Fneg)
   have htg : Function.HasTemperateGrowth
-      (fun q : Momentum => ((1 / (2 * onShellEnergy m hm q) : ℝ) : ℂ)) :=
+      (fun q : Momentum => (invTwoOmega m hm q : ℂ)) :=
     Complex.ofRealCLM.hasTemperateGrowth.comp (invTwoOnShellEnergy_hasTemperateGrowth m hm)
   have hphiHat_apply (q : Momentum) :
       phiHat q = (-Complex.I * (canonicalWaveScale : ℂ)) *
-        (((1 / (2 * onShellEnergy m hm q) : ℝ) : ℂ) * (conj (F q) - F (-q))) := by
+        ((invTwoOmega m hm q : ℂ) * (conj (F q) - F (-q))) := by
     change (-Complex.I * (canonicalWaveScale : ℂ)) *
       (SchwartzMap.smulLeftCLM ℂ
-        (fun r : Momentum => ((1 / (2 * onShellEnergy m hm r) : ℝ) : ℂ)) (Fconj - Fneg) q) = _
+        (fun r : Momentum => (invTwoOmega m hm r : ℂ)) (Fconj - Fneg) q) = _
     rw [SchwartzMap.smulLeftCLM_apply_apply htg]
     simp only [sub_apply, smul_eq_mul, Fconj, Fneg, SchwartzMap.postcompCLM_apply,
       SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
@@ -3083,8 +3100,8 @@ private theorem spatialInverseFourier_waveSliceZero (m : ℝ) (hm : 0 < m)
     rfl
   have hsym (q : Momentum) : phiHat (-q) = conj (phiHat q) := by
     rw [hphiHat_apply (-q), hphiHat_apply q]
-    have hω : onShellEnergy m hm (-q) = onShellEnergy m hm q := by
-      simp only [onShellEnergy, norm_neg]
+    have hω : invTwoOmega m hm (-q) = invTwoOmega m hm q := by
+      simp only [invTwoOmega, onShellEnergy, norm_neg]
     have hci : conj (-Complex.I) = Complex.I := by simp
     rw [hω, neg_neg]
     simp only [map_mul, map_sub, hci, Complex.conj_ofReal, starRingEnd_self_apply]
@@ -3109,13 +3126,14 @@ private theorem spatialInverseFourier_waveSliceZero (m : ℝ) (hm : 0 < m)
     dsimp only
     rw [inner_neg_right, smul_eq_mul]
     congr 3
+    push_cast
     ring
   rw [hff, hphiHat_apply (-p)]
-  have hω : onShellEnergy m hm (-p) = onShellEnergy m hm p := by
-    simp only [onShellEnergy, norm_neg]
+  have hω : invTwoOmega m hm (-p) = invTwoOmega m hm p := by
+    simp only [invTwoOmega, onShellEnergy, norm_neg]
   rw [hω, neg_neg]
   change (-Complex.I * (canonicalWaveScale : ℂ)) *
-    (((1 / (2 * onShellEnergy m hm p) : ℝ) : ℂ) *
+    ((invTwoOmega m hm p : ℂ) *
       (conj (massShellRestrictionFn m hm f (-p)) - massShellRestrictionFn m hm f p)) = _
   ring
 
@@ -3164,6 +3182,7 @@ private theorem spatialInverseFourier_waveTimeDerivSliceZero (m : ℝ) (hm : 0 <
     dsimp only
     rw [inner_neg_right, smul_eq_mul]
     congr 3
+    push_cast
     ring
   rw [hff, hpiHat_apply (-p), neg_neg]
   rfl
@@ -3176,6 +3195,7 @@ private theorem massShellRestrictionFn_eq_of_waveSlices (m : ℝ) (hm : 0 < m)
         Complex.I * (Real.sqrt (2 * Real.pi) : ℂ) * (onShellEnergy m hm p : ℂ) *
           PauliJordan.spatialInverseFourier (waveSliceZero m hm f) p := by
   rw [spatialInverseFourier_waveTimeDerivSliceZero, spatialInverseFourier_waveSliceZero]
+  unfold invTwoOmega
   have hsqrt_ne : (Real.sqrt (2 * Real.pi) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by positivity)).ne'
   have hsqrt_sq : (Real.sqrt (2 * Real.pi) : ℂ) ^ 2 = 2 * (Real.pi : ℂ) := by
@@ -3786,11 +3806,14 @@ private def slobodeckijFull (k : ℝ → ℝ) : ℝ≥0∞ :=
 private def logScaledIntegrand (q : ℝ → ℝ) (N u t : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((q ((u + Real.log (1 + t)) / N + 2) - q (u / N + 2)) ^ 2 / t ^ 2)
 
+private def logScaledFn (q : ℝ → ℝ) (N x : ℝ) : ℝ :=
+  q (Real.log x / N + 2)
+
 private theorem slobodeckijPos_logScaled_eq_swap (q : ℝ → ℝ) (hq_cont : Continuous q)
     (N : ℝ) :
-    slobodeckijPos (fun x => q (Real.log x / N + 2)) =
+    slobodeckijPos (logScaledFn q N) =
       ∫⁻ t in Set.Ioi (0 : ℝ), ∫⁻ u : ℝ, logScaledIntegrand q N u t := by
-  unfold slobodeckijPos slobodeckijIntegrand
+  unfold slobodeckijPos slobodeckijIntegrand logScaledFn
   have hstep1 :
       (∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
         ENNReal.ofReal
@@ -3993,7 +4016,7 @@ private theorem slobodeckijPos_logScaled_bound (q : ℝ → ℝ) (hq_cont : Cont
     (hhi : ∀ s : ℝ, 1 ≤ s → q s = q 1)
     (hlip : ∀ a b : ℝ, |q b - q a| ≤ L * |b - a|)
     (N : ℝ) (hN : 2 ≤ N) :
-    slobodeckijPos (fun x => q (Real.log x / N + 2)) ≤
+    slobodeckijPos (logScaledFn q N) ≤
       ENNReal.ofReal ((100 * L ^ 2 + 256 * M ^ 2) / N) := by
   have hNpos : 0 < N := by linarith
   rw [slobodeckijPos_logScaled_eq_swap q hq_cont N]
@@ -4456,12 +4479,12 @@ private theorem slobodeckijFull_edgeCut_bound :
   have h4 := slobodeckijFull_even_le_four_pos (edgeCut n) (edgeCut_contDiff n).continuous
     (edgeCut_even n)
   have hpos_eq : slobodeckijPos (edgeCut n) =
-      slobodeckijPos (fun x => psiCut (Real.log x / cutScale n + 2)) := by
+      slobodeckijPos (logScaledFn psiCut (cutScale n)) := by
     refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
     refine setLIntegral_congr_fun measurableSet_Ioi fun h hh => ?_
     have hrp : 0 < r := hr.out
     have hrh : 0 < r + h := by linarith [hh.out]
-    dsimp only [slobodeckijIntegrand]
+    dsimp only [slobodeckijIntegrand, logScaledFn]
     rw [edgeCut_eq_psiCut_of_pos n hrp, edgeCut_eq_psiCut_of_pos n hrh]
     rfl
   have hbd := slobodeckijPos_logScaled_bound psiCut psiCut_contDiff.continuous 1 L₁
@@ -4628,13 +4651,13 @@ private theorem slobodeckijFull_xDerivRightCut_bound :
     lintegral_union measurableSet_Iio hdisj]
   have hpos_part : slobodeckijPos w ≤ ENNReal.ofReal ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N) := by
     have hrew : slobodeckijPos w =
-        ENNReal.ofReal (1 / N ^ 2) * slobodeckijPos (fun x => q (Real.log x / N + 2)) := by
+        ENNReal.ofReal (1 / N ^ 2) * slobodeckijPos (logScaledFn q N) := by
       unfold slobodeckijPos
       rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
       rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
       refine setLIntegral_congr_fun measurableSet_Ioi fun h hh => ?_
-      dsimp only [slobodeckijIntegrand]
+      dsimp only [slobodeckijIntegrand, logScaledFn]
       rw [← ENNReal.ofReal_mul (by positivity)]
       congr 1
       have hrp : 0 < r := hr.out
@@ -5815,9 +5838,6 @@ private theorem splitApproxMinus_support (m : ℝ) (hm : 0 < m) (f : SchwartzSpa
       (waveTimeDerivSliceZero m hm f)) y = 0
     rw [SchwartzMap.smulLeftCLM_apply_apply hltg, hz, zero_smul]
 
-private def invTwoOmega (m : ℝ) (hm : 0 < m) (p : Momentum) : ℝ :=
-  1 / (2 * onShellEnergy m hm p)
-
 private theorem oneParticle_norm_sq_integrable (m : ℝ) (hm : 0 < m) (r : SchwartzSpace4) :
     Integrable (fun p : Momentum =>
       invTwoOmega m hm p * ‖massShellRestrictionFn m hm r p‖ ^ 2) := by
@@ -6192,6 +6212,7 @@ private theorem waveSlices_eq_of_massShellRestrictionFn (m : ℝ) (hm : 0 < m)
   · apply spatialSchwartz_ext_of_spatialInverseFourier
     intro p
     rw [spatialInverseFourier_waveSliceZero, hF p, hF (-p)]
+    unfold invTwoOmega
     have hωneg : onShellEnergy m hm (-p) = onShellEnergy m hm p := by
       simp only [onShellEnergy, norm_neg]
     have hω : (onShellEnergy m hm p : ℂ) ≠ 0 :=
@@ -8243,6 +8264,154 @@ theorem cut_wedge_sub_opposite_zero_eq_boost_generator (m : ℝ) (hm : 0 < m)
     unfold wedgeShiftEnergyFlux; simp
   rw [hflux0, sub_zero, hgen]
 
+private def originRadialCutBump : ContDiffBump (0 : ℝ) :=
+  ⟨1 / 16, 1 / 8, by norm_num, by norm_num⟩
+
+private def originRadialCutFun (x : Position) : ℝ :=
+  originRadialCutBump (x 0) * originRadialCutBump (x 1) *
+    originRadialCutBump (x 2) * originRadialCutBump (x 3)
+
+private theorem originRadialCutFun_smooth : ContDiff ℝ ∞ originRadialCutFun :=
+  (((originRadialCutBump.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 4)).contDiff).mul
+    (originRadialCutBump.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).contDiff)).mul
+    (originRadialCutBump.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4)).contDiff)).mul
+    (originRadialCutBump.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (3 : Fin 4)).contDiff)
+
+private theorem originRadialCutFun_hasCompactSupport : HasCompactSupport originRadialCutFun := by
+  refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Position) 1) ?_
+  intro x hx
+  rw [Function.mem_support] at hx
+  rw [Metric.mem_closedBall, dist_zero_right]
+  have hcoord (i : Fin 4) : |x i| < 1 / 8 := by
+    have hbi : originRadialCutBump (x i) ≠ 0 := by
+      intro hz
+      apply hx
+      dsimp only [originRadialCutFun]
+      fin_cases i
+      · change originRadialCutBump (x 0) = 0 at hz; simp [hz]
+      · change originRadialCutBump (x 1) = 0 at hz; simp [hz]
+      · change originRadialCutBump (x 2) = 0 at hz; simp [hz]
+      · change originRadialCutBump (x 3) = 0 at hz; simp [hz]
+    have hmem : x i ∈ Function.support originRadialCutBump := hbi
+    rw [originRadialCutBump.support_eq, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hmem
+    exact hmem
+  have hsq : ‖x‖ ^ 2 ≤ (1 : ℝ) ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_four]
+    simp only [Real.norm_eq_abs, sq_abs]
+    have h0 := hcoord 0; have h1 := hcoord 1; have h2 := hcoord 2; have h3 := hcoord 3
+    have h0s : x 0 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h0.le 2
+    have h1s : x 1 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h1.le 2
+    have h2s : x 2 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h2.le 2
+    have h3s : x 3 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h3.le 2
+    nlinarith
+  exact (sq_le_sq₀ (norm_nonneg x) zero_le_one).mp hsq
+
+private def originRadialCutTestFn : SchwartzSpace4 :=
+  originRadialCutFun_hasCompactSupport.toSchwartzMap originRadialCutFun_smooth
+
+private theorem originRadialCutTestFn_zero : originRadialCutTestFn 0 = 1 := by
+  have hb0 : originRadialCutBump 0 = 1 :=
+    originRadialCutBump.one_of_mem_closedBall
+      (by simp [originRadialCutBump, Metric.mem_closedBall])
+  change originRadialCutBump (0 : ℝ) * originRadialCutBump (0 : ℝ) *
+    originRadialCutBump (0 : ℝ) * originRadialCutBump (0 : ℝ) = 1
+  simp [hb0]
+
+private theorem originRadialCutTestFn_sym :
+    -(PauliJordan.reflect
+        (poincareActTestFn ((0, xRotPi) : PoincareCover) originRadialCutTestFn)) =
+      -originRadialCutTestFn := by
+  congr 1
+  ext x
+  let gRot : PoincareCover := (0, xRotPi)
+  change PauliJordan.reflect (poincareActTestFn gRot originRadialCutTestFn) x =
+    originRadialCutTestFn x
+  rw [PauliJordan.reflect_apply, poincareActTestFn_eq_inverse]
+  have hinv : (sl2c_to_lorentz xRotPi)⁻¹ = sl2c_to_lorentz xRotPi :=
+    inv_eq_of_mul_eq_one_right sl2c_to_lorentz_xRotPi_sq
+  have hvec : (WithLp.toLp 2 (((sl2c_to_lorentz gRot.2)⁻¹).val.mulVec
+      (WithLp.ofLp (-x) - gRot.1)) : Position) = WithLp.toLp 2 ![-x 0, -x 1, x 2, x 3] := by
+    apply WithLp.ofLp_injective 2
+    change ((sl2c_to_lorentz xRotPi)⁻¹).val.mulVec (WithLp.ofLp (-x) - 0) =
+      ![-x 0, -x 1, x 2, x 3]
+    rw [hinv, sub_zero, sl2c_to_lorentz_xRotPi_val]
+    ext i; fin_cases i <;> simp [Matrix.mulVec_diagonal]
+  change originRadialCutTestFn (WithLp.toLp 2 (((sl2c_to_lorentz gRot.2)⁻¹).val.mulVec
+    (WithLp.ofLp (-x) - gRot.1))) = originRadialCutTestFn x
+  rw [hvec]
+  change originRadialCutFun (WithLp.toLp 2 ![-x 0, -x 1, x 2, x 3]) = originRadialCutFun x
+  unfold originRadialCutFun
+  simp [originRadialCutBump.neg]
+
+private theorem originRadialCutTestFn_re_pos :
+    0 < (massShellRestrictionFn 1 one_pos originRadialCutTestFn 0).re := by
+  let f := originRadialCutTestFn
+  have hre_eq : (massShellRestrictionFn 1 one_pos f 0).re =
+      ∫ x : Position, Real.cos (2 * Real.pi * x 0) * f x := by
+    unfold massShellRestrictionFn
+    rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
+    have hint : Integrable (fun x : Position =>
+        Complex.exp ((2 * Real.pi * inner ℝ x (massShellEmbed 1 one_pos 0) : ℝ) * Complex.I) *
+          (f x : ℂ)) :=
+      (toComplexSchwartz f).integrable.bdd_mul
+        (by fun_prop : Continuous fun x : Position =>
+          Complex.exp ((2 * Real.pi * inner ℝ x (massShellEmbed 1 one_pos 0) : ℝ) *
+            Complex.I)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun _ => by
+          simpa only [Complex.norm_exp_ofReal_mul_I] using (le_refl (1 : ℝ)))
+    have hcomm := (Complex.reCLM.integral_comp_comm hint).symm
+    refine hcomm.trans (integral_congr_ae (Filter.Eventually.of_forall fun x => ?_))
+    dsimp only
+    have hinner : inner ℝ x (massShellEmbed 1 one_pos 0) = x 0 := by
+      simp only [PiLp.inner_apply, Fin.sum_univ_four, massShellEmbed, WithLp.equiv_symm_apply,
+        WithLp.equiv_apply, onShellEnergy_zero, PiLp.zero_apply, RCLike.inner_apply,
+        conj_trivial, zero_mul, add_zero, one_mul]
+    rw [hinner]
+    change (Complex.exp (((2 * Real.pi * x 0 : ℝ) : ℂ) * Complex.I) * (f x : ℂ)).re = _
+    rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
+      Complex.exp_ofReal_mul_I_re]
+  rw [hre_eq]
+  have hcont : Continuous (fun x : Position => Real.cos (2 * Real.pi * x 0) * f x) :=
+    (Real.continuous_cos.comp
+      (continuous_const.mul (PiLp.continuous_apply 2 _ 0))).mul f.continuous
+  have hint : Integrable (fun x : Position => Real.cos (2 * Real.pi * x 0) * f x) :=
+    f.integrable.bdd_mul
+      (Real.continuous_cos.comp
+        (continuous_const.mul (PiLp.continuous_apply 2 _ 0))).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun x => by
+        simpa only [Real.norm_eq_abs] using Real.abs_cos_le_one (2 * Real.pi * x 0))
+  have hnn : ∀ x : Position, 0 ≤ Real.cos (2 * Real.pi * x 0) * f x := fun x => by
+    by_cases hx : f x = 0
+    · rw [hx, mul_zero]
+    · have hbi : originRadialCutBump (x 0) ≠ 0 := by
+        intro hz
+        apply hx
+        change originRadialCutBump (x 0) * originRadialCutBump (x 1) *
+          originRadialCutBump (x 2) * originRadialCutBump (x 3) = 0
+        rw [hz]; ring
+      have hmem : x 0 ∈ Function.support originRadialCutBump := hbi
+      rw [originRadialCutBump.support_eq, Metric.mem_ball, dist_zero_right,
+        Real.norm_eq_abs] at hmem
+      have hcos : 0 ≤ Real.cos (2 * Real.pi * x 0) := by
+        apply Real.cos_nonneg_of_mem_Icc
+        have hb := abs_lt.mp hmem
+        have hrout : originRadialCutBump.rOut = 1 / 8 := rfl
+        rw [hrout] at hb
+        constructor <;> nlinarith [Real.pi_pos]
+      have hfnn : 0 ≤ f x := by
+        change 0 ≤ originRadialCutBump (x 0) * originRadialCutBump (x 1) *
+          originRadialCutBump (x 2) * originRadialCutBump (x 3)
+        exact mul_nonneg (mul_nonneg (mul_nonneg (originRadialCutBump.nonneg' _)
+          (originRadialCutBump.nonneg' _)) (originRadialCutBump.nonneg' _))
+          (originRadialCutBump.nonneg' _)
+      exact mul_nonneg hcos hfnn
+  exact integral_pos_of_integrable_nonneg_ne_zero (x := (0 : Position))
+    hcont hint hnn (by simp [f, originRadialCutTestFn_zero])
+
 theorem cut_wave_origin_strictly_positive_both_wedges_witness :
     ∃ f : SchwartzSpace4,
       f 0 ≠ 0 ∧
@@ -8254,51 +8423,8 @@ theorem cut_wave_origin_strictly_positive_both_wedges_witness :
       arakiRelativeEntropy (shiftedWedgeCutRelativeData 1 one_pos 0 f) < ⊤ ∧
       0 < arakiRelativeEntropy (shiftedLeftWedgeCutRelativeData 1 one_pos 0 f) ∧
       arakiRelativeEntropy (shiftedLeftWedgeCutRelativeData 1 one_pos 0 f) < ⊤ := by
-  let b1 : ContDiffBump (0 : ℝ) := ⟨1 / 16, 1 / 8, by norm_num, by norm_num⟩
-  let fFun : Position → ℝ := fun x => b1 (x 0) * b1 (x 1) * b1 (x 2) * b1 (x 3)
-  have hf_smooth : ContDiff ℝ ∞ fFun :=
-    (((b1.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 4)).contDiff).mul
-      (b1.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 4)).contDiff)).mul
-      (b1.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 4)).contDiff)).mul
-      (b1.contDiff.comp (EuclideanSpace.proj (𝕜 := ℝ) (3 : Fin 4)).contDiff)
-  have hf_supp : HasCompactSupport fFun := by
-    refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : Position) 1) ?_
-    intro x hx
-    rw [Function.mem_support] at hx
-    rw [Metric.mem_closedBall, dist_zero_right]
-    have hcoord (i : Fin 4) : |x i| < 1 / 8 := by
-      have hbi : b1 (x i) ≠ 0 := by
-        intro hz
-        apply hx
-        dsimp only [fFun]
-        fin_cases i
-        · change b1 (x 0) = 0 at hz; simp [hz]
-        · change b1 (x 1) = 0 at hz; simp [hz]
-        · change b1 (x 2) = 0 at hz; simp [hz]
-        · change b1 (x 3) = 0 at hz; simp [hz]
-      have hmem : x i ∈ Function.support b1 := hbi
-      rw [b1.support_eq, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hmem
-      exact hmem
-    have hsq : ‖x‖ ^ 2 ≤ (1 : ℝ) ^ 2 := by
-      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_four]
-      simp only [Real.norm_eq_abs, sq_abs]
-      have h0 := hcoord 0; have h1 := hcoord 1; have h2 := hcoord 2; have h3 := hcoord 3
-      have h0s : x 0 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h0.le 2
-      have h1s : x 1 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h1.le 2
-      have h2s : x 2 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h2.le 2
-      have h3s : x 3 ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := by
-        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) h3.le 2
-      nlinarith
-    exact (sq_le_sq₀ (norm_nonneg x) zero_le_one).mp hsq
-  let f : SchwartzSpace4 := hf_supp.toSchwartzMap hf_smooth
-  have hf_apply (x : Position) : f x = b1 (x 0) * b1 (x 1) * b1 (x 2) * b1 (x 3) := rfl
-  have hf0 : f 0 = 1 := by
-    have hb0 : b1 0 = 1 := b1.one_of_mem_closedBall (by simp [b1, Metric.mem_closedBall])
-    rw [hf_apply]; simp [hb0]
-  have hf0_ne : f 0 ≠ 0 := by rw [hf0]; exact one_ne_zero
+  let f : SchwartzSpace4 := originRadialCutTestFn
+  have hf0_ne : f 0 ≠ 0 := by rw [show f 0 = 1 from originRadialCutTestFn_zero]; exact one_ne_zero
   have hnotR : ¬ (Function.support (f : Position → ℝ) ⊆ WithLp.ofLp ⁻¹' rightRindlerWedge) := by
     intro hsub
     have h0 : WithLp.ofLp (0 : Position) ∈ rightRindlerWedge := hsub hf0_ne
@@ -8307,24 +8433,8 @@ theorem cut_wave_origin_strictly_positive_both_wedges_witness :
     intro hsub
     have h0 : WithLp.ofLp (0 : Position) ∈ leftRindlerWedge := hsub hf0_ne
     change |(0 : ℝ)| < -0 at h0; simp at h0
-  have hsym_f : -(PauliJordan.reflect (poincareActTestFn ((0, xRotPi) : PoincareCover) f)) = -f := by
-    congr 1
-    ext x
-    let gRot : PoincareCover := (0, xRotPi)
-    change PauliJordan.reflect (poincareActTestFn gRot f) x = f x
-    rw [PauliJordan.reflect_apply, poincareActTestFn_eq_inverse]
-    have hinv : (sl2c_to_lorentz xRotPi)⁻¹ = sl2c_to_lorentz xRotPi :=
-      inv_eq_of_mul_eq_one_right sl2c_to_lorentz_xRotPi_sq
-    have hvec : (WithLp.toLp 2 (((sl2c_to_lorentz gRot.2)⁻¹).val.mulVec
-        (WithLp.ofLp (-x) - gRot.1)) : Position) = WithLp.toLp 2 ![-x 0, -x 1, x 2, x 3] := by
-      apply WithLp.ofLp_injective 2
-      change ((sl2c_to_lorentz xRotPi)⁻¹).val.mulVec (WithLp.ofLp (-x) - 0) = ![-x 0, -x 1, x 2, x 3]
-      rw [hinv, sub_zero, sl2c_to_lorentz_xRotPi_val]
-      ext i; fin_cases i <;> simp [Matrix.mulVec_diagonal]
-    change f (WithLp.toLp 2 (((sl2c_to_lorentz gRot.2)⁻¹).val.mulVec
-      (WithLp.ofLp (-x) - gRot.1))) = f x
-    rw [hvec, hf_apply, hf_apply]
-    simp [b1.neg]
+  have hsym_f : -(PauliJordan.reflect (poincareActTestFn ((0, xRotPi) : PoincareCover) f)) = -f :=
+    originRadialCutTestFn_sym
   have hT_neg (z : MinkowskiSpace) :
       classicalWaveStressEnergy 1 one_pos (-f) z 0 0 =
         classicalWaveStressEnergy 1 one_pos f z 0 0 := by
@@ -8366,63 +8476,10 @@ theorem cut_wave_origin_strictly_positive_both_wedges_witness :
     unfold cutWedgeModularEnergy
     apply congrArg ((2 * Real.pi) * ·)
     refine setIntegral_congr_fun
-      (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous).measurableSet
+      (isOpen_lt continuous_const
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous).measurableSet
       fun x _ => by rw [hT_neg]
-  have hre_pos : 0 < (massShellRestrictionFn 1 one_pos f 0).re := by
-    have hre_eq : (massShellRestrictionFn 1 one_pos f 0).re =
-        ∫ x : Position, Real.cos (2 * Real.pi * x 0) * f x := by
-      unfold massShellRestrictionFn
-      rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
-      have hint : Integrable (fun x : Position =>
-          Complex.exp ((2 * Real.pi * inner ℝ x (massShellEmbed 1 one_pos 0) : ℝ) * Complex.I) *
-            (f x : ℂ)) :=
-        (toComplexSchwartz f).integrable.bdd_mul
-          (by fun_prop : Continuous fun x : Position =>
-            Complex.exp ((2 * Real.pi * inner ℝ x (massShellEmbed 1 one_pos 0) : ℝ) *
-              Complex.I)).aestronglyMeasurable
-          (Filter.Eventually.of_forall fun _ => by
-            simpa only [Complex.norm_exp_ofReal_mul_I] using (le_refl (1 : ℝ)))
-      have hcomm := (Complex.reCLM.integral_comp_comm hint).symm
-      refine hcomm.trans (integral_congr_ae (Filter.Eventually.of_forall fun x => ?_))
-      dsimp only
-      have hinner : inner ℝ x (massShellEmbed 1 one_pos 0) = x 0 := by
-        simp only [PiLp.inner_apply, Fin.sum_univ_four, massShellEmbed, WithLp.equiv_symm_apply,
-          WithLp.equiv_apply, onShellEnergy_zero, PiLp.zero_apply, RCLike.inner_apply,
-          conj_trivial, zero_mul, add_zero, one_mul]
-      rw [hinner]
-      change (Complex.exp (((2 * Real.pi * x 0 : ℝ) : ℂ) * Complex.I) * (f x : ℂ)).re = _
-      rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
-        Complex.exp_ofReal_mul_I_re]
-    rw [hre_eq]
-    have hcont : Continuous (fun x : Position => Real.cos (2 * Real.pi * x 0) * f x) :=
-      (Real.continuous_cos.comp
-        (continuous_const.mul (PiLp.continuous_apply 2 _ 0))).mul f.continuous
-    have hint : Integrable (fun x : Position => Real.cos (2 * Real.pi * x 0) * f x) :=
-      f.integrable.bdd_mul
-        (Real.continuous_cos.comp
-          (continuous_const.mul (PiLp.continuous_apply 2 _ 0))).aestronglyMeasurable
-        (Filter.Eventually.of_forall fun x => by
-          simpa only [Real.norm_eq_abs] using Real.abs_cos_le_one (2 * Real.pi * x 0))
-    have hnn : ∀ x : Position, 0 ≤ Real.cos (2 * Real.pi * x 0) * f x := fun x => by
-      by_cases hx : f x = 0
-      · rw [hx, mul_zero]
-      · have hbi : b1 (x 0) ≠ 0 := by
-          intro hz; apply hx; rw [hf_apply, hz]; ring
-        have hmem : x 0 ∈ Function.support b1 := hbi
-        rw [b1.support_eq, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hmem
-        have hcos : 0 ≤ Real.cos (2 * Real.pi * x 0) := by
-          apply Real.cos_nonneg_of_mem_Icc
-          have hb := abs_lt.mp hmem
-          have hrout : b1.rOut = 1 / 8 := rfl
-          rw [hrout] at hb
-          constructor <;> nlinarith [Real.pi_pos]
-        have hfnn : 0 ≤ f x := by
-          rw [hf_apply]
-          exact mul_nonneg (mul_nonneg (mul_nonneg (b1.nonneg' _) (b1.nonneg' _)) (b1.nonneg' _))
-            (b1.nonneg' _)
-        exact mul_nonneg hcos hfnn
-    exact integral_pos_of_integrable_nonneg_ne_zero (x := (0 : Position))
-      hcont hint hnn (by simp [hf0])
+  have hre_pos : 0 < (massShellRestrictionFn 1 one_pos f 0).re := originRadialCutTestFn_re_pos
   have hfn_ne : massShellRestrictionFn 1 one_pos f 0 ≠ 0 := by
     intro h0; rw [h0, Complex.zero_re] at hre_pos; exact lt_irrefl 0 hre_pos
   have hE_tot_pos :
@@ -8488,7 +8545,8 @@ theorem cut_wave_origin_strictly_positive_both_wedges_witness :
     unfold cutWedgeModularEnergy
     apply mul_pos (by positivity)
     have hmeasR : MeasurableSet (rightHalfSpace 0) :=
-      (isOpen_lt continuous_const (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous).measurableSet
+      (isOpen_lt continuous_const
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous).measurableSet
     have hint_g : IntegrableOn (fun x : Momentum =>
         (x 0 - (0 : MinkowskiSpace) 1) *
           classicalWaveStressEnergy 1 one_pos f (spacetimePoint ((0 : MinkowskiSpace) 0) x) 0 0)
@@ -8503,7 +8561,8 @@ theorem cut_wave_origin_strictly_positive_both_wedges_witness :
       rw [hz0, hz1, sub_zero]
     have hnn_g : ∀ᵐ x : Momentum ∂(volume.restrict (rightHalfSpace 0)),
         0 ≤ (x 0 - (0 : MinkowskiSpace) 1) *
-          classicalWaveStressEnergy 1 one_pos f (spacetimePoint ((0 : MinkowskiSpace) 0) x) 0 0 := by
+          classicalWaveStressEnergy 1 one_pos f
+            (spacetimePoint ((0 : MinkowskiSpace) 0) x) 0 0 := by
       rw [ae_restrict_iff' hmeasR]
       refine Filter.Eventually.of_forall fun x hx => ?_
       have hx0 : 0 < x 0 := hx
