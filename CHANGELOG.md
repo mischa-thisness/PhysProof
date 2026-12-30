@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round five, part 2A, 30 December 2026)
+- **3 Modules, 3 Headlines `PP-0480` to `PP-0482` (no axioms of the project, no `sorry`):**
+  - *Relative entropy across the edge (`CutWedgeRelativeEntropy.lean`):* for the free scalar field with mass on flat 4D spacetime, Araki's relative entropy of a coherent state to the vacuum on any shifted, turned or boosted wedge is finite and equals `2π∫(x₁−v₁)T₀₀` over its half-space, for every Schwartz source, also if the wave crosses the edge.
+  - *Entropy and area (`CoherentEntropyAreaEinsteinEquiv.lean`):* for admissible first-order changes of the flat metric, `S'' + A''/4G = 0` on every wedge, in every frame and at every null shift, is equivalent to the linear Einstein equation with the energy tensor of the wave. `S` is the relative entropy to the vacuum. That the balance holds is not proved, nor is `1/4G`; the total area may diverge, and the wave does not feel the change of the metric.
+  - *Mean action in curved 2D (`CurvedDiamondMeanAction2D.lean`):* the expected Benincasa–Dowker action of a diamond with a smooth positive conformal factor tends to `1 + ¼∫R dV`. In 2D this depends on the four corners only and contains no gravity.
+
+### Fixed (one sentence on `PP-0476`, 30 December 2026)
+- **Half-Space or All of Space (`HeadlineScopeLedger.lean`, `docs/ATLAS.md`, `formalization.yaml`):** the entry of `wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral` said that `2π∫x₁T₀₀` runs over the half-space. The theorem integrates over all of space, where the half behind the edge counts as negative. The two agree only for waves inside the wedge. No Lean statement has changed.
+
 ### Changed (speed of the demo tile, 29 December 2026)
 - **"What Not to Claim" (`README.md`, `llms.txt`):** the shared text no longer says that the SKY130 demo tile misses its 50 MHz target. By the tool's calculation, setup and hold are met at 50 MHz in all nine corners, and the figure for the slowest is 53.63 MHz. Up to 141 signals in the slow corners still change too slowly, and one net exceeds its fanout limit. The tile has not been made, and Lean proves nothing about its layout.
 

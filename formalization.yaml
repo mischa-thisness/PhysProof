@@ -2511,7 +2511,7 @@ alignment:
       module: PhysProof.Physics.Gravity.LinearizedEinsteinExistence
       status: special_case
       note: "PP-0475; gravity-holography; first order, flat 4D, free waves with mass > 0"
-    - source: "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over the half-space, here also for waves across the edge"
+    - source: "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over all of space; the half behind the edge counts as negative"
       lean: PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
       module: PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
       status: special_case
@@ -2546,4 +2546,19 @@ alignment:
       module: PhysProof.Physics.Gravity.ExactEntropyNoArea
       status: clauses
       note: "PP-0497; gravity-holography; exact rules at every size, one limit for all stacks"
+    - source: "Longo (2019), Ciolli, Longo and Ruzzi (2020): the relative entropy of a coherent wave to the vacuum is its boost energy in the half-space, also if the wave crosses the edge"
+      lean: PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy.shifted_wedge_cut_coherent_arakiRelativeEntropy
+      module: PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
+      status: special_case
+      note: "PP-0480; qft-gauge-geometry; free scalar field, mass > 0, flat 4D, coherent states"
+    - source: "After Jacobson (1995), Dorau and Much (2026): on every wedge the second changes of relative entropy and of area/4G cancel exactly if Einstein’s linear equation holds"
+      lean: PhysProof.CoherentEntropyAreaEinsteinEquiv.coherent_araki_entropy_areaAccel_iff_linearized_einstein
+      module: PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
+      status: special_case
+      note: "PP-0481; gravity-holography; weak gravity on flat 4D, free scalar field, coherent"
+    - source: "Benincasa, Dowker and Schmitzer (2011), curved case: the mean action of random points in a 2D diamond tends to 1 plus a quarter of the total curvature"
+      lean: PhysProof.Pregeometry.CurvedDiamondMeanAction2D.expected_benincasaDowkerAction_two_tendsto_near
+      module: PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
+      status: special_case
+      note: "PP-0482; gravity-holography; one 2D diamond, smooth factor, mean over random points"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

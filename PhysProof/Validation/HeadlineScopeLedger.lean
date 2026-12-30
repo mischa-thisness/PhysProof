@@ -2949,10 +2949,10 @@ headline_scope PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissi
 
 headline_scope PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
   (pillar := "qft-gauge-geometry")
-  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over the half-space, here also for waves across the edge")
+  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over all of space; the half behind the edge counts as negative")
   (grade := special_case "free scalar field, mass > 0, flat 4D")
   (axioms := [])
-  (not_verified := "That this energy is the relative entropy for waves that cross the edge; it is proved elsewhere for waves inside the wedge only.")
+  (not_verified := "For a wave that crosses the edge this number is no relative entropy, but the difference of two, one for each half-space. Interacting fields are left out.")
 
 headline_scope PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
   (pillar := "qft-gauge-geometry")
