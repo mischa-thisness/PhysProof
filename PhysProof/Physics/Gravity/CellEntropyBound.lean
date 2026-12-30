@@ -4,7 +4,7 @@ import Mathlib.Basic.ENNReal.Real
 import PhysProof.Physics.Gravity.BentSlices
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 
-/-! Entropy of a Room Bounded by Its Walls — If entropy is subadditive, unchanged by bending the slice or boosting the frame, and at most S₀ per cell of width ε, all assumed, a box holds at most S₀ per ε-square of wall. Idea: Casini 2002. -/
+/-! Entropy of a Room Bounded by Its Walls — If entropy is subadditive, unchanged by bending the slice or boosting the frame, and at most S₀ per cell of width ε, all assumed, a box holds at most S₀ per ε-square of wall. Idea: Casini 2002 -/
 
 open Set PhysProof.Gravity.BentSlices
 open scoped ENNReal
@@ -318,9 +318,36 @@ theorem entropy_room_le (hS : IsCellEntropy S ε S₀) (hB : BoostInvariant S) (
     · exact ⟨⟨(i, false), _⟩, Finset.mem_sigma.mpr ⟨Finset.mem_univ _, floor_mem_wallCells hε hx i⟩,
         by simp [hτdef, hi, h], (hx i).1, (hx i).2, hcells⟩
 
+def wallArea (L : Fin 3 → ℝ) : ℝ := 2 * (L 1 * L 2 + L 0 * L 2 + L 0 * L 1)
+
+theorem wallCount_le (hε : 0 < ε) (hL : ∀ j, ε ≤ L j) :
+    (wallCount L ε : ℝ) ≤ 4 * wallArea L / ε ^ 2 := by
+  have h : ∀ j, (⌈L j / ε⌉₊ : ℝ) ≤ 2 * (L j / ε) := fun j => by
+    have h1 : 1 ≤ L j / ε := (one_le_div hε).mpr (hL j)
+    linarith [(Nat.ceil_lt_add_one (zero_le_one.trans h1)).le]
+  have h2 : ∀ i j, (⌈L i / ε⌉₊ : ℝ) * ⌈L j / ε⌉₊ ≤ 4 * (L i * L j) / ε ^ 2 := fun i j => by
+    have h1 : 0 ≤ 2 * (L i / ε) := (Nat.cast_nonneg _).trans (h i)
+    refine (mul_le_mul (h i) (h j) (Nat.cast_nonneg _) h1).trans_eq ?_
+    field_simp
+    ring
+  rw [wallCount, wallArea]
+  push_cast
+  refine (mul_le_mul_of_nonneg_left (add_le_add (add_le_add (h2 1 2) (h2 0 2)) (h2 0 1))
+    zero_le_two).trans_eq ?_
+  ring
+
+theorem entropy_room_le_area (hS : IsCellEntropy S ε S₀) (hB : BoostInvariant S) (hε : 0 < ε)
+    (hL : ∀ j, ε ≤ L j) :
+    S (slice 0 (room L)) ≤ ENNReal.ofReal (4 * wallArea L / ε ^ 2) * S₀ := by
+  refine (entropy_room_le hS hB hε fun j => hε.trans_le (hL j)).trans ?_
+  gcongr
+  rw [← ENNReal.ofReal_natCast]
+  exact ENNReal.ofReal_le_ofReal (wallCount_le hε hL)
+
 end Strips
 
 assert_no_sorry entropy_room_le
 assert_pure_kernel entropy_room_le
+assert_pure_kernel entropy_room_le_area
 
 end PhysProof.Gravity.CellEntropyBound
