@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-30T07:35:49Z",
+  "generated_at_utc": "2026-12-30T07:47:17Z",
   "sources": {
-    "references_bib_sha256": "632c82ba61f38b552ace75c2bafc19999d71d7d9c6493542e9b3352bb3962359",
+    "references_bib_sha256": "2593aeca34e3b7a485a39142a2cf0ba8e8f4f3e415d4365746de3cfabb8d9014",
     "tag_registry_sha256": "72026c9972be110bff1dec46484f54c69d34f528023515f0444e6e242a6bc3f5",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
     "references_bib_count": 529,
-    "total_canonical_entries": 763
+    "total_canonical_entries": 761
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -920,36 +920,6 @@
       "semantic_match": true,
       "notes": ""
     },
-    "arxiv:1110.5482": {
-      "canonical_key": "arxiv:1110.5482",
-      "kind": "arxiv",
-      "identifier": "1110.5482",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "delaTorreMasanesShortMuller2012"
-      ],
-      "files": [],
-      "source_sha256": "25090bfb8f39cb76f29bbe5236c8b5fb3db036e99032dfa3d36b282d883e65c7",
-      "status": "verified",
-      "retracted": false,
-      "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-30T07:35:49Z",
-      "resolved": {
-        "title": "Deriving quantum theory from its local structure and reversibility",
-        "authors": [
-          "Gonzalo de la Torre",
-          "Lluis Masanes",
-          "Anthony J. Short",
-          "Markus P. Mueller"
-        ],
-        "year": 2011,
-        "container": "arXiv"
-      },
-      "semantic_match": true,
-      "notes": ""
-    },
     "arxiv:1111.3328": {
       "canonical_key": "arxiv:1111.3328",
       "kind": "arxiv",
@@ -1644,35 +1614,6 @@
           "Stephanie Wehner"
         ],
         "year": 2015,
-        "container": "arXiv"
-      },
-      "semantic_match": true,
-      "notes": ""
-    },
-    "arxiv:1604.04183": {
-      "canonical_key": "arxiv:1604.04183",
-      "kind": "arxiv",
-      "identifier": "1604.04183",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "JossetPerezSudarsky2017"
-      ],
-      "files": [],
-      "source_sha256": "8fdedec42e6b15ab6fdf2d8932af36b6c5c8ca5c7c7a522f1f384030c89bf3df",
-      "status": "verified",
-      "retracted": false,
-      "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-30T07:35:49Z",
-      "resolved": {
-        "title": "Dark energy as the weight of violating energy conservation",
-        "authors": [
-          "Thibaut Josset",
-          "Alejandro Perez",
-          "Daniel Sudarsky"
-        ],
-        "year": 2016,
         "container": "arXiv"
       },
       "semantic_match": true,
