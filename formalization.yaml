@@ -2441,4 +2441,109 @@ alignment:
       module: PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
       status: special_case
       note: "PP-0461; qft-gauge-geometry; 4D massive free scalar, wedge coherent states"
+    - source: "De la Torre et al. (2012), for pairs: two 3-balls read by parts, with all local turns and one interaction, have the states of two qubits or their mirror image, up to closure"
+      lean: PhysProof.ItFromBit.closure_table_eq_twoQubit_or_partialTranspose
+      module: PhysProof.Foundations.ItFromBit.TwoInteractingBallsAreQubits
+      status: clauses
+      note: "PP-0462; quantum-info; two 3-balls, all pure-state turns, an interaction"
+    - source: "Zeeman (1964), carried over: the one-to-one maps of 2×2 Hermitian matrices that keep their order both ways are Lorentz maps with a scale and a shift"
+      lean: PhysProof.ItFromBit.hermitian_order_bijection_iff_lorentz_affine
+      module: PhysProof.Foundations.ItFromBit.QubitOrderCausalCone
+      status: special_case
+      note: "PP-0463; quantum-info; 2×2 Hermitian matrices"
+    - source: "A flat case of the question in Braun (2026): the chances of all finite order tables of random points fix the law of the points up to a Lorentz map, a scale and a shift"
+      lean: PhysProof.Pregeometry.RandomOrderGeometryRecovery.random_order_table_law_eq_iff_lorentz_dilation_minkowski
+      module: PhysProof.Foundations.Pregeometry.RandomOrderGeometryRecovery
+      status: special_case
+      note: "PP-0464; gravity-holography; flat 4D, laws that reach every open set"
+    - source: "After Loomis and Carlip (2018), own bound: the oscillating sum over all labelled orders with at most two layers is at most 3^n, while their number is at least 2^⌊n²/4⌋"
+      lean: PhysProof.Pregeometry.TwoLayerOscillatingSum.norm_twoLayerWeightSum_le_three_pow_of_norm_le_one
+      module: PhysProof.Foundations.Pregeometry.TwoLayerOscillatingSum
+      status: clauses
+      note: "PP-0465; gravity-holography; labelled orders with at most 2 layers, |1 + z| ≤ 1"
+    - source: "After Carlip, Carlip and Surya (2023), own bound: over orders on three fixed layers the 4D oscillating sum is small against their number, except at resonant couplings"
+      lean: PhysProof.Pregeometry.ThreeLayerOscillatingSum4D.norm_stdLayeredOscillatingSum4D_div_card_le
+      module: PhysProof.Foundations.Pregeometry.ThreeLayerOscillatingSum4D
+      status: clauses
+      note: "PP-0466; gravity-holography; three fixed layers, 4D Benincasa–Dowker action"
+    - source: "Hilbert (1917): on one patch, in any dimension and signature, the integral of R√|det g| is stationary under compact changes of the metric exactly if G = 0"
+      lean: PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn_stationary_iff_einstein_eq_zero
+      module: PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
+      status: special_case
+      note: "PP-0467; gravity-holography; one coordinate patch, changes with compact support"
+    - source: "Takesaki (1970), Bisognano and Wichmann (1975): of the unitary flows that keep the vacuum and the algebra of the wedge, only the boosts are thermal at 2π"
+      lean: PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness.wedge_kms_2pi_flow_iff_boost
+      module: PhysProof.Analysis.ModularTheory.KMSModularFlowUniqueness
+      status: special_case
+      note: "PP-0468; qft-gauge-geometry; free scalar field, mass > 0, flat 4D, one wedge"
+    - source: "After Plenio et al. (2005) and Wolf (2006): with a gap, the trace Tr h(P_A) over a part A of a box lattice is at most a constant times its boundary, for every lattice size"
+      lean: PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.gapped_free_fermion_box_area_law_uniform
+      module: PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
+      status: special_case
+      note: "PP-0469; many-body-condensed; free hopping on box lattices, finite range, a gap"
+    - source: "Jacobson (1995), Alonso-Serrano and Liška (2020): on one 4D patch, the heat rule on every local horizon holds exactly if the trace-free Einstein equation does"
+      lean: PhysProof.ClausiusTraceFreeEquivalence.clausius_iff_traceFree_einstein
+      module: PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
+      status: clauses
+      note: "PP-0470; gravity-holography; heat rule on every local horizon of one 4D patch"
+    - source: "Hilbert (1917): if a classical matter action on one patch does not depend on coordinates and its field equations hold, the energy tensor of that action is conserved"
+      lean: PhysProof.DiffeoInvariantMatterConservation.diffeo_invariant_matter_conservation
+      module: PhysProof.Physics.Gravity.DiffeoInvariantMatterConservation
+      status: clauses
+      note: "PP-0471; gravity-holography; classical matter, action free of coordinates"
+    - source: "Compare Hollands and Ishibashi (2019): to first order around flat space, the curvature Ric(k,k) over a flat plane is minus the second change of its area along the light ray k"
+      lean: PhysProof.LinearizedAreaIdentity.integral_linRicci_poincare_eq_neg_areaAccel
+      module: PhysProof.Physics.Gravity.LinearizedAreaIdentity
+      status: special_case
+      note: "PP-0472; gravity-holography; first order around flat 4D, decay across the plane"
+    - source: "Radon (1917): a continuous function with enough decay, whose integrals over all planes that are not vertical vanish, is zero; here also for some that are not integrable"
+      lean: PhysProof.PlaneRadonInjectivity.plane_radon_injective_of_memLp_two
+      module: PhysProof.Physics.Gravity.PlaneRadonInjectivity
+      status: clauses
+      note: "PP-0473; gravity-holography; continuous, in L², with an integrable bound across"
+    - source: "Own step, in the spirit of Faulkner et al. (2014): equal integrals of Ric(k,k) and c·T(k,k) over all wedge edges hold exactly if the linearized Einstein equation does"
+      lean: PhysProof.PlanesToLinearizedEinstein.linearized_einstein_iff_poincare_edge_integral_eq
+      module: PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
+      status: clauses
+      note: "PP-0474; gravity-holography; first order, flat 4D, conserved T, decay"
+    - source: "Own construction: for every mass and G above 0 some free wave that is not zero has a weak field that solves the linearized Einstein equation and falls off fast enough"
+      lean: PhysProof.LinearizedEinsteinExistence.exists_nonzero_wave_admissible_einstein_solution
+      module: PhysProof.Physics.Gravity.LinearizedEinsteinExistence
+      status: special_case
+      note: "PP-0475; gravity-holography; first order, flat 4D, free waves with mass > 0"
+    - source: "Longo (2019), Ciolli, Longo and Ruzzi (2020): the boost energy of a coherent wave is 2π∫ x₁T₀₀ over the half-space, here also for waves across the edge"
+      lean: PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy.wedgeCoherentModularEnergy_eq_boost_stressEnergy_integral
+      module: PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
+      status: special_case
+      note: "PP-0476; qft-gauge-geometry; free scalar field, mass > 0, flat 4D"
+    - source: "Ciolli, Longo and Ruzzi (2020): moving a wedge along a light ray k, the second derivative of its boost energy is 2π∫T(k,k) over the edge, so it is not negative"
+      lean: PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative.kleinGordon_poincareCover_nullRay_secondDeriv
+      module: PhysProof.Physics.QFT.FreeField.NullRayEntropyDerivative
+      status: special_case
+      note: "PP-0477; qft-gauge-geometry; free scalar waves, flat 4D, decay in space"
+    - source: "Araki (1975): if vector states on one algebra converge in norm, the relative entropy of the limit is at most the lower limit of the relative entropies"
+      lean: PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity.arakiRelativeEntropy_le_liminf
+      module: PhysProof.Physics.QFT.FreeField.RelativeEntropyContinuity
+      status: clauses
+      note: "PP-0478; qft-gauge-geometry; one algebra, cyclic and separating unit vectors"
+    - source: "Araki (1975): two vector states are never easier to tell apart by the relative entropy of a smaller algebra, for example a wedge inside a wedge"
+      lean: PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.arakiRelativeEntropy_mono_of_le
+      module: PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
+      status: clauses
+      note: "PP-0479; qft-gauge-geometry; vectors cyclic and separating for both algebras"
+    - source: "Casini (2002) for the limit by the walls. The rule that shared information fades with distance, in place of his exact rules of 2004, and the step to one factor are ours."
+      lean: PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+      module: PhysProof.Physics.Gravity.OneSurfaceFactor
+      status: clauses
+      note: "PP-0495; gravity-holography; cell limit in all frames, sharing fades, equal directions"
+    - source: "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours."
+      lean: PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
+      module: PhysProof.Physics.Gravity.SameFactorForMatter
+      status: clauses
+      note: "PP-0496; gravity-holography; heat rule for both kinds, swap that is no gradient"
+    - source: "The exact rules are those of Casini (2004). That one common limit per area and fading sharing leave wide plates no entropy per area is our addition."
+      lean: PhysProof.Gravity.ExactEntropyNoArea.no_area_term
+      module: PhysProof.Physics.Gravity.ExactEntropyNoArea
+      status: clauses
+      note: "PP-0497; gravity-holography; exact rules at every size, one limit for all stacks"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
