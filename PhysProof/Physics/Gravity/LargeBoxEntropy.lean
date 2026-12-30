@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.BoxEntropy
 import PhysProof.Physics.Gravity.CellEntropyLimitedFrames
 
-/-! Entropy of Large Boxes Follows Their Surface — If a cell's entropy is bounded in every frame, quantum rules hold, and separate bodies share less than their surface when enlarged, assumed, large boxes' entropies compare like surfaces. -/
+/-! Entropy of Large Boxes Follows Their Surface — If a cell's entropy is bounded in every frame, quantum rules hold, and facing boxes share less than their surface when enlarged, assumed, large boxes' entropies compare like surfaces. -/
 
 open Set Filter Topology Asymptotics PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.BoxEntropy
@@ -48,9 +48,14 @@ theorem grown_shift (t : ℝ) (a : Space) (X : Set Space) :
     grown t ((· + a) '' X) = (· + t • a) '' grown t X := by
   simp only [grown, image_image, smul_add]
 
-def ShareLittleApart (s : Set Space → ℝ) : Prop :=
-  ∀ X ∈ blocks, ∀ Y ∈ blocks, Apart X Y → (fun t : ℝ =>
-    s (grown t X) + s (grown t Y) - s (grown t (X ∪ Y))) =o[atTop] fun t => t ^ 2
+theorem grown_slab {t : ℝ} (ht : 0 < t) (L : Fin 3 → ℝ) (i : Fin 3) (u v : ℝ) :
+    grown t (slab L i (Ico u v)) = slab (t • L) i (Ico (t * u) (t * v)) := by
+  rw [slab_Ico, slab_Ico, grown_cuboid ht]
+  congr 1 <;> ext j <;> by_cases hj : j = i <;> simp [hj]
+
+def ShareLittleAcross (s : Set Space → ℝ) : Prop :=
+  ∀ (L : Fin 3 → ℝ) (i : Fin 3) (u v u' v' : ℝ), (∀ j ≠ i, 0 < L j) → u < v → v < u' → u' < v' →
+    (fun t : ℝ => shared s (t • L) i (t * u) (t * v) (t * u') (t * v')) =o[atTop] fun t => t ^ 2
 
 def WallBounded (s : Set Space → ℝ) (ε C : ℝ) : Prop :=
   ∀ L : Fin 3 → ℝ, (∀ j, ε ≤ L j) → s (box L) ≤ C * wallArea L
@@ -194,22 +199,26 @@ theorem isBlockEntropy_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε
     filter_upwards [hω (eventually_gt_atTop 0)] with t ht
     rw [perSquare, perSquare, grown_shift, hs.shift _ _ (grown_mem_blocks ht hX)]
 
-theorem shareNothingApart_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
-    (hl : ShareLittleApart s) {ω : Ultrafilter ℝ} (hω : (ω : Filter ℝ) ≤ atTop) :
-    ShareNothingApart (largeScale s ω) := fun X hX Y hY hXY => by
-  have h1 := ((tendsto_largeScale hs hw hω hX).add (tendsto_largeScale hs hw hω hY)).sub
-    (tendsto_largeScale hs hw hω (union_mem_blocks hX hY))
-  have h2 := (hl X hX Y hY hXY).tendsto_div_nhds_zero.mono_left hω
-  have h3 := tendsto_nhds_unique (h1.congr fun t => by
-    rw [perSquare, perSquare, perSquare, ← add_div, ← sub_div]) h2
-  linarith
+theorem shareNothingAcross_largeScale (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
+    (hl : ShareLittleAcross s) {ω : Ultrafilter ℝ} (hω : (ω : Filter ℝ) ≤ atTop) :
+    ShareNothingAcross (largeScale s ω) := fun L i u v u' v' hL h h' h'' => by
+  have hb := slab_mem_blocks L i
+  have h1 := ((tendsto_largeScale hs hw hω (hb u v)).add
+    (tendsto_largeScale hs hw hω (hb u' v'))).sub
+      (tendsto_largeScale hs hw hω (union_mem_blocks (hb u v) (hb u' v')))
+  have h2 := (hl L i u v u' v' hL h h' h'').tendsto_div_nhds_zero.mono_left hω
+  rw [← slab_union] at h1
+  refine tendsto_nhds_unique (h1.congr' ?_) h2
+  filter_upwards [hω (eventually_gt_atTop 0)] with t ht
+  rw [perSquare, perSquare, perSquare, ← add_div, ← sub_div, slab_union, grown_union,
+    grown_slab ht, grown_slab ht, ← slab_union, shared]
 
 theorem exists_largeScale_eq (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
-    (hl : ShareLittleApart s) (ht : SameInAllDirections s) {ω : Ultrafilter ℝ}
+    (hl : ShareLittleAcross s) (ht : SameInAllDirections s) {ω : Ultrafilter ℝ}
     (hω : (ω : Filter ℝ) ≤ atTop) : ∃ k, 0 ≤ k ∧ ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) →
       largeScale s ω (box L) = k * wallArea L := by
   refine entropy_box_eq_wallArea (isBlockEntropy_largeScale hs hw hω)
-    (shareNothingApart_largeScale hs hw hl hω) (fun L σ => ?_) (C := C) fun L hL => ?_
+    (shareNothingAcross_largeScale hs hw hl hω) (fun L σ => ?_) (C := C) fun L hL => ?_
   · refine tendsto_nhds_unique_of_eventuallyEq
       (tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 (L ∘ σ)))
       (tendsto_largeScale hs hw hω (cuboid_mem_blocks 0 L)) ?_
@@ -226,7 +235,7 @@ theorem exists_largeScale_eq (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
     linarith
 
 theorem large_boxes_follow_surface (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
-    (hl : ShareLittleApart s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
+    (hl : ShareLittleAcross s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
     (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) :
     (fun t : ℝ => s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L)
       =o[atTop] fun t => t ^ 2 := by
@@ -246,7 +255,7 @@ theorem large_boxes_follow_surface (hs : IsBlockEntropy s) (hw : WallBounded s �
   ring
 
 theorem relative_error_vanishes (hs : IsBlockEntropy s) (hw : WallBounded s ε C)
-    (hl : ShareLittleApart s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
+    (hl : ShareLittleAcross s) (ht : SameInAllDirections s) {L M : Fin 3 → ℝ}
     (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) {c : ℝ} (hc : 0 < c)
     (hpos : ∀ᶠ t : ℝ in atTop, c * t ^ 2 ≤ s (box (t • M))) :
     (fun t : ℝ => s (box (t • L)) * wallArea M - s (box (t • M)) * wallArea L)
@@ -388,7 +397,7 @@ theorem wallBounded_atRest (hS : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hε : 
 
 theorem entropy_follows_surface (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
     (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hquantum : IsBlockEntropy (atRest S))
-    (hshare : ShareLittleApart (atRest S)) (hturn : SameInAllDirections (atRest S))
+    (hshare : ShareLittleAcross (atRest S)) (hturn : SameInAllDirections (atRest S))
     {L M : Fin 3 → ℝ} (hL : ∀ j, 0 < L j) (hM : ∀ j, 0 < M j) :
     (fun t : ℝ => atRest S (box (t • L)) * wallArea M - atRest S (box (t • M)) * wallArea L)
       =o[atTop] fun t => t ^ 2 :=

@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.CellEntropyBound
 
-/-! Volume, Surface, Edges and Corners — If separate bodies share nothing and entropy obeys the quantum rules everywhere alike, all assumed, a box's entropy is a volume, surface, edge and corner term; without fast growth, only surface. -/
+/-! Volume, Surface, Edges and Corners — If facing boxes share nothing and entropy obeys the quantum rules everywhere alike, all assumed, a box's entropy is a volume, surface, edge and corner term; without fast growth, only surface. -/
 
 open Set Filter Topology PhysProof.Gravity.CellEntropyBound
 
@@ -196,8 +196,6 @@ def box (L : Fin 3 → ℝ) : Set Space := cuboid 0 L
 def blocks : Set (Set Space) :=
   {X | ∃ F : Finset ((Fin 3 → ℝ) × (Fin 3 → ℝ)), X = ⋃ p ∈ F, cuboid p.1 p.2}
 
-def Apart (X Y : Set Space) : Prop := ∃ d, 0 < d ∧ ∀ x ∈ X, ∀ y ∈ Y, d ≤ ‖x - y‖
-
 set_option genInjectivity false in
 set_option genSizeOfSpec false in
 structure IsBlockEntropy (s : Set Space → ℝ) : Prop where
@@ -205,9 +203,6 @@ structure IsBlockEntropy (s : Set Space → ℝ) : Prop where
   strongSubadditive : ∀ X ∈ blocks, ∀ Y ∈ blocks, s (X ∪ Y) + s (X ∩ Y) ≤ s X + s Y
   triangle : ∀ X ∈ blocks, ∀ Y ∈ blocks, Disjoint X Y → s X ≤ s (X ∪ Y) + s Y
   shift : ∀ (a : Space), ∀ X ∈ blocks, s ((· + a) '' X) = s X
-
-def ShareNothingApart (s : Set Space → ℝ) : Prop :=
-  ∀ X ∈ blocks, ∀ Y ∈ blocks, Apart X Y → s (X ∪ Y) = s X + s Y
 
 theorem cuboid_mem_blocks (a b : Fin 3 → ℝ) : cuboid a b ∈ blocks := ⟨{(a, b)}, by simp⟩
 
@@ -272,15 +267,12 @@ theorem slab_inter (L : Fin 3 → ℝ) (i : Fin 3) (I J : Set ℝ) :
   simp only [slab, mem_inter_iff, mem_ofPred_eq]
   tauto
 
-theorem apart_slab (L : Fin 3 → ℝ) (i : Fin 3) {u v u' v' : ℝ} (h : v < u') :
-    Apart (slab L i (Ico u v)) (slab L i (Ico u' v')) := by
-  refine ⟨u' - v, by linarith, fun x hx y hy => ?_⟩
-  have h1 : |x i - y i| ≤ ‖x - y‖ := by
-    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) i
-  have h2 := hx.1.2
-  have h3 := hy.1.1
-  rw [abs_sub_comm] at h1
-  linarith [le_abs_self (y i - x i)]
+def shared (s : Set Space → ℝ) (L : Fin 3 → ℝ) (i : Fin 3) (u v u' v' : ℝ) : ℝ :=
+  s (slab L i (Ico u v)) + s (slab L i (Ico u' v')) - s (slab L i (Ico u v ∪ Ico u' v'))
+
+def ShareNothingAcross (s : Set Space → ℝ) : Prop :=
+  ∀ (L : Fin 3 → ℝ) (i : Fin 3) (u v u' v' : ℝ), (∀ j ≠ i, 0 < L j) → u < v → v < u' → u' < v' →
+    shared s L i u v u' v' = 0
 
 section
 
@@ -303,28 +295,67 @@ theorem entropy_slab_eq (hs : IsBlockEntropy s) (L : Fin 3 → ℝ) (i : Fin 3) 
       exact ⟨by linarith [h1.1], by linarith [h1.2]⟩
     · simpa [PiLp.single_apply, hj] using h2 j hj
 
-theorem slab_affine (hs : IsBlockEntropy s) (hn : ShareNothingApart s) (L : Fin 3 → ℝ)
-    (i : Fin 3) : ∃ c m : ℝ, ∀ x, 0 < x → s (slab L i (Ico 0 x)) = c + m * x := by
+theorem slab_strongSubadditive (hs : IsBlockEntropy s) (L : Fin 3 → ℝ) (i : Fin 3) {x y z : ℝ}
+    (hx : z ≤ x) (hy : z ≤ y) (hz : 0 < z) :
+    s (slab L i (Ico 0 (x + y - z))) + s (slab L i (Ico 0 z)) ≤
+      s (slab L i (Ico 0 x)) + s (slab L i (Ico 0 y)) := by
   have hb := slab_mem_blocks L i
-  refine affine_of_cuts (fun x _ => hs.nonneg _ (hb 0 x)) (fun x y z hz hx hy => ?_)
+  have h1 := hs.strongSubadditive _ (hb 0 x) _ (hb (x - z) (x - z + y))
+  have e1 : Ico 0 x ∪ Ico (x - z) (x - z + y) = Ico 0 (x - z + y) := by
+    ext t
+    simp only [mem_union, mem_Ico]
+    constructor
+    · rintro (⟨h, h'⟩ | ⟨h, h'⟩) <;> constructor <;> linarith
+    · rintro ⟨h, h'⟩
+      rcases lt_or_ge t x with h2 | h2
+      · exact Or.inl ⟨h, h2⟩
+      · exact Or.inr ⟨by linarith, h'⟩
+  rw [← slab_union, ← slab_inter, e1, Ico_inter_Ico] at h1
+  rw [entropy_slab_eq hs L i (x - z) (x - z + y),
+    show (0 : ℝ) ⊔ (x - z) = x - z from max_eq_right (by linarith),
+    show x ⊓ (x - z + y) = x from min_eq_left (by linarith), entropy_slab_eq hs L i (x - z) x,
+    show x - (x - z) = z by ring, show x - z + y - (x - z) = y by ring,
+    show x - z + y = x + y - z by ring] at h1
+  exact h1
+
+theorem slab_mono (hs : IsBlockEntropy s) (L : Fin 3 → ℝ) (i : Fin 3) {x y : ℝ} (hx : 0 < x)
+    (hxy : x ≤ y) : s (slab L i (Ico 0 x)) ≤ s (slab L i (Ico 0 y)) :=
+  mono_of_strongSubadditive (f := fun x => s (slab L i (Ico 0 x)))
+    (fun _ _ => hs.nonneg _ (slab_mem_blocks L i _ _))
+    (fun _ _ _ hz h1 h2 => slab_strongSubadditive hs L i h1 h2 hz) hx hxy
+
+theorem slab_cut (hs : IsBlockEntropy s) (L : Fin 3 → ℝ) (i : Fin 3) {a w b : ℝ} (ha : 0 < a)
+    (hw : 0 < w) (hb' : 0 < b) : s (slab L i (Ico 0 a ∪ Ico (a + w) (a + w + b))) ≤
+      s (slab L i (Ico 0 (a + w + b))) + s (slab L i (Ico 0 w)) := by
+  have hb := slab_mem_blocks L i
+  have h1 := hs.triangle _ (union_mem_blocks (hb 0 a) (hb (a + w) (a + w + b))) _
+    (hb a (a + w)) (by
+      rw [Set.disjoint_left]
+      rintro x (hx | hx) hx'
+      · exact absurd hx.1.2 (not_lt.mpr hx'.1.1)
+      · exact absurd hx'.1.2 (not_lt.mpr hx.1.1))
+  have e1 : (Ico 0 a ∪ Ico (a + w) (a + w + b)) ∪ Ico a (a + w) = Ico 0 (a + w + b) := by
+    rw [union_right_comm, Ico_union_Ico_eq_Ico ha.le (by linarith),
+      Ico_union_Ico_eq_Ico (by linarith) (by linarith)]
+  rwa [← slab_union, ← slab_union, e1, entropy_slab_eq hs L i a (a + w),
+    show a + w - a = w by ring] at h1
+
+theorem shared_nonneg (hs : IsBlockEntropy s) (L : Fin 3 → ℝ) (i : Fin 3) (u v u' v' : ℝ) :
+    0 ≤ shared s L i u v u' v' := by
+  have hb := slab_mem_blocks L i
+  have h1 := hs.strongSubadditive _ (hb u v) _ (hb u' v')
+  have h2 := hs.nonneg _ (inter_mem_blocks (hb u v) (hb u' v'))
+  rw [← slab_union] at h1
+  rw [shared]
+  linarith
+
+theorem slab_affine (hs : IsBlockEntropy s) (hn : ShareNothingAcross s) (L : Fin 3 → ℝ)
+    (i : Fin 3) (hL : ∀ j ≠ i, 0 < L j) :
+    ∃ c m : ℝ, ∀ x, 0 < x → s (slab L i (Ico 0 x)) = c + m * x := by
+  have hb := slab_mem_blocks L i
+  refine affine_of_cuts (fun x _ => hs.nonneg _ (hb 0 x))
+    (fun x y z hz hx hy => slab_strongSubadditive hs L i hx hy hz)
     (fun a b w z hw hz ha hb' => ?_) (fun a b w ha hb' hw => ?_)
-  · have h1 := hs.strongSubadditive _ (hb 0 x) _ (hb (x - z) (x - z + y))
-    have e1 : Ico 0 x ∪ Ico (x - z) (x - z + y) = Ico 0 (x - z + y) := by
-      ext t
-      simp only [mem_union, mem_Ico]
-      constructor
-      · rintro (⟨h, h'⟩ | ⟨h, h'⟩) <;> constructor <;> linarith
-      · rintro ⟨h, h'⟩
-        rcases lt_or_ge t x with h2 | h2
-        · exact Or.inl ⟨h, h2⟩
-        · exact Or.inr ⟨by linarith, h'⟩
-    rw [← slab_union, ← slab_inter, e1, Ico_inter_Ico] at h1
-    rw [entropy_slab_eq hs L i (x - z) (x - z + y),
-      show (0 : ℝ) ⊔ (x - z) = x - z from max_eq_right (by linarith),
-      show x ⊓ (x - z + y) = x from min_eq_left (by linarith), entropy_slab_eq hs L i (x - z) x,
-      show x - (x - z) = z by ring, show x - z + y - (x - z) = y by ring,
-      show x - z + y = x + y - z by ring] at h1
-    exact h1
   · have h1 := hs.strongSubadditive _ (union_mem_blocks (hb 0 a) (hb (a + w) (a + w + b))) _
       (hb (a - z) (a + w + z))
     have e1 : (Ico 0 a ∪ Ico (a + w) (a + w + b)) ∪ Ico (a - z) (a + w + z) =
@@ -350,52 +381,47 @@ theorem slab_affine (hs : IsBlockEntropy s) (hn : ShareNothingApart s) (L : Fin 
       · rintro (⟨h, h'⟩ | ⟨h, h'⟩)
         · exact ⟨Or.inl ⟨by linarith, h'⟩, h, by linarith⟩
         · exact ⟨Or.inr ⟨h, by linarith⟩, by linarith, h'⟩
-    rw [← slab_union, ← slab_union, ← slab_inter, e1, e2, slab_union, slab_union,
-      hn _ (hb _ _) _ (hb _ _) (apart_slab L i (by linarith)),
-      hn _ (hb _ _) _ (hb _ _) (apart_slab L i (by linarith)),
+    have h2 := hn L i 0 a (a + w) (a + w + b) hL (by linarith) (by linarith) (by linarith)
+    have h3 := hn L i (a - z) a (a + w) (a + w + z) hL (by linarith) (by linarith) (by linarith)
+    rw [shared] at h2 h3
+    rw [← slab_union, ← slab_union, ← slab_inter, e1, e2, ← sub_eq_zero.mp h2, ← sub_eq_zero.mp h3,
       entropy_slab_eq hs L i (a - z) a, entropy_slab_eq hs L i (a + w) (a + w + z),
       entropy_slab_eq hs L i (a + w) (a + w + b), entropy_slab_eq hs L i (a - z) (a + w + z),
       show a - (a - z) = z by ring, show a + w + z - (a + w) = z by ring,
       show a + w + b - (a + w) = b by ring, show a + w + z - (a - z) = w + 2 * z by ring] at h1
     linarith
-  · have h1 := hs.triangle _ (union_mem_blocks (hb 0 a) (hb (a + w) (a + w + b))) _
-      (hb a (a + w)) (by
-        rw [Set.disjoint_left]
-        rintro x (hx | hx) hx'
-        · exact absurd hx.1.2 (not_lt.mpr hx'.1.1)
-        · exact absurd hx'.1.2 (not_lt.mpr hx.1.1))
-    have e1 : (Ico 0 a ∪ Ico (a + w) (a + w + b)) ∪ Ico a (a + w) = Ico 0 (a + w + b) := by
-      rw [union_right_comm, Ico_union_Ico_eq_Ico ha.le (by linarith),
-        Ico_union_Ico_eq_Ico (by linarith) (by linarith)]
-    rw [← slab_union, ← slab_union, e1, slab_union,
-      hn _ (hb _ _) _ (hb _ _) (apart_slab L i (by linarith)),
-      entropy_slab_eq hs L i (a + w) (a + w + b), entropy_slab_eq hs L i a (a + w),
-      show a + w + b - (a + w) = b by ring, show a + w - a = w by ring] at h1
-    exact h1
+  · have h1 := slab_cut hs L i ha hw hb'
+    have h2 := hn L i 0 a (a + w) (a + w + b) hL ha (by linarith) (by linarith)
+    rw [shared, entropy_slab_eq hs L i (a + w) (a + w + b),
+      show a + w + b - (a + w) = b by ring] at h2
+    linarith
 
 theorem slab_eq_box (L : Fin 3 → ℝ) (i : Fin 3) (x : ℝ) :
     slab L i (Ico 0 x) = box (Function.update L i x) := by
   rw [slab_Ico, box, show Function.update (0 : Fin 3 → ℝ) i 0 = 0 from Function.update_eq_self i 0]
 
-theorem entropy_box_eq (hs : IsBlockEntropy s) (hn : ShareNothingApart s) :
+theorem entropy_box_eq (hs : IsBlockEntropy s) (hn : ShareNothingAcross s) :
     ∃ (v : ℝ) (a e : Fin 3 → ℝ) (c : ℝ), ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) →
       s (box L) = v * (L 0 * L 1 * L 2) + (a 0 * (L 1 * L 2) + a 1 * (L 0 * L 2) +
         a 2 * (L 0 * L 1)) + (e 0 * L 0 + e 1 * L 1 + e 2 * L 2) + c := by
   obtain ⟨v, a, e, c, h⟩ := polynomial_of_affine (G := fun x y z => s (box ![x, y, z]))
-    (fun y z _ _ => by
+    (fun y z hy hz => by
       obtain ⟨c, m, h⟩ := slab_affine hs hn ![0, y, z] 0
+        fun j hj => by fin_cases j <;> simp_all
       refine ⟨c, m, fun x hx => ?_⟩
       rw [← h x hx, slab_eq_box]
       congr 2
       ext j; fin_cases j <;> simp)
-    (fun x z _ _ => by
+    (fun x z hx hz => by
       obtain ⟨c, m, h⟩ := slab_affine hs hn ![x, 0, z] 1
+        fun j hj => by fin_cases j <;> simp_all
       refine ⟨c, m, fun y hy => ?_⟩
       rw [← h y hy, slab_eq_box]
       congr 2
       ext j; fin_cases j <;> simp)
-    (fun x y _ _ => by
+    (fun x y hx hy => by
       obtain ⟨c, m, h⟩ := slab_affine hs hn ![x, y, 0] 2
+        fun j hj => by fin_cases j <;> simp_all
       refine ⟨c, m, fun z hz => ?_⟩
       rw [← h z hz, slab_eq_box]
       congr 2
@@ -452,7 +478,7 @@ theorem surface_only {v a e c w : ℝ}
     (by fun_prop) (by fun_prop) (mul_zero w) h3
   exact ⟨by linarith [h4], rfl, rfl⟩
 
-theorem entropy_box_eq_surface (hs : IsBlockEntropy s) (hn : ShareNothingApart s) {C : ℝ}
+theorem entropy_box_eq_surface (hs : IsBlockEntropy s) (hn : ShareNothingAcross s) {C : ℝ}
     (hC : ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) → s (box L) ≤ C * wallArea L) :
     ∃ a : Fin 3 → ℝ, (∀ i, 0 ≤ a i) ∧ ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) →
       s (box L) = a 0 * (L 1 * L 2) + a 1 * (L 0 * L 2) + a 2 * (L 0 * L 1) := by
@@ -505,7 +531,7 @@ theorem entropy_box_eq_surface (hs : IsBlockEntropy s) (hn : ShareNothingApart s
 def SameInAllDirections (s : Set Space → ℝ) : Prop :=
   ∀ (L : Fin 3 → ℝ) (σ : Equiv.Perm (Fin 3)), s (box (L ∘ σ)) = s (box L)
 
-theorem entropy_box_eq_wallArea (hs : IsBlockEntropy s) (hn : ShareNothingApart s)
+theorem entropy_box_eq_wallArea (hs : IsBlockEntropy s) (hn : ShareNothingAcross s)
     (ht : SameInAllDirections s) {C : ℝ}
     (hC : ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) → s (box L) ≤ C * wallArea L) :
     ∃ k, 0 ≤ k ∧ ∀ L : Fin 3 → ℝ, (∀ j, 0 < L j) → s (box L) = k * wallArea L := by

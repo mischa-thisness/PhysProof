@@ -1,11 +1,11 @@
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
-import PhysProof.Physics.Gravity.LargeBoxEntropy
+import PhysProof.Physics.Gravity.OneSurfaceFactor
 
-/-! Which Assumptions the Surface Law Needs — Pairs of neighbours meet all four and give the surface. Volume breaks only the growth limit, a power of volume only the rule on separate bodies, pairs in one direction only equal directions. -/
+/-! Which Assumptions the Surface Law Needs — Pairs of neighbours meet all four and give the surface. Volume breaks only the growth limit, a power of volume only the rule on facing boxes, pairs in one direction only equal directions. -/
 
 open Set Filter Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyExamples PhysProof.Gravity.BoxEntropy
-  PhysProof.Gravity.LargeBoxEntropy
+  PhysProof.Gravity.LargeBoxEntropy PhysProof.Gravity.OneSurfaceFactor
 
 noncomputable section
 
@@ -270,16 +270,20 @@ theorem neighbourPairs_union {ε : ℝ} {X Y : Set Space} (hX : X ∈ blocks) (h
   rw [neighbourPairs, neighbourPairs, neighbourPairs, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => cutPairs_union hX hY (by simpa using h)
 
-theorem neighbourPairs_shareLittleApart (ε : ℝ) : ShareLittleApart (neighbourPairs ε) := by
-  rintro X hX Y hY ⟨d, hd, hXY⟩
-  refine (isLittleO_zero _ _).congr' ?_ .rfl
-  filter_upwards [eventually_gt_atTop 0, eventually_gt_atTop (|ε| / d)] with t ht ht'
-  rw [grown_union, neighbourPairs_union (grown_mem_blocks ht hX) (grown_mem_blocks ht hY),
-    sub_self]
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  change |ε| < ‖t • x - t • y‖
-  rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
-  exact ((div_lt_iff₀ hd).mp ht').trans_le (mul_le_mul_of_nonneg_left (hXY x hx y hy) ht.le)
+theorem gap_lt_norm {L : Fin 3 → ℝ} {i : Fin 3} {u v u' v' : ℝ} {x y : Space}
+    (hx : x ∈ slab L i (Ico u v)) (hy : y ∈ slab L i (Ico u' v')) : u' - v < ‖x - y‖ := by
+  have h1 : |x i - y i| ≤ ‖x - y‖ := by
+    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) i
+  have h2 := hx.1.2
+  have h3 := hy.1.1
+  rw [abs_sub_comm] at h1
+  linarith [le_abs_self (y i - x i)]
+
+theorem neighbourPairs_shareFadesAcross {ε : ℝ} (hε : 0 < ε) :
+    ShareFadesAcross (neighbourPairs ε) ε 0 := fun L i u v u' v' _ _ hgap _ => by
+  rw [shared, slab_union, neighbourPairs_union (slab_mem_blocks L i u v) (slab_mem_blocks L i u' v')
+    fun x hx y hy => by rw [abs_of_pos hε]; exact hgap.trans_lt (gap_lt_norm hx hy)]
+  simp
 
 theorem neighbourPairs_sameInAllDirections {ε : ℝ} (hε : 0 < ε) :
     SameInAllDirections (neighbourPairs ε) := fun L σ => by
@@ -302,10 +306,10 @@ theorem neighbourPairs_box {ε : ℝ} (hε : 0 < ε) {L : Fin 3 → ℝ} (hL : �
 
 theorem neighbourPairs_meets_all {ε : ℝ} (hε : 0 < ε) :
     IsBlockEntropy (neighbourPairs ε) ∧ WallBounded (neighbourPairs ε) ε ε ∧
-      ShareLittleApart (neighbourPairs ε) ∧ SameInAllDirections (neighbourPairs ε) ∧
+      ShareFadesAcross (neighbourPairs ε) ε 0 ∧ SameInAllDirections (neighbourPairs ε) ∧
         ∀ L : Fin 3 → ℝ, (∀ j, ε ≤ L j) → neighbourPairs ε (box L) = ε * wallArea L :=
   ⟨neighbourPairs_isBlockEntropy ε, fun _ hL => (neighbourPairs_box hε hL).le,
-    neighbourPairs_shareLittleApart ε, neighbourPairs_sameInAllDirections hε,
+    neighbourPairs_shareFadesAcross hε, neighbourPairs_sameInAllDirections hε,
     fun _ hL => neighbourPairs_box hε hL⟩
 
 def volumePower (p : ℝ) (X : Set Space) : ℝ := volume.real X ^ p
@@ -369,20 +373,19 @@ theorem volumePower_box {p : ℝ} {L : Fin 3 → ℝ} (hL : ∀ j, 0 ≤ L j) :
     volumePower p (box L) = (L 0 * L 1 * L 2) ^ p := by
   rw [volumePower, volume_real_box hL]
 
-theorem volume_shareLittleApart : ShareLittleApart (volumePower 1) := by
-  rintro X hX Y hY ⟨d, hd, hXY⟩
-  refine (isLittleO_zero _ _).congr' ?_ .rfl
-  filter_upwards [eventually_gt_atTop 0] with t ht
-  have h : Disjoint (grown t X) (grown t Y) := by
-    refine Set.disjoint_left.mpr ?_
-    rintro _ ⟨x, hx, rfl⟩ ⟨y, hy, hxy⟩
-    have h1 := hXY x hx y hy
-    rw [smul_right_injective Space ht.ne' hxy, sub_self, norm_zero] at h1
-    linarith
-  rw [grown_union, volumePower, volumePower, volumePower, Real.rpow_one, Real.rpow_one,
-    Real.rpow_one, measureReal_union h (measurableSet_of_mem_blocks (grown_mem_blocks ht hY))
-      (volume_ne_top_of_mem_blocks (grown_mem_blocks ht hX))
-      (volume_ne_top_of_mem_blocks (grown_mem_blocks ht hY)), sub_self]
+theorem volume_shareFadesAcross {ε : ℝ} (hε : 0 < ε) : ShareFadesAcross (volumePower 1) ε 0 :=
+  fun L i u v u' v' _ _ hgap _ => by
+    have h : Disjoint (slab L i (Ico u v)) (slab L i (Ico u' v')) :=
+      Set.disjoint_left.mpr fun x hx hx' => by
+        have h1 := gap_lt_norm hx hx'
+        rw [sub_self, norm_zero] at h1
+        linarith
+    rw [shared, slab_union, volumePower, volumePower, volumePower, Real.rpow_one, Real.rpow_one,
+      Real.rpow_one, measureReal_union h
+        (measurableSet_of_mem_blocks (slab_mem_blocks L i u' v'))
+        (volume_ne_top_of_mem_blocks (slab_mem_blocks L i u v))
+        (volume_ne_top_of_mem_blocks (slab_mem_blocks L i u' v')), sub_self]
+    simp
 
 theorem volumePower_wallBounded {ε : ℝ} (hε : 0 < ε) :
     WallBounded (volumePower (2 / 3)) ε 1 := fun L hL => by
@@ -440,19 +443,20 @@ theorem not_followsSurface_volumePower {p : ℝ} (hp : p = 2 / 3 ∨ p = 1) :
   obtain ⟨t, h4, h5⟩ := (h2.and h3).exists
   exact h4 h5
 
-theorem volume_breaks_only_wall_bound :
-    IsBlockEntropy (volumePower 1) ∧ ShareLittleApart (volumePower 1) ∧
-      SameInAllDirections (volumePower 1) ∧ (∀ ε C, ¬ WallBounded (volumePower 1) ε C) ∧
+theorem volume_breaks_only_wall_bound {ε : ℝ} (hε : 0 < ε) :
+    IsBlockEntropy (volumePower 1) ∧ ShareFadesAcross (volumePower 1) ε 0 ∧
+      SameInAllDirections (volumePower 1) ∧ (∀ C, ¬ WallBounded (volumePower 1) ε C) ∧
         ¬ FollowsSurface (volumePower 1) := by
   have h1 := volumePower_isBlockEntropy zero_le_one le_rfl
   have h2 := not_followsSurface_volumePower (Or.inr rfl)
-  exact ⟨h1, volume_shareLittleApart, volumePower_sameInAllDirections 1, fun ε C h =>
-    h2 fun L M hL hM => large_boxes_follow_surface h1 h volume_shareLittleApart
-      (volumePower_sameInAllDirections 1) hL hM, h2⟩
+  have h3 := volume_shareFadesAcross hε
+  exact ⟨h1, h3, volumePower_sameInAllDirections 1, fun C h =>
+    h2 fun L M hL hM => large_boxes_follow_surface h1 h
+      (h3.shareLittleAcross h1 tendsto_const_nhds) (volumePower_sameInAllDirections 1) hL hM, h2⟩
 
 theorem volume_power_breaks_only_shared_information {ε : ℝ} (hε : 0 < ε) :
     IsBlockEntropy (volumePower (2 / 3)) ∧ WallBounded (volumePower (2 / 3)) ε 1 ∧
-      SameInAllDirections (volumePower (2 / 3)) ∧ ¬ ShareLittleApart (volumePower (2 / 3)) ∧
+      SameInAllDirections (volumePower (2 / 3)) ∧ ¬ ShareLittleAcross (volumePower (2 / 3)) ∧
         ¬ FollowsSurface (volumePower (2 / 3)) := by
   have h1 := volumePower_isBlockEntropy (p := 2 / 3) (by norm_num) (by norm_num)
   have h2 := not_followsSurface_volumePower (Or.inl rfl)
@@ -462,7 +466,7 @@ theorem volume_power_breaks_only_shared_information {ε : ℝ} (hε : 0 < ε) :
 
 theorem one_direction_breaks_only_equal_directions {ε : ℝ} (hε : 0 < ε) :
     let s := cutPairs (EuclideanSpace.single 0 ε)
-    IsBlockEntropy s ∧ WallBounded s ε ε ∧ ShareLittleApart s ∧ ¬ SameInAllDirections s ∧
+    IsBlockEntropy s ∧ WallBounded s ε ε ∧ ShareFadesAcross s ε 0 ∧ ¬ SameInAllDirections s ∧
       ¬ FollowsSurface s := by
   intro s
   have h1 : IsBlockEntropy s := cutPairs_isBlockEntropy _
@@ -478,18 +482,11 @@ theorem one_direction_breaks_only_equal_directions {ε : ℝ} (hε : 0 < ε) :
     rw [hbox hL, wallArea]
     have h6 : 0 ≤ ε * (2 * (L 0 * L 2 + L 0 * L 1)) := by positivity
     linarith
-  have h3 : ShareLittleApart s := by
-    rintro X hX Y hY ⟨d, hd, hXY⟩
-    refine (isLittleO_zero _ _).congr' ?_ .rfl
-    filter_upwards [eventually_gt_atTop 0, eventually_gt_atTop (ε / d)] with t ht ht'
+  have h3 : ShareFadesAcross s ε 0 := fun L i u v u' v' _ _ hgap _ => by
     simp only [s]
-    rw [grown_union, cutPairs_union (grown_mem_blocks ht hX) (grown_mem_blocks ht hY),
-      sub_self]
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    change _ < ‖t • x - t • y‖
-    rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos ht]
-    refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_left (hXY x hx y hy) ht.le)
-    simpa [abs_of_pos hε] using (div_lt_iff₀ hd).mp ht'
+    rw [shared, slab_union, cutPairs_union (slab_mem_blocks L i u v) (slab_mem_blocks L i u' v')
+      fun x hx y hy => by simpa [abs_of_pos hε] using hgap.trans_lt (gap_lt_norm hx hy)]
+    simp
   have h4 : ¬ FollowsSurface s := fun h => by
     have h5 := (h 1 ![8, 1, 1] (fun j => by simp)
       (fun j => by fin_cases j <;> simp)).tendsto_div_nhds_zero
@@ -505,7 +502,8 @@ theorem one_direction_breaks_only_equal_directions {ε : ℝ} (hε : 0 < ε) :
       norm_num
     have h7 := tendsto_nhds_unique (h5.congr' h6) tendsto_const_nhds
     linarith
-  exact ⟨h1, h2, h3, fun h => h4 fun L M hL hM => large_boxes_follow_surface h1 h2 h3 h hL hM, h4⟩
+  exact ⟨h1, h2, h3, fun h => h4 fun L M hL hM => large_boxes_follow_surface h1 h2
+    (h3.shareLittleAcross h1 tendsto_const_nhds) h hL hM, h4⟩
 
 assert_pure_kernel neighbourPairs_meets_all
 assert_pure_kernel volume_breaks_only_wall_bound
