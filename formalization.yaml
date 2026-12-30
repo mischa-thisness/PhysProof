@@ -2611,4 +2611,24 @@ alignment:
       module: PhysProof.Physics.Gravity.QuarterInThreeDimensions
       status: clauses
       note: "PP-0501; gravity-holography; Einstein equation with 2π/(ħη), only dust, G by the force"
+    - source: "After de la Torre et al. (2012): n 3-balls read by parts, with local turns, have n-qubit states up to closure and mirroring, if interacting pairs link all parts, as in a row"
+      lean: PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+      module: PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
+      status: clauses
+      note: "PP-0502; quantum-info; n 3-balls read by parts, all turns, linked interactions"
+    - source: "A known solution that Strominger and Vafa (1996) use: the 5D extremal charged black hole solves Einstein’s equation with an electric field exactly if 2κq² = 3"
+      lean: PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+      module: PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
+      status: special_case
+      note: "PP-0503; gravity-holography; three equal charges, extremal, outside the horizon"
+    - source: "Longo (2019), Ciolli, Longo and Ruzzi (2020): relative entropy of two waves sees only their difference. So its balance with area/4G gives gravity of the difference wave"
+      lean: PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+      module: PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
+      status: special_case
+      note: "PP-0504; gravity-holography; weak gravity on flat 4D, free scalar field, coherent"
+    - source: "Casini (2002) for the limit by the walls. That turned blocks and prisms with a slanted wall have the same entropy per area as boxes is ours, as far as we know"
+      lean: PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+      module: PhysProof.Physics.Gravity.NonBoxSurfaceFactor
+      status: clauses
+      note: "PP-0505; gravity-holography; quantum rules, limited cells, fading, turning, no thin sets"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

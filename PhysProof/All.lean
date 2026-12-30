@@ -544,6 +544,7 @@ import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Foundations.ItFromBit.Interpreter
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
+import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
 import PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
 import PhysProof.Foundations.ItFromBit.NestedMemory
 import PhysProof.Foundations.ItFromBit.OneBitRule
@@ -999,6 +1000,7 @@ import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
 import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.MatterUniverseExample
 import PhysProof.Physics.Gravity.NewtonianEntanglement
+import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
 import PhysProof.Physics.Gravity.NullConeConformal
 import PhysProof.Physics.Gravity.NullConeConformalCausal
 import PhysProof.Physics.Gravity.NullConeConformalDeSitter
@@ -1343,6 +1345,7 @@ import PhysProof.Physics.QFT.FreeField.TubeDensity.Pieces
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Reduction
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Refutation
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Transmutation
+import PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
 import PhysProof.Physics.QFT.FreeField.VacuumBellViolation
 import PhysProof.Physics.QFT.FreeField.WedgeRelativeEntropy
 import PhysProof.Physics.QFT.HKClustering.ClosedGraphAlgebra
@@ -1562,6 +1565,7 @@ import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.ChannelAdjoint

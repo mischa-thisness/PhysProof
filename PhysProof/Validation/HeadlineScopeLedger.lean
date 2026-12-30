@@ -303,8 +303,12 @@ import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.SurfaceFactorSize
+import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
+import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
+import PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
+import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 379 root headlines (418 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 383 root headlines (422 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3062,6 +3066,34 @@ headline_scope PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter
   (axioms := [])
   (not_verified := "Einstein's equation is assumed here, not derived from heat. If G is defined by 8πG in that equation, the number is 1/4 in all dimensions.")
 
+headline_scope PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+  (pillar := "quantum-info")
+  (source := "After de la Torre et al. (2012): n 3-balls read by parts, with local turns, have n-qubit states up to closure and mirroring, if interacting pairs link all parts, as in a row")
+  (grade := clauses "n 3-balls read by parts, all turns, linked interactions")
+  (axioms := [])
+  (not_verified := "Systems with more than two levels, and why nature obeys the conditions. If the pairs do not link all parts, a counterexample is proved.")
+
+headline_scope PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+  (pillar := "gravity-holography")
+  (source := "A known solution that Strominger and Vafa (1996) use: the 5D extremal charged black hole solves Einstein’s equation with an electric field exactly if 2κq² = 3")
+  (grade := special_case "three equal charges, extremal, outside the horizon")
+  (axioms := [])
+  (not_verified := "The electric field is put in by hand, not derived from strings. Unequal charges, the horizon itself and the entropy are not covered.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+  (pillar := "gravity-holography")
+  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): relative entropy of two waves sees only their difference. So its balance with area/4G gives gravity of the difference wave")
+  (grade := special_case "weak gravity on flat 4D, free scalar field, coherent")
+  (axioms := [])
+  (not_verified := "The balance and 1/4G are assumed. It is not the gravity of one wave minus that of the other. Other states, interacting fields.")
+
+headline_scope PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+  (pillar := "gravity-holography")
+  (source := "Casini (2002) for the limit by the walls. That turned blocks and prisms with a slanted wall have the same entropy per area as boxes is ours, as far as we know")
+  (grade := clauses "quantum rules, limited cells, fading, turning, no thin sets")
+  (axioms := [])
+  (not_verified := "Flat space, no round bodies. Assumed: turning a body, or changing it by a set of volume zero, keeps its entropy. No size of the factor.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3131,7 +3163,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 379
+assert_headline_scope_count 383
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

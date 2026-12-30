@@ -222,6 +222,10 @@ import PhysProof.Physics.Gravity.EntropyAcrossFlatHorizon
 import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.SurfaceFactorSize
+import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
+import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
+import PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy
+import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5367,6 +5371,29 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.QuarterInThr
 add_to_lit_ref BIB "Robinson2006" "G in every dimension" PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
 assert_premises_not_refutable PhysProof.Gravity.QuarterInThreeDimensions.weighing_gives_quarter_only_in_three_dimensions
 
+add_to_phys_tag "PP-0502" "Linked balls, qubits" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+add_to_lit_ref BIB "delaTorreMasanesShortMuller2012" "many qubits" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+add_to_lit_ref BIB "Masanes2014BlochBall" "interacting ball pairs" PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+assert_premises_not_refutable PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_connected
+
+add_to_phys_tag "PP-0503" "5D black hole’s field" PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+add_to_lit_ref BIB "StromingerVafa1996" "extremal 5D black hole" PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+assert_premises_not_refutable PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
+
+add_to_phys_tag "PP-0504" "Two waves, one balance" PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+add_to_lit_ref BIB "Longo2019Coherent" "two coherent waves" PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "two coherent waves" PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+add_to_lit_ref BIB "DorauMuch2026" "entropy and area" PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
+
+add_to_phys_tag "PP-0505" "Slanted walls too" PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+assert_premises_not_refutable PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -5762,5 +5789,48 @@ register_nontrivial_witness
   PhysProof.TagRegistry.dustUniverse_heatRuleWithDensity
   PhysProof.TagRegistry.dustUniverse_density_differs
   "the same dust universe with one entropy per area"
+
+theorem threeQubitsInARow_connected_witness :
+    PhysProof.ItFromBit.InteractionGraphConnected (PhysProof.ItFromBit.nQubitSystem 3) :=
+  (PhysProof.ItFromBit.nQubitSystem_path_witness 2).2.2.1
+
+noncomputable def evenEntropy : Set (Fin 4 → ℝ) → ENNReal :=
+  (PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all one_pos).choose
+
+theorem evenEntropy_isRegionEntropy :
+    PhysProof.Gravity.NonBoxSurfaceFactor.IsRegionEntropy (PhysProof.Gravity.LargeBoxEntropy.atRest evenEntropy) :=
+  (PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all one_pos).choose_spec.choose_spec.2.2.1
+
+theorem evenEntropy_rotationInvariant :
+    PhysProof.Gravity.NonBoxSurfaceFactor.RotationInvariant (PhysProof.Gravity.LargeBoxEntropy.atRest evenEntropy) :=
+  (PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all one_pos).choose_spec.choose_spec.2.2.2.1
+
+theorem evenEntropy_nullInsensitive :
+    PhysProof.Gravity.NonBoxSurfaceFactor.NullInsensitive (PhysProof.Gravity.LargeBoxEntropy.atRest evenEntropy) :=
+  (PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all one_pos).choose_spec.choose_spec.2.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.InteractionGraphConnected
+  PhysProof.TagRegistry.threeQubitsInARow_connected_witness
+  PhysProof.ItFromBit.nQubitSystem_path_witness
+  "three qubits in a row, each interacting with the next"
+
+register_nontrivial_witness
+  PhysProof.Gravity.NonBoxSurfaceFactor.IsRegionEntropy
+  PhysProof.TagRegistry.evenEntropy_isRegionEntropy
+  PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all
+  "volume of the pairs of points up to distance 1 that a body cuts, in all directions alike"
+
+register_nontrivial_witness
+  PhysProof.Gravity.NonBoxSurfaceFactor.RotationInvariant
+  PhysProof.TagRegistry.evenEntropy_rotationInvariant
+  PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all
+  "the same count of cut pairs; turning a body does not change it"
+
+register_nontrivial_witness
+  PhysProof.Gravity.NonBoxSurfaceFactor.NullInsensitive
+  PhysProof.TagRegistry.evenEntropy_nullInsensitive
+  PhysProof.Gravity.NonBoxSurfaceFactor.isotropic_witness_meets_all
+  "the same count of cut pairs; a set of volume zero does not change it"
 
 end PhysProof.TagRegistry
