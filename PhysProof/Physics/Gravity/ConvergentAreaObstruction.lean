@@ -7882,6 +7882,11294 @@ private theorem approxPerturbation_pullback_diff_zero (m : ℝ) (hm : 0 < m) (G 
 
 end PrivatePoincareApproxShift
 
+section PrivateSchwingerFT
+
+private def xSp' (x : Fin 4 → ℝ) : PauliJordan.Momentum :=
+  WithLp.toLp 2 ![x 1, x 2, x 3]
+
+private def anisoQuad (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) : ℝ :=
+  ‖u‖ ^ 2 - (inner ℝ p₀ u / onShellEnergy m hm p₀) ^ 2
+
+private def anisoLinearMap (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum) :
+    PauliJordan.Momentum →L[ℝ] PauliJordan.Momentum :=
+  ContinuousLinearMap.id ℝ PauliJordan.Momentum +
+    (1 / (m * (onShellEnergy m hm p₀ + m))) • (innerSL ℝ p₀).smulRight p₀
+
+private def anisoLinearMapInv (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum) :
+    PauliJordan.Momentum →L[ℝ] PauliJordan.Momentum :=
+  ContinuousLinearMap.id ℝ PauliJordan.Momentum -
+    (1 / (onShellEnergy m hm p₀ * (onShellEnergy m hm p₀ + m))) • (innerSL ℝ p₀).smulRight p₀
+
+private theorem anisoLinearMap_apply (m : ℝ) (hm : 0 < m) (p₀ w : PauliJordan.Momentum) :
+    anisoLinearMap m hm p₀ w =
+      w + ((1 / (m * (onShellEnergy m hm p₀ + m))) * inner ℝ p₀ w) • p₀ := by
+  simp only [anisoLinearMap, add_apply, ContinuousLinearMap.id_apply,
+    smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, smul_smul]
+
+private theorem anisoLinearMapInv_apply (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) :
+    anisoLinearMapInv m hm p₀ u =
+      u - ((1 / (onShellEnergy m hm p₀ * (onShellEnergy m hm p₀ + m))) * inner ℝ p₀ u) • p₀ := by
+  simp only [anisoLinearMapInv, sub_apply, ContinuousLinearMap.id_apply,
+    smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, smul_smul]
+
+private theorem anisoLinearMap_inner_p0 (m : ℝ) (hm : 0 < m) (p₀ w : PauliJordan.Momentum) :
+    inner ℝ p₀ (anisoLinearMap m hm p₀ w) =
+      (onShellEnergy m hm p₀ / m) * inner ℝ p₀ w := by
+  rw [anisoLinearMap_apply, inner_add_right, inner_smul_right, real_inner_self_eq_norm_sq]
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hsq : ‖p₀‖ ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+    have h := onShellEnergy_sq m hm p₀; linarith
+  rw [hsq]
+  have hne : m * (onShellEnergy m hm p₀ + m) ≠ 0 := by positivity
+  field_simp [hm.ne', hω.ne', hne]
+  ring
+
+private theorem anisoLinearMap_comp_inv (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) :
+    anisoLinearMap m hm p₀ (anisoLinearMapInv m hm p₀ u) = u := by
+  rw [anisoLinearMap_apply, anisoLinearMapInv_apply, inner_sub_right, inner_smul_right,
+    real_inner_self_eq_norm_sq]
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hsq : ‖p₀‖ ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+    have h := onShellEnergy_sq m hm p₀; linarith
+  rw [sub_add_eq_add_sub, add_sub_assoc, ← sub_smul]
+  suffices hcoef :
+      (1 / (m * (onShellEnergy m hm p₀ + m))) *
+        (inner ℝ p₀ u - 1 / (onShellEnergy m hm p₀ * (onShellEnergy m hm p₀ + m)) *
+          inner ℝ p₀ u * ‖p₀‖ ^ 2) -
+      1 / (onShellEnergy m hm p₀ * (onShellEnergy m hm p₀ + m)) * inner ℝ p₀ u = 0 by
+    rw [hcoef, zero_smul, add_zero]
+  rw [hsq]
+  have hne1 : onShellEnergy m hm p₀ + m ≠ 0 := by positivity
+  field_simp [hm.ne', hω.ne', hne1]
+  ring
+
+private theorem anisoLinearMap_inv_comp (m : ℝ) (hm : 0 < m) (p₀ w : PauliJordan.Momentum) :
+    anisoLinearMapInv m hm p₀ (anisoLinearMap m hm p₀ w) = w := by
+  rw [anisoLinearMapInv_apply, anisoLinearMap_inner_p0, anisoLinearMap_apply,
+    add_sub_assoc, ← sub_smul]
+  suffices hcoef :
+      (1 / (m * (onShellEnergy m hm p₀ + m))) * inner ℝ p₀ w -
+        1 / (onShellEnergy m hm p₀ * (onShellEnergy m hm p₀ + m)) *
+          (onShellEnergy m hm p₀ / m * inner ℝ p₀ w) = 0 by
+    rw [hcoef, zero_smul, add_zero]
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hne1 : onShellEnergy m hm p₀ + m ≠ 0 := by positivity
+  field_simp [hm.ne', hω.ne', hne1]
+  ring
+
+private theorem anisoLinearMap_bijective (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum) :
+    Function.Bijective (anisoLinearMap m hm p₀) :=
+  ⟨Function.LeftInverse.injective (anisoLinearMap_inv_comp m hm p₀),
+   Function.RightInverse.surjective (anisoLinearMap_comp_inv m hm p₀)⟩
+
+private theorem anisoLinearMap_symm (m : ℝ) (hm : 0 < m) (p₀ X w : PauliJordan.Momentum) :
+    inner ℝ X (anisoLinearMap m hm p₀ w) = inner ℝ (anisoLinearMap m hm p₀ X) w := by
+  rw [anisoLinearMap_apply, anisoLinearMap_apply, inner_add_right, inner_add_left,
+    inner_smul_right, inner_smul_left, RCLike.conj_to_real, real_inner_comm X p₀]
+  ring
+
+private theorem anisoLinearMap_norm_sq (m : ℝ) (hm : 0 < m) (p₀ w : PauliJordan.Momentum) :
+    ‖anisoLinearMap m hm p₀ w‖ ^ 2 = ‖w‖ ^ 2 + (inner ℝ p₀ w / m) ^ 2 := by
+  rw [anisoLinearMap_apply, norm_add_sq_real, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
+    inner_smul_right, real_inner_comm w p₀]
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hsq : ‖p₀‖ ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+    have h := onShellEnergy_sq m hm p₀; linarith
+  rw [hsq]
+  have hne1 : onShellEnergy m hm p₀ + m ≠ 0 := by positivity
+  field_simp [hm.ne', hω.ne', hne1]
+  ring
+
+private theorem anisoQuad_comp_anisoLinearMap (m : ℝ) (hm : 0 < m) (p₀ w : PauliJordan.Momentum) :
+    anisoQuad m hm p₀ (anisoLinearMap m hm p₀ w) = ‖w‖ ^ 2 := by
+  unfold anisoQuad
+  rw [anisoLinearMap_norm_sq, anisoLinearMap_inner_p0]
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  field_simp [hm.ne', hω.ne']
+  ring
+
+private theorem anisoQuad_ge (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) :
+    (m / onShellEnergy m hm p₀) ^ 2 * ‖u‖ ^ 2 ≤ anisoQuad m hm p₀ u := by
+  unfold anisoQuad
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hcs : inner ℝ p₀ u ^ 2 ≤ ‖p₀‖ ^ 2 * ‖u‖ ^ 2 := by
+    have h1 := abs_real_inner_le_norm p₀ u
+    have h2 : |inner ℝ p₀ u| ^ 2 ≤ (‖p₀‖ * ‖u‖) ^ 2 :=
+      pow_le_pow_left₀ (abs_nonneg _) h1 2
+    rw [sq_abs, mul_pow] at h2
+    exact h2
+  have hsq : ‖p₀‖ ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+    have h := onShellEnergy_sq m hm p₀; linarith
+  rw [div_pow, div_pow]
+  have hdiv : inner ℝ p₀ u ^ 2 / onShellEnergy m hm p₀ ^ 2 ≤
+      ‖p₀‖ ^ 2 * ‖u‖ ^ 2 / onShellEnergy m hm p₀ ^ 2 :=
+    div_le_div_of_nonneg_right hcs (sq_nonneg _)
+  have heq : ‖u‖ ^ 2 - ‖p₀‖ ^ 2 * ‖u‖ ^ 2 / onShellEnergy m hm p₀ ^ 2 =
+      m ^ 2 / onShellEnergy m hm p₀ ^ 2 * ‖u‖ ^ 2 := by
+    rw [hsq]; field_simp [hω.ne']; ring
+  linarith
+
+private theorem anisoQuad_pos (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) (hu : u ≠ 0) :
+    0 < anisoQuad m hm p₀ u := by
+  have h1 := anisoQuad_ge m hm p₀ u
+  have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hpos : 0 < (m / onShellEnergy m hm p₀) ^ 2 * ‖u‖ ^ 2 := by positivity
+  linarith
+
+private theorem anisoLinearMap_det (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum) :
+    LinearMap.det (anisoLinearMap m hm p₀).toLinearMap = onShellEnergy m hm p₀ / m := by
+  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  rw [← LinearMap.det_toMatrix b]
+  let c : ℝ := 1 / (m * (onShellEnergy m hm p₀ + m))
+  have hM : ∀ i j : Fin 3,
+      LinearMap.toMatrix b b (anisoLinearMap m hm p₀).toLinearMap i j =
+        (if i = j then (1 : ℝ) else 0) + c * p₀ j * p₀ i := fun i j => by
+    rw [LinearMap.toMatrix_apply]
+    change (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.repr
+      (anisoLinearMap m hm p₀ ((EuclideanSpace.basisFun (Fin 3) ℝ) j)) i = _
+    simp only [OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr,
+      EuclideanSpace.basisFun_apply]
+    rw [anisoLinearMap_apply]
+    change (EuclideanSpace.single j (1 : ℝ) : PauliJordan.Momentum) i +
+      c * inner ℝ p₀ (EuclideanSpace.single j (1 : ℝ)) * p₀ i = _
+    rw [EuclideanSpace.inner_single_right, one_mul]
+    fin_cases i <;> fin_cases j <;> simp
+  rw [Matrix.det_fin_three]
+  simp (config := { decide := true }) only [hM, Fin.isValue, ite_true, ite_false]
+  have hnorm : p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+    have h1 : ‖p₀‖ ^ 2 = p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2]
+      simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+    have h2 := onShellEnergy_sq m hm p₀
+    linarith
+  calc _ = 1 + c * (p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2) := by ring
+    _ = 1 + c * (onShellEnergy m hm p₀ ^ 2 - m ^ 2) := by rw [hnorm]
+    _ = onShellEnergy m hm p₀ / m := by
+      dsimp only [c]
+      have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+      have hne : onShellEnergy m hm p₀ + m ≠ 0 := by positivity
+      field_simp [hm.ne', hω.ne', hne]
+      ring
+
+private theorem anisoLinearMap_integral_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum) (F : PauliJordan.Momentum → E) :
+    ∫ u : PauliJordan.Momentum, F u =
+      (onShellEnergy m hm p₀ / m) • ∫ w : PauliJordan.Momentum, F (anisoLinearMap m hm p₀ w) := by
+  let L := anisoLinearMap m hm p₀
+  have hcov := integral_image_eq_integral_abs_det_fderiv_smul (μ := (volume : Measure PauliJordan.Momentum))
+    MeasurableSet.univ (fun w _ => L.hasFDerivAt.hasFDerivWithinAt)
+    (anisoLinearMap_bijective m hm p₀).1.injOn F
+  have himg : L '' Set.univ = Set.univ := by
+    rw [Set.image_univ]
+    exact (anisoLinearMap_bijective m hm p₀).2.range_eq
+  rw [himg, Measure.restrict_univ] at hcov
+  rw [hcov]
+  have hdet : ∀ w : PauliJordan.Momentum,
+      |L.det| = onShellEnergy m hm p₀ / m := fun _ => by
+    change |(L.toLinearMap).det| = _
+    rw [anisoLinearMap_det m hm p₀, abs_of_pos (div_pos (onShellEnergy_pos m hm p₀) hm)]
+  rw [← integral_smul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun w => ?_)
+  dsimp only
+  congr 1
+  exact hdet w
+
+private def schwingerTail (r : ℝ) : ℝ :=
+  (2 * Real.sqrt Real.pi / r) * ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))
+
+private def schwingerTailDeriv (r : ℝ) : ℝ :=
+  -(2 * Real.sqrt Real.pi / r ^ 2) * (∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))) -
+    (2 * Real.pi * Real.sqrt Real.pi / r) * Real.exp (-((Real.pi * r) ^ 2))
+
+private theorem integral_Ioi_gaussian_eq_sub {a : ℝ} (ha : 0 ≤ a) :
+    ∫ s in Set.Ioi a, Real.exp (-(s ^ 2)) =
+      Real.sqrt Real.pi / 2 - ∫ s in (0 : ℝ)..a, Real.exp (-(s ^ 2)) := by
+  have hint : Integrable (fun s : ℝ => Real.exp (-(s ^ 2))) volume := by
+    simpa [neg_mul, one_mul] using integrable_exp_neg_mul_sq (one_pos : (0 : ℝ) < 1)
+  have hunion : Set.Ioi (0 : ℝ) = Set.Ioc 0 a ∪ Set.Ioi a := (Set.Ioc_union_Ioi_eq_Ioi ha).symm
+  have hsplit : ∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2)) =
+      (∫ s in Set.Ioc 0 a, Real.exp (-(s ^ 2))) + ∫ s in Set.Ioi a, Real.exp (-(s ^ 2)) := by
+    rw [hunion, setIntegral_union Set.Ioc_disjoint_Ioi_same measurableSet_Ioi
+      hint.integrableOn hint.integrableOn]
+  have hgauss : ∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2)) = Real.sqrt Real.pi / 2 := by
+    simpa [neg_mul, one_mul, div_one] using integral_gaussian_Ioi (1 : ℝ)
+  rw [hgauss, ← intervalIntegral.integral_of_le ha] at hsplit
+  linarith
+
+private theorem hasDerivAt_schwingerTail {r : ℝ} (hr : 0 < r) :
+    HasDerivAt schwingerTail (schwingerTailDeriv r) r := by
+  have hcont : Continuous (fun s : ℝ => Real.exp (-(s ^ 2))) :=
+    Real.continuous_exp.comp (continuous_pow 2).neg
+  have hI_deriv : HasDerivAt (fun x : ℝ => ∫ s in (0 : ℝ)..(Real.pi * x), Real.exp (-(s ^ 2)))
+      (Real.exp (-((Real.pi * r) ^ 2)) * Real.pi) r := by
+    have h1 : HasDerivAt (fun u : ℝ => ∫ s in (0 : ℝ)..u, Real.exp (-(s ^ 2)))
+        (Real.exp (-((Real.pi * r) ^ 2))) (Real.pi * r) :=
+      intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable _ _)
+        (hcont.stronglyMeasurableAtFilter _ _) hcont.continuousAt
+    have h2 : HasDerivAt (fun x : ℝ => Real.pi * x) Real.pi r := by
+      simpa using (hasDerivAt_id r).const_mul Real.pi
+    exact h1.comp r h2
+  have hT_deriv : HasDerivAt
+      (fun x : ℝ => Real.sqrt Real.pi / 2 - ∫ s in (0 : ℝ)..(Real.pi * x), Real.exp (-(s ^ 2)))
+      (-(Real.exp (-((Real.pi * r) ^ 2)) * Real.pi)) r :=
+    ((hasDerivAt_const r (Real.sqrt Real.pi / 2)).fun_sub hI_deriv).congr_deriv (by ring)
+  have hpre_deriv : HasDerivAt (fun x : ℝ => 2 * Real.sqrt Real.pi / x)
+      (-(2 * Real.sqrt Real.pi / r ^ 2)) r := by
+    have h1 := ((hasDerivAt_inv hr.ne').const_mul (2 * Real.sqrt Real.pi))
+    have hfn : (fun x : ℝ => 2 * Real.sqrt Real.pi / x) = fun x => 2 * Real.sqrt Real.pi * x⁻¹ :=
+      funext fun x => div_eq_mul_inv _ _
+    rw [hfn]
+    refine h1.congr_deriv ?_
+    field_simp [hr.ne']
+  have hprod := hpre_deriv.fun_mul hT_deriv
+  have hev : schwingerTail =ᶠ[𝓝 r]
+      fun x : ℝ => (2 * Real.sqrt Real.pi / x) *
+        (Real.sqrt Real.pi / 2 - ∫ s in (0 : ℝ)..(Real.pi * x), Real.exp (-(s ^ 2))) := by
+    filter_upwards [Ioi_mem_nhds hr] with x hx
+    have hx0 : 0 < x := hx
+    dsimp only [schwingerTail]
+    rw [integral_Ioi_gaussian_eq_sub (by positivity : 0 ≤ Real.pi * x)]
+  refine (hprod.congr_of_eventuallyEq hev).congr_deriv ?_
+  rw [← integral_Ioi_gaussian_eq_sub (by positivity : 0 ≤ Real.pi * r)]
+  unfold schwingerTailDeriv
+  ring
+
+private theorem exp_neg_sq_le_two_div_pow4 {s : ℝ} (hs : 0 < s) :
+    Real.exp (-(s ^ 2)) ≤ 2 * s ^ (-(4 : ℝ)) := by
+  have hsum := Real.sum_le_exp_of_nonneg (sq_nonneg s) 3
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
+    at hsum
+  simp only [Nat.factorial, pow_zero, pow_one, Nat.cast_one, Nat.cast_ofNat, zero_add] at hsum
+  have hge : s ^ 4 / 2 ≤ Real.exp (s ^ 2) := by
+    have h4 : (s ^ 2) ^ 2 = s ^ 4 := by ring
+    nlinarith [sq_nonneg s]
+  rw [Real.exp_neg, Real.rpow_neg hs.le, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num,
+    Real.rpow_natCast]
+  have h1 : (Real.exp (s ^ 2))⁻¹ ≤ (s ^ 4 / 2)⁻¹ :=
+    inv_anti₀ (by positivity) hge
+  calc (Real.exp (s ^ 2))⁻¹ ≤ (s ^ 4 / 2)⁻¹ := h1
+    _ = 2 * (s ^ 4)⁻¹ := by field_simp [hs.ne']
+
+private theorem schwingerTail_bounds {r : ℝ} (hr : 1 ≤ r) :
+    |schwingerTail r| ≤ 8 / (1 + r) ^ 3 ∧ |schwingerTailDeriv r| ≤ 24 / (1 + r) ^ 3 := by
+  have hr0 : 0 < r := lt_of_lt_of_le zero_lt_one hr
+  have hπr : 0 < Real.pi * r := by positivity
+  have hint_g0 : Integrable (fun s : ℝ => Real.exp (-(s ^ 2))) volume := by
+    simpa [neg_mul, one_mul] using integrable_exp_neg_mul_sq (one_pos : (0 : ℝ) < 1)
+  have hint_g : IntegrableOn (fun s : ℝ => Real.exp (-(s ^ 2))) (Set.Ioi (Real.pi * r)) volume :=
+    hint_g0.integrableOn
+  have hint_p : IntegrableOn (fun s : ℝ => 2 * s ^ (-(4 : ℝ))) (Set.Ioi (Real.pi * r)) volume :=
+    (integrableOn_Ioi_rpow_of_lt (by norm_num) hπr).const_mul 2
+  have hI_nn : 0 ≤ ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2)) :=
+    setIntegral_nonneg measurableSet_Ioi fun _ _ => (Real.exp_pos _).le
+  have hI_le : ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2)) ≤
+      2 / (3 * (Real.pi * r) ^ 3) := by
+    calc ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))
+        ≤ ∫ s in Set.Ioi (Real.pi * r), 2 * s ^ (-(4 : ℝ)) := by
+          refine setIntegral_mono_on hint_g hint_p measurableSet_Ioi fun s hs => ?_
+          exact exp_neg_sq_le_two_div_pow4 (lt_trans hπr hs)
+      _ = 2 * ∫ s in Set.Ioi (Real.pi * r), s ^ (-(4 : ℝ)) := integral_const_mul 2 _
+      _ = 2 * (-(Real.pi * r) ^ (-(4 : ℝ) + 1) / (-(4 : ℝ) + 1)) := by
+          rw [integral_Ioi_rpow_of_lt (by norm_num) hπr]
+      _ = 2 / (3 * (Real.pi * r) ^ 3) := by
+          norm_num
+          field_simp [hπr.ne']
+  have hπ_gt3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hsqrt_le : Real.sqrt Real.pi ≤ Real.pi := by
+    have h1 : Real.pi ≤ Real.pi ^ 2 := by nlinarith
+    calc Real.sqrt Real.pi ≤ Real.sqrt (Real.pi ^ 2) := Real.sqrt_le_sqrt h1
+      _ = Real.pi := Real.sqrt_sq Real.pi_pos.le
+  have h1r : (1 + r) ^ 3 ≤ 8 * r ^ 3 := by
+    have h : 1 + r ≤ 2 * r := by linarith
+    calc (1 + r) ^ 3 ≤ (2 * r) ^ 3 := pow_le_pow_left₀ (by linarith) h 3
+      _ = 8 * r ^ 3 := by ring
+  have h1r_r4 : 1 / r ^ 4 ≤ 8 / (1 + r) ^ 3 := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have hr34 : r ^ 3 ≤ r ^ 4 := by nlinarith [pow_nonneg hr0.le 3]
+    nlinarith
+  have htail : |schwingerTail r| ≤ 8 / (1 + r) ^ 3 := by
+    unfold schwingerTail
+    rw [abs_of_nonneg (mul_nonneg (by positivity) hI_nn)]
+    have h1 : 2 * Real.sqrt Real.pi / r * ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2)) ≤
+        (4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3)) * (1 / r ^ 4) := by
+      calc 2 * Real.sqrt Real.pi / r * ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))
+          ≤ 2 * Real.sqrt Real.pi / r * (2 / (3 * (Real.pi * r) ^ 3)) :=
+            mul_le_mul_of_nonneg_left hI_le (by positivity)
+        _ = (4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3)) * (1 / r ^ 4) := by
+            rw [mul_pow]; field_simp [Real.pi_pos.ne', hr0.ne']; ring
+    have hc1 : 4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      nlinarith [sq_nonneg Real.pi]
+    calc _ ≤ 1 * (1 / r ^ 4) := h1.trans (mul_le_mul_of_nonneg_right hc1 (by positivity))
+      _ = 1 / r ^ 4 := one_mul _
+      _ ≤ 8 / (1 + r) ^ 3 := h1r_r4
+  have hderiv : |schwingerTailDeriv r| ≤ 24 / (1 + r) ^ 3 := by
+    unfold schwingerTailDeriv
+    have hexp_le : Real.exp (-((Real.pi * r) ^ 2)) ≤ 2 / (Real.pi * r) ^ 4 := by
+      have h := exp_neg_sq_le_two_div_pow4 hπr
+      rw [Real.rpow_neg hπr.le, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast,
+        ← div_eq_mul_inv] at h
+      exact h
+    have ht1 : |-(2 * Real.sqrt Real.pi / r ^ 2) *
+        ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))| ≤ 1 / r ^ 4 := by
+      rw [abs_mul, abs_neg, abs_of_nonneg (by positivity), abs_of_nonneg hI_nn]
+      have hr5 : 1 / r ^ 5 ≤ 1 / r ^ 4 :=
+        div_le_div_of_nonneg_left zero_le_one (by positivity) (by nlinarith [pow_nonneg hr0.le 4])
+      have h1 : 2 * Real.sqrt Real.pi / r ^ 2 * ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2)) ≤
+          (4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3)) * (1 / r ^ 5) := by
+        calc _ ≤ 2 * Real.sqrt Real.pi / r ^ 2 * (2 / (3 * (Real.pi * r) ^ 3)) :=
+              mul_le_mul_of_nonneg_left hI_le (by positivity)
+          _ = (4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3)) * (1 / r ^ 5) := by
+              rw [mul_pow]; field_simp [Real.pi_pos.ne', hr0.ne']; ring
+      have hc1 : 4 * Real.sqrt Real.pi / (3 * Real.pi ^ 3) ≤ 1 := by
+        rw [div_le_one (by positivity)]; nlinarith [sq_nonneg Real.pi]
+      calc _ ≤ 1 * (1 / r ^ 5) := h1.trans (mul_le_mul_of_nonneg_right hc1 (by positivity))
+        _ = 1 / r ^ 5 := one_mul _
+        _ ≤ 1 / r ^ 4 := hr5
+    have ht2 : |(2 * Real.pi * Real.sqrt Real.pi / r) * Real.exp (-((Real.pi * r) ^ 2))| ≤
+        2 / r ^ 4 := by
+      rw [abs_of_nonneg (by positivity)]
+      have hr5 : 1 / r ^ 5 ≤ 1 / r ^ 4 :=
+        div_le_div_of_nonneg_left zero_le_one (by positivity) (by nlinarith [pow_nonneg hr0.le 4])
+      have h1 : 2 * Real.pi * Real.sqrt Real.pi / r * Real.exp (-((Real.pi * r) ^ 2)) ≤
+          (4 * Real.sqrt Real.pi / Real.pi ^ 3) * (1 / r ^ 5) := by
+        calc _ ≤ 2 * Real.pi * Real.sqrt Real.pi / r * (2 / (Real.pi * r) ^ 4) :=
+              mul_le_mul_of_nonneg_left hexp_le (by positivity)
+          _ = (4 * Real.sqrt Real.pi / Real.pi ^ 3) * (1 / r ^ 5) := by
+              rw [mul_pow]; field_simp [Real.pi_pos.ne', hr0.ne']; ring
+      have hc2 : 4 * Real.sqrt Real.pi / Real.pi ^ 3 ≤ 2 := by
+        rw [div_le_iff₀ (by positivity)]; nlinarith [sq_nonneg Real.pi]
+      calc _ ≤ 2 * (1 / r ^ 5) := h1.trans (mul_le_mul_of_nonneg_right hc2 (by positivity))
+        _ ≤ 2 * (1 / r ^ 4) := by gcongr
+        _ = 2 / r ^ 4 := by ring
+    calc _ ≤ |-(2 * Real.sqrt Real.pi / r ^ 2) *
+              ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))| +
+            |(2 * Real.pi * Real.sqrt Real.pi / r) * Real.exp (-((Real.pi * r) ^ 2))| :=
+          abs_sub _ _
+      _ ≤ 1 / r ^ 4 + 2 / r ^ 4 := add_le_add ht1 ht2
+      _ = 3 * (1 / r ^ 4) := by ring
+      _ ≤ 3 * (8 / (1 + r) ^ 3) := by gcongr
+      _ = 24 / (1 + r) ^ 3 := by ring
+  exact ⟨htail, hderiv⟩
+
+private theorem integral_exp_neg_mul_Ioi_one {a : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun t : ℝ => Real.exp (-t * a)) (Set.Ioi (1 : ℝ)) volume ∧
+      ∫ t in Set.Ioi (1 : ℝ), Real.exp (-t * a) = Real.exp (-a) / a := by
+  let F : ℝ → ℝ := fun t => -(Real.exp (-t * a) / a)
+  have hcont : ContinuousWithinAt F (Set.Ici (1 : ℝ)) 1 :=
+    (((Real.continuous_exp.comp (continuous_id.neg.mul continuous_const)).div_const a).neg).continuousWithinAt
+  have hderiv : ∀ t ∈ Set.Ioi (1 : ℝ), HasDerivAt F (Real.exp (-t * a)) t := fun t _ => by
+    have h1 : HasDerivAt (fun x : ℝ => -x * a) (-a) t := by
+      simpa using (hasDerivAt_id t).neg.mul_const a
+    have h2 : HasDerivAt (fun x : ℝ => Real.exp (-x * a)) (Real.exp (-t * a) * (-a)) t :=
+      (Real.hasDerivAt_exp _).comp t h1
+    have h3 := (h2.div_const a).neg
+    convert h3 using 1
+    field_simp [ha.ne']
+  have hlim : Tendsto F atTop (𝓝 0) := by
+    have h1 : Tendsto (fun t : ℝ => -t * a) atTop atBot := by
+      have h := tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_mul_const ha)
+      exact h.congr fun t => by simp [neg_mul]
+    have h2 := (Real.tendsto_exp_atBot.comp h1).div_const a
+    simpa [F] using h2.neg
+  have hint : IntegrableOn (fun t : ℝ => Real.exp (-t * a)) (Set.Ioi (1 : ℝ)) volume :=
+    integrableOn_Ioi_deriv_of_nonneg hcont hderiv (fun _ _ => (Real.exp_pos _).le) hlim
+  refine ⟨hint, ?_⟩
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto hcont hderiv hint hlim]
+  dsimp only [F]
+  ring
+
+private theorem schwinger_1d_sub {r : ℝ} (hr : 0 < r) :
+    ∫ t in Set.Ioi (1 : ℝ),
+        (Real.pi / t) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * r ^ 2 / t)) =
+      Real.pi / r - schwingerTail r := by
+  let φ : ℝ → ℝ := fun s => (Real.pi * r / s) ^ 2
+  have hπr : 0 < Real.pi * r := by positivity
+  have hderiv : ∀ s ∈ Set.Ioo (0 : ℝ) (Real.pi * r),
+      HasDerivWithinAt φ (-(2 * (Real.pi * r) ^ 2 / s ^ 3)) (Set.Ioo 0 (Real.pi * r)) s :=
+    fun s hs => by
+      have hs0 : s ≠ 0 := hs.1.ne'
+      have h1 : HasDerivAt (fun x : ℝ => Real.pi * r * x⁻¹) (Real.pi * r * -(s ^ 2)⁻¹) s :=
+        (hasDerivAt_inv hs0).const_mul (Real.pi * r)
+      have h2 := h1.fun_pow 2
+      have hfn : φ = fun x : ℝ => (Real.pi * r * x⁻¹) ^ 2 := funext fun x => by
+        simp only [φ, div_eq_mul_inv]
+      rw [hfn]
+      refine h2.hasDerivWithinAt.congr_deriv ?_
+      simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]
+      field_simp [hs0]
+  have hinj : Set.InjOn φ (Set.Ioo (0 : ℝ) (Real.pi * r)) := by
+    intro s₁ hs₁ s₂ hs₂ heq
+    have h1 : 0 < Real.pi * r / s₁ := div_pos hπr hs₁.1
+    have h2 : 0 < Real.pi * r / s₂ := div_pos hπr hs₂.1
+    have hsq : (Real.pi * r / s₁) ^ 2 = (Real.pi * r / s₂) ^ 2 := heq
+    have hrat : Real.pi * r / s₁ = Real.pi * r / s₂ := by nlinarith
+    have hmul : Real.pi * r * s₂ = Real.pi * r * s₁ := by
+      rw [div_eq_div_iff hs₁.1.ne' hs₂.1.ne'] at hrat
+      exact hrat
+    exact mul_left_cancel₀ hπr.ne' hmul.symm
+  have himg : φ '' Set.Ioo (0 : ℝ) (Real.pi * r) = Set.Ioi (1 : ℝ) := by
+    ext t
+    constructor
+    · rintro ⟨s, ⟨hs0, hslt⟩, rfl⟩
+      have hgt1 : 1 < Real.pi * r / s := (one_lt_div hs0).mpr hslt
+      change 1 < (Real.pi * r / s) ^ 2
+      nlinarith
+    · intro ht
+      have ht1 : 1 < t := ht
+      have hrt : 1 < Real.sqrt t := by
+        rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt zero_le_one ht1
+      refine ⟨Real.pi * r / Real.sqrt t, ⟨by positivity, div_lt_self hπr hrt⟩, ?_⟩
+      dsimp only [φ]
+      rw [div_div_cancel₀ hπr.ne', Real.sq_sqrt (by linarith)]
+  rw [← himg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj]
+  have hcongr : ∫ s in Set.Ioo (0 : ℝ) (Real.pi * r),
+      |-(2 * (Real.pi * r) ^ 2 / s ^ 3)| •
+        ((Real.pi / φ s) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * r ^ 2 / φ s))) =
+      ∫ s in Set.Ioo (0 : ℝ) (Real.pi * r),
+        (2 * Real.sqrt Real.pi / r) * Real.exp (-(s ^ 2)) := by
+    refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
+    have hs0 : 0 < s := hs.1
+    rw [smul_eq_mul, abs_neg, abs_of_pos (by positivity)]
+    have harg1 : Real.pi / φ s = (s / (Real.sqrt Real.pi * r)) ^ 2 := by
+      dsimp only [φ]
+      have hsqπ : Real.sqrt Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
+      rw [div_pow, mul_pow, div_pow, mul_pow, hsqπ]
+      field_simp [Real.pi_pos.ne', hr.ne', hs0.ne']
+    have hpow : (Real.pi / φ s) ^ ((3 : ℝ) / 2) =
+        s ^ 3 / (Real.sqrt Real.pi * Real.pi * r ^ 3) := by
+      rw [harg1, show ((s / (Real.sqrt Real.pi * r)) ^ 2) =
+          (s / (Real.sqrt Real.pi * r)) ^ (2 : ℝ) by norm_cast,
+        ← Real.rpow_mul (by positivity), show (2 : ℝ) * (3 / 2) = ((3 : ℕ) : ℝ) by norm_num,
+        Real.rpow_natCast, div_pow, mul_pow,
+        show Real.sqrt Real.pi ^ 3 = Real.sqrt Real.pi * Real.pi by
+          rw [pow_succ, Real.sq_sqrt Real.pi_pos.le]; ring]
+    have harg2 : -(Real.pi ^ 2 * r ^ 2 / φ s) = -(s ^ 2) := by
+      dsimp only [φ]
+      field_simp [Real.pi_pos.ne', hr.ne', hs0.ne']
+    rw [hpow, harg2]
+    have hsqπ : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi :=
+      Real.mul_self_sqrt Real.pi_pos.le
+    have hpref : 2 * (Real.pi * r) ^ 2 / s ^ 3 *
+        (s ^ 3 / (Real.sqrt Real.pi * Real.pi * r ^ 3)) = 2 * Real.sqrt Real.pi / r := by
+      have hsqrt_ne : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+      field_simp [Real.pi_pos.ne', hr.ne', hs0.ne', hsqrt_ne]
+      nlinarith [hsqπ]
+    rw [← mul_assoc, hpref]
+  rw [hcongr, integral_const_mul, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le hπr.le]
+  have hsub := integral_Ioi_gaussian_eq_sub hπr.le
+  unfold schwingerTail
+  rw [hsub, mul_sub]
+  have hsqπ : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi :=
+    Real.mul_self_sqrt Real.pi_pos.le
+  have h1 : (2 * Real.sqrt Real.pi / r) * (Real.sqrt Real.pi / 2) = Real.pi / r := by
+    field_simp [hr.ne']
+    nlinarith [hsqπ]
+  rw [h1]
+  ring
+
+private theorem schwinger_isotropic_ft (X : PauliJordan.Momentum) (hX : X ≠ 0) :
+    ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) *
+          ((Real.exp (-(‖u‖ ^ 2)) / ‖u‖ ^ 2 : ℝ) : ℂ) =
+      ((Real.pi / ‖X‖ - schwingerTail ‖X‖ : ℝ) : ℂ) := by
+  let G : ℝ × PauliJordan.Momentum → ℂ := fun tu =>
+    Complex.exp ((2 * Real.pi * inner ℝ X tu.2 : ℝ) * Complex.I) *
+      ((Real.exp (-tu.1 * ‖tu.2‖ ^ 2) : ℝ) : ℂ)
+  have hG_cont : Continuous G :=
+    (Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      (continuous_const.mul ((innerSL ℝ X).continuous.comp continuous_snd))).mul continuous_const)).mul
+      (Complex.continuous_ofReal.comp (Real.continuous_exp.comp
+        (continuous_fst.neg.mul ((continuous_norm.comp continuous_snd).pow 2))))
+  have hG_int_u : ∀ t : ℝ, 0 < t → Integrable (fun u : PauliJordan.Momentum => G (t, u)) volume :=
+    fun t ht => by
+      have hg := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := PauliJordan.Momentum)
+        (b := (t : ℂ)) (by simpa using ht) (2 * Real.pi * Complex.I) X
+      refine hg.congr (Filter.Eventually.of_forall fun u => ?_)
+      dsimp only [G]
+      rw [Complex.ofReal_exp, ← Complex.exp_add]
+      congr 1
+      push_cast
+      ring
+  have hG_norm_int : ∀ t : ℝ, 0 < t →
+      ∫ u : PauliJordan.Momentum, ‖G (t, u)‖ = (Real.pi / t) ^ ((3 : ℝ) / 2) := fun t ht => by
+    have hnorm : ∀ u : PauliJordan.Momentum, ‖G (t, u)‖ = Real.exp (-t * ‖u‖ ^ 2) := fun u => by
+      dsimp only [G]
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    simp_rw [hnorm]
+    have hI := GaussianFourier.integral_rexp_neg_mul_sq_norm (V := PauliJordan.Momentum) ht
+    rw [finrank_euclideanSpace_fin] at hI
+    simpa [Nat.cast_ofNat] using hI
+  have hG_prod : Integrable G ((volume.restrict (Set.Ioi (1 : ℝ))).prod volume) := by
+    rw [integrable_prod_iff hG_cont.aestronglyMeasurable]
+    constructor
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      exact hG_int_u t (lt_trans zero_lt_one ht)
+    · have hbase : IntegrableOn (fun t : ℝ => (Real.pi / t) ^ ((3 : ℝ) / 2))
+          (Set.Ioi (1 : ℝ)) volume := by
+        have h1 : IntegrableOn (fun t : ℝ => Real.pi ^ ((3 : ℝ) / 2) * t ^ (-(3 / 2 : ℝ)))
+            (Set.Ioi (1 : ℝ)) volume :=
+          (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one).const_mul _
+        refine h1.congr_fun (fun t ht => ?_) measurableSet_Ioi
+        have ht0 : 0 < t := lt_trans zero_lt_one ht
+        dsimp only
+        symm
+        rw [Real.div_rpow Real.pi_pos.le ht0.le, div_eq_mul_inv, ← Real.rpow_neg ht0.le]
+      refine hbase.congr_fun (fun t ht => ?_) measurableSet_Ioi
+      exact (hG_norm_int t (lt_trans zero_lt_one ht)).symm
+  have hG_unc : Integrable (Function.uncurry fun t u => G (t, u))
+      ((volume.restrict (Set.Ioi (1 : ℝ))).prod volume) := hG_prod
+  have hswap := integral_integral_swap (μ := volume.restrict (Set.Ioi (1 : ℝ))) (ν := volume) hG_unc
+  have hae_ne : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+    rw [ae_iff]
+    simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+      (volume : Measure PauliJordan.Momentum) {0} = 0)
+  have hlhs : ∫ u : PauliJordan.Momentum, ∫ t in Set.Ioi (1 : ℝ), G (t, u) =
+      ∫ u : PauliJordan.Momentum, Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) *
+        ((Real.exp (-(‖u‖ ^ 2)) / ‖u‖ ^ 2 : ℝ) : ℂ) := by
+    refine integral_congr_ae ?_
+    filter_upwards [hae_ne] with u hu
+    have hu_pos : 0 < ‖u‖ ^ 2 := pow_pos (norm_pos_iff.mpr hu) 2
+    dsimp only [G]
+    rw [integral_const_mul]
+    have hre := Complex.ofRealCLM.integral_comp_comm (integral_exp_neg_mul_Ioi_one hu_pos).1
+    simp only [Complex.ofRealCLM_apply] at hre
+    rw [hre, (integral_exp_neg_mul_Ioi_one hu_pos).2]
+  have hrhs_pt : ∀ t ∈ Set.Ioi (1 : ℝ), ∫ u : PauliJordan.Momentum, G (t, u) =
+      (((Real.pi / t) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t)) : ℝ) : ℂ) := by
+    intro t ht
+    have ht0 : 0 < t := lt_trans zero_lt_one ht
+    have hg := GaussianFourier.integral_cexp_neg_mul_sq_norm_add (V := PauliJordan.Momentum)
+      (b := (t : ℂ)) (by simpa using ht0) (2 * Real.pi * Complex.I) X
+    rw [finrank_euclideanSpace_fin] at hg
+    have hpt : (fun u : PauliJordan.Momentum => G (t, u)) =
+        fun u => Complex.exp (-(t : ℂ) * (‖u‖ : ℂ) ^ 2 +
+          2 * (Real.pi : ℂ) * Complex.I * (inner ℝ X u : ℂ)) := funext fun u => by
+      dsimp only [G]
+      rw [Complex.ofReal_exp, ← Complex.exp_add]
+      congr 1; push_cast; ring
+    rw [hpt, hg]
+    have hpow : ((Real.pi : ℂ) / (t : ℂ)) ^ (((3 : ℕ) : ℂ) / 2) =
+        (((Real.pi / t) ^ ((3 : ℝ) / 2) : ℝ) : ℂ) := by
+      rw [Complex.ofReal_cpow (by positivity)]
+      push_cast; rfl
+    have hexp : Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) ^ 2 * (‖X‖ : ℂ) ^ 2 / (4 * (t : ℂ))) =
+        ((Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t)) : ℝ) : ℂ) := by
+      rw [Complex.ofReal_exp]
+      congr 1
+      have htC : (t : ℂ) ≠ 0 := by exact_mod_cast ht0.ne'
+      push_cast
+      field_simp [htC]
+      rw [Complex.I_sq]
+      ring
+    rw [hpow, hexp, Complex.ofReal_mul]
+  have hrhs_int : IntegrableOn (fun t : ℝ =>
+      (Real.pi / t) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t)))
+      (Set.Ioi (1 : ℝ)) volume := by
+    have hdom : IntegrableOn (fun t : ℝ => Real.pi ^ ((3 : ℝ) / 2) * t ^ (-(3 / 2 : ℝ)))
+        (Set.Ioi (1 : ℝ)) volume :=
+      (integrableOn_Ioi_rpow_of_lt (by norm_num) zero_lt_one).const_mul _
+    have hcont : ContinuousOn (fun t : ℝ =>
+        (Real.pi / t) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t)))
+        (Set.Ioi (1 : ℝ)) := by
+      refine ContinuousOn.mul ?_ ?_
+      · exact ((continuousOn_const.div continuousOn_id (fun t ht => (lt_trans zero_lt_one ht).ne')).rpow_const
+          (fun t ht => Or.inl (div_pos Real.pi_pos (lt_trans zero_lt_one ht)).ne'))
+      · exact Real.continuous_exp.comp_continuousOn
+          ((continuousOn_const.div continuousOn_id (fun t ht => (lt_trans zero_lt_one ht).ne')).neg)
+    refine hdom.mono' (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : 0 < t := lt_trans zero_lt_one ht
+    rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
+    have hexp1 : Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t)) ≤ 1 := by
+      have hnn : 0 ≤ Real.pi ^ 2 * ‖X‖ ^ 2 / t := by positivity
+      exact Real.exp_le_one_iff.mpr (by linarith)
+    calc (Real.pi / t) ^ ((3 : ℝ) / 2) * Real.exp (-(Real.pi ^ 2 * ‖X‖ ^ 2 / t))
+        ≤ (Real.pi / t) ^ ((3 : ℝ) / 2) * 1 := by gcongr
+      _ = Real.pi ^ ((3 : ℝ) / 2) * t ^ (-(3 / 2 : ℝ)) := by
+          rw [mul_one, Real.div_rpow Real.pi_pos.le ht0.le, div_eq_mul_inv, ← Real.rpow_neg ht0.le]
+  have hre_rhs := Complex.ofRealCLM.integral_comp_comm hrhs_int
+  simp only [Complex.ofRealCLM_apply] at hre_rhs
+  rw [← hlhs, ← hswap, setIntegral_congr_fun measurableSet_Ioi hrhs_pt, hre_rhs,
+    schwinger_1d_sub (norm_pos_iff.mpr hX)]
+
+private theorem schwinger_aniso_ft (m : ℝ) (hm : 0 < m) (p₀ X : PauliJordan.Momentum) (hX : X ≠ 0) :
+    ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) *
+          ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ) =
+      (((onShellEnergy m hm p₀ / m) *
+        (Real.pi / ‖anisoLinearMap m hm p₀ X‖ -
+          schwingerTail ‖anisoLinearMap m hm p₀ X‖) : ℝ) : ℂ) := by
+  rw [anisoLinearMap_integral_comp m hm p₀]
+  have hcongr : (fun w : PauliJordan.Momentum =>
+      Complex.exp ((2 * Real.pi * inner ℝ X (anisoLinearMap m hm p₀ w) : ℝ) * Complex.I) *
+        ((Real.exp (-(anisoQuad m hm p₀ (anisoLinearMap m hm p₀ w))) /
+          anisoQuad m hm p₀ (anisoLinearMap m hm p₀ w) : ℝ) : ℂ)) =
+      fun w => Complex.exp ((2 * Real.pi * inner ℝ (anisoLinearMap m hm p₀ X) w : ℝ) * Complex.I) *
+        ((Real.exp (-(‖w‖ ^ 2)) / ‖w‖ ^ 2 : ℝ) : ℂ) := funext fun w => by
+    rw [anisoLinearMap_symm, anisoQuad_comp_anisoLinearMap]
+  have hLX : anisoLinearMap m hm p₀ X ≠ 0 := by
+    intro h0
+    exact hX ((anisoLinearMap_bijective m hm p₀).1 (by rw [h0, map_zero]))
+  rw [hcongr, schwinger_isotropic_ft (anisoLinearMap m hm p₀ X) hLX, Complex.real_smul,
+    ← Complex.ofReal_mul]
+
+private theorem schwinger_aniso_integrable_mul_norm (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) :
+    Integrable (fun u : PauliJordan.Momentum =>
+      ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)) volume := by
+  have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+  have hc_pos : 0 < (m / onShellEnergy m hm p₀) ^ 2 := by positivity
+  let c : ℝ := (m / onShellEnergy m hm p₀) ^ 2
+  have hrad_int : Integrable (fun u : PauliJordan.Momentum =>
+      (c⁻¹ * (2 * Real.exp 1)) * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖)) volume := by
+    have h1 : Integrable (fun u : PauliJordan.Momentum =>
+        Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖) volume := by
+      let g : ℝ → ℝ := fun r => Real.exp (-(c * r ^ 2)) / r
+      change Integrable (fun u : PauliJordan.Momentum => g ‖u‖) volume
+      rw [integrable_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+      have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+      rw [hdim]
+      have hdom : IntegrableOn (fun y : ℝ => y * Real.exp (-(c * y ^ 2)))
+          (Set.Ioi (0 : ℝ)) volume := by
+        let F : ℝ → ℝ := fun y => -(Real.exp (-(c * y ^ 2)) / (2 * c))
+        have hcont : ContinuousWithinAt F (Set.Ici (0 : ℝ)) 0 :=
+          (((Real.continuous_exp.comp ((continuous_pow 2).const_mul c).neg).div_const
+            (2 * c)).neg).continuousWithinAt
+        have hderiv : ∀ y ∈ Set.Ioi (0 : ℝ), HasDerivAt F (y * Real.exp (-(c * y ^ 2))) y :=
+          fun y _ => by
+            have h1 : HasDerivAt (fun x : ℝ => -(c * x ^ 2)) (-(2 * c * y)) y := by
+              have hsq : HasDerivAt (fun x : ℝ => x ^ 2) (2 * y) y := by
+                simpa using hasDerivAt_pow 2 y
+              exact ((hsq.const_mul c).fun_neg).congr_deriv (by ring)
+            have h2 := ((h1.exp).div_const (2 * c)).fun_neg
+            have hc0 : c ≠ 0 := hc_pos.ne'
+            refine h2.congr_deriv ?_
+            field_simp [hc0]
+        have hlim : Tendsto F atTop (𝓝 0) := by
+          have hsq : Tendsto (fun y : ℝ => c * y ^ 2) atTop atTop :=
+            (tendsto_pow_atTop (by norm_num : (2 : ℕ) ≠ 0)).const_mul_atTop hc_pos
+          have h1 := (Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hsq)).div_const
+            (2 * c)
+          simpa [F] using h1.neg
+        exact integrableOn_Ioi_deriv_of_nonneg hcont hderiv
+          (fun y hy => mul_nonneg (Set.mem_Ioi.mp hy).le (Real.exp_pos _).le) hlim
+      refine hdom.congr_fun (fun y hy => ?_) measurableSet_Ioi
+      have hy0 : 0 < y := Set.mem_Ioi.mp hy
+      have hsub : (3 : ℕ) - 1 = 2 := rfl
+      dsimp only [g]; rw [smul_eq_mul, hsub]; field_simp [hy0.ne']
+    exact h1.const_mul _
+  have hcont_on : ContinuousOn (fun u : PauliJordan.Momentum =>
+      ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)) ({0}ᶜ : Set PauliJordan.Momentum) := by
+    have hQ_cont : Continuous (anisoQuad m hm p₀) :=
+      (continuous_norm.pow 2).sub (((innerSL ℝ p₀).continuous.div_const _).pow 2)
+    exact continuous_norm.continuousOn.mul
+      ((Real.continuous_exp.comp hQ_cont.neg).continuousOn.div hQ_cont.continuousOn
+        fun u hu => (anisoQuad_pos m hm p₀ u hu).ne')
+  have hmeas : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+      ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)) volume := by
+    have hm' : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+        ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u))
+        (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) :=
+      hcont_on.aestronglyMeasurable isOpen_compl_singleton.measurableSet
+    rwa [restrict_compl_singleton] at hm'
+  have hae_ne : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+    rw [ae_iff]
+    simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+      (volume : Measure PauliJordan.Momentum) {0} = 0)
+  refine hrad_int.mono' hmeas ?_
+  filter_upwards [hae_ne] with u hu
+  have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have hQ_ge : c * ‖u‖ ^ 2 ≤ anisoQuad m hm p₀ u := anisoQuad_ge m hm p₀ u
+  have hQ_pos : 0 < anisoQuad m hm p₀ u := anisoQuad_pos m hm p₀ u hu
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hu_pos.le (div_nonneg (Real.exp_pos _).le hQ_pos.le))]
+  have hexp : Real.exp (-(anisoQuad m hm p₀ u)) ≤ Real.exp (-(c * ‖u‖ ^ 2)) :=
+    Real.exp_le_exp.mpr (by linarith)
+  have hinv : (anisoQuad m hm p₀ u)⁻¹ ≤ (c * ‖u‖ ^ 2)⁻¹ :=
+    inv_anti₀ (by positivity) hQ_ge
+  have h2e : (1 : ℝ) ≤ 2 * Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  calc ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)
+      ≤ ‖u‖ * (Real.exp (-(c * ‖u‖ ^ 2)) * (c * ‖u‖ ^ 2)⁻¹) := by
+        rw [div_eq_mul_inv]
+        exact mul_le_mul_of_nonneg_left
+          (mul_le_mul hexp hinv (inv_nonneg.mpr hQ_pos.le) (Real.exp_pos _).le) hu_pos.le
+    _ = c⁻¹ * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖) := by
+        field_simp [hc_pos.ne', hu_pos.ne']
+    _ ≤ (c⁻¹ * (2 * Real.exp 1)) * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖) := by
+        have hnn : 0 ≤ Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖ := by positivity
+        calc c⁻¹ * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖)
+            = c⁻¹ * 1 * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖) := by ring
+          _ ≤ c⁻¹ * (2 * Real.exp 1) * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖) := by gcongr
+
+private theorem hasDerivAt_schwinger_rhs
+    (L : PauliJordan.Momentum →L[ℝ] PauliJordan.Momentum) (α : ℝ)
+    (X ej : PauliJordan.Momentum) (hLX_pos : 0 < ‖L X‖) :
+    let r' : ℝ := inner ℝ (L X) (L ej) / ‖L X‖
+    HasDerivAt
+      (fun t : ℝ => α * (Real.pi / ‖L (X + t • ej)‖ - schwingerTail ‖L (X + t • ej)‖))
+      (α * (-(Real.pi * r' / ‖L X‖ ^ 2) - schwingerTailDeriv ‖L X‖ * r')) 0 := by
+  intro r'
+  have hr_deriv : HasDerivAt (fun t : ℝ => ‖L (X + t • ej)‖) r' 0 := by
+    have hsq_eq : (fun t : ℝ => ‖L (X + t • ej)‖ ^ 2) =
+        fun t => ‖L X‖ ^ 2 + 2 * inner ℝ (L X) (L ej) * t + ‖L ej‖ ^ 2 * t ^ 2 := funext fun t => by
+      rw [map_add, map_smul, norm_add_sq_real, norm_smul, Real.norm_eq_abs, inner_smul_right,
+        mul_pow, sq_abs]
+      ring
+    have hsq_d : HasDerivAt (fun t : ℝ => ‖L (X + t • ej)‖ ^ 2) (2 * inner ℝ (L X) (L ej)) 0 := by
+      rw [hsq_eq]
+      have h1 := ((hasDerivAt_const (0 : ℝ) (‖L X‖ ^ 2)).fun_add
+        ((hasDerivAt_id (0 : ℝ)).const_mul (2 * inner ℝ (L X) (L ej)))).fun_add
+        ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (‖L ej‖ ^ 2))
+      exact h1.congr_deriv (by ring)
+    have hsqrt_d := hsq_d.sqrt (by simpa using pow_ne_zero 2 hLX_pos.ne')
+    have hfn : (fun t : ℝ => Real.sqrt (‖L (X + t • ej)‖ ^ 2)) = fun t => ‖L (X + t • ej)‖ :=
+      funext fun t => Real.sqrt_sq (norm_nonneg _)
+    rw [hfn] at hsqrt_d
+    refine hsqrt_d.congr_deriv ?_
+    dsimp only [r']
+    simp only [zero_smul, add_zero, Real.sqrt_sq hLX_pos.le]
+    field_simp [hLX_pos.ne']
+  have hinv_d : HasDerivAt (fun t : ℝ => Real.pi / ‖L (X + t • ej)‖)
+      (-(Real.pi * r' / ‖L X‖ ^ 2)) 0 := by
+    have h1 := ((hr_deriv.fun_inv (by simpa using hLX_pos.ne')).const_mul Real.pi)
+    have hfn : (fun t : ℝ => Real.pi / ‖L (X + t • ej)‖) = fun t => Real.pi * ‖L (X + t • ej)‖⁻¹ :=
+      funext fun t => div_eq_mul_inv _ _
+    rw [hfn]
+    refine h1.congr_deriv ?_
+    simp only [zero_smul, add_zero]; ring
+  have ht_d : HasDerivAt (fun t : ℝ => schwingerTail ‖L (X + t • ej)‖)
+      (schwingerTailDeriv ‖L X‖ * r') 0 := by
+    have htail0 : HasDerivAt schwingerTail (schwingerTailDeriv ‖L X‖) ‖L (X + (0 : ℝ) • ej)‖ := by
+      have h0 : ‖L (X + (0 : ℝ) • ej)‖ = ‖L X‖ := by simp
+      rw [h0]
+      exact hasDerivAt_schwingerTail hLX_pos
+    change HasDerivAt (schwingerTail ∘ fun t : ℝ => ‖L (X + t • ej)‖)
+      (schwingerTailDeriv ‖L X‖ * r') 0
+    exact htail0.comp 0 hr_deriv
+  exact (hinv_d.fun_sub ht_d).const_mul α
+
+private theorem schwinger_aniso_ft_deriv (m : ℝ) (hm : 0 < m)
+    (p₀ X : PauliJordan.Momentum) (hX : X ≠ 0) (j : Fin 3) :
+    let L := anisoLinearMap m hm p₀
+    let ej : PauliJordan.Momentum := EuclideanSpace.single j (1 : ℝ)
+    let r' : ℝ := inner ℝ (L X) (L ej) / ‖L X‖
+    ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) *
+          (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I *
+            ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) =
+      (((onShellEnergy m hm p₀ / m) *
+        (-(Real.pi * r' / ‖L X‖ ^ 2) - schwingerTailDeriv ‖L X‖ * r') : ℝ) : ℂ) := by
+  intro L ej r'
+  let Φ : ℝ → PauliJordan.Momentum → ℂ := fun t u =>
+    Complex.exp ((2 * Real.pi * inner ℝ (X + t • ej) u : ℝ) * Complex.I) *
+      ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)
+  let Φ' : ℝ → PauliJordan.Momentum → ℂ := fun t u =>
+    Complex.exp ((2 * Real.pi * inner ℝ (X + t • ej) u : ℝ) * Complex.I) *
+      (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I *
+        ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))
+  have hX_pos : 0 < ‖X‖ := norm_pos_iff.mpr hX
+  let δ : ℝ := ‖X‖ / 2
+  have hδ : 0 < δ := by positivity
+  have hne_ball : ∀ t ∈ Metric.ball (0 : ℝ) δ, X + t • ej ≠ 0 := fun t ht => by
+    rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at ht
+    intro h0
+    have h1 : ‖X‖ = ‖-(t • ej)‖ := congrArg norm (eq_neg_of_add_eq_zero_left h0)
+    rw [norm_neg, norm_smul, Real.norm_eq_abs, show ‖ej‖ = 1 by simp [ej], mul_one] at h1
+    dsimp only [δ] at ht
+    linarith
+  have hae_ne : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+    rw [ae_iff]
+    simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+      (volume : Measure PauliJordan.Momentum) {0} = 0)
+  have hQ_meas : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+      ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) volume := by
+    have hQ_cont : Continuous (anisoQuad m hm p₀) :=
+      (continuous_norm.pow 2).sub (((innerSL ℝ p₀).continuous.div_const _).pow 2)
+    have hc : ContinuousOn (fun u : PauliJordan.Momentum =>
+        ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))
+        ({0}ᶜ : Set PauliJordan.Momentum) :=
+      Complex.continuous_ofReal.continuousOn.comp
+        ((Real.continuous_exp.comp hQ_cont.neg).continuousOn.div hQ_cont.continuousOn
+          fun u hu => (anisoQuad_pos m hm p₀ u hu).ne') (Set.mapsTo_univ _ _)
+    have hm' : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+        ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))
+        (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) :=
+      hc.aestronglyMeasurable isOpen_compl_singleton.measurableSet
+    rwa [restrict_compl_singleton] at hm'
+  have hΦ_int0 : Integrable (Φ 0) volume := by
+    have h0 : Integrable (fun u : PauliJordan.Momentum =>
+        Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u) volume := by
+      have hc_pos : 0 < (m / onShellEnergy m hm p₀) ^ 2 := by
+        have := onShellEnergy_pos m hm p₀; positivity
+      let c : ℝ := (m / onShellEnergy m hm p₀) ^ 2
+      have hdom : Integrable (fun u : PauliJordan.Momentum =>
+          c⁻¹ * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖ ^ 2)) volume := by
+        let g : ℝ → ℝ := fun r => Real.exp (-(c * r ^ 2)) / r ^ 2
+        have h1 : Integrable (fun u : PauliJordan.Momentum => g ‖u‖) volume := by
+          rw [integrable_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+          have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+          rw [hdim]
+          have hgauss : IntegrableOn (fun y : ℝ => Real.exp (-c * y ^ 2)) (Set.Ioi (0 : ℝ)) volume :=
+            (integrable_exp_neg_mul_sq hc_pos).integrableOn
+          refine hgauss.congr_fun (fun y hy => ?_) measurableSet_Ioi
+          have hy0 : 0 < y := Set.mem_Ioi.mp hy
+          have hsub : (3 : ℕ) - 1 = 2 := rfl
+          dsimp only [g]; rw [smul_eq_mul, hsub, neg_mul]; field_simp [hy0.ne']
+        exact h1.const_mul c⁻¹
+      have hQ_cont : Continuous (anisoQuad m hm p₀) :=
+        (continuous_norm.pow 2).sub (((innerSL ℝ p₀).continuous.div_const _).pow 2)
+      have hm' : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+          Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u) volume := by
+        have h1 : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+            Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)
+            (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) :=
+          ((Real.continuous_exp.comp hQ_cont.neg).continuousOn.div hQ_cont.continuousOn
+            fun u hu => (anisoQuad_pos m hm p₀ u hu).ne').aestronglyMeasurable
+            isOpen_compl_singleton.measurableSet
+        rwa [restrict_compl_singleton] at h1
+      have hae : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+        rw [ae_iff]; simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+          (volume : Measure PauliJordan.Momentum) {0} = 0)
+      refine hdom.mono' hm' ?_
+      filter_upwards [hae] with u hu
+      have hQ_ge := anisoQuad_ge m hm p₀ u
+      have hQ_pos := anisoQuad_pos m hm p₀ u hu
+      have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu
+      rw [Real.norm_eq_abs, abs_of_pos (div_pos (Real.exp_pos _) hQ_pos), div_eq_mul_inv]
+      calc Real.exp (-(anisoQuad m hm p₀ u)) * (anisoQuad m hm p₀ u)⁻¹
+          ≤ Real.exp (-(c * ‖u‖ ^ 2)) * (c * ‖u‖ ^ 2)⁻¹ :=
+            mul_le_mul (Real.exp_le_exp.mpr (by linarith)) (inv_anti₀ (by positivity) hQ_ge)
+              (inv_nonneg.mpr hQ_pos.le) (Real.exp_pos _).le
+        _ = c⁻¹ * (Real.exp (-(c * ‖u‖ ^ 2)) / ‖u‖ ^ 2) := by field_simp [hc_pos.ne', hu_pos.ne']
+    refine h0.mono' ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      (continuous_const.mul (innerSL ℝ (X + (0 : ℝ) • ej)).continuous)).mul
+      continuous_const)).aestronglyMeasurable.mul hQ_meas) ?_
+    filter_upwards [hae_ne] with u hu
+    dsimp only [Φ]
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (div_pos (Real.exp_pos _) (anisoQuad_pos m hm p₀ u hu))]
+  have hΦ_deriv : HasDerivAt (fun t : ℝ => ∫ u : PauliJordan.Momentum, Φ t u)
+      (∫ u : PauliJordan.Momentum, Φ' 0 u) 0 := by
+    have hbound_int : Integrable (fun u : PauliJordan.Momentum =>
+        2 * Real.pi * (‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u))) volume :=
+      (schwinger_aniso_integrable_mul_norm m hm p₀).const_mul (2 * Real.pi)
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds 0 hδ)
+      ?_ hΦ_int0 ?_ ?_ hbound_int ?_).2
+    · exact Filter.Eventually.of_forall fun t =>
+        (Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+          (continuous_const.mul (innerSL ℝ (X + t • ej)).continuous)).mul
+          continuous_const)).aestronglyMeasurable.mul hQ_meas
+    · exact ((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+        (continuous_const.mul (innerSL ℝ (X + (0 : ℝ) • ej)).continuous)).mul
+        continuous_const)).aestronglyMeasurable.mul
+        (((Complex.continuous_ofReal.comp (continuous_const.mul
+          (EuclideanSpace.proj j).continuous)).mul continuous_const).aestronglyMeasurable.mul
+          hQ_meas))
+    · filter_upwards [hae_ne] with u hu t _
+      dsimp only [Φ']
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul,
+        Complex.norm_real, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs,
+        Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi),
+        abs_of_pos (div_pos (Real.exp_pos _) (anisoQuad_pos m hm p₀ u hu))]
+      have huj : |u j| ≤ ‖u‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u j
+      have hqnn : 0 ≤ Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u :=
+        div_nonneg (Real.exp_pos _).le (anisoQuad_pos m hm p₀ u hu).le
+      calc 2 * Real.pi * |u j| * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)
+          ≤ 2 * Real.pi * ‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u) := by
+            gcongr
+        _ = 2 * Real.pi * (‖u‖ * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)) := by
+            ring
+    · exact Filter.Eventually.of_forall fun u t _ => by
+        have hlin : HasDerivAt (fun s : ℝ => 2 * Real.pi * inner ℝ (X + s • ej) u)
+            (2 * Real.pi * u j) t := by
+          have heq : (fun s : ℝ => 2 * Real.pi * inner ℝ (X + s • ej) u) =
+              fun s => 2 * Real.pi * inner ℝ X u + (2 * Real.pi * u j) * s := funext fun s => by
+            rw [inner_add_left, inner_smul_left, RCLike.conj_to_real]
+            have heju : inner ℝ ej u = u j := by simp [ej, EuclideanSpace.inner_single_left]
+            rw [heju]; ring
+          rw [heq]
+          exact ((hasDerivAt_const t (2 * Real.pi * inner ℝ X u)).fun_add
+            ((hasDerivAt_id' t).const_mul (2 * Real.pi * u j))).congr_deriv (by ring)
+        have hexp : HasDerivAt (fun s : ℝ =>
+            Complex.exp ((2 * Real.pi * inner ℝ (X + s • ej) u : ℝ) * Complex.I))
+            (Complex.exp ((2 * Real.pi * inner ℝ (X + t • ej) u : ℝ) * Complex.I) *
+              (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I)) t := by
+          have h1 : HasDerivAt (fun s : ℝ => ((2 * Real.pi * inner ℝ (X + s • ej) u : ℝ) : ℂ) *
+              Complex.I) (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I) t :=
+            (hlin.ofReal_comp).mul_const Complex.I
+          exact h1.cexp
+        have hmul := hexp.mul_const
+          ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)
+        convert hmul using 1
+        dsimp only [Φ']; ring
+  have hLX : L X ≠ 0 := by
+    intro h0
+    exact hX ((anisoLinearMap_bijective m hm p₀).1 (by rw [h0, map_zero]))
+  have hLX_pos : 0 < ‖L X‖ := norm_pos_iff.mpr hLX
+  have hrhs_deriv_real := hasDerivAt_schwinger_rhs L (onShellEnergy m hm p₀ / m) X ej hLX_pos
+  have hev_eq : (fun t : ℝ => ∫ u : PauliJordan.Momentum, Φ t u) =ᶠ[𝓝 (0 : ℝ)]
+      fun t => (((onShellEnergy m hm p₀ / m) *
+        (Real.pi / ‖L (X + t • ej)‖ - schwingerTail ‖L (X + t • ej)‖) : ℝ) : ℂ) := by
+    filter_upwards [Metric.ball_mem_nhds 0 hδ] with t ht
+    exact schwinger_aniso_ft m hm p₀ (X + t • ej) (hne_ball t ht)
+  have huniq := (hΦ_deriv.congr_of_eventuallyEq hev_eq.symm).unique hrhs_deriv_real.ofReal_comp
+  simpa only [Φ', zero_smul, add_zero] using huniq
+
+private theorem anisoLinearMap_xSp_norm_sq (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) (x : Fin 4 → ℝ) (hx0 : x 0 = 0) :
+    ‖anisoLinearMap m hm p₀ (xSp' x)‖ ^ 2 =
+      lorentzInner x x + lorentzInner x (modeVelocity4 m hm p₀) ^ 2 := by
+  rw [anisoLinearMap_norm_sq]
+  have hnorm : ‖xSp' x‖ ^ 2 = lorentzInner x x := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    simp only [Fin.sum_univ_three, xSp', WithLp.ofLp_toLp, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, Real.norm_eq_abs, sq_abs]
+    unfold lorentzInner
+    simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply,
+      Fin.sum_univ_four, hx0]
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false,
+      mul_zero, zero_mul, add_zero, zero_add]
+    ring
+  have hinner : inner ℝ p₀ (xSp' x) / m = -lorentzInner x (modeVelocity4 m hm p₀) := by
+    rw [PiLp.inner_apply]
+    simp only [RCLike.inner_apply, conj_trivial, Fin.sum_univ_three, xSp', WithLp.ofLp_toLp,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    unfold lorentzInner modeVelocity4
+    simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply,
+      Fin.sum_univ_four, hx0]
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false,
+      mul_zero, zero_mul, add_zero, zero_add, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    ring
+  rw [hnorm, hinner, neg_sq]
+
+private theorem smoothH0_eq_anisoNorm_far (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) (x : Fin 4 → ℝ) (hx0 : x 0 = 0)
+    (hx_gt : 2 < lorentzInner x x) (a b : Fin 4) :
+    smoothH0 (modeVelocity4 m hm p₀) x a b =
+      (2 / ‖anisoLinearMap m hm p₀ (xSp' x)‖) *
+        (minkowskiMat (d := 4) a b +
+          2 * (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := by
+  have hs_pos : 0 < lorentzInner x x := by linarith
+  have hcut : cutoff1 (lorentzInner x x) = 1 :=
+    Real.smoothTransition.one_of_one_le (by linarith)
+  have hsq : ‖anisoLinearMap m hm p₀ (xSp' x)‖ =
+      Real.sqrt (lorentzInner x x + lorentzInner x (modeVelocity4 m hm p₀) ^ 2) := by
+    rw [← anisoLinearMap_xSp_norm_sq m hm p₀ x hx0, Real.sqrt_sq (norm_nonneg _)]
+  have hinv_s : invSqrtSafe (lorentzInner x x) = (Real.sqrt (lorentzInner x x))⁻¹ := by
+    unfold invSqrtSafe
+    rw [Real.smoothTransition.one_of_one_le (by linarith : (1 : ℝ) ≤ 2 * lorentzInner x x - 1),
+      one_div]
+  have hinv_r : invSqrtSafe (lorentzInner x x) *
+      invSqrt1Sq (lorentzInner x (modeVelocity4 m hm p₀) * invSqrtSafe (lorentzInner x x)) =
+      (‖anisoLinearMap m hm p₀ (xSp' x)‖)⁻¹ := by
+    rw [hinv_s, hsq]
+    unfold invSqrt1Sq
+    have hpos1 : 0 < 1 + (lorentzInner x (modeVelocity4 m hm p₀) *
+        (Real.sqrt (lorentzInner x x))⁻¹) ^ 2 := by positivity
+    rw [show (-1 / 2 : ℝ) = -(1 / 2 : ℝ) by norm_num, Real.rpow_neg hpos1.le,
+      ← Real.sqrt_eq_rpow, ← mul_inv, ← Real.sqrt_mul hs_pos.le]
+    congr 2
+    rw [mul_add, mul_one, mul_pow, inv_pow, Real.sq_sqrt hs_pos.le]
+    field_simp [hs_pos.ne']
+  unfold smoothH0
+  rw [hcut, one_mul,
+    show 2 * invSqrtSafe (lorentzInner x x) *
+        invSqrt1Sq (lorentzInner x (modeVelocity4 m hm p₀) * invSqrtSafe (lorentzInner x x)) =
+      2 * (invSqrtSafe (lorentzInner x x) *
+        invSqrt1Sq (lorentzInner x (modeVelocity4 m hm p₀) * invSqrtSafe (lorentzInner x x))) by ring,
+    hinv_r, div_eq_mul_inv]
+
+private theorem pd_succ_smoothH0_eq_anisoNorm_far (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) (x : Fin 4 → ℝ) (hx0 : x 0 = 0)
+    (hx_gt : 2 < lorentzInner x x) (j : Fin 3) (a b : Fin 4) :
+    let L := anisoLinearMap m hm p₀
+    let ej : PauliJordan.Momentum := EuclideanSpace.single j (1 : ℝ)
+    let r' : ℝ := inner ℝ (L (xSp' x)) (L ej) / ‖L (xSp' x)‖
+    pd j.succ (fun z => smoothH0 (modeVelocity4 m hm p₀) z a b) x =
+      (-(2 * r' / ‖L (xSp' x)‖ ^ 2)) *
+        (minkowskiMat (d := 4) a b +
+          2 * (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := by
+  intro L ej r'
+  let M : ℝ := minkowskiMat (d := 4) a b +
+    2 * (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+        (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+  have hcont_l : Continuous (fun t : ℝ =>
+      lorentzInner (x + t • Pi.single j.succ (1 : ℝ)) (x + t • Pi.single j.succ (1 : ℝ))) := by
+    have hline : Continuous (fun t : ℝ => x + t • Pi.single j.succ (1 : ℝ)) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have hlin : Continuous (fun z : Fin 4 → ℝ => lorentzInner z z) := by
+      unfold lorentzInner dotProduct Matrix.mulVec
+      refine continuous_finsetSum Finset.univ fun μ _ =>
+        (continuous_finsetSum Finset.univ fun ν _ =>
+          continuous_const.mul (continuous_apply ν)).mul (continuous_apply μ)
+    exact hlin.comp hline
+  have hopen : IsOpen {t : ℝ | 2 < lorentzInner (x + t • Pi.single j.succ (1 : ℝ))
+      (x + t • Pi.single j.succ (1 : ℝ))} :=
+    isOpen_lt continuous_const hcont_l
+  have h0_mem : (0 : ℝ) ∈ {t : ℝ | 2 < lorentzInner (x + t • Pi.single j.succ (1 : ℝ))
+      (x + t • Pi.single j.succ (1 : ℝ))} := by
+    simpa using hx_gt
+  have hxSp_shift : ∀ t : ℝ, xSp' (x + t • Pi.single j.succ (1 : ℝ)) = xSp' x + t • ej := by
+    intro t
+    ext i
+    fin_cases j <;> fin_cases i <;>
+      simp [xSp', ej, Pi.add_apply, Pi.smul_apply, Pi.single_apply]
+  have hev : (fun t : ℝ => smoothH0 (modeVelocity4 m hm p₀) (x + t • Pi.single j.succ (1 : ℝ)) a b) =ᶠ[𝓝 (0 : ℝ)]
+      fun t => (2 / ‖L (xSp' x + t • ej)‖) * M := by
+    filter_upwards [hopen.mem_nhds h0_mem] with t ht
+    have ht0 : (x + t • (Pi.single j.succ (1 : ℝ) : Fin 4 → ℝ)) 0 = 0 := by
+      simp [hx0, Pi.single_apply]
+    rw [smoothH0_eq_anisoNorm_far m hm p₀ _ ht0 ht a b, hxSp_shift t]
+  have hLX_pos : 0 < ‖L (xSp' x)‖ := by
+    have hsq : 0 < ‖L (xSp' x)‖ ^ 2 := by
+      rw [anisoLinearMap_xSp_norm_sq m hm p₀ x hx0]
+      nlinarith [sq_nonneg (lorentzInner x (modeVelocity4 m hm p₀))]
+    exact lt_of_le_of_ne (norm_nonneg _) (fun h => by rw [← h] at hsq; norm_num at hsq)
+  have hr_deriv : HasDerivAt (fun t : ℝ => ‖L (xSp' x + t • ej)‖) r' 0 := by
+    have hsq_eq : (fun t : ℝ => ‖L (xSp' x + t • ej)‖ ^ 2) =
+        fun t => ‖L (xSp' x)‖ ^ 2 + 2 * inner ℝ (L (xSp' x)) (L ej) * t + ‖L ej‖ ^ 2 * t ^ 2 :=
+      funext fun t => by
+        rw [map_add, map_smul, norm_add_sq_real, norm_smul, Real.norm_eq_abs, inner_smul_right,
+          mul_pow, sq_abs]
+        ring
+    have hsq_d : HasDerivAt (fun t : ℝ => ‖L (xSp' x + t • ej)‖ ^ 2)
+        (2 * inner ℝ (L (xSp' x)) (L ej)) 0 := by
+      rw [hsq_eq]
+      have h1 := ((hasDerivAt_const (0 : ℝ) (‖L (xSp' x)‖ ^ 2)).fun_add
+        ((hasDerivAt_id (0 : ℝ)).const_mul (2 * inner ℝ (L (xSp' x)) (L ej)))).fun_add
+        ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (‖L ej‖ ^ 2))
+      exact h1.congr_deriv (by ring)
+    have hsqrt_d := hsq_d.sqrt (by simpa using pow_ne_zero 2 hLX_pos.ne')
+    have hfn : (fun t : ℝ => Real.sqrt (‖L (xSp' x + t • ej)‖ ^ 2)) =
+        fun t => ‖L (xSp' x + t • ej)‖ := funext fun t => Real.sqrt_sq (norm_nonneg _)
+    rw [hfn] at hsqrt_d
+    refine hsqrt_d.congr_deriv ?_
+    dsimp only [r']
+    simp only [zero_smul, add_zero, Real.sqrt_sq hLX_pos.le]
+    field_simp [hLX_pos.ne']
+  have hhd : HasDerivAt (fun t : ℝ => (2 / ‖L (xSp' x + t • ej)‖) * M)
+      ((-(2 * r' / ‖L (xSp' x)‖ ^ 2)) * M) 0 := by
+    have h1 := ((hr_deriv.fun_inv (by simpa using hLX_pos.ne')).const_mul 2).mul_const M
+    have hfn : (fun t : ℝ => (2 / ‖L (xSp' x + t • ej)‖) * M) =
+        fun t => 2 * ‖L (xSp' x + t • ej)‖⁻¹ * M := funext fun t => by rw [div_eq_mul_inv]
+    rw [hfn]
+    refine h1.congr_deriv ?_
+    simp only [zero_smul, add_zero]; ring
+  have hpd_eq : pd j.succ (fun z => smoothH0 (modeVelocity4 m hm p₀) z a b) x =
+      deriv (fun t : ℝ => smoothH0 (modeVelocity4 m hm p₀) (x + t • Pi.single j.succ (1 : ℝ)) a b) 0 := by
+    have hdiff : DifferentiableAt ℝ (fun z => smoothH0 (modeVelocity4 m hm p₀) z a b) x :=
+      (contDiff_slice_of_temperate (smoothH0_pair_hasTemperateGrowth a b)
+        (modeVelocity4 m hm p₀)).differentiable (by simp) x
+    have hline : HasDerivAt (fun t : ℝ => x + t • (Pi.single j.succ (1 : ℝ) : Fin 4 → ℝ))
+        (Pi.single j.succ (1 : ℝ)) 0 :=
+      ((hasDerivAt_const (0 : ℝ) x).fun_add
+        ((hasDerivAt_id' (0 : ℝ)).smul_const (Pi.single j.succ (1 : ℝ)))).congr_deriv (by simp)
+    have hcomp := (show DifferentiableAt ℝ (fun z => smoothH0 (modeVelocity4 m hm p₀) z a b)
+        (x + (0 : ℝ) • Pi.single j.succ (1 : ℝ)) by simpa using hdiff).hasFDerivAt.comp_hasDerivAt 0 hline
+    change pd j.succ (fun z => smoothH0 (modeVelocity4 m hm p₀) z a b) x =
+      deriv ((fun z => smoothH0 (modeVelocity4 m hm p₀) z a b) ∘
+        fun t : ℝ => x + t • (Pi.single j.succ (1 : ℝ) : Fin 4 → ℝ)) 0
+    rw [hcomp.deriv]
+    simp only [zero_smul, add_zero]
+    rfl
+  rw [hpd_eq, hev.deriv_eq, hhd.deriv]
+
+end PrivateSchwingerFT
+
+section PrivateOscillatoryS2
+
+private theorem exists_coord_inner_eq_norm' {x : Fin 4 → ℝ} (hx0 : x 0 = 0) :
+    ∃ j : Fin 3, |inner ℝ (xSp' x) (EuclideanSpace.single j (1 : ℝ))| = ‖x‖ := by
+  obtain ⟨i₀, _, hi₀⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin 4)) (fun i => |x i|)
+    Finset.univ_nonempty
+  have hnorm_eq : ‖x‖ = |x i₀| := by
+    apply le_antisymm
+    · rw [pi_norm_le_iff_of_nonneg (abs_nonneg _)]
+      intro i
+      simpa [Real.norm_eq_abs] using hi₀ i (Finset.mem_univ i)
+    · simpa [Real.norm_eq_abs] using norm_le_pi_norm x i₀
+  have hinner_j (j : Fin 3) : inner ℝ (xSp' x) (EuclideanSpace.single j (1 : ℝ)) = x j.succ := by
+    rw [EuclideanSpace.inner_single_right, one_mul]
+    fin_cases j <;> simp [xSp']
+  fin_cases i₀
+  · dsimp only at hnorm_eq
+    have h0eq : (⟨0, by omega⟩ : Fin 4) = 0 := rfl
+    rw [h0eq] at hnorm_eq
+    refine ⟨0, ?_⟩
+    rw [hinner_j 0, hnorm_eq, hx0, abs_zero]
+    have hle : |x 1| ≤ |x 0| := hi₀ 1 (Finset.mem_univ 1)
+    rw [hx0, abs_zero] at hle
+    exact le_antisymm hle (abs_nonneg _)
+  · dsimp only at hnorm_eq; exact ⟨0, by rw [hinner_j 0, hnorm_eq]; rfl⟩
+  · dsimp only at hnorm_eq; exact ⟨1, by rw [hinner_j 1, hnorm_eq]; rfl⟩
+  · dsimp only at hnorm_eq; exact ⟨2, by rw [hinner_j 2, hnorm_eq]; rfl⟩
+
+private def radialSingWeight' (k : ℕ) (u : PauliJordan.Momentum) : ℝ :=
+  ((1 + ‖u‖) ^ 4)⁻¹ * (‖u‖ ^ k)⁻¹
+
+private theorem integrableOn_Ioi_invOneAddSq' :
+    IntegrableOn (fun y : ℝ => ((1 + y) ^ 2)⁻¹) (Set.Ioi (0 : ℝ)) volume := by
+  have h : Integrable (fun y : ℝ => (1 + ‖y‖) ^ (-(2 : ℝ))) volume :=
+    integrable_one_add_norm (by simp : (Module.finrank ℝ ℝ : ℝ) < (2 : ℝ))
+  refine h.integrableOn.congr_fun (fun y hy => ?_) measurableSet_Ioi
+  have hy0 : 0 < y := Set.mem_Ioi.mp hy
+  have h1y : 0 ≤ 1 + y := by linarith
+  simp only [Real.norm_eq_abs, abs_of_pos hy0]
+  rw [Real.rpow_neg h1y, Real.rpow_two]
+
+private theorem integrable_radialSingWeight' (k : ℕ) (hk : k ≤ 2) :
+    Integrable (radialSingWeight' k) volume := by
+  let g : ℝ → ℝ := fun r => ((1 + r) ^ 4)⁻¹ * (r ^ k)⁻¹
+  change Integrable (fun u : PauliJordan.Momentum => g ‖u‖) volume
+  rw [integrable_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+  have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+  rw [hdim]
+  refine integrableOn_Ioi_invOneAddSq'.mono' ?_ ?_
+  · exact ((continuousOn_pow 2).mul
+      (((continuousOn_const.add continuousOn_id).pow 4).inv₀
+        (fun y hy => pow_ne_zero 4 (by change 1 + y ≠ 0; linarith [Set.mem_Ioi.mp hy])) |>.mul
+        ((continuousOn_pow k).inv₀
+          (fun y hy => pow_ne_zero k (Set.mem_Ioi.mp hy).ne')))).aestronglyMeasurable
+      measurableSet_Ioi
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
+    have hy0 : 0 < y := Set.mem_Ioi.mp hy
+    have h1y : 0 < 1 + y := by linarith
+    have hsub : (3 : ℕ) - 1 = 2 := rfl
+    simp only [g, smul_eq_mul, hsub, Real.norm_eq_abs]
+    rw [abs_of_pos (by positivity)]
+    have hpow : y ^ 2 * (y ^ k)⁻¹ ≤ (1 + y) ^ 2 := by
+      interval_cases k
+      · simp; nlinarith
+      · have : y ^ 2 * (y ^ 1)⁻¹ = y := by field_simp
+        rw [this]; nlinarith
+      · have : y ^ 2 * (y ^ 2)⁻¹ = 1 := by field_simp
+        rw [this]; nlinarith
+    calc y ^ 2 * (((1 + y) ^ 4)⁻¹ * (y ^ k)⁻¹)
+        = (y ^ 2 * (y ^ k)⁻¹) * ((1 + y) ^ 4)⁻¹ := by ring
+      _ ≤ (1 + y) ^ 2 * ((1 + y) ^ 4)⁻¹ := by gcongr
+      _ = ((1 + y) ^ 2)⁻¹ := by field_simp
+
+private def dirDeriv' {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (g : PauliJordan.Momentum → F) (u : PauliJordan.Momentum) : F :=
+  fderiv ℝ g u v
+
+private theorem dirDeriv'_contDiffOn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {g : PauliJordan.Momentum → F} (hg : ContDiffOn ℝ ∞ g U) :
+    ContDiffOn ℝ ∞ (dirDeriv' v g) U :=
+  (ContinuousLinearMap.apply ℝ F v).contDiff.comp_contDiffOn
+    ((contDiffOn_infty_iff_fderiv_of_isOpen hU).mp hg).2
+
+private theorem dirDeriv'_iterate_contDiffOn {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {g : PauliJordan.Momentum → F} (hg : ContDiffOn ℝ ∞ g U) (n : ℕ) :
+    ContDiffOn ℝ ∞ ((dirDeriv' v)^[n] g) U := by
+  induction n with
+  | zero => exact hg
+  | succ n ih => rw [Function.iterate_succ']; exact dirDeriv'_contDiffOn hU v ih
+
+private theorem dirDeriv'_iterate_contDiff {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) {g : PauliJordan.Momentum → F} (hg : ContDiff ℝ ∞ g) (n : ℕ) :
+    ContDiff ℝ ∞ ((dirDeriv' v)^[n] g) := by
+  rw [← contDiffOn_univ] at hg ⊢
+  exact dirDeriv'_iterate_contDiffOn isOpen_univ v hg n
+
+private theorem dirDeriv'_congr_open {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {f g : PauliJordan.Momentum → F} (h : ∀ w ∈ U, f w = g w)
+    {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    dirDeriv' v f u = dirDeriv' v g u := by
+  have heq : f =ᶠ[𝓝 u] g := Filter.eventuallyEq_of_mem (hU.mem_nhds hu) h
+  unfold dirDeriv'; rw [heq.fderiv_eq]
+
+private theorem dirDeriv'_iterate_congr_open {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {f g : PauliJordan.Momentum → F} (h : ∀ w ∈ U, f w = g w) (n : ℕ)
+    {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] f u = (dirDeriv' v)^[n] g u := by
+  induction n generalizing u with
+  | zero => exact h u hu
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    exact dirDeriv'_congr_open hU v (fun w hw => ih hw) hu
+
+private theorem dirDeriv'_const {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (c : F) (u : PauliJordan.Momentum) :
+    dirDeriv' v (fun _ => c) u = 0 := by
+  unfold dirDeriv'; rw [fderiv_fun_const]; rfl
+
+private theorem dirDeriv'_iterate_const {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (c : F) {n : ℕ} (hn : 1 ≤ n) (u : PauliJordan.Momentum) :
+    (dirDeriv' v)^[n] (fun _ => c) u = 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  clear hn
+  induction k generalizing u with
+  | zero => exact dirDeriv'_const v c u
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    have hfun : (dirDeriv' v)^[k + 1] (fun _ => c) = fun _ => (0 : F) := funext fun w => ih w
+    rw [hfun]; exact dirDeriv'_const v 0 u
+
+private theorem dirDeriv'_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) {f g : PauliJordan.Momentum → F} {u : PauliJordan.Momentum}
+    (hf : DifferentiableAt ℝ f u) (hg : DifferentiableAt ℝ g u) :
+    dirDeriv' v (fun w => f w + g w) u = dirDeriv' v f u + dirDeriv' v g u := by
+  have h : HasFDerivAt (fun w => f w + g w) (fderiv ℝ f u + fderiv ℝ g u) u :=
+    hf.hasFDerivAt.add hg.hasFDerivAt
+  unfold dirDeriv'; rw [h.fderiv, add_apply]
+
+private theorem dirDeriv'_neg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) {f : PauliJordan.Momentum → F} {u : PauliJordan.Momentum} :
+    dirDeriv' v (fun w => -f w) u = -dirDeriv' v f u := by
+  unfold dirDeriv'; rw [fderiv_fun_neg]; rfl
+
+private theorem dirDeriv'_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) {f g : PauliJordan.Momentum → F} {u : PauliJordan.Momentum}
+    (hf : DifferentiableAt ℝ f u) (hg : DifferentiableAt ℝ g u) :
+    dirDeriv' v (fun w => f w - g w) u = dirDeriv' v f u - dirDeriv' v g u := by
+  have h : HasFDerivAt (fun w => f w - g w) (fderiv ℝ f u - fderiv ℝ g u) u :=
+    hf.hasFDerivAt.sub hg.hasFDerivAt
+  unfold dirDeriv'; rw [h.fderiv, sub_apply]
+
+private theorem dirDeriv'_const_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (c : ℝ) {f : PauliJordan.Momentum → F} {u : PauliJordan.Momentum}
+    (hf : DifferentiableAt ℝ f u) :
+    dirDeriv' v (fun w => c • f w) u = c • dirDeriv' v f u := by
+  have h : HasFDerivAt (fun w => c • f w) (c • fderiv ℝ f u) u :=
+    hf.hasFDerivAt.const_smul c
+  unfold dirDeriv'; rw [h.fderiv, smul_apply]
+
+private theorem dirDeriv'_sum {ι F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (s : Finset ι) {f : ι → PauliJordan.Momentum → F}
+    {u : PauliJordan.Momentum} (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) u) :
+    dirDeriv' v (fun w => ∑ i ∈ s, f i w) u = ∑ i ∈ s, dirDeriv' v (f i) u := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [dirDeriv'_const]
+  | insert a s has ih =>
+    simp_rw [Finset.sum_insert has]
+    rw [dirDeriv'_add v (hf a (Finset.mem_insert_self a s))
+      (DifferentiableAt.fun_sum fun i hi => hf i (Finset.mem_insert_of_mem hi))]
+    rw [ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
+
+private theorem dirDeriv'_mul {𝕜 : Type*} [NormedCommRing 𝕜] [NormedAlgebra ℝ 𝕜]
+    (v : PauliJordan.Momentum) {f g : PauliJordan.Momentum → 𝕜} {u : PauliJordan.Momentum}
+    (hf : DifferentiableAt ℝ f u) (hg : DifferentiableAt ℝ g u) :
+    dirDeriv' v (fun w => f w * g w) u = dirDeriv' v f u * g u + f u * dirDeriv' v g u := by
+  have h : HasFDerivAt (fun w => f w * g w) (f u • fderiv ℝ g u + g u • fderiv ℝ f u) u :=
+    hf.hasFDerivAt.mul hg.hasFDerivAt
+  unfold dirDeriv'; rw [h.fderiv]
+  simp only [add_apply, smul_apply, smul_eq_mul, add_comm, mul_comm]
+
+private theorem dirDeriv'_iterate_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {f g : PauliJordan.Momentum → F} (hf : ContDiffOn ℝ ∞ f U) (hg : ContDiffOn ℝ ∞ g U)
+    (n : ℕ) {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => f w + g w) u = (dirDeriv' v)^[n] f u + (dirDeriv' v)^[n] g u := by
+  induction n generalizing u with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [dirDeriv'_congr_open hU v (fun w hw => ih hw) hu]
+    exact dirDeriv'_add v
+      (((dirDeriv'_iterate_contDiffOn hU v hf n).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu))
+      (((dirDeriv'_iterate_contDiffOn hU v hg n).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu))
+
+private theorem dirDeriv'_iterate_neg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v : PauliJordan.Momentum) (f : PauliJordan.Momentum → F) (n : ℕ) (u : PauliJordan.Momentum) :
+    (dirDeriv' v)^[n] (fun w => -f w) u = -(dirDeriv' v)^[n] f u := by
+  induction n generalizing u with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    have hfun : (dirDeriv' v)^[n] (fun w => -f w) = fun w => -(dirDeriv' v)^[n] f w := funext ih
+    rw [hfun, dirDeriv'_neg]
+
+private theorem dirDeriv'_iterate_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {f g : PauliJordan.Momentum → F} (hf : ContDiffOn ℝ ∞ f U) (hg : ContDiffOn ℝ ∞ g U)
+    (n : ℕ) {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => f w - g w) u = (dirDeriv' v)^[n] f u - (dirDeriv' v)^[n] g u := by
+  have heq : (fun w => f w - g w) = fun w => f w + (-g w) := funext fun w => sub_eq_add_neg _ _
+  rw [heq, dirDeriv'_iterate_add hU v hf hg.neg n hu, dirDeriv'_iterate_neg, sub_eq_add_neg]
+
+private theorem dirDeriv'_iterate_const_smul {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum) (c : ℝ)
+    {f : PauliJordan.Momentum → F} (hf : ContDiffOn ℝ ∞ f U) (n : ℕ)
+    {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => c • f w) u = c • (dirDeriv' v)^[n] f u := by
+  induction n generalizing u with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [dirDeriv'_congr_open hU v (fun w hw => ih hw) hu]
+    exact dirDeriv'_const_smul v c
+      (((dirDeriv'_iterate_contDiffOn hU v hf n).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu))
+
+private theorem dirDeriv'_iterate_ofReal {U : Set PauliJordan.Momentum} (hU : IsOpen U)
+    (v : PauliJordan.Momentum) {f : PauliJordan.Momentum → ℝ} (hf : ContDiffOn ℝ ∞ f U)
+    (n : ℕ) {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => (f w : ℂ)) u = (((dirDeriv' v)^[n] f u : ℝ) : ℂ) := by
+  induction n generalizing u with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [dirDeriv'_congr_open hU v (fun w hw => ih hw) hu]
+    have hd : DifferentiableAt ℝ ((dirDeriv' v)^[n] f) u :=
+      ((dirDeriv'_iterate_contDiffOn hU v hf n).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu)
+    have hcomp : HasFDerivAt (fun w => (((dirDeriv' v)^[n] f w : ℝ) : ℂ))
+        (Complex.ofRealCLM.comp (fderiv ℝ ((dirDeriv' v)^[n] f) u)) u :=
+      Complex.ofRealCLM.hasFDerivAt.comp u hd.hasFDerivAt
+    change fderiv ℝ (fun w => (((dirDeriv' v)^[n] f w : ℝ) : ℂ)) u v = _
+    rw [hcomp.fderiv]; rfl
+
+private theorem dirDeriv'_iterate_conj {U : Set PauliJordan.Momentum} (hU : IsOpen U)
+    (v : PauliJordan.Momentum) {f : PauliJordan.Momentum → ℂ} (hf : ContDiffOn ℝ ∞ f U)
+    (n : ℕ) {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => (starRingEnd ℂ) (f w)) u =
+      (starRingEnd ℂ) ((dirDeriv' v)^[n] f u) := by
+  induction n generalizing u with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [dirDeriv'_congr_open hU v (fun w hw => ih hw) hu]
+    have hd : DifferentiableAt ℝ ((dirDeriv' v)^[n] f) u :=
+      ((dirDeriv'_iterate_contDiffOn hU v hf n).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu)
+    have hcomp : HasFDerivAt (fun w => (starRingEnd ℂ) ((dirDeriv' v)^[n] f w))
+        (Complex.conjCLE.toContinuousLinearMap.comp (fderiv ℝ ((dirDeriv' v)^[n] f) u)) u :=
+      Complex.conjCLE.toContinuousLinearMap.hasFDerivAt.comp u hd.hasFDerivAt
+    change fderiv ℝ (fun w => (starRingEnd ℂ) ((dirDeriv' v)^[n] f w)) u v = _
+    rw [hcomp.fderiv]; rfl
+
+private theorem dirDeriv'_iterate_comp_affine {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (v q : PauliJordan.Momentum) (c : ℝ) {f : PauliJordan.Momentum → F} (hf : ContDiff ℝ ∞ f)
+    (n : ℕ) (u : PauliJordan.Momentum) :
+    (dirDeriv' v)^[n] (fun w => f (q + c • w)) u = (c ^ n) • ((dirDeriv' v)^[n] f (q + c • u)) := by
+  induction n generalizing u with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    have hfun : (dirDeriv' v)^[n] (fun w => f (q + c • w)) =
+        fun w => (c ^ n) • ((dirDeriv' v)^[n] f (q + c • w)) := funext ih
+    rw [hfun]
+    have hd : DifferentiableAt ℝ ((dirDeriv' v)^[n] f) (q + c • u) :=
+      ((dirDeriv'_iterate_contDiff v hf n).differentiable (by simp)) (q + c • u)
+    have hcomp : HasFDerivAt (fun w => (dirDeriv' v)^[n] f (q + c • w))
+        ((fderiv ℝ ((dirDeriv' v)^[n] f) (q + c • u)).comp
+          (c • ContinuousLinearMap.id ℝ PauliJordan.Momentum)) u :=
+      hd.hasFDerivAt.comp u (((hasFDerivAt_id u).const_smul c).const_add q)
+    rw [dirDeriv'_const_smul v (c ^ n) hcomp.differentiableAt]
+    change c ^ n • fderiv ℝ (fun w => (dirDeriv' v)^[n] f (q + c • w)) u v = _
+    rw [hcomp.fderiv, ContinuousLinearMap.comp_apply, smul_apply,
+      ContinuousLinearMap.id_apply, map_smul, smul_smul, pow_succ]
+    rfl
+
+private theorem dirDeriv'_iterate_mul {𝕜 : Type*} [NormedCommRing 𝕜] [NormedAlgebra ℝ 𝕜]
+    {U : Set PauliJordan.Momentum} (hU : IsOpen U) (v : PauliJordan.Momentum)
+    {f g : PauliJordan.Momentum → 𝕜} (hf : ContDiffOn ℝ ∞ f U) (hg : ContDiffOn ℝ ∞ g U)
+    (n : ℕ) {u : PauliJordan.Momentum} (hu : u ∈ U) :
+    (dirDeriv' v)^[n] (fun w => f w * g w) u =
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+        (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] f u * (dirDeriv' v)^[ij.2] g u) := by
+  induction n generalizing u with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    have hcongr : ∀ w ∈ U, (dirDeriv' v)^[n] (fun z => f z * g z) w =
+        ∑ k ∈ Finset.range (n + 1),
+          (Nat.choose n k : ℝ) • ((dirDeriv' v)^[k] f w * (dirDeriv' v)^[n - k] g w) :=
+      fun w hw => by
+        rw [ih hw]
+        exact Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk
+          (fun ij => (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] f w * (dirDeriv' v)^[ij.2] g w)) n
+    rw [dirDeriv'_congr_open hU v hcongr hu]
+    have hdiff_f (k : ℕ) : DifferentiableAt ℝ ((dirDeriv' v)^[k] f) u :=
+      ((dirDeriv'_iterate_contDiffOn hU v hf k).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu)
+    have hdiff_g (k : ℕ) : DifferentiableAt ℝ ((dirDeriv' v)^[k] g) u :=
+      ((dirDeriv'_iterate_contDiffOn hU v hg k).differentiableOn (by simp)).differentiableAt
+        (hU.mem_nhds hu)
+    have hdiff_term : ∀ k ∈ Finset.range (n + 1),
+        DifferentiableAt ℝ (fun w => (Nat.choose n k : ℝ) •
+          ((dirDeriv' v)^[k] f w * (dirDeriv' v)^[n - k] g w)) u := fun k _ =>
+      (((hdiff_f k).hasFDerivAt.mul (hdiff_g (n - k)).hasFDerivAt).const_smul
+        (Nat.choose n k : ℝ)).differentiableAt
+    rw [dirDeriv'_sum v (Finset.range (n + 1)) hdiff_term]
+    have hstep : ∀ k ∈ Finset.range (n + 1),
+        dirDeriv' v (fun w => (Nat.choose n k : ℝ) •
+          ((dirDeriv' v)^[k] f w * (dirDeriv' v)^[n - k] g w)) u =
+        (Nat.choose n k : ℝ) • ((dirDeriv' v)^[k + 1] f u * (dirDeriv' v)^[n - k] g u) +
+        (Nat.choose n k : ℝ) • ((dirDeriv' v)^[k] f u * (dirDeriv' v)^[n - k + 1] g u) := fun k _ => by
+      have hm : DifferentiableAt ℝ (fun w => (dirDeriv' v)^[k] f w * (dirDeriv' v)^[n - k] g w) u :=
+        ((hdiff_f k).hasFDerivAt.mul (hdiff_g (n - k)).hasFDerivAt).differentiableAt
+      rw [dirDeriv'_const_smul v (Nat.choose n k : ℝ) hm,
+        dirDeriv'_mul v (hdiff_f k) (hdiff_g (n - k)), smul_add]
+      simp only [Function.iterate_succ_apply']
+    rw [Finset.sum_congr rfl hstep, Finset.sum_add_distrib]
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk
+      (fun ij => (Nat.choose (n + 1) ij.1 : ℝ) •
+        ((dirDeriv' v)^[ij.1] f u * (dirDeriv' v)^[ij.2] g u)) (n + 1)]
+    let A : ℕ → 𝕜 := fun k => (dirDeriv' v)^[k] f u
+    let B : ℕ → 𝕜 := fun k => (dirDeriv' v)^[k] g u
+    change (∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) • (A (k + 1) * B (n - k))) +
+        (∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) • (A k * B (n - k + 1))) =
+      ∑ k ∈ Finset.range (n + 2), (Nat.choose (n + 1) k : ℝ) • (A k * B (n + 1 - k))
+    rw [Finset.sum_range_succ' _ (n + 1)]
+    have hsucc : ∑ k ∈ Finset.range (n + 1),
+        (Nat.choose (n + 1) (k + 1) : ℝ) • (A (k + 1) * B (n + 1 - (k + 1))) =
+        (∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℝ) • (A (k + 1) * B (n - k))) +
+        (∑ k ∈ Finset.range n, (Nat.choose n (k + 1) : ℝ) • (A (k + 1) * B (n - k))) := by
+      have h1 : ∀ k ∈ Finset.range (n + 1),
+          (Nat.choose (n + 1) (k + 1) : ℝ) • (A (k + 1) * B (n + 1 - (k + 1))) =
+          (Nat.choose n k : ℝ) • (A (k + 1) * B (n - k)) +
+          (Nat.choose n (k + 1) : ℝ) • (A (k + 1) * B (n - k)) := fun k _ => by
+        rw [Nat.choose_succ_succ, Nat.cast_add, add_smul, Nat.succ_sub_succ_eq_sub]
+      rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib,
+        Finset.sum_range_succ (fun k => (Nat.choose n (k + 1) : ℝ) • (A (k + 1) * B (n - k))) n,
+        Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n), Nat.cast_zero, zero_smul, add_zero]
+    rw [hsucc, Finset.sum_range_succ' (fun k => (Nat.choose n k : ℝ) • (A k * B (n - k + 1))) n]
+    have h2 : ∑ k ∈ Finset.range n, (Nat.choose n (k + 1) : ℝ) • (A (k + 1) * B (n - (k + 1) + 1)) =
+        ∑ k ∈ Finset.range n, (Nat.choose n (k + 1) : ℝ) • (A (k + 1) * B (n - k)) := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      have hkn : k < n := Finset.mem_range.mp hk
+      rw [show n - (k + 1) + 1 = n - k by omega]
+    rw [h2]
+    simp only [Nat.choose_zero_right, Nat.sub_zero, Nat.cast_one, one_smul]
+    abel
+
+private theorem dirDeriv'_iterate_eq_iteratedFDeriv {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (v : PauliJordan.Momentum) {f : PauliJordan.Momentum → F}
+    (hf : ContDiff ℝ ∞ f) (n : ℕ) (u : PauliJordan.Momentum) :
+    (dirDeriv' v)^[n] f u = iteratedFDeriv ℝ n f u (fun _ => v) := by
+  induction n generalizing u with
+  | zero => simp [iteratedFDeriv_zero_apply]
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    have hdiff : DifferentiableAt ℝ (iteratedFDeriv ℝ n f) u :=
+      (hf.differentiable_iteratedFDeriv (WithTop.coe_lt_coe.mpr (ENat.coe_lt_top n))) u
+    rw [hdiff.iteratedFDeriv_succ_apply_left']
+    have hfun : (dirDeriv' v)^[n] f =
+        fun y => iteratedFDeriv ℝ n f y (Fin.tail (fun _ : Fin (n + 1) => v)) :=
+      funext fun y => ih y
+    rw [hfun]; rfl
+
+private theorem norm_dirDeriv'_iterate_le_iteratedFDeriv {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {v : PauliJordan.Momentum} (hv : ‖v‖ ≤ 1)
+    {f : PauliJordan.Momentum → F} (hf : ContDiff ℝ ∞ f) (n : ℕ) (u : PauliJordan.Momentum) :
+    ‖(dirDeriv' v)^[n] f u‖ ≤ ‖iteratedFDeriv ℝ n f u‖ := by
+  rw [dirDeriv'_iterate_eq_iteratedFDeriv v hf n u]
+  calc ‖iteratedFDeriv ℝ n f u (fun _ => v)‖
+      ≤ ‖iteratedFDeriv ℝ n f u‖ * ∏ _i : Fin n, ‖v‖ := ContinuousMultilinearMap.le_opNorm _ _
+    _ = ‖iteratedFDeriv ℝ n f u‖ * ‖v‖ ^ n := by simp
+    _ ≤ ‖iteratedFDeriv ℝ n f u‖ * 1 := by gcongr; exact pow_le_one₀ (norm_nonneg v) hv
+    _ = ‖iteratedFDeriv ℝ n f u‖ := mul_one _
+
+private theorem norm_integral_phase_mul_le_dirDeriv' {h : PauliJordan.Momentum → ℂ}
+    (hh : ContDiff ℝ ∞ h) (X v : PauliJordan.Momentum) (n : ℕ)
+    (hint : ∀ k ≤ n, Integrable ((dirDeriv' v)^[k] h) volume) :
+    (2 * Real.pi * |inner ℝ X v|) ^ n *
+      ‖∫ u : PauliJordan.Momentum, Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) * h u‖ ≤
+      ∫ u : PauliJordan.Momentum, ‖(dirDeriv' v)^[n] h u‖ := by
+  let E : PauliJordan.Momentum → ℂ := fun u =>
+    Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I)
+  have hE_fderiv (u : PauliJordan.Momentum) :
+      HasFDerivAt E
+        (((E u * Complex.I) • Complex.ofRealCLM).comp ((2 * Real.pi) • innerSL ℝ X)) u := by
+    let L : PauliJordan.Momentum →L[ℝ] ℝ := (2 * Real.pi) • innerSL ℝ X
+    have hL : ∀ w, 2 * Real.pi * inner ℝ X w = L w := fun w => by simp [L]
+    have h1 : HasFDerivAt (fun w => ((L w : ℝ) : ℂ) * Complex.I)
+        (((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).comp (Complex.ofRealCLM.comp L)) u := by
+      have hmul : HasFDerivAt (fun w : ℂ => w * Complex.I)
+          ((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ) (L u : ℂ) := by
+        have hfun : (fun w : ℂ => w * Complex.I) =
+            ⇑((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ) := funext fun w => by simp [mul_comm]
+        rw [hfun]; exact ((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).hasFDerivAt
+      exact hmul.comp u (Complex.ofRealCLM.hasFDerivAt.comp u L.hasFDerivAt)
+    have hexp := ((Complex.hasDerivAt_exp (((L u : ℝ) : ℂ) * Complex.I)).hasFDerivAt.restrictScalars ℝ).comp u h1
+    have hfn : E = fun w => Complex.exp (((L w : ℝ) : ℂ) * Complex.I) := funext fun w => by
+      simp only [E, hL]
+    have hclm : (((E u * Complex.I) • Complex.ofRealCLM).comp ((2 * Real.pi) • innerSL ℝ X)) =
+        (ContinuousLinearMap.restrictScalars ℝ
+          (ContinuousLinearMap.toSpanSingleton ℂ (Complex.exp (((L u : ℝ) : ℂ) * Complex.I)))).comp
+          (((Complex.I : ℂ) • ContinuousLinearMap.id ℝ ℂ).comp (Complex.ofRealCLM.comp L)) := by
+      ext w
+      simp only [ContinuousLinearMap.comp_apply, smul_apply, Complex.ofRealCLM_apply,
+        ContinuousLinearMap.id_apply, ContinuousLinearMap.coe_restrictScalars',
+        ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, E, L, innerSL_apply_apply]
+      ring
+    rw [hclm, hfn]; exact hexp
+  have hE_dir (u : PauliJordan.Momentum) :
+      fderiv ℝ E u v = ((2 * Real.pi * inner ℝ X v : ℝ) : ℂ) * Complex.I * E u := by
+    rw [(hE_fderiv u).fderiv]
+    simp only [ContinuousLinearMap.comp_apply, smul_apply,
+      Complex.ofRealCLM_apply, innerSL_apply_apply, smul_eq_mul]; ring
+  have hE_cont : Continuous E :=
+    Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      (continuous_const.mul (innerSL ℝ X).continuous)).mul continuous_const)
+  have hstep : ∀ k, k < n →
+      (2 * Real.pi * |inner ℝ X v|) *
+        ‖∫ u : PauliJordan.Momentum, E u * (dirDeriv' v)^[k] h u‖ =
+      ‖∫ u : PauliJordan.Momentum, E u * (dirDeriv' v)^[k + 1] h u‖ := by
+    intro k hk
+    let f : PauliJordan.Momentum → ℂ := (dirDeriv' v)^[k] h
+    have hf_smooth : ContDiff ℝ ∞ f := dirDeriv'_iterate_contDiff v hh k
+    have hf0 : Integrable f volume := hint k hk.le
+    have hf1 : Integrable (fun u => fderiv ℝ f u v) volume := by
+      have h1 := hint (k + 1) hk; rwa [Function.iterate_succ'] at h1
+    have hmul_int {φ : PauliJordan.Momentum → ℂ} (hφ : Integrable φ volume) :
+        Integrable (fun u => φ u * E u) volume := by
+      refine hφ.norm.mono' (hφ.aestronglyMeasurable.mul hE_cont.aestronglyMeasurable) ?_
+      filter_upwards with u
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
+    have hfg : Integrable (fun u => f u * E u) volume := hmul_int hf0
+    have hf'g : Integrable (fun u => fderiv ℝ f u v * E u) volume := hmul_int hf1
+    have hfg' : Integrable (fun u => f u * fderiv ℝ E u v) volume := by
+      have heq : (fun u => f u * fderiv ℝ E u v) =
+          fun u => (((2 * Real.pi * inner ℝ X v : ℝ) : ℂ) * Complex.I) * (f u * E u) :=
+        funext fun u => by rw [hE_dir u]; ring
+      rw [heq]; exact hfg.const_mul _
+    have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+      hf'g hfg' hfg (fun u _ => (hf_smooth.differentiable (by simp)) u)
+      (fun u _ => (hE_fderiv u).differentiableAt)
+    have hlhs : ∫ u, f u * fderiv ℝ E u v =
+        (((2 * Real.pi * inner ℝ X v : ℝ) : ℂ) * Complex.I) * ∫ u, E u * f u := by
+      rw [← integral_const_mul]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+      dsimp only; rw [hE_dir u]; ring
+    have hrhs : ∫ u, fderiv ℝ f u v * E u = ∫ u, E u * (dirDeriv' v)^[k + 1] h u := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+      dsimp only; rw [Function.iterate_succ_apply']; exact mul_comm _ _
+    rw [hlhs, hrhs] at hibp
+    have hnorm := congrArg norm hibp
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one,
+      abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi), norm_neg] at hnorm
+    exact hnorm
+  have heq_pow : (2 * Real.pi * |inner ℝ X v|) ^ n *
+      ‖∫ u : PauliJordan.Momentum, E u * h u‖ = ‖∫ u : PauliJordan.Momentum, E u * (dirDeriv' v)^[n] h u‖ := by
+    suffices ∀ m ≤ n, (2 * Real.pi * |inner ℝ X v|) ^ m *
+        ‖∫ u : PauliJordan.Momentum, E u * h u‖ = ‖∫ u : PauliJordan.Momentum, E u * (dirDeriv' v)^[m] h u‖ from
+      this n le_rfl
+    intro m hm
+    induction m with
+    | zero => simp
+    | succ m ih => rw [pow_succ', mul_assoc, ih (Nat.le_of_succ_le hm), hstep m hm]
+  rw [heq_pow]
+  calc ‖∫ u : PauliJordan.Momentum, E u * (dirDeriv' v)^[n] h u‖
+      ≤ ∫ u : PauliJordan.Momentum, ‖E u * (dirDeriv' v)^[n] h u‖ := norm_integral_le_integral_norm _
+    _ = ∫ u : PauliJordan.Momentum, ‖(dirDeriv' v)^[n] h u‖ := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+        dsimp only; rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+private theorem osc_s2_inner_bound (R : ℝ) (hR : 1 < R)
+    (χ : ContDiffBump (0 : PauliJordan.Momentum))
+    (hχ_in : χ.rIn = 1 / 2) (hχ_out : χ.rOut = 1)
+    {F : PauliJordan.Momentum → ℂ} {M : ℝ} (hM : 0 ≤ M)
+    (hF_meas : AEStronglyMeasurable F volume)
+    (hF_bound0 : ∀ u : PauliJordan.Momentum, u ≠ 0 → ‖F u‖ ≤ M * radialSingWeight' 0 u)
+    (hF_int : Integrable F volume) (X : PauliJordan.Momentum) :
+    let V3 : ℝ := (3 : ℝ) * (volume : Measure PauliJordan.Momentum).real (Metric.ball 0 1)
+    R ^ 3 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) * ((χ (R • u) : ℂ) * F u)‖ ≤
+      V3 * M := by
+  intro V3
+  have hRpos : 0 < R := lt_trans zero_lt_one hR
+  let E : PauliJordan.Momentum → ℂ := fun u =>
+    Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I)
+  have hE_cont : Continuous E :=
+    Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      (continuous_const.mul (innerSL ℝ X).continuous)).mul continuous_const)
+  have hφ_cont : Continuous (fun u : PauliJordan.Momentum => χ (R • u)) :=
+    χ.continuous.comp ((continuous_const : Continuous fun _ : PauliJordan.Momentum => R).smul continuous_id)
+  have hEF_in_int : Integrable (fun u => E u * ((χ (R • u) : ℂ) * F u)) volume := by
+    refine hF_int.norm.mono'
+      (hE_cont.aestronglyMeasurable.mul
+        ((Complex.continuous_ofReal.comp hφ_cont).aestronglyMeasurable.mul hF_meas)) ?_
+    filter_upwards with u
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_nonneg χ.nonneg]
+    exact mul_le_of_le_one_left (norm_nonneg _) χ.le_one
+  let gin : ℝ → ℝ := (Set.Iio (1 / R)).indicator (fun _ => (1 : ℝ))
+  have hgin_int_1d : IntegrableOn (fun y : ℝ => y ^ 2 • gin y) (Set.Ioi (0 : ℝ)) volume := by
+    have h1 : IntegrableOn (fun y : ℝ => y ^ 2) (Set.Ioo 0 (1 / R)) volume :=
+      (continuous_pow 2).continuousOn.integrableOn_compact isCompact_Icc |>.mono_set
+        Set.Ioo_subset_Icc_self
+    have h2 : IntegrableOn ((Set.Ioo 0 (1 / R)).indicator (fun y : ℝ => y ^ 2))
+        (Set.Ioi (0 : ℝ)) volume :=
+      ((integrable_indicator_iff measurableSet_Ioo).mpr h1).integrableOn
+    refine h2.congr_fun (fun y hy => ?_) measurableSet_Ioi
+    have hy0 : 0 < y := Set.mem_Ioi.mp hy
+    simp only [gin, smul_eq_mul]
+    by_cases hyr : y < 1 / R
+    · rw [Set.indicator_of_mem (show y ∈ Set.Ioo 0 (1 / R) from ⟨hy0, hyr⟩),
+        Set.indicator_of_mem (show y ∈ Set.Iio (1 / R) from hyr), mul_one]
+    · rw [Set.indicator_of_notMem (fun (h : y ∈ Set.Ioo 0 (1 / R)) => hyr h.2),
+        Set.indicator_of_notMem (show y ∉ Set.Iio (1 / R) from hyr), mul_zero]
+  have hgin_int : Integrable (fun u : PauliJordan.Momentum => gin ‖u‖) volume := by
+    rw [integrable_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+    have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+    rw [hdim]; exact hgin_int_1d
+  have hgin_val : ∫ u : PauliJordan.Momentum, gin ‖u‖ = V3 * ((1 / R) ^ 3 / 3) := by
+    rw [integral_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+    have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+    rw [hdim, show (3 : ℕ) - 1 = 2 from rfl, nsmul_eq_mul, smul_eq_mul, ← mul_assoc]
+    change V3 * ∫ y in Set.Ioi (0 : ℝ), y ^ 2 • gin y = _
+    congr 1
+    have hcongr : ∫ y in Set.Ioi (0 : ℝ), y ^ 2 • gin y =
+        ∫ y in Set.Ioi (0 : ℝ), (Set.Ioo 0 (1 / R)).indicator (fun t : ℝ => t ^ 2) y := by
+      refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
+      have hy0 : 0 < y := Set.mem_Ioi.mp hy
+      simp only [gin, smul_eq_mul]
+      by_cases hyr : y < 1 / R
+      · rw [Set.indicator_of_mem (show y ∈ Set.Ioo 0 (1 / R) from ⟨hy0, hyr⟩),
+          Set.indicator_of_mem (show y ∈ Set.Iio (1 / R) from hyr), mul_one]
+      · rw [Set.indicator_of_notMem (fun (h : y ∈ Set.Ioo 0 (1 / R)) => hyr h.2),
+          Set.indicator_of_notMem (show y ∉ Set.Iio (1 / R) from hyr), mul_zero]
+    rw [hcongr, setIntegral_indicator measurableSet_Ioo,
+      Set.inter_eq_right.mpr (fun y (hy : y ∈ Set.Ioo 0 (1 / R)) => hy.1),
+      ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 1 / R),
+      integral_pow, zero_pow (by norm_num), sub_zero]
+    norm_num
+  have hae_ne : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+    rw [ae_iff]
+    simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+      (volume : Measure PauliJordan.Momentum) {0} = 0)
+  have hdom : ‖∫ u : PauliJordan.Momentum, E u * ((χ (R • u) : ℂ) * F u)‖ ≤
+      M * ∫ u : PauliJordan.Momentum, gin ‖u‖ := by
+    calc ‖∫ u : PauliJordan.Momentum, E u * ((χ (R • u) : ℂ) * F u)‖
+        ≤ ∫ u : PauliJordan.Momentum, ‖E u * ((χ (R • u) : ℂ) * F u)‖ :=
+          norm_integral_le_integral_norm _
+      _ ≤ ∫ u : PauliJordan.Momentum, M * gin ‖u‖ := by
+          refine integral_mono_ae hEF_in_int.norm (hgin_int.const_mul M) ?_
+          filter_upwards [hae_ne] with u hu
+          rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_real,
+            Real.norm_eq_abs, abs_of_nonneg χ.nonneg]
+          by_cases hur : ‖u‖ < 1 / R
+          · simp only [gin, Set.indicator_of_mem (show ‖u‖ ∈ Set.Iio (1 / R) from hur)]
+            have hrad1 : radialSingWeight' 0 u ≤ 1 := by
+              unfold radialSingWeight'
+              simp only [pow_zero, inv_one, mul_one]
+              exact inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith [norm_nonneg u]))
+            calc χ (R • u) * ‖F u‖ ≤ 1 * ‖F u‖ :=
+                  mul_le_mul_of_nonneg_right χ.le_one (norm_nonneg _)
+              _ = ‖F u‖ := one_mul _
+              _ ≤ M * radialSingWeight' 0 u := hF_bound0 u hu
+              _ ≤ M * 1 := mul_le_mul_of_nonneg_left hrad1 hM
+          · have hge : χ.rOut ≤ dist (R • u) 0 := by
+              rw [hχ_out, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hRpos]
+              have h1 : 1 / R ≤ ‖u‖ := not_lt.mp hur
+              have h2 := mul_le_mul_of_nonneg_left h1 hRpos.le
+              rwa [mul_one_div_cancel hRpos.ne'] at h2
+            rw [χ.zero_of_le_dist hge, zero_mul]
+            exact mul_nonneg hM (Set.indicator_nonneg (fun _ _ => zero_le_one) _)
+      _ = M * ∫ u : PauliJordan.Momentum, gin ‖u‖ := integral_const_mul M _
+  have hV3 : 0 ≤ V3 := mul_nonneg (by norm_num) ENNReal.toReal_nonneg
+  calc R ^ 3 * ‖∫ u : PauliJordan.Momentum, E u * ((χ (R • u) : ℂ) * F u)‖
+      ≤ R ^ 3 * (M * (V3 * ((1 / R) ^ 3 / 3))) := by
+        rw [← hgin_val]; exact mul_le_mul_of_nonneg_left hdom (by positivity)
+    _ = V3 * M * ((R * (1 / R)) ^ 3 / 3) := by rw [mul_pow]; ring
+    _ = V3 * M * (1 / 3) := by rw [mul_one_div_cancel hRpos.ne', one_pow]
+    _ ≤ V3 * M * 1 := by gcongr; norm_num
+    _ = V3 * M := mul_one _
+
+private theorem osc_s2_outer_bound (R : ℝ) (hR : 1 < R)
+    (χ : ContDiffBump (0 : PauliJordan.Momentum))
+    (hχ_in : χ.rIn = 1 / 2) (hχ_out : χ.rOut = 1)
+    {B : ℝ} (hB1 : 1 ≤ B)
+    (hB : ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ w : PauliJordan.Momentum,
+      |(dirDeriv' v)^[n] (fun z : PauliJordan.Momentum => (χ z : ℝ)) w| ≤ B)
+    {F : PauliJordan.Momentum → ℂ} {M : ℝ} (hFs : ContDiffOn ℝ ∞ F ({0}ᶜ : Set PauliJordan.Momentum))
+    (hM : 0 ≤ M)
+    (hFb : ∀ r ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ u : PauliJordan.Momentum, u ≠ 0 →
+      ‖u‖ ^ r * ‖(dirDeriv' v)^[r] F u‖ ≤ M * radialSingWeight' 0 u)
+    (X v : PauliJordan.Momentum) (hv_le : ‖v‖ ≤ 1) (hj : |inner ℝ X v| = R) :
+    let V3 : ℝ := (3 : ℝ) * (volume : Measure PauliJordan.Momentum).real (Metric.ball 0 1)
+    R ^ 3 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) *
+          (((1 - χ (R • u) : ℝ) : ℂ) * F u)‖ ≤
+      (2 * B * V3 / Real.pi ^ 4) * M := by
+  intro V3
+  have hRpos : 0 < R := lt_trans zero_lt_one hR
+  have hB0 : 0 ≤ B := by linarith
+  let ψ_R : PauliJordan.Momentum → ℝ := fun u => 1 - χ (R • u)
+  let F_out : PauliJordan.Momentum → ℂ := fun u => (ψ_R u : ℂ) * F u
+  have hψ_smooth : ContDiff ℝ ∞ ψ_R :=
+    contDiff_const.sub (χ.contDiff.comp
+      ((contDiff_const : ContDiff ℝ ∞ fun _ : PauliJordan.Momentum => R).smul contDiff_id))
+  have hF_out_zero : ∀ w ∈ Metric.ball (0 : PauliJordan.Momentum) (1 / (2 * R)), F_out w = 0 := by
+    intro w hw
+    rw [Metric.mem_ball, dist_zero_right] at hw
+    have hmem : R • w ∈ Metric.closedBall (0 : PauliJordan.Momentum) χ.rIn := by
+      rw [hχ_in, Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs,
+        abs_of_pos hRpos]
+      have h1 := mul_le_mul_of_nonneg_left hw.le hRpos.le
+      have h2 : R * (1 / (2 * R)) = 1 / 2 := by field_simp [hRpos.ne']
+      linarith
+    simp only [F_out, ψ_R, χ.one_of_mem_closedBall hmem, sub_self, Complex.ofReal_zero, zero_mul]
+  have hF_out_smooth : ContDiff ℝ ∞ F_out := by
+    rw [contDiff_iff_contDiffAt]
+    intro u
+    by_cases hu : u = 0
+    · subst hu
+      have hev : F_out =ᶠ[𝓝 (0 : PauliJordan.Momentum)] 0 :=
+        Filter.eventuallyEq_of_mem
+          (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (by positivity : (0 : ℝ) < 1 / (2 * R))))
+          hF_out_zero
+      exact contDiffAt_const.congr_of_eventuallyEq hev
+    · exact (Complex.ofRealCLM.contDiff.comp hψ_smooth).contDiffAt.mul
+        (hFs.contDiffAt (isOpen_compl_singleton.mem_nhds hu))
+  have hF_out_deriv : ∀ r ≤ 4, ∀ u : PauliJordan.Momentum,
+      (‖u‖ < 1 / (2 * R) → (dirDeriv' v)^[r] F_out u = 0) ∧
+      (1 / (2 * R) ≤ ‖u‖ →
+        ‖(dirDeriv' v)^[r] F_out u‖ ≤
+          (2 : ℝ) ^ r * B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹) := by
+    intro r hr u
+    constructor
+    · intro hu_lt
+      rw [dirDeriv'_iterate_congr_open Metric.isOpen_ball v hF_out_zero r
+        (by rwa [Metric.mem_ball, dist_zero_right])]
+      cases r with
+      | zero => rfl
+      | succ r' => exact dirDeriv'_iterate_const v (0 : ℂ) (Nat.succ_pos r') u
+    · intro hu_ge
+      have hu_pos : 0 < ‖u‖ := lt_of_lt_of_le (by positivity) hu_ge
+      have hu_ne : u ≠ 0 := norm_pos_iff.mp hu_pos
+      have hψc : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum => (ψ_R w : ℂ))
+          ({0}ᶜ : Set PauliJordan.Momentum) :=
+        (Complex.ofRealCLM.contDiff.comp hψ_smooth).contDiffOn
+      change ‖(dirDeriv' v)^[r] (fun w => (ψ_R w : ℂ) * F w) u‖ ≤ _
+      rw [dirDeriv'_iterate_mul isOpen_compl_singleton v hψc hFs r hu_ne]
+      have hsum_choose : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) =
+          (2 : ℝ) ^ r := by
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose r ij.1 : ℝ)) r]
+        simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+          congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose r)
+      calc ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r,
+              (Nat.choose r ij.1 : ℝ) •
+                ((dirDeriv' v)^[ij.1] (fun w => (ψ_R w : ℂ)) u * (dirDeriv' v)^[ij.2] F u)‖
+          ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r,
+              ‖(Nat.choose r ij.1 : ℝ) •
+                ((dirDeriv' v)^[ij.1] (fun w => (ψ_R w : ℂ)) u * (dirDeriv' v)^[ij.2] F u)‖ :=
+            norm_sum_le _ _
+        _ ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r,
+              (Nat.choose r ij.1 : ℝ) * (B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹) := by
+            refine Finset.sum_le_sum fun ij hij => ?_
+            have hij_sum : ij.1 + ij.2 = r := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul,
+              dirDeriv'_iterate_ofReal isOpen_univ v hψ_smooth.contDiffOn ij.1 (Set.mem_univ u),
+              Complex.norm_real, Real.norm_eq_abs]
+            refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+            have hFb_j : ‖(dirDeriv' v)^[ij.2] F u‖ ≤
+                M * radialSingWeight' 0 u * (‖u‖ ^ ij.2)⁻¹ := by
+              rw [le_mul_inv_iff₀ (pow_pos hu_pos ij.2), mul_comm]
+              exact hFb ij.2 (by omega) v hv_le u hu_ne
+            by_cases h1 : ij.1 = 0
+            · have h2 : ij.2 = r := by omega
+              rw [h1, h2, Function.iterate_zero, id_eq]
+              have hψ1 : |ψ_R u| ≤ 1 := by
+                rw [abs_of_nonneg (sub_nonneg.mpr χ.le_one)]; linarith [χ.nonneg (x := R • u)]
+              rw [h2] at hFb_j
+              calc |ψ_R u| * ‖(dirDeriv' v)^[r] F u‖
+                  ≤ 1 * (M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹) :=
+                    mul_le_mul hψ1 hFb_j (norm_nonneg _) zero_le_one
+                _ ≤ B * (M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹) :=
+                    mul_le_mul_of_nonneg_right hB1 (by unfold radialSingWeight'; positivity)
+                _ = B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹ := by ring
+            · have hij1_pos : 1 ≤ ij.1 := by omega
+              by_cases hu_big : 1 / R < ‖u‖
+              · have hopen : IsOpen {w : PauliJordan.Momentum | 1 / R < ‖w‖} :=
+                  isOpen_lt continuous_const continuous_norm
+                have hconst : ∀ w ∈ {w : PauliJordan.Momentum | 1 / R < ‖w‖}, ψ_R w = (1 : ℝ) :=
+                  fun w hw => by
+                    have hge : χ.rOut ≤ dist (R • w) 0 := by
+                      rw [hχ_out, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hRpos]
+                      have hmul := mul_le_mul_of_nonneg_left (show 1 / R ≤ ‖w‖ from hw.le) hRpos.le
+                      rwa [mul_one_div_cancel hRpos.ne'] at hmul
+                    simp only [ψ_R, χ.zero_of_le_dist hge, sub_zero]
+                rw [dirDeriv'_iterate_congr_open hopen v hconst ij.1 hu_big,
+                  dirDeriv'_iterate_const v (1 : ℝ) hij1_pos u, abs_zero, zero_mul]
+                unfold radialSingWeight'; positivity
+              · push Not at hu_big
+                have hR_le : R ≤ ‖u‖⁻¹ := by
+                  rw [le_inv_comm₀ hRpos hu_pos]; simpa [one_div] using hu_big
+                have hψ_eq : (dirDeriv' v)^[ij.1] ψ_R u =
+                    -(R ^ ij.1 * (dirDeriv' v)^[ij.1] (fun z : PauliJordan.Momentum => (χ z : ℝ)) (R • u)) := by
+                  have hχ_R : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum => χ (R • w)) Set.univ :=
+                    (χ.contDiff.comp ((contDiff_const : ContDiff ℝ ∞ fun _ : PauliJordan.Momentum => R).smul contDiff_id)).contDiffOn
+                  have hsub : (dirDeriv' v)^[ij.1] ψ_R u =
+                      (dirDeriv' v)^[ij.1] (fun _ : PauliJordan.Momentum => (1 : ℝ)) u -
+                        (dirDeriv' v)^[ij.1] (fun w => χ (R • w)) u :=
+                    dirDeriv'_iterate_sub isOpen_univ v contDiff_const.contDiffOn hχ_R ij.1 (Set.mem_univ u)
+                  have hcomp := dirDeriv'_iterate_comp_affine v 0 R χ.contDiff ij.1 u
+                  simp only [zero_add, smul_eq_mul] at hcomp
+                  rw [hsub, dirDeriv'_iterate_const v (1 : ℝ) hij1_pos u, zero_sub, hcomp]
+                have hψ_abs : |(dirDeriv' v)^[ij.1] ψ_R u| ≤ B * (‖u‖ ^ ij.1)⁻¹ := by
+                  rw [hψ_eq, abs_neg, abs_mul, abs_of_pos (pow_pos hRpos ij.1)]
+                  calc R ^ ij.1 * |(dirDeriv' v)^[ij.1] (fun z => (χ z : ℝ)) (R • u)|
+                      ≤ (‖u‖⁻¹) ^ ij.1 * B :=
+                        mul_le_mul (pow_le_pow_left₀ hRpos.le hR_le ij.1)
+                          (hB ij.1 (by omega) v hv_le (R • u)) (abs_nonneg _) (by positivity)
+                    _ = B * (‖u‖ ^ ij.1)⁻¹ := by rw [inv_pow]; ring
+                calc |(dirDeriv' v)^[ij.1] ψ_R u| * ‖(dirDeriv' v)^[ij.2] F u‖
+                    ≤ (B * (‖u‖ ^ ij.1)⁻¹) * (M * radialSingWeight' 0 u * (‖u‖ ^ ij.2)⁻¹) :=
+                      mul_le_mul hψ_abs hFb_j (norm_nonneg _) (by positivity)
+                  _ = B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹ := by
+                      rw [← hij_sum, pow_add, mul_inv]; ring
+        _ = (2 : ℝ) ^ r * B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹ := by
+            rw [← Finset.sum_mul, hsum_choose]; ring
+  have hF_out_int_all : ∀ r ≤ 4, Integrable ((dirDeriv' v)^[r] F_out) volume := fun r hr => by
+    have hcont : Continuous ((dirDeriv' v)^[r] F_out) :=
+      (dirDeriv'_iterate_contDiff v hF_out_smooth r).continuous
+    refine ((integrable_radialSingWeight' 0 (by omega)).const_mul
+      ((2 : ℝ) ^ r * B * M * (2 * R) ^ r)).mono' hcont.aestronglyMeasurable ?_
+    filter_upwards with u
+    by_cases hlt : ‖u‖ < 1 / (2 * R)
+    · rw [(hF_out_deriv r hr u).1 hlt, norm_zero]; unfold radialSingWeight'; positivity
+    · push Not at hlt
+      have hinv_le : (‖u‖ ^ r)⁻¹ ≤ (2 * R) ^ r := by
+        have h1 : (2 * R)⁻¹ ≤ ‖u‖ := by simpa [one_div] using hlt
+        have h2 : ‖u‖⁻¹ ≤ 2 * R := by
+          rw [inv_le_comm₀ (lt_of_lt_of_le (by positivity) hlt) (by positivity)]; exact h1
+        rw [← inv_pow]; exact pow_le_pow_left₀ (by positivity) h2 r
+      calc ‖(dirDeriv' v)^[r] F_out u‖
+          ≤ (2 : ℝ) ^ r * B * M * radialSingWeight' 0 u * (‖u‖ ^ r)⁻¹ :=
+            (hF_out_deriv r hr u).2 hlt
+        _ ≤ (2 : ℝ) ^ r * B * M * radialSingWeight' 0 u * (2 * R) ^ r := by
+            gcongr; unfold radialSingWeight'; positivity
+        _ = (2 : ℝ) ^ r * B * M * (2 * R) ^ r * radialSingWeight' 0 u := by ring
+  have hibp := norm_integral_phase_mul_le_dirDeriv' hF_out_smooth X v 4 hF_out_int_all
+  rw [hj] at hibp
+  let gout : ℝ → ℝ := (Set.Ici (1 / (2 * R))).indicator (fun r => (r ^ 4)⁻¹)
+  have hgout_int_1d : IntegrableOn (fun y : ℝ => y ^ 2 • gout y) (Set.Ioi (0 : ℝ)) volume := by
+    have h1 : IntegrableOn (fun y : ℝ => y ^ (-2 : ℝ)) (Set.Ici (1 / (2 * R))) volume :=
+      (integrableOn_Ioi_rpow_of_lt (by norm_num)
+        (by positivity : (0 : ℝ) < 1 / (2 * R))).congr_set_ae Ioi_ae_eq_Ici.symm
+    have h2 : IntegrableOn ((Set.Ici (1 / (2 * R))).indicator (fun y : ℝ => y ^ (-2 : ℝ)))
+        (Set.Ioi (0 : ℝ)) volume :=
+      ((integrable_indicator_iff measurableSet_Ici).mpr h1).integrableOn
+    refine h2.congr_fun (fun y hy => ?_) measurableSet_Ioi
+    have hy0 : 0 < y := Set.mem_Ioi.mp hy
+    simp only [gout, smul_eq_mul]
+    by_cases hyr : 1 / (2 * R) ≤ y
+    · rw [Set.indicator_of_mem (show y ∈ Set.Ici (1 / (2 * R)) from hyr),
+        Set.indicator_of_mem (show y ∈ Set.Ici (1 / (2 * R)) from hyr),
+        Real.rpow_neg hy0.le, Real.rpow_two]
+      field_simp [hy0.ne']
+    · rw [Set.indicator_of_notMem (show y ∉ Set.Ici (1 / (2 * R)) from hyr),
+        Set.indicator_of_notMem (show y ∉ Set.Ici (1 / (2 * R)) from hyr), mul_zero]
+  have hgout_int : Integrable (fun u : PauliJordan.Momentum => gout ‖u‖) volume := by
+    rw [integrable_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+    have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+    rw [hdim]; exact hgout_int_1d
+  have hgout_val : ∫ u : PauliJordan.Momentum, gout ‖u‖ = V3 * (2 * R) := by
+    rw [integral_fun_norm_addHaar (μ := (volume : Measure PauliJordan.Momentum))]
+    have hdim : Module.finrank ℝ PauliJordan.Momentum = 3 := by simp
+    rw [hdim, show (3 : ℕ) - 1 = 2 from rfl, nsmul_eq_mul, smul_eq_mul, ← mul_assoc]
+    change V3 * ∫ y in Set.Ioi (0 : ℝ), y ^ 2 • gout y = _
+    congr 1
+    have hcongr : ∫ y in Set.Ioi (0 : ℝ), y ^ 2 • gout y =
+        ∫ y in Set.Ioi (0 : ℝ), (Set.Ici (1 / (2 * R))).indicator (fun t : ℝ => t ^ (-2 : ℝ)) y := by
+      refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
+      have hy0 : 0 < y := Set.mem_Ioi.mp hy
+      simp only [gout, smul_eq_mul]
+      by_cases hyr : 1 / (2 * R) ≤ y
+      · rw [Set.indicator_of_mem (show y ∈ Set.Ici (1 / (2 * R)) from hyr),
+          Set.indicator_of_mem (show y ∈ Set.Ici (1 / (2 * R)) from hyr),
+          Real.rpow_neg hy0.le, Real.rpow_two]
+        field_simp [hy0.ne']
+      · rw [Set.indicator_of_notMem (show y ∉ Set.Ici (1 / (2 * R)) from hyr),
+          Set.indicator_of_notMem (show y ∉ Set.Ici (1 / (2 * R)) from hyr), mul_zero]
+    have hsub : Set.Ici (1 / (2 * R)) ⊆ Set.Ioi (0 : ℝ) := fun y hy =>
+      lt_of_lt_of_le (by positivity : (0 : ℝ) < 1 / (2 * R)) hy
+    rw [hcongr, setIntegral_indicator measurableSet_Ici, Set.inter_eq_right.mpr hsub,
+      integral_Ici_eq_integral_Ioi,
+      integral_Ioi_rpow_of_lt (by norm_num) (by positivity : (0 : ℝ) < 1 / (2 * R))]
+    norm_num; rw [Real.rpow_neg_one]; field_simp [hRpos.ne']
+  have hL1_out : ∫ u : PauliJordan.Momentum, ‖(dirDeriv' v)^[4] F_out u‖ ≤
+      (2 : ℝ) ^ 4 * B * M * (V3 * (2 * R)) := by
+    rw [← hgout_val, ← integral_const_mul]
+    refine integral_mono (hF_out_int_all 4 le_rfl).norm (hgout_int.const_mul _) fun u => ?_
+    by_cases hlt : ‖u‖ < 1 / (2 * R)
+    · rw [(hF_out_deriv 4 le_rfl u).1 hlt, norm_zero]
+      exact mul_nonneg (by positivity) (Set.indicator_nonneg (fun _ _ => by positivity) _)
+    · push Not at hlt
+      simp only [gout, Set.indicator_of_mem (show ‖u‖ ∈ Set.Ici (1 / (2 * R)) from hlt)]
+      have hrad1 : radialSingWeight' 0 u ≤ 1 := by
+        unfold radialSingWeight'
+        simp only [pow_zero, inv_one, mul_one]
+        exact inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith [norm_nonneg u]))
+      calc ‖(dirDeriv' v)^[4] F_out u‖
+          ≤ (2 : ℝ) ^ 4 * B * M * radialSingWeight' 0 u * (‖u‖ ^ 4)⁻¹ :=
+            (hF_out_deriv 4 le_rfl u).2 hlt
+        _ ≤ (2 : ℝ) ^ 4 * B * M * 1 * (‖u‖ ^ 4)⁻¹ := by gcongr
+        _ = (2 : ℝ) ^ 4 * B * M * (‖u‖ ^ 4)⁻¹ := by ring
+  have hcomb := hibp.trans hL1_out
+  have hpi_pos : 0 < (2 * Real.pi) ^ 4 * R := by positivity
+  have hlhs_eq : (2 * Real.pi * R) ^ 4 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) * F_out u‖ =
+      ((2 * Real.pi) ^ 4 * R) * (R ^ 3 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ X u : ℝ) * Complex.I) * F_out u‖) := by
+    rw [mul_pow]; ring
+  have hrhs_eq : (2 : ℝ) ^ 4 * B * M * (V3 * (2 * R)) =
+      ((2 * Real.pi) ^ 4 * R) * ((2 * B * V3 / Real.pi ^ 4) * M) := by
+    have hpi_ne : Real.pi ^ 4 ≠ 0 := pow_ne_zero 4 Real.pi_pos.ne'
+    rw [mul_pow]; field_simp [hpi_ne]
+  rw [hlhs_eq, hrhs_eq] at hcomb
+  exact le_of_mul_le_mul_left hcomb hpi_pos
+
+private theorem oscillatory_singular_decay_s2 :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ (F : PauliJordan.Momentum → ℂ) (M : ℝ),
+      ContDiffOn ℝ ∞ F ({0}ᶜ : Set PauliJordan.Momentum) →
+      0 ≤ M →
+      (∀ r ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ u : PauliJordan.Momentum, u ≠ 0 →
+        ‖u‖ ^ r * ‖(dirDeriv' v)^[r] F u‖ ≤ M * radialSingWeight' 0 u) →
+      ∀ x : Fin 4 → ℝ, x 0 = 0 →
+        (1 + ‖x‖) ^ 3 *
+          ‖∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x) u : ℝ) * Complex.I) * F u‖ ≤
+          K * M := by
+  let χ : ContDiffBump (0 : PauliJordan.Momentum) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+  have hχ_bnd : ∃ B : ℝ, 1 ≤ B ∧ ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ w : PauliJordan.Momentum, |(dirDeriv' v)^[n] (fun z => (χ z : ℝ)) w| ≤ B := by
+    have hcomp : HasCompactSupport (fun z : PauliJordan.Momentum => (χ z : ℝ)) := χ.hasCompactSupport
+    have hsm : ContDiff ℝ ∞ (fun z : PauliJordan.Momentum => (χ z : ℝ)) := χ.contDiff
+    have hsingle (n : ℕ) : ∃ Bn : ℝ, 0 ≤ Bn ∧ ∀ w : PauliJordan.Momentum,
+        ‖iteratedFDeriv ℝ n (fun z : PauliJordan.Momentum => (χ z : ℝ)) w‖ ≤ Bn := by
+      have hc : Continuous (fun w => ‖iteratedFDeriv ℝ n (fun z => (χ z : ℝ)) w‖) :=
+        (hsm.continuous_iteratedFDeriv (WithTop.coe_le_coe.mpr le_top)).norm
+      obtain ⟨w₀, hw₀⟩ := hc.exists_forall_ge_of_hasCompactSupport ((hcomp.iteratedFDeriv n).norm)
+      exact ⟨‖iteratedFDeriv ℝ n (fun z => (χ z : ℝ)) w₀‖, norm_nonneg _, hw₀⟩
+    choose Bn hBn0 hBn using hsingle
+    refine ⟨1 + ∑ n ∈ Finset.range 5, Bn n,
+      by linarith [Finset.sum_nonneg (s := Finset.range 5) fun n _ => hBn0 n], fun n hn v hv w => ?_⟩
+    have h1 := norm_dirDeriv'_iterate_le_iteratedFDeriv hv hsm n w
+    rw [Real.norm_eq_abs] at h1
+    have h2 : Bn n ≤ ∑ j ∈ Finset.range 5, Bn j :=
+      Finset.single_le_sum (fun j _ => hBn0 j) (Finset.mem_range.mpr (by omega))
+    linarith [hBn n w]
+  rcases hχ_bnd with ⟨B, hB1, hB⟩
+  have hB0 : 0 ≤ B := by linarith
+  let V3 : ℝ := (3 : ℝ) * (volume : Measure PauliJordan.Momentum).real (Metric.ball 0 1)
+  have hV3 : 0 ≤ V3 := mul_nonneg (by norm_num) ENNReal.toReal_nonneg
+  let Irad : ℝ := ∫ u : PauliJordan.Momentum, radialSingWeight' 0 u
+  have hIrad : 0 ≤ Irad := integral_nonneg fun u => by unfold radialSingWeight'; positivity
+  let K : ℝ := max (8 * Irad) (8 * (V3 + 2 * B * V3 / Real.pi ^ 4))
+  refine ⟨K, le_trans (by positivity) (le_max_left _ _), fun F M hFs hM hFb x hx0 => ?_⟩
+  let E : PauliJordan.Momentum → ℂ := fun u =>
+    Complex.exp ((2 * Real.pi * inner ℝ (xSp' x) u : ℝ) * Complex.I)
+  have hE_cont : Continuous E :=
+    Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+      (continuous_const.mul (innerSL ℝ (xSp' x)).continuous)).mul continuous_const)
+  have hF_meas : AEStronglyMeasurable F volume := by
+    have hm : AEStronglyMeasurable F (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) :=
+      hFs.continuousOn.aestronglyMeasurable isOpen_compl_singleton.measurableSet
+    rwa [restrict_compl_singleton] at hm
+  have hae_ne : ∀ᵐ u : PauliJordan.Momentum ∂volume, u ≠ 0 := by
+    rw [ae_iff]
+    simpa using (measure_singleton (0 : PauliJordan.Momentum) :
+      (volume : Measure PauliJordan.Momentum) {0} = 0)
+  have hF_bound0 : ∀ u : PauliJordan.Momentum, u ≠ 0 → ‖F u‖ ≤ M * radialSingWeight' 0 u := fun u hu => by
+    have h0 := hFb 0 (Nat.zero_le _) 0 (by simp) u hu
+    simpa only [Function.iterate_zero, id_eq, pow_zero, one_mul] using h0
+  have hF_int : Integrable F volume := by
+    refine ((integrable_radialSingWeight' 0 (by omega)).const_mul M).mono' hF_meas ?_
+    filter_upwards [hae_ne] with u hu; exact hF_bound0 u hu
+  have hEF_int : Integrable (fun u => E u * F u) volume := by
+    refine hF_int.norm.mono' (hE_cont.aestronglyMeasurable.mul hF_meas) ?_
+    filter_upwards with u; rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  set R : ℝ := ‖x‖
+  by_cases hR1 : R ≤ 1
+  · have h1R : (1 + R) ^ 3 ≤ 8 := by
+      calc (1 + R) ^ 3 ≤ (2 : ℝ) ^ 3 := pow_le_pow_left₀ (by linarith [norm_nonneg x]) (by linarith) 3
+        _ = 8 := by norm_num
+    have hint_le : ‖∫ u : PauliJordan.Momentum, E u * F u‖ ≤ M * Irad := by
+      calc ‖∫ u, E u * F u‖ ≤ ∫ u, ‖E u * F u‖ := norm_integral_le_integral_norm _
+        _ = ∫ u, ‖F u‖ := integral_congr_ae (Filter.Eventually.of_forall fun u => by
+              dsimp only; rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul])
+        _ ≤ ∫ u, M * radialSingWeight' 0 u := by
+            refine integral_mono_ae hF_int.norm ((integrable_radialSingWeight' 0 (by omega)).const_mul M) ?_
+            filter_upwards [hae_ne] with u hu; exact hF_bound0 u hu
+        _ = M * Irad := integral_const_mul M _
+    calc (1 + R) ^ 3 * ‖∫ u, E u * F u‖
+        ≤ 8 * (M * Irad) := mul_le_mul h1R hint_le (norm_nonneg _) (by positivity)
+      _ = (8 * Irad) * M := by ring
+      _ ≤ K * M := mul_le_mul_of_nonneg_right (le_max_left _ _) hM
+  · push Not at hR1
+    have hRpos : 0 < R := lt_trans zero_lt_one hR1
+    have h1R : (1 + R) ^ 3 ≤ 8 * R ^ 3 := by
+      calc (1 + R) ^ 3 ≤ (2 * R) ^ 3 := pow_le_pow_left₀ (by linarith) (by linarith) 3
+        _ = 8 * R ^ 3 := by ring
+    obtain ⟨j, hj⟩ := exists_coord_inner_eq_norm' hx0
+    let v : PauliJordan.Momentum := EuclideanSpace.single j (1 : ℝ)
+    have hv_le : ‖v‖ ≤ 1 := by simp [v]
+    have hφ_cont : Continuous (fun u : PauliJordan.Momentum => χ (R • u)) :=
+      χ.continuous.comp ((continuous_const : Continuous fun _ : PauliJordan.Momentum => R).smul continuous_id)
+    have hEF_in_int : Integrable (fun u => E u * ((χ (R • u) : ℂ) * F u)) volume := by
+      refine hF_int.norm.mono'
+        (hE_cont.aestronglyMeasurable.mul
+          ((Complex.continuous_ofReal.comp hφ_cont).aestronglyMeasurable.mul hF_meas)) ?_
+      filter_upwards with u
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg χ.nonneg]
+      exact mul_le_of_le_one_left (norm_nonneg _) χ.le_one
+    have hEF_out_int : Integrable (fun u => E u * (((1 - χ (R • u) : ℝ) : ℂ) * F u)) volume := by
+      refine hF_int.norm.mono'
+        (hE_cont.aestronglyMeasurable.mul
+          ((Complex.continuous_ofReal.comp (continuous_const.sub hφ_cont)).aestronglyMeasurable.mul
+            hF_meas)) ?_
+      filter_upwards with u
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr χ.le_one)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [χ.nonneg (x := R • u)])
+    have hsplit : ∫ u, E u * F u =
+        (∫ u, E u * ((χ (R • u) : ℂ) * F u)) +
+        (∫ u, E u * (((1 - χ (R • u) : ℝ) : ℂ) * F u)) := by
+      rw [← integral_add hEF_in_int hEF_out_int]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+      simp only [Complex.ofReal_sub, Complex.ofReal_one]; ring
+    have hin := osc_s2_inner_bound R hR1 χ rfl rfl hM hF_meas hF_bound0 hF_int (xSp' x)
+    have hout := osc_s2_outer_bound R hR1 χ rfl rfl hB1 hB hFs hM hFb (xSp' x) v hv_le hj
+    have hR_comb : R ^ 3 * ‖∫ u, E u * F u‖ ≤ (V3 + 2 * B * V3 / Real.pi ^ 4) * M := by
+      rw [hsplit]
+      calc R ^ 3 * ‖_ + _‖ ≤ R ^ 3 * (‖_‖ + ‖_‖) :=
+            mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
+        _ = R ^ 3 * ‖_‖ + R ^ 3 * ‖_‖ := mul_add _ _ _
+        _ ≤ V3 * M + (2 * B * V3 / Real.pi ^ 4) * M := add_le_add hin hout
+        _ = (V3 + 2 * B * V3 / Real.pi ^ 4) * M := by ring
+    calc (1 + R) ^ 3 * ‖∫ u, E u * F u‖
+        ≤ (8 * R ^ 3) * ‖∫ u, E u * F u‖ := mul_le_mul_of_nonneg_right h1R (norm_nonneg _)
+      _ = 8 * (R ^ 3 * ‖∫ u, E u * F u‖) := by ring
+      _ ≤ 8 * ((V3 + 2 * B * V3 / Real.pi ^ 4) * M) :=
+          mul_le_mul_of_nonneg_left hR_comb (by positivity)
+      _ = (8 * (V3 + 2 * B * V3 / Real.pi ^ 4)) * M := by ring
+      _ ≤ K * M := mul_le_mul_of_nonneg_right (le_max_right _ _) hM
+
+end PrivateOscillatoryS2
+
+section PrivateSingAlgebra
+
+private def PolyDerivBound' {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    (N : ℕ) (F : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜) : Prop :=
+  (∀ q, ContDiff ℝ ∞ (F q)) ∧
+  ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+    ∀ q u : PauliJordan.Momentum,
+      ‖(dirDeriv' v)^[n] (F q) u‖ ≤ C * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k
+
+private def SingDerivBound' {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    (N k : ℕ) (A : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜) : Prop :=
+  (∀ q, ContDiffOn ℝ ∞ (A q) ({0}ᶜ : Set PauliJordan.Momentum)) ∧
+  ∃ (d : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+    ∀ q u : PauliJordan.Momentum, u ≠ 0 →
+      ‖u‖ ^ (n + k) * ‖(dirDeriv' v)^[n] (A q) u‖ ≤ C * (1 + ‖q‖) ^ d * (1 + ‖u‖) ^ d
+
+private theorem polyDerivBound'_const {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    (N : ℕ) (c : 𝕜) : PolyDerivBound' N (fun _ _ => c) := by
+  refine ⟨fun _ => contDiff_const, 0, ‖c‖, norm_nonneg c, fun n _ v _ q u => ?_⟩
+  cases n with
+  | zero => simp
+  | succ n => rw [dirDeriv'_iterate_const v c (Nat.succ_pos n) u, norm_zero]; positivity
+
+private theorem polyDerivBound'_of_q_only {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    (N : ℕ) {c : PauliJordan.Momentum → 𝕜}
+    (hc : ∃ k C, 0 ≤ C ∧ ∀ q : PauliJordan.Momentum, ‖c q‖ ≤ C * (1 + ‖q‖) ^ k) :
+    PolyDerivBound' N (fun q _ => c q) := by
+  rcases hc with ⟨k, C, hC, hb⟩
+  refine ⟨fun _ => contDiff_const, k, C, hC, fun n _ v _ q u => ?_⟩
+  cases n with
+  | zero =>
+    have h1 : (1 : ℝ) ≤ (1 + ‖u‖) ^ k := one_le_pow₀ (by linarith [norm_nonneg u])
+    calc ‖c q‖ ≤ C * (1 + ‖q‖) ^ k := hb q
+      _ = C * (1 + ‖q‖) ^ k * 1 := (mul_one _).symm
+      _ ≤ C * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k := by gcongr
+  | succ n => rw [dirDeriv'_iterate_const v (c q) (Nat.succ_pos n) u, norm_zero]; positivity
+
+private theorem polyDerivBound'_of_affine_hasTemperateGrowth {𝕜 : Type*} [NormedAddCommGroup 𝕜]
+    [NormedSpace ℝ 𝕜] (N : ℕ) (c : ℝ) {h : PauliJordan.Momentum → 𝕜}
+    (hh : Function.HasTemperateGrowth h) :
+    PolyDerivBound' N (fun q u => h (q + c • u)) := by
+  obtain ⟨k, C, hC, hb⟩ := hh.norm_iteratedFDeriv_le_uniform N
+  have hsm (q : PauliJordan.Momentum) : ContDiff ℝ ∞ (fun u => h (q + c • u)) :=
+    hh.1.comp (contDiff_const.add (contDiff_id.const_smul c))
+  refine ⟨hsm, k, (max 1 |c|) ^ N * C * (1 + |c|) ^ k, by positivity, fun n hn v hv q u => ?_⟩
+  rw [dirDeriv'_iterate_comp_affine v q c hh.1 n u, norm_smul, Real.norm_eq_abs, abs_pow]
+  have hcn : |c| ^ n ≤ (max 1 |c|) ^ N :=
+    (pow_le_pow_left₀ (abs_nonneg c) (le_max_right 1 |c|) n).trans
+      (pow_le_pow_right₀ (le_max_left 1 |c|) hn)
+  have htri : 1 + ‖q + c • u‖ ≤ (1 + |c|) * (1 + ‖q‖) * (1 + ‖u‖) := by
+    have h1 : ‖q + c • u‖ ≤ ‖q‖ + |c| * ‖u‖ := by
+      calc ‖q + c • u‖ ≤ ‖q‖ + ‖c • u‖ := norm_add_le _ _
+        _ = ‖q‖ + |c| * ‖u‖ := by rw [norm_smul, Real.norm_eq_abs]
+    have hprod : 0 ≤ |c| * ‖q‖ * ‖u‖ := by positivity
+    nlinarith [norm_nonneg q, norm_nonneg u, abs_nonneg c, hprod]
+  have hpow : (1 + ‖q + c • u‖) ^ k ≤ (1 + |c|) ^ k * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k := by
+    calc (1 + ‖q + c • u‖) ^ k ≤ ((1 + |c|) * (1 + ‖q‖) * (1 + ‖u‖)) ^ k :=
+          pow_le_pow_left₀ (by positivity) htri k
+      _ = (1 + |c|) ^ k * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k := by rw [mul_pow, mul_pow]
+  calc |c| ^ n * ‖(dirDeriv' v)^[n] h (q + c • u)‖
+      ≤ (max 1 |c|) ^ N * ‖iteratedFDeriv ℝ n h (q + c • u)‖ :=
+        mul_le_mul hcn (norm_dirDeriv'_iterate_le_iteratedFDeriv hv hh.1 n _)
+          (norm_nonneg _) (by positivity)
+    _ ≤ (max 1 |c|) ^ N * (C * (1 + ‖q + c • u‖) ^ k) :=
+        mul_le_mul_of_nonneg_left (hb n hn (q + c • u)) (by positivity)
+    _ ≤ (max 1 |c|) ^ N * (C * ((1 + |c|) ^ k * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k)) := by gcongr
+    _ = (max 1 |c|) ^ N * C * (1 + |c|) ^ k * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k := by ring
+
+private theorem polyDerivBound'_of_hasTemperateGrowth {𝕜 : Type*} [NormedAddCommGroup 𝕜]
+    [NormedSpace ℝ 𝕜] (N : ℕ) {h : PauliJordan.Momentum → 𝕜}
+    (hh : Function.HasTemperateGrowth h) :
+    PolyDerivBound' N (fun _ u => h u) := by
+  obtain ⟨k, C, hC, hb⟩ := hh.norm_iteratedFDeriv_le_uniform N
+  refine ⟨fun _ => hh.1, k, C, hC, fun n hn v hv q u => ?_⟩
+  have h1 : (1 : ℝ) ≤ (1 + ‖q‖) ^ k := one_le_pow₀ (by linarith [norm_nonneg q])
+  calc ‖(dirDeriv' v)^[n] h u‖
+      ≤ ‖iteratedFDeriv ℝ n h u‖ := norm_dirDeriv'_iterate_le_iteratedFDeriv hv hh.1 n u
+    _ ≤ C * (1 + ‖u‖) ^ k := hb n hn u
+    _ = C * 1 * (1 + ‖u‖) ^ k := by ring
+    _ ≤ C * (1 + ‖q‖) ^ k * (1 + ‖u‖) ^ k := by gcongr
+
+private theorem polyDerivBound'_add {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N : ℕ} {F G : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hF : PolyDerivBound' N F) (hG : PolyDerivBound' N G) :
+    PolyDerivBound' N (fun q u => F q u + G q u) := by
+  rcases hF with ⟨hFs, k1, C1, hC1, hb1⟩
+  rcases hG with ⟨hGs, k2, C2, hC2, hb2⟩
+  refine ⟨fun q => (hFs q).add (hGs q), max k1 k2, C1 + C2, by linarith, fun n hn v hv q u => ?_⟩
+  rw [dirDeriv'_iterate_add isOpen_univ v (hFs q).contDiffOn (hGs q).contDiffOn n (Set.mem_univ u)]
+  have hq1 : (1 + ‖q‖) ^ k1 ≤ (1 + ‖q‖) ^ max k1 k2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg q]) (le_max_left _ _)
+  have hu1 : (1 + ‖u‖) ^ k1 ≤ (1 + ‖u‖) ^ max k1 k2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg u]) (le_max_left _ _)
+  have hq2 : (1 + ‖q‖) ^ k2 ≤ (1 + ‖q‖) ^ max k1 k2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg q]) (le_max_right _ _)
+  have hu2 : (1 + ‖u‖) ^ k2 ≤ (1 + ‖u‖) ^ max k1 k2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg u]) (le_max_right _ _)
+  calc ‖(dirDeriv' v)^[n] (F q) u + (dirDeriv' v)^[n] (G q) u‖
+      ≤ ‖(dirDeriv' v)^[n] (F q) u‖ + ‖(dirDeriv' v)^[n] (G q) u‖ := norm_add_le _ _
+    _ ≤ C1 * (1 + ‖q‖) ^ k1 * (1 + ‖u‖) ^ k1 + C2 * (1 + ‖q‖) ^ k2 * (1 + ‖u‖) ^ k2 :=
+        add_le_add (hb1 n hn v hv q u) (hb2 n hn v hv q u)
+    _ ≤ C1 * (1 + ‖q‖) ^ max k1 k2 * (1 + ‖u‖) ^ max k1 k2 +
+          C2 * (1 + ‖q‖) ^ max k1 k2 * (1 + ‖u‖) ^ max k1 k2 := by gcongr
+    _ = (C1 + C2) * (1 + ‖q‖) ^ max k1 k2 * (1 + ‖u‖) ^ max k1 k2 := by ring
+
+private theorem polyDerivBound'_neg {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N : ℕ} {F : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hF : PolyDerivBound' N F) :
+    PolyDerivBound' N (fun q u => -F q u) := by
+  rcases hF with ⟨hFs, k, C, hC, hb⟩
+  refine ⟨fun q => (hFs q).neg, k, C, hC, fun n hn v hv q u => ?_⟩
+  rw [dirDeriv'_iterate_neg, norm_neg]; exact hb n hn v hv q u
+
+private theorem polyDerivBound'_sub {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N : ℕ} {F G : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hF : PolyDerivBound' N F) (hG : PolyDerivBound' N G) :
+    PolyDerivBound' N (fun q u => F q u - G q u) := by
+  have heq : (fun q u => F q u - G q u) = fun q u => F q u + (-G q u) :=
+    funext fun q => funext fun u => sub_eq_add_neg _ _
+  rw [heq]; exact polyDerivBound'_add hF (polyDerivBound'_neg hG)
+
+private theorem polyDerivBound'_ofReal {N : ℕ}
+    {F : PauliJordan.Momentum → PauliJordan.Momentum → ℝ} (hF : PolyDerivBound' N F) :
+    PolyDerivBound' N (fun q u => (F q u : ℂ)) := by
+  rcases hF with ⟨hFs, k, C, hC, hb⟩
+  refine ⟨fun q => Complex.ofRealCLM.contDiff.comp (hFs q), k, C, hC, fun n hn v hv q u => ?_⟩
+  rw [dirDeriv'_iterate_ofReal isOpen_univ v (hFs q).contDiffOn n (Set.mem_univ u),
+    Complex.norm_real]
+  exact hb n hn v hv q u
+
+private theorem polyDerivBound'_mul {𝕜 : Type*} [NormedCommRing 𝕜] [NormMulClass 𝕜] [NormedAlgebra ℝ 𝕜]
+    {N : ℕ} {F G : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hF : PolyDerivBound' N F) (hG : PolyDerivBound' N G) :
+    PolyDerivBound' N (fun q u => F q u * G q u) := by
+  rcases hF with ⟨hFs, k1, C1, hC1, hb1⟩
+  rcases hG with ⟨hGs, k2, C2, hC2, hb2⟩
+  refine ⟨fun q => (hFs q).mul (hGs q), k1 + k2, (2 : ℝ) ^ N * C1 * C2, by positivity,
+    fun n hn v hv q u => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_univ v (hFs q).contDiffOn (hGs q).contDiffOn n (Set.mem_univ u)]
+  have hsum_choose : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  calc ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] (F q) u * (dirDeriv' v)^[ij.2] (G q) u)‖
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) * (C1 * C2 * (1 + ‖q‖) ^ (k1 + k2) * (1 + ‖u‖) ^ (k1 + k2)) := by
+        refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun ij hij => ?_)
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+        calc ‖(dirDeriv' v)^[ij.1] (F q) u‖ * ‖(dirDeriv' v)^[ij.2] (G q) u‖
+            ≤ (C1 * (1 + ‖q‖) ^ k1 * (1 + ‖u‖) ^ k1) * (C2 * (1 + ‖q‖) ^ k2 * (1 + ‖u‖) ^ k2) :=
+              mul_le_mul (hb1 ij.1 (by omega) v hv q u) (hb2 ij.2 (by omega) v hv q u)
+                (norm_nonneg _) (by positivity)
+          _ = C1 * C2 * (1 + ‖q‖) ^ (k1 + k2) * (1 + ‖u‖) ^ (k1 + k2) := by
+              rw [pow_add, pow_add]; ring
+    _ = (2 : ℝ) ^ n * C1 * C2 * (1 + ‖q‖) ^ (k1 + k2) * (1 + ‖u‖) ^ (k1 + k2) := by
+        rw [← Finset.sum_mul, hsum_choose]; ring
+    _ ≤ (2 : ℝ) ^ N * C1 * C2 * (1 + ‖q‖) ^ (k1 + k2) * (1 + ‖u‖) ^ (k1 + k2) := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn
+        gcongr
+
+private theorem polyDerivBound'_sum {ι 𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N : ℕ} (s : Finset ι) {F : ι → PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hF : ∀ i ∈ s, PolyDerivBound' N (F i)) :
+    PolyDerivBound' N (fun q u => ∑ i ∈ s, F i q u) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using polyDerivBound'_const N (0 : 𝕜)
+  | insert a s has ih =>
+    simp_rw [Finset.sum_insert has]
+    exact polyDerivBound'_add (hF a (Finset.mem_insert_self a s))
+      (ih fun i hi => hF i (Finset.mem_insert_of_mem hi))
+
+private theorem polyDerivBound'_inv_of_lower {N : ℕ} {c0 : ℝ} (hc0 : 0 < c0)
+    {D : PauliJordan.Momentum → PauliJordan.Momentum → ℝ}
+    (hD : PolyDerivBound' N D) (hlow : ∀ q u, c0 ≤ |D q u|) :
+    PolyDerivBound' N (fun q u => (D q u)⁻¹) := by
+  have hne : ∀ q u, D q u ≠ 0 := fun q u h => by
+    have h1 := hlow q u; rw [h, abs_zero] at h1; linarith
+  have hsm : ∀ q, ContDiff ℝ ∞ (fun u => (D q u)⁻¹) := fun q => (hD.1 q).inv (hne q)
+  refine ⟨hsm, ?_⟩
+  induction N with
+  | zero =>
+    refine ⟨0, c0⁻¹, by positivity, fun n hn _ _ q u => ?_⟩
+    have hn0 : n = 0 := Nat.le_zero.mp hn; subst hn0
+    simp only [Function.iterate_zero, id_eq, pow_zero, mul_one, Real.norm_eq_abs, abs_inv]
+    exact inv_anti₀ hc0 (hlow q u)
+  | succ N ih =>
+    have hDN : PolyDerivBound' N D := by
+      rcases hD with ⟨hs, k, C, hC, hb⟩
+      exact ⟨hs, k, C, hC, fun n hn => hb n (Nat.le_succ_of_le hn)⟩
+    rcases ih hDN with ⟨kp, Cp, hCp0, hbp⟩
+    rcases hD.2 with ⟨kD, CD, hCD0, hbD⟩
+    set Cnew : ℝ := max Cp (c0⁻¹ * (2 : ℝ) ^ (N + 1) * CD * Cp)
+    refine ⟨kD + kp, Cnew, le_trans hCp0 (le_max_left _ _), fun n hn v hv q u => ?_⟩
+    by_cases hleN : n ≤ N
+    · have hq : (1 + ‖q‖) ^ kp ≤ (1 + ‖q‖) ^ (kD + kp) :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg q]) (Nat.le_add_left kp kD)
+      have hu' : (1 + ‖u‖) ^ kp ≤ (1 + ‖u‖) ^ (kD + kp) :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg u]) (Nat.le_add_left kp kD)
+      calc ‖(dirDeriv' v)^[n] (fun w => (D q w)⁻¹) u‖
+          ≤ Cp * (1 + ‖q‖) ^ kp * (1 + ‖u‖) ^ kp := hbp n hleN v hv q u
+        _ ≤ Cnew * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp) := by
+            gcongr; exact le_max_left _ _
+    · have hn_eq : n = N + 1 := by omega
+      subst hn_eq
+      have hprod : (fun w => D q w * (D q w)⁻¹) = fun _ => (1 : ℝ) :=
+        funext fun w => mul_inv_cancel₀ (hne q w)
+      have hzero : (dirDeriv' v)^[N + 1] (fun w => D q w * (D q w)⁻¹) u = 0 := by
+        rw [hprod]; exact dirDeriv'_iterate_const v (1 : ℝ) (Nat.succ_pos N) u
+      rw [dirDeriv'_iterate_mul isOpen_univ v (hD.1 q).contDiffOn (hsm q).contDiffOn
+        (N + 1) (Set.mem_univ u)] at hzero
+      have hmem : (0, N + 1) ∈ Finset.HasAntidiagonal.antidiagonal (N + 1) := by simp
+      rw [← Finset.add_sum_erase _ _ hmem] at hzero
+      simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq] at hzero
+      have hsolve : D q u * (dirDeriv' v)^[N + 1] (fun w => (D q w)⁻¹) u =
+          -∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+            (Nat.choose (N + 1) ij.1 : ℝ) •
+              ((dirDeriv' v)^[ij.1] (D q) u * (dirDeriv' v)^[ij.2] (fun w => (D q w)⁻¹) u) := by
+        linarith
+      have hsum_c : ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+          (Nat.choose (N + 1) ij.1 : ℝ) ≤ (2 : ℝ) ^ (N + 1) := by
+        calc _ ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (N + 1), (Nat.choose (N + 1) ij.1 : ℝ) :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+                (fun _ _ _ => Nat.cast_nonneg _)
+          _ = (2 : ℝ) ^ (N + 1) := by
+              rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk
+                (fun ij => (Nat.choose (N + 1) ij.1 : ℝ)) (N + 1)]
+              simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+                congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose (N + 1))
+      have hmul_le : |D q u| * |(dirDeriv' v)^[N + 1] (fun w => (D q w)⁻¹) u| ≤
+          (2 : ℝ) ^ (N + 1) * CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp) := by
+        rw [← abs_mul, hsolve, abs_neg]
+        calc _ ≤ ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                |(Nat.choose (N + 1) ij.1 : ℝ) •
+                  ((dirDeriv' v)^[ij.1] (D q) u * (dirDeriv' v)^[ij.2] (fun w => (D q w)⁻¹) u)| :=
+              Finset.abs_sum_le_sum_abs _ _
+          _ ≤ ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ) *
+                  (CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp)) := by
+              refine Finset.sum_le_sum fun ij hij => ?_
+              have hij_sum : ij.1 + ij.2 = N + 1 :=
+                Finset.HasAntidiagonal.mem_antidiagonal.mp (Finset.mem_of_mem_erase hij)
+              have hij2 : ij.2 ≤ N := by
+                by_contra hgt
+                exact Finset.ne_of_mem_erase hij (Prod.ext (by omega) (by omega))
+              rw [smul_eq_mul, abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_mul]
+              have h1 := hbD ij.1 (by omega) v hv q u
+              have h2 := hbp ij.2 hij2 v hv q u
+              rw [Real.norm_eq_abs] at h1 h2
+              calc _ ≤ (Nat.choose (N + 1) ij.1 : ℝ) *
+                    ((CD * (1 + ‖q‖) ^ kD * (1 + ‖u‖) ^ kD) *
+                      (Cp * (1 + ‖q‖) ^ kp * (1 + ‖u‖) ^ kp)) := by gcongr
+                _ = (Nat.choose (N + 1) ij.1 : ℝ) *
+                    (CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp)) := by
+                    rw [pow_add, pow_add]; ring
+          _ = (∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ)) *
+                (CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp)) := (Finset.sum_mul _ _ _).symm
+          _ ≤ (2 : ℝ) ^ (N + 1) * (CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp)) := by
+              gcongr
+          _ = _ := by ring
+      rw [Real.norm_eq_abs]
+      have hdiv := (mul_le_mul_of_nonneg_right (hlow q u) (abs_nonneg _)).trans hmul_le
+      calc |(dirDeriv' v)^[N + 1] (fun w => (D q w)⁻¹) u|
+          = c0⁻¹ * (c0 * |(dirDeriv' v)^[N + 1] (fun w => (D q w)⁻¹) u|) := by field_simp [hc0.ne']
+        _ ≤ c0⁻¹ * ((2 : ℝ) ^ (N + 1) * CD * Cp * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp)) := by
+            gcongr
+        _ = (c0⁻¹ * (2 : ℝ) ^ (N + 1) * CD * Cp) * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp) := by
+            ring
+        _ ≤ Cnew * (1 + ‖q‖) ^ (kD + kp) * (1 + ‖u‖) ^ (kD + kp) := by gcongr; exact le_max_right _ _
+
+private theorem singDerivBound'_ofReal {N k : ℕ}
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℝ} (hA : SingDerivBound' N k A) :
+    SingDerivBound' N k (fun q u => (A q u : ℂ)) := by
+  rcases hA with ⟨hAs, d, C, hC, hb⟩
+  refine ⟨fun q => Complex.ofRealCLM.contDiff.comp_contDiffOn (hAs q), d, C, hC,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_ofReal isOpen_compl_singleton v (hAs q) n hu, Complex.norm_real]
+  exact hb n hn v hv q u hu
+
+private theorem singDerivBound'_add {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N k : ℕ} {A B : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hA : SingDerivBound' N k A) (hB : SingDerivBound' N k B) :
+    SingDerivBound' N k (fun q u => A q u + B q u) := by
+  rcases hA with ⟨hAs, d1, C1, hC1, hb1⟩
+  rcases hB with ⟨hBs, d2, C2, hC2, hb2⟩
+  refine ⟨fun q => (hAs q).add (hBs q), max d1 d2, C1 + C2, by linarith,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_add isOpen_compl_singleton v (hAs q) (hBs q) n hu]
+  have hq1 : (1 + ‖q‖) ^ d1 ≤ (1 + ‖q‖) ^ max d1 d2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg q]) (le_max_left _ _)
+  have hu1 : (1 + ‖u‖) ^ d1 ≤ (1 + ‖u‖) ^ max d1 d2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg u]) (le_max_left _ _)
+  have hq2 : (1 + ‖q‖) ^ d2 ≤ (1 + ‖q‖) ^ max d1 d2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg q]) (le_max_right _ _)
+  have hu2 : (1 + ‖u‖) ^ d2 ≤ (1 + ‖u‖) ^ max d1 d2 :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg u]) (le_max_right _ _)
+  calc ‖u‖ ^ (n + k) * ‖(dirDeriv' v)^[n] (A q) u + (dirDeriv' v)^[n] (B q) u‖
+      ≤ ‖u‖ ^ (n + k) * (‖(dirDeriv' v)^[n] (A q) u‖ + ‖(dirDeriv' v)^[n] (B q) u‖) := by
+        gcongr; exact norm_add_le _ _
+    _ = ‖u‖ ^ (n + k) * ‖(dirDeriv' v)^[n] (A q) u‖ +
+          ‖u‖ ^ (n + k) * ‖(dirDeriv' v)^[n] (B q) u‖ := mul_add _ _ _
+    _ ≤ C1 * (1 + ‖q‖) ^ d1 * (1 + ‖u‖) ^ d1 + C2 * (1 + ‖q‖) ^ d2 * (1 + ‖u‖) ^ d2 :=
+        add_le_add (hb1 n hn v hv q u hu) (hb2 n hn v hv q u hu)
+    _ ≤ C1 * (1 + ‖q‖) ^ max d1 d2 * (1 + ‖u‖) ^ max d1 d2 +
+          C2 * (1 + ‖q‖) ^ max d1 d2 * (1 + ‖u‖) ^ max d1 d2 := by gcongr
+    _ = (C1 + C2) * (1 + ‖q‖) ^ max d1 d2 * (1 + ‖u‖) ^ max d1 d2 := by ring
+
+private theorem singDerivBound'_neg {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N k : ℕ} {A : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hA : SingDerivBound' N k A) :
+    SingDerivBound' N k (fun q u => -A q u) := by
+  rcases hA with ⟨hAs, d, C, hC, hb⟩
+  refine ⟨fun q => (hAs q).neg, d, C, hC, fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_neg, norm_neg]; exact hb n hn v hv q u hu
+
+private theorem singDerivBound'_sub {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N k : ℕ} {A B : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hA : SingDerivBound' N k A) (hB : SingDerivBound' N k B) :
+    SingDerivBound' N k (fun q u => A q u - B q u) := by
+  have heq : (fun q u => A q u - B q u) = fun q u => A q u + (-B q u) :=
+    funext fun q => funext fun u => sub_eq_add_neg _ _
+  rw [heq]; exact singDerivBound'_add hA (singDerivBound'_neg hB)
+
+private theorem singDerivBound'_of_poly {𝕜 : Type*} [NormedAddCommGroup 𝕜] [NormedSpace ℝ 𝕜]
+    {N : ℕ} {P : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hP : PolyDerivBound' N P) : SingDerivBound' N 0 P := by
+  rcases hP with ⟨hPs, d, C, hC, hb⟩
+  refine ⟨fun q => (hPs q).contDiffOn, d + N, C, hC, fun n hn v hv q u _ => ?_⟩
+  have hu1 : ‖u‖ ^ n ≤ (1 + ‖u‖) ^ N :=
+    (pow_le_pow_left₀ (norm_nonneg u) (by linarith) n).trans
+      (pow_le_pow_right₀ (by linarith [norm_nonneg u]) hn)
+  have hq : (1 + ‖q‖) ^ d ≤ (1 + ‖q‖) ^ (d + N) :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg q]) (Nat.le_add_right d N)
+  calc ‖u‖ ^ (n + 0) * ‖(dirDeriv' v)^[n] (P q) u‖
+      = ‖u‖ ^ n * ‖(dirDeriv' v)^[n] (P q) u‖ := by simp
+    _ ≤ (1 + ‖u‖) ^ N * (C * (1 + ‖q‖) ^ d * (1 + ‖u‖) ^ d) :=
+        mul_le_mul hu1 (hb n hn v hv q u) (norm_nonneg _) (by positivity)
+    _ = C * (1 + ‖q‖) ^ d * (1 + ‖u‖) ^ (d + N) := by rw [pow_add]; ring
+    _ ≤ C * (1 + ‖q‖) ^ (d + N) * (1 + ‖u‖) ^ (d + N) := by gcongr
+
+private theorem singDerivBound'_mul {𝕜 : Type*} [NormedCommRing 𝕜] [NormMulClass 𝕜] [NormedAlgebra ℝ 𝕜]
+    {N k1 k2 : ℕ} {A B : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hA : SingDerivBound' N k1 A) (hB : SingDerivBound' N k2 B) :
+    SingDerivBound' N (k1 + k2) (fun q u => A q u * B q u) := by
+  rcases hA with ⟨hAs, d1, C1, hC1, hb1⟩
+  rcases hB with ⟨hBs, d2, C2, hC2, hb2⟩
+  refine ⟨fun q => (hAs q).mul (hBs q), d1 + d2, (2 : ℝ) ^ N * C1 * C2, by positivity,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hAs q) (hBs q) n hu]
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  calc ‖u‖ ^ (n + (k1 + k2)) * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] (A q) u * (dirDeriv' v)^[ij.2] (B q) u)‖
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) * (C1 * C2 * (1 + ‖q‖) ^ (d1 + d2) * (1 + ‖u‖) ^ (d1 + d2)) := by
+        refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        have hpow : ‖u‖ ^ (n + (k1 + k2)) = ‖u‖ ^ (ij.1 + k1) * ‖u‖ ^ (ij.2 + k2) := by
+          rw [← pow_add, show ij.1 + k1 + (ij.2 + k2) = n + (k1 + k2) by omega]
+        calc ‖u‖ ^ (n + (k1 + k2)) * ((Nat.choose n ij.1 : ℝ) *
+              (‖(dirDeriv' v)^[ij.1] (A q) u‖ * ‖(dirDeriv' v)^[ij.2] (B q) u‖))
+            = (Nat.choose n ij.1 : ℝ) *
+              ((‖u‖ ^ (ij.1 + k1) * ‖(dirDeriv' v)^[ij.1] (A q) u‖) *
+               (‖u‖ ^ (ij.2 + k2) * ‖(dirDeriv' v)^[ij.2] (B q) u‖)) := by rw [hpow]; ring
+          _ ≤ (Nat.choose n ij.1 : ℝ) *
+              ((C1 * (1 + ‖q‖) ^ d1 * (1 + ‖u‖) ^ d1) *
+               (C2 * (1 + ‖q‖) ^ d2 * (1 + ‖u‖) ^ d2)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul (hb1 ij.1 (by omega) v hv q u hu)
+                (hb2 ij.2 (by omega) v hv q u hu) (by positivity) (by positivity))
+                (Nat.cast_nonneg _)
+          _ = (Nat.choose n ij.1 : ℝ) *
+              (C1 * C2 * (1 + ‖q‖) ^ (d1 + d2) * (1 + ‖u‖) ^ (d1 + d2)) := by
+              rw [pow_add, pow_add]; ring
+    _ = (2 : ℝ) ^ n * C1 * C2 * (1 + ‖q‖) ^ (d1 + d2) * (1 + ‖u‖) ^ (d1 + d2) := by
+        rw [← Finset.sum_mul, hsum_c]; ring
+    _ ≤ (2 : ℝ) ^ N * C1 * C2 * (1 + ‖q‖) ^ (d1 + d2) * (1 + ‖u‖) ^ (d1 + d2) := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn
+        gcongr
+
+private theorem singDerivBound'_mul_vanishing {𝕜 : Type*} [NormedCommRing 𝕜] [NormMulClass 𝕜] [NormedAlgebra ℝ 𝕜]
+    {N k : ℕ} {A φ : PauliJordan.Momentum → PauliJordan.Momentum → 𝕜}
+    (hA : SingDerivBound' N (k + 1) A) (hφ : PolyDerivBound' N φ)
+    (hφ0 : ∃ d0 C0, 0 ≤ C0 ∧ ∀ q u : PauliJordan.Momentum,
+      ‖φ q u‖ ≤ C0 * (1 + ‖q‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖) :
+    SingDerivBound' N k (fun q u => φ q u * A q u) := by
+  rcases hA with ⟨hAs, dA, CA, hCA, hbA⟩
+  rcases hφ with ⟨hφs, dφ, Cφ, hCφ, hbφ⟩
+  rcases hφ0 with ⟨d0, C0, hC0, hb0⟩
+  set K : ℝ := max C0 Cφ
+  set D : ℕ := dA + max d0 dφ + N
+  refine ⟨fun q => (hφs q).contDiffOn.mul (hAs q), D, (2 : ℝ) ^ N * K * CA, by
+      have : 0 ≤ K := le_trans hC0 (le_max_left _ _); positivity,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hφs q).contDiffOn (hAs q) n hu]
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  calc ‖u‖ ^ (n + k) * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] (φ q) u * (dirDeriv' v)^[ij.2] (A q) u)‖
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) * (K * CA * (1 + ‖q‖) ^ D * (1 + ‖u‖) ^ D) := by
+        refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        rw [show ‖u‖ ^ (n + k) * ((Nat.choose n ij.1 : ℝ) *
+            (‖(dirDeriv' v)^[ij.1] (φ q) u‖ * ‖(dirDeriv' v)^[ij.2] (A q) u‖)) =
+            (Nat.choose n ij.1 : ℝ) * (‖u‖ ^ (n + k) *
+              ‖(dirDeriv' v)^[ij.1] (φ q) u‖ * ‖(dirDeriv' v)^[ij.2] (A q) u‖) by ring]
+        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+        by_cases h0 : ij.1 = 0
+        · have h2 : ij.2 = n := by omega
+          rw [h0, h2, Function.iterate_zero, id_eq]
+          have hq : (1 + ‖q‖) ^ (d0 + dA) ≤ (1 + ‖q‖) ^ D :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg q]) (by omega)
+          have hu' : (1 + ‖u‖) ^ (d0 + dA) ≤ (1 + ‖u‖) ^ D :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+          calc ‖u‖ ^ (n + k) * ‖φ q u‖ * ‖(dirDeriv' v)^[n] (A q) u‖
+              ≤ ‖u‖ ^ (n + k) * (C0 * (1 + ‖q‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖) *
+                  ‖(dirDeriv' v)^[n] (A q) u‖ := by gcongr; exact hb0 q u
+            _ = C0 * (1 + ‖q‖) ^ d0 * (1 + ‖u‖) ^ d0 *
+                  (‖u‖ ^ (n + (k + 1)) * ‖(dirDeriv' v)^[n] (A q) u‖) := by
+                rw [show n + (k + 1) = n + k + 1 by omega, pow_succ]; ring
+            _ ≤ K * (1 + ‖q‖) ^ d0 * (1 + ‖u‖) ^ d0 *
+                  (CA * (1 + ‖q‖) ^ dA * (1 + ‖u‖) ^ dA) := by
+                have hK0 : 0 ≤ K := le_trans hC0 (le_max_left _ _)
+                exact mul_le_mul (by gcongr; exact le_max_left _ _)
+                  (hbA n hn v hv q u hu) (by positivity) (by positivity)
+            _ = K * CA * (1 + ‖q‖) ^ (d0 + dA) * (1 + ‖u‖) ^ (d0 + dA) := by
+                rw [pow_add, pow_add]; ring
+            _ ≤ K * CA * (1 + ‖q‖) ^ D * (1 + ‖u‖) ^ D := by
+                have : 0 ≤ K := le_trans hC0 (le_max_left _ _); gcongr
+        · have h1 : 1 ≤ ij.1 := by omega
+          have hpow : ‖u‖ ^ (n + k) = ‖u‖ ^ (ij.1 - 1) * ‖u‖ ^ (ij.2 + (k + 1)) := by
+            rw [← pow_add, show ij.1 - 1 + (ij.2 + (k + 1)) = n + k by omega]
+          have hu_le : ‖u‖ ^ (ij.1 - 1) ≤ (1 + ‖u‖) ^ N :=
+            (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+              (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+          have hq : (1 + ‖q‖) ^ (dφ + dA) ≤ (1 + ‖q‖) ^ D :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg q]) (by omega)
+          have hu' : (1 + ‖u‖) ^ (N + dφ + dA) ≤ (1 + ‖u‖) ^ D :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+          calc ‖u‖ ^ (n + k) * ‖(dirDeriv' v)^[ij.1] (φ q) u‖ * ‖(dirDeriv' v)^[ij.2] (A q) u‖
+              = ‖u‖ ^ (ij.1 - 1) * ‖(dirDeriv' v)^[ij.1] (φ q) u‖ *
+                  (‖u‖ ^ (ij.2 + (k + 1)) * ‖(dirDeriv' v)^[ij.2] (A q) u‖) := by rw [hpow]; ring
+            _ ≤ (1 + ‖u‖) ^ N * (Cφ * (1 + ‖q‖) ^ dφ * (1 + ‖u‖) ^ dφ) *
+                  (CA * (1 + ‖q‖) ^ dA * (1 + ‖u‖) ^ dA) :=
+                mul_le_mul (mul_le_mul hu_le (hbφ ij.1 (by omega) v hv q u)
+                  (norm_nonneg _) (by positivity)) (hbA ij.2 (by omega) v hv q u hu)
+                  (by positivity) (by positivity)
+            _ = Cφ * CA * (1 + ‖q‖) ^ (dφ + dA) * (1 + ‖u‖) ^ (N + dφ + dA) := by
+                rw [pow_add, pow_add, pow_add]; ring
+            _ ≤ K * CA * (1 + ‖q‖) ^ D * (1 + ‖u‖) ^ D := by
+                have : 0 ≤ K := le_trans hC0 (le_max_left _ _)
+                gcongr; exact le_max_right _ _
+    _ = (2 : ℝ) ^ n * K * CA * (1 + ‖q‖) ^ D * (1 + ‖u‖) ^ D := by
+        rw [← Finset.sum_mul, hsum_c]; ring
+    _ ≤ (2 : ℝ) ^ N * K * CA * (1 + ‖q‖) ^ D * (1 + ‖u‖) ^ D := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn
+        have : 0 ≤ K := le_trans hC0 (le_max_left _ _); gcongr
+
+private theorem singDerivBound'_mul_rapid {N : ℕ}
+    {A W : PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hA : SingDerivBound' N 0 A)
+    (hWs : ∀ q, ContDiff ℝ ∞ (W q))
+    (hWb : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W q) u‖ ≤ CW) :
+    (∀ q, ContDiffOn ℝ ∞ (fun u => A q u * W q u) ({0}ᶜ : Set PauliJordan.Momentum)) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum, u ≠ 0 →
+        ‖u‖ ^ n * ‖(dirDeriv' v)^[n] (fun w => A q w * W q w) u‖ ≤
+          (C * radialSingWeight' 0 q) * radialSingWeight' 0 u := by
+  rcases hA with ⟨hAs, dA, CA, hCA, hbA⟩
+  obtain ⟨CW, hCW, hbW⟩ := hWb (dA + N + 4)
+  refine ⟨fun q => (hAs q).mul (hWs q).contDiffOn, (2 : ℝ) ^ N * CA * CW, by positivity,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hAs q) (hWs q).contDiffOn n hu]
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+  rw [show (2 : ℝ) ^ N * CA * CW * ((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹ =
+      ((2 : ℝ) ^ N * CA * CW) * (((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹) by ring,
+    ← mul_inv, le_mul_inv_iff₀ (by positivity)]
+  calc ‖u‖ ^ n * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] (A q) u * (dirDeriv' v)^[ij.2] (W q) u)‖ *
+        ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) * (CA * CW) := by
+        refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+          (by positivity)) (by positivity)).trans ?_
+        rw [Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        have hpow : ‖u‖ ^ n = ‖u‖ ^ ij.1 * ‖u‖ ^ ij.2 := by rw [← pow_add, hsum]
+        have hu2 : ‖u‖ ^ ij.2 ≤ (1 + ‖u‖) ^ N :=
+          (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+            (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+        have hq : (1 + ‖q‖) ^ (dA + 4) ≤ (1 + ‖q‖) ^ (dA + N + 4) :=
+          pow_le_pow_right₀ (by linarith [norm_nonneg q]) (by omega)
+        calc ‖u‖ ^ n * ((Nat.choose n ij.1 : ℝ) *
+              (‖(dirDeriv' v)^[ij.1] (A q) u‖ * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) *
+              ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)
+            = (Nat.choose n ij.1 : ℝ) * ((‖u‖ ^ (ij.1 + 0) * ‖(dirDeriv' v)^[ij.1] (A q) u‖) *
+                ‖u‖ ^ ij.2 * ‖(dirDeriv' v)^[ij.2] (W q) u‖ * ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+              rw [hpow]; simp only [add_zero]; ring
+          _ ≤ (Nat.choose n ij.1 : ℝ) * ((CA * (1 + ‖q‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                (1 + ‖u‖) ^ N * ‖(dirDeriv' v)^[ij.2] (W q) u‖ * ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+              have hA' := hbA ij.1 (by omega) v hv q u hu
+              gcongr
+          _ = (Nat.choose n ij.1 : ℝ) * (CA * ((1 + ‖q‖) ^ (dA + 4) *
+                (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) := by
+              rw [pow_add, pow_add, pow_add]; ring
+          _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * ((1 + ‖q‖) ^ (dA + N + 4) *
+                (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) := by gcongr
+          _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * CW) := by
+              gcongr; exact hbW ij.2 (by omega) v hv q u
+    _ = (2 : ℝ) ^ n * CA * CW := by rw [← Finset.sum_mul, hsum_c]; ring
+    _ ≤ (2 : ℝ) ^ N * CA * CW := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn; gcongr
+
+private theorem singDerivBound'_mul_rapid_vanishing {N k : ℕ}
+    {A W : PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hA : SingDerivBound' N k A)
+    (hWs : ∀ q, ContDiff ℝ ∞ (W q))
+    (hWb : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W q) u‖ ≤ CW)
+    (hWvan : ∀ j < k, ∀ M : ℕ, ∃ CV : ℝ, 0 ≤ CV ∧ ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (W q) u‖ ≤ CV * ‖u‖ ^ (k - j)) :
+    (∀ q, ContDiffOn ℝ ∞ (fun u => A q u * W q u) ({0}ᶜ : Set PauliJordan.Momentum)) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≤ N, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum, u ≠ 0 →
+        ‖u‖ ^ n * ‖(dirDeriv' v)^[n] (fun w => A q w * W q w) u‖ ≤
+          (C * radialSingWeight' 0 q) * radialSingWeight' 0 u := by
+  rcases hA with ⟨hAs, dA, CA, hCA, hbA⟩
+  obtain ⟨CW, hCW, hbW⟩ := hWb (dA + N + 4)
+  have hvan_all : ∃ CV : ℝ, 0 ≤ CV ∧ ∀ j < k, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[j] (W q) u‖ ≤
+          CV * ‖u‖ ^ (k - j) := by
+    have hstep : ∀ j : ℕ, ∃ Cj : ℝ, 0 ≤ Cj ∧ (j < k → ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+        ∀ q u : PauliJordan.Momentum,
+          (1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[j] (W q) u‖ ≤
+            Cj * ‖u‖ ^ (k - j)) := fun j => by
+      by_cases hj : j < k
+      · obtain ⟨CV, hCV0, hCV⟩ := hWvan j hj (dA + N + 4)
+        exact ⟨CV, hCV0, fun _ => hCV⟩
+      · exact ⟨0, le_rfl, fun h => (hj h).elim⟩
+    choose Cj hCj0 hCj using hstep
+    refine ⟨∑ j ∈ Finset.range k, Cj j, Finset.sum_nonneg fun j _ => hCj0 j, fun j hj v hv q u => ?_⟩
+    have hle : Cj j ≤ ∑ i ∈ Finset.range k, Cj i :=
+      Finset.single_le_sum (fun i _ => hCj0 i) (Finset.mem_range.mpr hj)
+    exact (hCj j hj v hv q u).trans (mul_le_mul_of_nonneg_right hle (by positivity))
+  rcases hvan_all with ⟨CV, hCV, hbV⟩
+  set K : ℝ := max CW CV
+  have hK0 : 0 ≤ K := le_trans hCW (le_max_left _ _)
+  refine ⟨fun q => (hAs q).mul (hWs q).contDiffOn, (2 : ℝ) ^ N * CA * K, by positivity,
+    fun n hn v hv q u hu => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hAs q) (hWs q).contDiffOn n hu]
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+  rw [show (2 : ℝ) ^ N * CA * K * ((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹ =
+      ((2 : ℝ) ^ N * CA * K) * (((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹) by ring,
+    ← mul_inv, le_mul_inv_iff₀ (by positivity)]
+  calc ‖u‖ ^ n * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • ((dirDeriv' v)^[ij.1] (A q) u * (dirDeriv' v)^[ij.2] (W q) u)‖ *
+        ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) * (CA * K) := by
+        refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+          (by positivity)) (by positivity)).trans ?_
+        rw [Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        have hq : (1 + ‖q‖) ^ (dA + 4) ≤ (1 + ‖q‖) ^ (dA + N + 4) :=
+          pow_le_pow_right₀ (by linarith [norm_nonneg q]) (by omega)
+        by_cases hlt : ij.2 < k
+        · have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu
+          have hpow : ‖u‖ ^ n * ‖u‖ ^ (k - ij.2) = ‖u‖ ^ (ij.1 + k) := by
+            rw [← pow_add, show n + (k - ij.2) = ij.1 + k by omega]
+          have hu4 : (1 + ‖u‖) ^ (dA + 4) ≤ (1 + ‖u‖) ^ (dA + N + 4) :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+          have hW_u : ‖(dirDeriv' v)^[ij.2] (W q) u‖ ≤
+              CV * ‖u‖ ^ (k - ij.2) * ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹ := by
+            rw [le_mul_inv_iff₀ (by positivity)]
+            calc ‖(dirDeriv' v)^[ij.2] (W q) u‖ *
+                  ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))
+                = (1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4) *
+                    ‖(dirDeriv' v)^[ij.2] (W q) u‖ := by ring
+              _ ≤ CV * ‖u‖ ^ (k - ij.2) := hbV ij.2 hlt v hv q u
+          calc ‖u‖ ^ n * ((Nat.choose n ij.1 : ℝ) *
+                (‖(dirDeriv' v)^[ij.1] (A q) u‖ * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)
+              ≤ ‖u‖ ^ n * ((Nat.choose n ij.1 : ℝ) *
+                (‖(dirDeriv' v)^[ij.1] (A q) u‖ *
+                  (CV * ‖u‖ ^ (k - ij.2) *
+                    ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹))) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4) := by gcongr
+            _ = (Nat.choose n ij.1 : ℝ) * (CV *
+                ((‖u‖ ^ n * ‖u‖ ^ (k - ij.2)) * ‖(dirDeriv' v)^[ij.1] (A q) u‖) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹) := by ring
+            _ = (Nat.choose n ij.1 : ℝ) * (CV *
+                (‖u‖ ^ (ij.1 + k) * ‖(dirDeriv' v)^[ij.1] (A q) u‖) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹) := by rw [hpow]
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CV *
+                (CA * (1 + ‖q‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹) := by
+                have hA' := hbA ij.1 (by omega) v hv q u hu
+                gcongr
+            _ = (Nat.choose n ij.1 : ℝ) * (CA * CV *
+                (((1 + ‖q‖) ^ (dA + 4) * (1 + ‖u‖) ^ (dA + 4)) *
+                  ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹)) := by
+                rw [pow_add, pow_add]; ring
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * CV * 1) := by
+                have hrat : ((1 + ‖q‖) ^ (dA + 4) * (1 + ‖u‖) ^ (dA + 4)) *
+                    ((1 + ‖q‖) ^ (dA + N + 4) * (1 + ‖u‖) ^ (dA + N + 4))⁻¹ ≤ 1 := by
+                  rw [← div_eq_mul_inv, div_le_one (by positivity)]
+                  exact mul_le_mul hq hu4 (by positivity) (by positivity)
+                gcongr
+            _ = (Nat.choose n ij.1 : ℝ) * (CA * CV) := by rw [mul_one]
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * K) := by gcongr; exact le_max_right _ _
+        · have hpow : ‖u‖ ^ n = ‖u‖ ^ (ij.1 + k) * ‖u‖ ^ (ij.2 - k) := by
+            rw [← pow_add, show ij.1 + k + (ij.2 - k) = n by omega]
+          have hu2 : ‖u‖ ^ (ij.2 - k) ≤ (1 + ‖u‖) ^ N :=
+            (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+              (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+          calc ‖u‖ ^ n * ((Nat.choose n ij.1 : ℝ) *
+                (‖(dirDeriv' v)^[ij.1] (A q) u‖ * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) *
+                ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)
+              = (Nat.choose n ij.1 : ℝ) * ((‖u‖ ^ (ij.1 + k) * ‖(dirDeriv' v)^[ij.1] (A q) u‖) *
+                  ‖u‖ ^ (ij.2 - k) * ‖(dirDeriv' v)^[ij.2] (W q) u‖ *
+                  ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by rw [hpow]; ring
+            _ ≤ (Nat.choose n ij.1 : ℝ) * ((CA * (1 + ‖q‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                  (1 + ‖u‖) ^ N * ‖(dirDeriv' v)^[ij.2] (W q) u‖ *
+                  ((1 + ‖q‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+                have hA' := hbA ij.1 (by omega) v hv q u hu
+                gcongr
+            _ = (Nat.choose n ij.1 : ℝ) * (CA * ((1 + ‖q‖) ^ (dA + 4) *
+                  (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) := by
+                rw [pow_add, pow_add, pow_add]; ring
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * ((1 + ‖q‖) ^ (dA + N + 4) *
+                  (1 + ‖u‖) ^ (dA + N + 4) * ‖(dirDeriv' v)^[ij.2] (W q) u‖)) := by gcongr
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * CW) := by
+                gcongr; exact hbW ij.2 (by omega) v hv q u
+            _ ≤ (Nat.choose n ij.1 : ℝ) * (CA * K) := by gcongr; exact le_max_left _ _
+    _ = (2 : ℝ) ^ n * CA * K := by rw [← Finset.sum_mul, hsum_c]; ring
+    _ ≤ (2 : ℝ) ^ N * CA * K := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn; gcongr
+
+private def phaseTwist (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (τ : ℝ)
+    (p : PauliJordan.Momentum) : ℂ :=
+  Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm p 0 +
+    LinearizedEinsteinExistence.waveMomentum4 m hm p 1) : ℝ) : ℂ) * Complex.I) *
+    massShellRestrictionFn m hm f p
+
+private theorem waveMomentum4_hasTemperateGrowth' (m : ℝ) (hm : 0 < m) (μ : Fin 4) :
+    Function.HasTemperateGrowth (fun p : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := by
+  fin_cases μ
+  · exact (Function.HasTemperateGrowth.const (2 * Real.pi)).mul (onShellEnergy_hasTemperateGrowth m hm)
+  · exact (Function.HasTemperateGrowth.const (2 * Real.pi)).mul
+      (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  · exact (Function.HasTemperateGrowth.const (2 * Real.pi)).mul
+      (EuclideanSpace.proj (1 : Fin 3)).hasTemperateGrowth
+  · exact (Function.HasTemperateGrowth.const (2 * Real.pi)).mul
+      (EuclideanSpace.proj (2 : Fin 3)).hasTemperateGrowth
+
+private theorem onShellEnergy_le_add' (m : ℝ) (hm : 0 < m) (p : PauliJordan.Momentum) :
+    onShellEnergy m hm p ≤ (m + 1) * (1 + ‖p‖) := by
+  have hsq : onShellEnergy m hm p ^ 2 ≤ ((m + 1) * (1 + ‖p‖)) ^ 2 := by
+    rw [onShellEnergy_sq]; nlinarith [norm_nonneg p]
+  have hnn : 0 ≤ (m + 1) * (1 + ‖p‖) := by positivity
+  nlinarith [onShellEnergy_pos m hm p]
+
+private theorem abs_onShellEnergy_mid_sub_le (m : ℝ) (hm : 0 < m)
+    (p₀ u : PauliJordan.Momentum) :
+    |onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)| ≤ ‖u‖ := by
+  have hω1 := onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)
+  have hω2 := onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)
+  have hnp1 : ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) := by
+    have := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+    nlinarith [norm_nonneg (p₀ + (1 / 2 : ℝ) • u)]
+  have hnp2 : ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := by
+    have := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+    nlinarith [norm_nonneg (p₀ - (1 / 2 : ℝ) • u)]
+  have hdiff : (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) *
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) =
+      (‖p₀ + (1 / 2 : ℝ) • u‖ - ‖p₀ - (1 / 2 : ℝ) • u‖) *
+        (‖p₀ + (1 / 2 : ℝ) • u‖ + ‖p₀ - (1 / 2 : ℝ) • u‖) := by
+    have h1 := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+    have h2 := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+    nlinarith
+  have habs := congrArg abs hdiff
+  rw [abs_mul, abs_mul, abs_of_pos (add_pos hω1 hω2),
+    abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))] at habs
+  have htri : |‖p₀ + (1 / 2 : ℝ) • u‖ - ‖p₀ - (1 / 2 : ℝ) • u‖| ≤ ‖u‖ := by
+    have h1 := abs_norm_sub_norm_le (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u)
+    have h2 : (p₀ + (1 / 2 : ℝ) • u) - (p₀ - (1 / 2 : ℝ) • u) = u := by
+      ext j; change (p₀ j + (1 / 2 : ℝ) * u j) - (p₀ j - (1 / 2 : ℝ) * u j) = u j; ring
+    rwa [h2] at h1
+  have hmul := mul_le_mul htri (add_le_add hnp1 hnp2) (by positivity) (norm_nonneg u)
+  rw [← habs] at hmul
+  nlinarith [add_pos hω1 hω2]
+
+private theorem waveMomentum4_abs_le' (m : ℝ) (hm : 0 < m) (p : PauliJordan.Momentum) (μ : Fin 4) :
+    |LinearizedEinsteinExistence.waveMomentum4 m hm p μ| ≤ 2 * Real.pi * (m + 1) * (1 + ‖p‖) := by
+  have hpi : 0 ≤ 2 * Real.pi := by positivity
+  have hm1 : 1 ≤ m + 1 := by linarith
+  fin_cases μ
+  · change |2 * Real.pi * onShellEnergy m hm p| ≤ _
+    rw [abs_mul, abs_of_nonneg hpi, abs_of_pos (onShellEnergy_pos m hm p)]
+    calc 2 * Real.pi * onShellEnergy m hm p
+        ≤ 2 * Real.pi * ((m + 1) * (1 + ‖p‖)) :=
+          mul_le_mul_of_nonneg_left (onShellEnergy_le_add' m hm p) hpi
+      _ = 2 * Real.pi * (m + 1) * (1 + ‖p‖) := by ring
+  · change |2 * Real.pi * p 0| ≤ _
+    rw [abs_mul, abs_of_nonneg hpi]
+    have h0 : |p 0| ≤ 1 + ‖p‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p 0) (by linarith)
+    calc 2 * Real.pi * |p 0| ≤ 2 * Real.pi * (1 + ‖p‖) := by gcongr
+      _ ≤ 2 * Real.pi * ((m + 1) * (1 + ‖p‖)) := by gcongr; nlinarith [norm_nonneg p]
+      _ = 2 * Real.pi * (m + 1) * (1 + ‖p‖) := by ring
+  · change |2 * Real.pi * p 1| ≤ _
+    rw [abs_mul, abs_of_nonneg hpi]
+    have h1 : |p 1| ≤ 1 + ‖p‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p 1) (by linarith)
+    calc 2 * Real.pi * |p 1| ≤ 2 * Real.pi * (1 + ‖p‖) := by gcongr
+      _ ≤ 2 * Real.pi * ((m + 1) * (1 + ‖p‖)) := by gcongr; nlinarith [norm_nonneg p]
+      _ = 2 * Real.pi * (m + 1) * (1 + ‖p‖) := by ring
+  · change |2 * Real.pi * p 2| ≤ _
+    rw [abs_mul, abs_of_nonneg hpi]
+    have h2 : |p 2| ≤ 1 + ‖p‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p 2) (by linarith)
+    calc 2 * Real.pi * |p 2| ≤ 2 * Real.pi * (1 + ‖p‖) := by gcongr
+      _ ≤ 2 * Real.pi * ((m + 1) * (1 + ‖p‖)) := by gcongr; nlinarith [norm_nonneg p]
+      _ = 2 * Real.pi * (m + 1) * (1 + ‖p‖) := by ring
+
+private theorem phaseTwist_exp_uniform_poly (m : ℝ) (hm : 0 < m) (N : ℕ) :
+    let ψ : PauliJordan.Momentum → ℝ := fun p =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p 0 +
+        LinearizedEinsteinExistence.waveMomentum4 m hm p 1
+    (∀ τ : ℝ, ContDiff ℝ ∞ (fun p => Complex.exp (-((τ * ψ p : ℝ) : ℂ) * Complex.I))) ∧
+    ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ N,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p : PauliJordan.Momentum,
+        ‖(dirDeriv' v)^[n] (fun w => Complex.exp (-((τ * ψ w : ℝ) : ℂ) * Complex.I)) p‖ ≤
+          C * (1 + ‖p‖) ^ k := by
+  intro ψ
+  have hψ_tg : Function.HasTemperateGrowth ψ :=
+    (waveMomentum4_hasTemperateGrowth' m hm 0).add (waveMomentum4_hasTemperateGrowth' m hm 1)
+  have hsm (τ : ℝ) : ContDiff ℝ ∞ (fun p => Complex.exp (-((τ * ψ p : ℝ) : ℂ) * Complex.I)) :=
+    Complex.contDiff_exp.comp
+      ((Complex.ofRealCLM.contDiff.comp (contDiff_const.mul hψ_tg.1)).neg.mul contDiff_const)
+  refine ⟨hsm, ?_⟩
+  induction N with
+  | zero =>
+    refine ⟨0, 1, zero_le_one, fun τ _ n hn _ _ p => ?_⟩
+    have hn0 : n = 0 := Nat.le_zero.mp hn; subst hn0
+    simp only [Function.iterate_zero, id_eq, pow_zero, mul_one]
+    have hneg : -((τ * ψ p : ℝ) : ℂ) * Complex.I = ((-(τ * ψ p) : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [hneg, Complex.norm_exp_ofReal_mul_I]
+  | succ N ih =>
+    rcases ih with ⟨kp, Cp, hCp0, hbp⟩
+    obtain ⟨kψ, Cψ, hCψ0, hbψ⟩ := hψ_tg.norm_iteratedFDeriv_le_uniform (N + 1)
+    set Cnew : ℝ := max Cp ((2 : ℝ) ^ N * Cψ * Cp)
+    refine ⟨kψ + kp, Cnew, le_trans hCp0 (le_max_left _ _), fun τ hτ n hn v hv p => ?_⟩
+    by_cases hleN : n ≤ N
+    · have hp : (1 + ‖p‖) ^ kp ≤ (1 + ‖p‖) ^ (kψ + kp) :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg p]) (Nat.le_add_left kp kψ)
+      calc ‖(dirDeriv' v)^[n] (fun w => Complex.exp (-((τ * ψ w : ℝ) : ℂ) * Complex.I)) p‖
+          ≤ Cp * (1 + ‖p‖) ^ kp := hbp τ hτ n hleN v hv p
+        _ ≤ Cnew * (1 + ‖p‖) ^ (kψ + kp) := by gcongr; exact le_max_left _ _
+    · have hn_eq : n = N + 1 := by omega
+      subst hn_eq
+      have hτ_le : |τ| ≤ 1 := abs_le.mpr hτ
+      have hstep : dirDeriv' v (fun w => Complex.exp (-((τ * ψ w : ℝ) : ℂ) * Complex.I)) =
+          fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I *
+            Complex.exp (-((τ * ψ w : ℝ) : ℂ) * Complex.I) := by
+        funext w
+        have hψd : DifferentiableAt ℝ ψ w := (hψ_tg.1.differentiable (by simp)) w
+        have h1 : HasFDerivAt (fun z => -((τ * ψ z : ℝ) : ℂ) * Complex.I)
+            ((((-(τ : ℝ) : ℂ) * Complex.I) • Complex.ofRealCLM).comp (fderiv ℝ ψ w)) w := by
+          have ha : HasFDerivAt (fun z => ((τ * ψ z : ℝ) : ℂ))
+              (Complex.ofRealCLM.comp (τ • fderiv ℝ ψ w)) w :=
+            Complex.ofRealCLM.hasFDerivAt.comp w (hψd.hasFDerivAt.const_mul τ)
+          have hmul : HasFDerivAt (fun z : ℂ => (-z) * Complex.I)
+              ((-(Complex.I : ℂ)) • ContinuousLinearMap.id ℝ ℂ) ((τ * ψ w : ℝ) : ℂ) := by
+            have hfn : (fun z : ℂ => (-z) * Complex.I) =
+                ⇑((-(Complex.I : ℂ)) • ContinuousLinearMap.id ℝ ℂ) := funext fun z => by
+              simp [smul_eq_mul, mul_comm]
+            rw [hfn]
+            exact ((-(Complex.I : ℂ)) • ContinuousLinearMap.id ℝ ℂ).hasFDerivAt
+          have hb := hmul.comp w ha
+          have hclm : (((-(τ : ℝ) : ℂ) * Complex.I) • Complex.ofRealCLM).comp (fderiv ℝ ψ w) =
+              ((-(Complex.I : ℂ)) • ContinuousLinearMap.id ℝ ℂ).comp
+                (Complex.ofRealCLM.comp (τ • fderiv ℝ ψ w)) := by
+            ext u
+            simp only [ContinuousLinearMap.comp_apply, smul_apply, Complex.ofRealCLM_apply,
+              ContinuousLinearMap.id_apply, smul_eq_mul]
+            push_cast; ring
+          rw [hclm]; exact hb
+        have hexp := ((Complex.hasDerivAt_exp _).hasFDerivAt.restrictScalars ℝ).comp w h1
+        change fderiv ℝ (fun z => Complex.exp (-((τ * ψ z : ℝ) : ℂ) * Complex.I)) w v = _
+        have hfn : (fun z => Complex.exp (-((τ * ψ z : ℝ) : ℂ) * Complex.I)) =
+            Complex.exp ∘ fun z => -((τ * ψ z : ℝ) : ℂ) * Complex.I := rfl
+        rw [hfn, hexp.fderiv]
+        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+          ContinuousLinearMap.toSpanSingleton_apply, smul_apply, Complex.ofRealCLM_apply,
+          smul_eq_mul]
+        change _ = (((-(τ * fderiv ℝ ψ w v)) : ℝ) : ℂ) * Complex.I * _
+        push_cast; ring
+      rw [Function.iterate_succ_apply, hstep]
+      have hfac_sm : ContDiff ℝ ∞ (fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I) :=
+        (Complex.ofRealCLM.contDiff.comp
+          ((contDiff_const.mul (dirDeriv'_iterate_contDiff v hψ_tg.1 1)).neg)).mul contDiff_const
+      rw [dirDeriv'_iterate_mul isOpen_univ v hfac_sm.contDiffOn (hsm τ).contDiffOn N (Set.mem_univ p)]
+      have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N, (Nat.choose N ij.1 : ℝ) =
+          (2 : ℝ) ^ N := by
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose N ij.1 : ℝ)) N]
+        simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+          congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose N)
+      have hfac_b : ∀ k ≤ N,
+          ‖(dirDeriv' v)^[k] (fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I) p‖ ≤
+            Cψ * (1 + ‖p‖) ^ kψ := fun k hk => by
+        have heq_k : (dirDeriv' v)^[k] (fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I) p =
+            (((-(τ * (dirDeriv' v)^[k + 1] ψ p)) : ℝ) : ℂ) * Complex.I := by
+          have hsm_r : ContDiff ℝ ∞ (fun w => (-τ) • dirDeriv' v ψ w) :=
+            (dirDeriv'_iterate_contDiff v hψ_tg.1 1).const_smul (-τ)
+          have hsm_c : ContDiff ℝ ∞ (fun w => (((-τ) • dirDeriv' v ψ w : ℝ) : ℂ)) :=
+            Complex.ofRealCLM.contDiff.comp hsm_r
+          have hfn1 : (fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I) =
+              fun w => Complex.I * (((-τ) • dirDeriv' v ψ w : ℝ) : ℂ) := funext fun w => by
+            simp only [smul_eq_mul]; push_cast; ring
+          rw [hfn1, dirDeriv'_iterate_mul isOpen_univ v contDiff_const.contDiffOn hsm_c.contDiffOn
+            k (Set.mem_univ p), Finset.sum_eq_single (0, k)]
+          · simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq]
+            have hd1_sm : ContDiff ℝ ∞ (fun w => dirDeriv' v ψ w) := by
+              simpa only [Function.iterate_one] using dirDeriv'_iterate_contDiff v hψ_tg.1 1
+            rw [dirDeriv'_iterate_ofReal isOpen_univ v hsm_r.contDiffOn k (Set.mem_univ p),
+              dirDeriv'_iterate_const_smul isOpen_univ v (-τ)
+                hd1_sm.contDiffOn k (Set.mem_univ p)]
+            rw [show (dirDeriv' v)^[k] (fun w => dirDeriv' v ψ w) p = (dirDeriv' v)^[k + 1] ψ p by
+              exact (Function.iterate_succ_apply (dirDeriv' v) k ψ ▸ rfl)]
+            simp only [smul_eq_mul]; push_cast; ring
+          · intro ij hij hne
+            have hsum : ij.1 + ij.2 = k := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+            have h1 : 1 ≤ ij.1 := by
+              by_contra h0; exact hne (Prod.ext (by omega) (by omega))
+            rw [dirDeriv'_iterate_const v Complex.I h1 p, zero_mul, smul_zero]
+          · intro hmem; exact (hmem (by simp)).elim
+        rw [heq_k, norm_mul, Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs,
+          abs_neg, abs_mul]
+        calc |τ| * |(dirDeriv' v)^[k + 1] ψ p|
+            ≤ 1 * ‖iteratedFDeriv ℝ (k + 1) ψ p‖ :=
+              mul_le_mul hτ_le (by simpa [Real.norm_eq_abs] using
+                norm_dirDeriv'_iterate_le_iteratedFDeriv hv hψ_tg.1 (k + 1) p)
+                (abs_nonneg _) zero_le_one
+          _ = ‖iteratedFDeriv ℝ (k + 1) ψ p‖ := one_mul _
+          _ ≤ Cψ * (1 + ‖p‖) ^ kψ := hbψ (k + 1) (by omega) p
+      calc ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
+              (Nat.choose N ij.1 : ℝ) •
+                ((dirDeriv' v)^[ij.1] (fun w => (((-(τ * dirDeriv' v ψ w)) : ℝ) : ℂ) * Complex.I) p *
+                  (dirDeriv' v)^[ij.2] (fun w => Complex.exp (-((τ * ψ w : ℝ) : ℂ) * Complex.I)) p)‖
+          ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal N,
+              (Nat.choose N ij.1 : ℝ) * (Cψ * Cp * (1 + ‖p‖) ^ (kψ + kp)) := by
+            refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun ij hij => ?_)
+            have hsum : ij.1 + ij.2 = N := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+            refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+            calc _ ≤ (Cψ * (1 + ‖p‖) ^ kψ) * (Cp * (1 + ‖p‖) ^ kp) :=
+                  mul_le_mul (hfac_b ij.1 (by omega)) (hbp τ hτ ij.2 (by omega) v hv p)
+                    (norm_nonneg _) (by positivity)
+              _ = Cψ * Cp * (1 + ‖p‖) ^ (kψ + kp) := by rw [pow_add]; ring
+        _ = ((2 : ℝ) ^ N * Cψ * Cp) * (1 + ‖p‖) ^ (kψ + kp) := by
+            rw [← Finset.sum_mul, hsum_c]; ring
+        _ ≤ Cnew * (1 + ‖p‖) ^ (kψ + kp) := by gcongr; exact le_max_right _ _
+
+private theorem phaseTwist_uniform_schwartz_decay (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (N M : ℕ) :
+    (∀ τ : ℝ, ContDiff ℝ ∞ (phaseTwist m hm f τ)) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ N,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p : PauliJordan.Momentum,
+        (1 + ‖p‖) ^ M * ‖(dirDeriv' v)^[n] (phaseTwist m hm f τ) p‖ ≤ C := by
+  let gs := massShellRestrictionSchwartz m hm f
+  have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+    funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+  obtain ⟨he_sm, ke, Ce, hCe0, hbe⟩ := phaseTwist_exp_uniform_poly m hm N
+  have hsch_all : ∃ Cs : ℝ, 0 ≤ Cs ∧ ∀ k ≤ N, ∀ p : PauliJordan.Momentum,
+      (1 + ‖p‖) ^ (M + ke) * ‖iteratedFDeriv ℝ k (⇑gs) p‖ ≤ Cs := by
+    have hsingle (k : ℕ) : ∃ Ck : ℝ, 0 ≤ Ck ∧ ∀ p : PauliJordan.Momentum,
+        (1 + ‖p‖) ^ (M + ke) * ‖iteratedFDeriv ℝ k (⇑gs) p‖ ≤ Ck := by
+      obtain ⟨C0, hC0⟩ := gs.decay' 0 k
+      obtain ⟨C1, hC1⟩ := gs.decay' (M + ke) k
+      refine ⟨(2 : ℝ) ^ (M + ke) * (max C0 0 + max C1 0), by positivity, fun p => ?_⟩
+      have hbin : (1 + ‖p‖) ^ (M + ke) ≤ (2 : ℝ) ^ (M + ke) * (1 + ‖p‖ ^ (M + ke)) := by
+        by_cases hp1 : ‖p‖ ≤ 1
+        · calc (1 + ‖p‖) ^ (M + ke) ≤ (2 : ℝ) ^ (M + ke) :=
+                pow_le_pow_left₀ (by linarith [norm_nonneg p]) (by linarith) _
+            _ = (2 : ℝ) ^ (M + ke) * 1 := (mul_one _).symm
+            _ ≤ (2 : ℝ) ^ (M + ke) * (1 + ‖p‖ ^ (M + ke)) := by gcongr; linarith [pow_nonneg (norm_nonneg p) (M + ke)]
+        · push Not at hp1
+          calc (1 + ‖p‖) ^ (M + ke) ≤ (2 * ‖p‖) ^ (M + ke) :=
+                pow_le_pow_left₀ (by linarith [norm_nonneg p]) (by linarith) _
+            _ = (2 : ℝ) ^ (M + ke) * ‖p‖ ^ (M + ke) := mul_pow _ _ _
+            _ ≤ (2 : ℝ) ^ (M + ke) * (1 + ‖p‖ ^ (M + ke)) := by gcongr; linarith
+      calc (1 + ‖p‖) ^ (M + ke) * ‖iteratedFDeriv ℝ k (⇑gs) p‖
+          ≤ (2 : ℝ) ^ (M + ke) * (1 * ‖iteratedFDeriv ℝ k (⇑gs) p‖ +
+              ‖p‖ ^ (M + ke) * ‖iteratedFDeriv ℝ k (⇑gs) p‖) := by
+            calc _ ≤ (2 : ℝ) ^ (M + ke) * (1 + ‖p‖ ^ (M + ke)) * ‖iteratedFDeriv ℝ k (⇑gs) p‖ :=
+                  mul_le_mul_of_nonneg_right hbin (norm_nonneg _)
+              _ = _ := by ring
+        _ ≤ (2 : ℝ) ^ (M + ke) * (max C0 0 + max C1 0) := by
+            have h0' : 1 * ‖iteratedFDeriv ℝ k (⇑gs) p‖ ≤ C0 := by
+              have h := hC0 p
+              change ‖p‖ ^ 0 * ‖iteratedFDeriv ℝ k (⇑gs) p‖ ≤ C0 at h
+              simpa only [pow_zero] using h
+            gcongr
+            · exact h0'.trans (le_max_left C0 0)
+            · exact (hC1 p).trans (le_max_left C1 0)
+    choose Ck hCk0 hCk using hsingle
+    refine ⟨∑ k ∈ Finset.range (N + 1), Ck k, Finset.sum_nonneg fun k _ => hCk0 k, fun k hk p => ?_⟩
+    exact (hCk k p).trans (Finset.single_le_sum (fun j _ => hCk0 j) (Finset.mem_range.mpr (by omega)))
+  rcases hsch_all with ⟨Cs, hCs0, hbs⟩
+  refine ⟨fun τ => (he_sm τ).mul (hfg ▸ gs.smooth'), (2 : ℝ) ^ N * Ce * Cs, by positivity,
+    fun τ hτ n hn v hv p => ?_⟩
+  have hfn : phaseTwist m hm f τ = fun w =>
+      Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm w 0 +
+        LinearizedEinsteinExistence.waveMomentum4 m hm w 1) : ℝ) : ℂ) * Complex.I) * (⇑gs) w :=
+    funext fun w => by unfold phaseTwist; rw [hfg]
+  have he_sm' : ContDiff ℝ ∞ (fun w => Complex.exp (-((τ *
+      (LinearizedEinsteinExistence.waveMomentum4 m hm w 0 +
+        LinearizedEinsteinExistence.waveMomentum4 m hm w 1) : ℝ) : ℂ) * Complex.I)) := he_sm τ
+  have hgs_sm : ContDiff ℝ ∞ (fun w => (⇑gs) w) := gs.smooth'
+  rw [hfn, dirDeriv'_iterate_mul isOpen_univ v he_sm'.contDiffOn hgs_sm.contDiffOn n (Set.mem_univ p)]
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) = (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  calc (1 + ‖p‖) ^ M * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+          (Nat.choose n ij.1 : ℝ) • _‖
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) * (Ce * Cs) := by
+        refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        calc (1 + ‖p‖) ^ M * ((Nat.choose n ij.1 : ℝ) *
+              (‖(dirDeriv' v)^[ij.1] _ p‖ * ‖(dirDeriv' v)^[ij.2] (⇑gs) p‖))
+            ≤ (1 + ‖p‖) ^ M * ((Nat.choose n ij.1 : ℝ) *
+              ((Ce * (1 + ‖p‖) ^ ke) * ‖iteratedFDeriv ℝ ij.2 (⇑gs) p‖)) := by
+              gcongr
+              · exact hbe τ hτ ij.1 (by omega) v hv p
+              · exact norm_dirDeriv'_iterate_le_iteratedFDeriv hv gs.smooth' ij.2 p
+          _ = (Nat.choose n ij.1 : ℝ) * (Ce * ((1 + ‖p‖) ^ (M + ke) * ‖iteratedFDeriv ℝ ij.2 (⇑gs) p‖)) := by
+              rw [pow_add]; ring
+          _ ≤ (Nat.choose n ij.1 : ℝ) * (Ce * Cs) := by gcongr; exact hbs ij.2 (by omega) p
+    _ = (2 : ℝ) ^ n * Ce * Cs := by rw [← Finset.sum_mul, hsum_c]; ring
+    _ ≤ (2 : ℝ) ^ N * Ce * Cs := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn; gcongr
+
+private theorem anisoLinearMapInv_norm_le (m : ℝ) (hm : 0 < m)
+    (p₀ u : PauliJordan.Momentum) :
+    ‖anisoLinearMapInv m hm p₀ u‖ ≤ ‖u‖ := by
+  have hsq : ‖anisoLinearMapInv m hm p₀ u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
+    have h1 := anisoQuad_comp_anisoLinearMap m hm p₀ (anisoLinearMapInv m hm p₀ u)
+    rw [anisoLinearMap_comp_inv] at h1
+    rw [← h1]
+    unfold anisoQuad
+    linarith [sq_nonneg (inner ℝ p₀ u / onShellEnergy m hm p₀)]
+  nlinarith [norm_nonneg (anisoLinearMapInv m hm p₀ u), norm_nonneg u]
+
+private theorem gaussIso_dirDeriv_bound (n : ℕ) (hn : n ≤ 4)
+    {v : PauliJordan.Momentum} (hv : ‖v‖ ≤ 1) (w : PauliJordan.Momentum) :
+    |(dirDeriv' v)^[n] (fun z : PauliJordan.Momentum => Real.exp (-(‖z‖ ^ 2))) w| ≤
+      80 * (1 + ‖w‖) ^ 4 * Real.exp (-(‖w‖ ^ 2)) := by
+  let g : PauliJordan.Momentum → ℝ := fun z => Real.exp (-(‖z‖ ^ 2))
+  let a : PauliJordan.Momentum → ℝ := fun z => -(2 * inner ℝ z v)
+  let b : ℝ := -(2 * ‖v‖ ^ 2)
+  have hg_sm : ContDiff ℝ ∞ g :=
+    Real.contDiff_exp.comp (contDiff_id.norm_sq ℝ).neg
+  have ha_sm : ContDiff ℝ ∞ a := by
+    have ha_eq : a = fun z => -(2 * inner ℝ v z) := funext fun z => by
+      dsimp only [a]; rw [real_inner_comm]
+    rw [ha_eq]
+    exact (contDiff_const.mul (innerSL ℝ v).contDiff).neg
+  have ha_d : ∀ z, dirDeriv' v a z = b := fun z => by
+    have h1 : HasFDerivAt a (-(2 : ℝ) • innerSL ℝ v) z := by
+      have hfn : a = fun y => -(2 : ℝ) * inner ℝ v y := funext fun y => by
+        dsimp only [a]; rw [real_inner_comm]; ring
+      rw [hfn]
+      exact ((innerSL ℝ v).hasFDerivAt.const_mul (-(2 : ℝ)))
+    unfold dirDeriv'; rw [h1.fderiv, smul_apply, innerSL_apply_apply, real_inner_self_eq_norm_sq,
+      smul_eq_mul]
+    dsimp only [b]; ring
+  have hg_d : ∀ z, dirDeriv' v g z = a z * g z := fun z => by
+    have hsq : HasFDerivAt (fun y : PauliJordan.Momentum => -(‖y‖ ^ 2)) (-((2 : ℕ) • innerSL ℝ z)) z :=
+      (hasStrictFDerivAt_norm_sq z).hasFDerivAt.neg
+    have hexp := (Real.hasDerivAt_exp (-(‖z‖ ^ 2))).hasFDerivAt.comp z hsq
+    unfold dirDeriv'
+    change fderiv ℝ (Real.exp ∘ fun y : PauliJordan.Momentum => -(‖y‖ ^ 2)) z v = a z * g z
+    rw [hexp.fderiv]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.one_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      neg_apply, smul_apply, innerSL_apply_apply,
+      smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, a, g]
+    ring
+  have hD1 : dirDeriv' v g = fun z => a z * g z := funext hg_d
+  have hD2 : (dirDeriv' v)^[2] g = fun z => (b + a z ^ 2) * g z := by
+    funext z; rw [Function.iterate_succ_apply', Function.iterate_one, hD1,
+      dirDeriv'_mul v (ha_sm.differentiable (by simp) z) (hg_sm.differentiable (by simp) z),
+      ha_d z, hg_d z]; ring
+  have hD3 : (dirDeriv' v)^[3] g = fun z => (3 * a z * b + a z ^ 3) * g z := by
+    funext z; rw [Function.iterate_succ_apply', hD2]
+    have hp : ContDiff ℝ ∞ (fun y => b + a y ^ 2) := contDiff_const.add (ha_sm.pow 2)
+    rw [dirDeriv'_mul v (hp.differentiable (by simp) z) (hg_sm.differentiable (by simp) z),
+      hg_d z]
+    have hpa : dirDeriv' v (fun y => b + a y ^ 2) z = 2 * a z * b := by
+      have hsq : (fun y => a y ^ 2) = fun y => a y * a y := funext fun y => sq _
+      rw [dirDeriv'_add v (differentiableAt_const b) ((ha_sm.pow 2).differentiable (by simp) z),
+        dirDeriv'_const, zero_add, hsq,
+        dirDeriv'_mul v (ha_sm.differentiable (by simp) z) (ha_sm.differentiable (by simp) z),
+        ha_d z]; ring
+    rw [hpa]; ring
+  have hD4 : (dirDeriv' v)^[4] g = fun z => (3 * b ^ 2 + 6 * a z ^ 2 * b + a z ^ 4) * g z := by
+    funext z; rw [Function.iterate_succ_apply', hD3]
+    have hp : ContDiff ℝ ∞ (fun y => 3 * a y * b + a y ^ 3) :=
+      ((contDiff_const.mul ha_sm).mul contDiff_const).add (ha_sm.pow 3)
+    rw [dirDeriv'_mul v (hp.differentiable (by simp) z) (hg_sm.differentiable (by simp) z),
+      hg_d z]
+    have hpa : dirDeriv' v (fun y => 3 * a y * b + a y ^ 3) z = 3 * b ^ 2 + 3 * a z ^ 2 * b := by
+      have hd1 : DifferentiableAt ℝ (fun y => 3 * a y * b) z :=
+        (((contDiff_const.mul ha_sm).mul contDiff_const).differentiable (by simp)) z
+      have hd2 : DifferentiableAt ℝ (fun y => a y ^ 3) z :=
+        ((ha_sm.pow 3).differentiable (by simp)) z
+      rw [dirDeriv'_add v hd1 hd2]
+      have h1 : dirDeriv' v (fun y => 3 * a y * b) z = 3 * b ^ 2 := by
+        have hfn : (fun y => 3 * a y * b) = fun y => (3 * b) • a y := funext fun y => by
+          simp only [smul_eq_mul]; ring
+        rw [hfn, dirDeriv'_const_smul v (3 * b) (ha_sm.differentiable (by simp) z), ha_d z,
+          smul_eq_mul]; ring
+      have h2 : dirDeriv' v (fun y => a y ^ 3) z = 3 * a z ^ 2 * b := by
+        have hfn : (fun y => a y ^ 3) = fun y => a y * (a y * a y) := funext fun y => by ring
+        rw [hfn, dirDeriv'_mul v (ha_sm.differentiable (by simp) z)
+          ((ha_sm.mul ha_sm).differentiable (by simp) z),
+          dirDeriv'_mul v (ha_sm.differentiable (by simp) z) (ha_sm.differentiable (by simp) z),
+          ha_d z]; ring
+      rw [h1, h2]
+    rw [hpa]; ring
+  have ha_le : |a w| ≤ 2 * (1 + ‖w‖) := by
+    dsimp only [a]; rw [abs_neg, abs_mul, abs_of_pos two_pos]
+    have h1 : |inner ℝ w v| ≤ ‖w‖ := by
+      calc |inner ℝ w v| ≤ ‖w‖ * ‖v‖ := abs_real_inner_le_norm w v
+        _ ≤ ‖w‖ * 1 := mul_le_mul_of_nonneg_left hv (norm_nonneg w)
+        _ = ‖w‖ := mul_one _
+    linarith
+  have hb_le : |b| ≤ 2 := by
+    dsimp only [b]; rw [abs_neg, abs_mul, abs_of_pos two_pos, abs_of_nonneg (sq_nonneg _)]
+    have h1 : ‖v‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg v]
+    linarith
+  have hw1 : 1 ≤ 1 + ‖w‖ := by linarith [norm_nonneg w]
+  have hgnn : 0 ≤ g w := (Real.exp_pos _).le
+  have hab : ∀ k ≤ 4, (1 + ‖w‖) ^ k ≤ (1 + ‖w‖) ^ 4 := fun k hk => pow_le_pow_right₀ hw1 hk
+  interval_cases n
+  · simp only [Function.iterate_zero, id_eq]
+    rw [abs_of_nonneg hgnn]
+    have h1 : (1 : ℝ) ≤ 80 * (1 + ‖w‖) ^ 4 := by nlinarith [one_le_pow₀ hw1 (n := 4)]
+    nlinarith
+  · rw [Function.iterate_one, hD1, abs_mul, abs_of_nonneg hgnn]
+    have h1 : |a w| ≤ 80 * (1 + ‖w‖) ^ 4 := by nlinarith [hab 1 (by omega)]
+    exact mul_le_mul_of_nonneg_right h1 hgnn
+  · rw [hD2, abs_mul, abs_of_nonneg hgnn]
+    have h1 : |b + a w ^ 2| ≤ 80 * (1 + ‖w‖) ^ 4 := by
+      have ha2 : |a w| ^ 2 ≤ (2 * (1 + ‖w‖)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) ha_le 2
+      rw [sq_abs] at ha2
+      calc |b + a w ^ 2| ≤ |b| + |a w ^ 2| := abs_add_le _ _
+        _ = |b| + a w ^ 2 := by rw [abs_of_nonneg (sq_nonneg (a w))]
+        _ ≤ 2 + 4 * (1 + ‖w‖) ^ 2 := by linarith
+        _ ≤ 80 * (1 + ‖w‖) ^ 4 := by nlinarith [hab 2 (by omega), one_le_pow₀ hw1 (n := 4)]
+    exact mul_le_mul_of_nonneg_right h1 hgnn
+  · rw [hD3, abs_mul, abs_of_nonneg hgnn]
+    have h1 : |3 * a w * b + a w ^ 3| ≤ 80 * (1 + ‖w‖) ^ 4 := by
+      have ha3 : |a w| ^ 3 ≤ (2 * (1 + ‖w‖)) ^ 3 := pow_le_pow_left₀ (abs_nonneg _) ha_le 3
+      calc |3 * a w * b + a w ^ 3|
+          ≤ |3 * a w * b| + |a w ^ 3| := abs_add_le _ _
+        _ = 3 * |a w| * |b| + |a w| ^ 3 := by rw [abs_mul, abs_mul, abs_of_pos (by norm_num), abs_pow]
+        _ ≤ 3 * (2 * (1 + ‖w‖)) * 2 + (2 * (1 + ‖w‖)) ^ 3 := by gcongr
+        _ = 12 * (1 + ‖w‖) + 8 * (1 + ‖w‖) ^ 3 := by ring
+        _ ≤ 80 * (1 + ‖w‖) ^ 4 := by nlinarith [hab 1 (by omega), hab 3 (by omega)]
+    exact mul_le_mul_of_nonneg_right h1 hgnn
+  · rw [hD4, abs_mul, abs_of_nonneg hgnn]
+    have h1 : |3 * b ^ 2 + 6 * a w ^ 2 * b + a w ^ 4| ≤ 80 * (1 + ‖w‖) ^ 4 := by
+      have hb2 : |b| ^ 2 ≤ 4 := by nlinarith [abs_nonneg b]
+      have ha2 : |a w| ^ 2 ≤ 4 * (1 + ‖w‖) ^ 2 := by
+        calc |a w| ^ 2 ≤ (2 * (1 + ‖w‖)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) ha_le 2
+          _ = 4 * (1 + ‖w‖) ^ 2 := by ring
+      have ha4 : |a w| ^ 4 ≤ 16 * (1 + ‖w‖) ^ 4 := by
+        calc |a w| ^ 4 ≤ (2 * (1 + ‖w‖)) ^ 4 := pow_le_pow_left₀ (abs_nonneg _) ha_le 4
+          _ = 16 * (1 + ‖w‖) ^ 4 := by ring
+      calc |3 * b ^ 2 + 6 * a w ^ 2 * b + a w ^ 4|
+          ≤ |3 * b ^ 2 + 6 * a w ^ 2 * b| + |a w ^ 4| := abs_add_le _ _
+        _ ≤ |3 * b ^ 2| + |6 * a w ^ 2 * b| + |a w ^ 4| := by gcongr; exact abs_add_le _ _
+        _ = 3 * |b| ^ 2 + 6 * |a w| ^ 2 * |b| + |a w| ^ 4 := by
+            rw [abs_mul, abs_mul, abs_mul, abs_pow, abs_pow, abs_pow,
+              abs_of_pos (by norm_num : (0 : ℝ) < 3), abs_of_pos (by norm_num : (0 : ℝ) < 6)]
+        _ ≤ 3 * 4 + 6 * (4 * (1 + ‖w‖) ^ 2) * 2 + 16 * (1 + ‖w‖) ^ 4 := by gcongr
+        _ = 12 + 48 * (1 + ‖w‖) ^ 2 + 16 * (1 + ‖w‖) ^ 4 := by ring
+        _ ≤ 80 * (1 + ‖w‖) ^ 4 := by
+            nlinarith [hab 2 (by omega), one_le_pow₀ hw1 (n := 4)]
+    exact mul_le_mul_of_nonneg_right h1 hgnn
+
+private theorem anisoGauss_rapid_decay (m : ℝ) (hm : 0 < m) (M : ℕ) :
+    (∀ p₀, ContDiff ℝ ∞ (fun u => Real.exp (-(anisoQuad m hm p₀ u)))) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖u‖) ^ M * |(dirDeriv' v)^[n] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u| ≤
+          C * (1 + ‖p₀‖) ^ M := by
+  have hL_eq : ∀ p₀ u, anisoQuad m hm p₀ u = ‖anisoLinearMapInv m hm p₀ u‖ ^ 2 := fun p₀ u => by
+    have h1 := anisoQuad_comp_anisoLinearMap m hm p₀ (anisoLinearMapInv m hm p₀ u)
+    rwa [anisoLinearMap_comp_inv] at h1
+  have hsm (p₀ : PauliJordan.Momentum) : ContDiff ℝ ∞ (fun u => Real.exp (-(anisoQuad m hm p₀ u))) := by
+    have hfn : (fun u => Real.exp (-(anisoQuad m hm p₀ u))) =
+        fun u => Real.exp (-(‖anisoLinearMapInv m hm p₀ u‖ ^ 2)) := funext (fun u => by rw [hL_eq])
+    rw [hfn]
+    exact Real.contDiff_exp.comp ((anisoLinearMapInv m hm p₀).contDiff.norm_sq ℝ).neg
+  have hlin_chain : ∀ (L : PauliJordan.Momentum →L[ℝ] PauliJordan.Momentum)
+      {g : PauliJordan.Momentum → ℝ} (hg : ContDiff ℝ ∞ g) (v : PauliJordan.Momentum) (n : ℕ)
+      (u : PauliJordan.Momentum),
+      (dirDeriv' v)^[n] (fun w => g (L w)) u = (dirDeriv' (L v))^[n] g (L u) := by
+    intro L g hg v n
+    induction n with
+    | zero => intro u; rfl
+    | succ n ih =>
+      intro u
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      have hfun : (dirDeriv' v)^[n] (fun w => g (L w)) = fun w => (dirDeriv' (L v))^[n] g (L w) :=
+        funext ih
+      rw [hfun]
+      have hd : DifferentiableAt ℝ ((dirDeriv' (L v))^[n] g) (L u) :=
+        ((dirDeriv'_iterate_contDiff (L v) hg n).differentiable (by simp)) (L u)
+      have hcomp := hd.hasFDerivAt.comp u L.hasFDerivAt
+      change fderiv ℝ ((dirDeriv' (L v))^[n] g ∘ L) u v = _
+      rw [hcomp.fderiv]; rfl
+  let K : ℕ := M + 4
+  have hgauss_poly : ∀ w : PauliJordan.Momentum,
+      (1 + ‖w‖) ^ K * Real.exp (-(‖w‖ ^ 2)) ≤ (2 : ℝ) ^ K * (1 + (Nat.factorial K : ℝ)) := by
+    intro w
+    have hbin : (1 + ‖w‖) ^ K ≤ (2 : ℝ) ^ K * (1 + (‖w‖ ^ 2) ^ K) := by
+      by_cases hw1 : ‖w‖ ≤ 1
+      · calc (1 + ‖w‖) ^ K ≤ (2 : ℝ) ^ K :=
+              pow_le_pow_left₀ (by linarith [norm_nonneg w]) (by linarith) K
+          _ = (2 : ℝ) ^ K * 1 := (mul_one _).symm
+          _ ≤ (2 : ℝ) ^ K * (1 + (‖w‖ ^ 2) ^ K) := by gcongr; linarith [pow_nonneg (sq_nonneg ‖w‖) K]
+      · push Not at hw1
+        have hsq : ‖w‖ ≤ ‖w‖ ^ 2 := by nlinarith
+        calc (1 + ‖w‖) ^ K ≤ (2 * ‖w‖) ^ K :=
+              pow_le_pow_left₀ (by linarith [norm_nonneg w]) (by linarith) K
+          _ = (2 : ℝ) ^ K * ‖w‖ ^ K := mul_pow _ _ _
+          _ ≤ (2 : ℝ) ^ K * (‖w‖ ^ 2) ^ K := by gcongr
+          _ ≤ (2 : ℝ) ^ K * (1 + (‖w‖ ^ 2) ^ K) := by gcongr; linarith
+    have hexp_ge : (‖w‖ ^ 2) ^ K / (Nat.factorial K : ℝ) ≤ Real.exp (‖w‖ ^ 2) := by
+      have hsum := Real.sum_le_exp_of_nonneg (sq_nonneg ‖w‖) (K + 1)
+      have hterm : (‖w‖ ^ 2) ^ K / (Nat.factorial K : ℝ) ≤
+          ∑ i ∈ Finset.range (K + 1), (‖w‖ ^ 2) ^ i / (Nat.factorial i : ℝ) :=
+        Finset.single_le_sum (f := fun i => (‖w‖ ^ 2) ^ i / (Nat.factorial i : ℝ))
+          (fun i _ => by positivity) (Finset.mem_range.mpr (Nat.lt_succ_self K))
+      exact hterm.trans hsum
+    have h1 : (‖w‖ ^ 2) ^ K * Real.exp (-(‖w‖ ^ 2)) ≤ (Nat.factorial K : ℝ) := by
+      rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)]
+      have hfac : (0 : ℝ) < (Nat.factorial K : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos K)
+      rw [div_le_iff₀ hfac] at hexp_ge
+      linarith
+    have h0 : Real.exp (-(‖w‖ ^ 2)) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [sq_nonneg ‖w‖])
+    calc (1 + ‖w‖) ^ K * Real.exp (-(‖w‖ ^ 2))
+        ≤ (2 : ℝ) ^ K * (1 + (‖w‖ ^ 2) ^ K) * Real.exp (-(‖w‖ ^ 2)) :=
+          mul_le_mul_of_nonneg_right hbin (Real.exp_pos _).le
+      _ = (2 : ℝ) ^ K * (Real.exp (-(‖w‖ ^ 2)) + (‖w‖ ^ 2) ^ K * Real.exp (-(‖w‖ ^ 2))) := by ring
+      _ ≤ (2 : ℝ) ^ K * (1 + (Nat.factorial K : ℝ)) := by gcongr
+  refine ⟨hsm, ((m + 1) / m) ^ M * 80 * ((2 : ℝ) ^ K * (1 + (Nat.factorial K : ℝ))), by positivity,
+    fun n hn v hv p₀ u => ?_⟩
+  have hfn : (fun w => Real.exp (-(anisoQuad m hm p₀ w))) =
+      fun w => Real.exp (-(‖anisoLinearMapInv m hm p₀ w‖ ^ 2)) := funext fun w => by rw [hL_eq]
+  have hsm_g : ContDiff ℝ ∞ (fun z : PauliJordan.Momentum => Real.exp (-(‖z‖ ^ 2))) :=
+    Real.contDiff_exp.comp (contDiff_id.norm_sq ℝ).neg
+  rw [hfn, hlin_chain (anisoLinearMapInv m hm p₀) hsm_g v n u]
+  have hLv : ‖anisoLinearMapInv m hm p₀ v‖ ≤ 1 :=
+    (anisoLinearMapInv_norm_le m hm p₀ v).trans hv
+  have hLu_ge : (m / onShellEnergy m hm p₀) * ‖u‖ ≤ ‖anisoLinearMapInv m hm p₀ u‖ := by
+    have hsq := anisoQuad_ge m hm p₀ u
+    rw [hL_eq] at hsq
+    have h1 : ((m / onShellEnergy m hm p₀) * ‖u‖) ^ 2 ≤ ‖anisoLinearMapInv m hm p₀ u‖ ^ 2 := by
+      rw [mul_pow]; exact hsq
+    have hnn : 0 ≤ (m / onShellEnergy m hm p₀) * ‖u‖ :=
+      mul_nonneg (div_nonneg hm.le (onShellEnergy_pos m hm p₀).le) (norm_nonneg u)
+    nlinarith [norm_nonneg (anisoLinearMapInv m hm p₀ u)]
+  have h1u : 1 + ‖u‖ ≤ ((m + 1) / m) * (1 + ‖p₀‖) * (1 + ‖anisoLinearMapInv m hm p₀ u‖) := by
+    have hω : 0 < onShellEnergy m hm p₀ := onShellEnergy_pos m hm p₀
+    have hω_le : onShellEnergy m hm p₀ / m ≤ ((m + 1) / m) * (1 + ‖p₀‖) := by
+      rw [div_mul_eq_mul_div]
+      exact div_le_div_of_nonneg_right (onShellEnergy_le_add' m hm p₀) hm.le
+    have h1_le : (1 : ℝ) ≤ ((m + 1) / m) * (1 + ‖p₀‖) := by
+      have h1 : (1 : ℝ) ≤ (m + 1) / m := (one_le_div hm).mpr (by linarith)
+      nlinarith [norm_nonneg p₀]
+    have hu_le : ‖u‖ ≤ ((m + 1) / m) * (1 + ‖p₀‖) * ‖anisoLinearMapInv m hm p₀ u‖ := by
+      have h2 : ‖u‖ ≤ (onShellEnergy m hm p₀ / m) * ‖anisoLinearMapInv m hm p₀ u‖ := by
+        have h3 := mul_le_mul_of_nonneg_left hLu_ge (div_nonneg hω.le hm.le)
+        have hcancel : onShellEnergy m hm p₀ / m * (m / onShellEnergy m hm p₀ * ‖u‖) = ‖u‖ := by
+          field_simp [hm.ne', hω.ne']
+        linarith
+      exact h2.trans (mul_le_mul_of_nonneg_right hω_le (norm_nonneg _))
+    linarith
+  have hpowM : (1 + ‖u‖) ^ M ≤ ((m + 1) / m) ^ M * (1 + ‖p₀‖) ^ M *
+      (1 + ‖anisoLinearMapInv m hm p₀ u‖) ^ M := by
+    calc (1 + ‖u‖) ^ M ≤ (((m + 1) / m) * (1 + ‖p₀‖) * (1 + ‖anisoLinearMapInv m hm p₀ u‖)) ^ M :=
+          pow_le_pow_left₀ (by linarith [norm_nonneg u]) h1u M
+      _ = ((m + 1) / m) ^ M * (1 + ‖p₀‖) ^ M * (1 + ‖anisoLinearMapInv m hm p₀ u‖) ^ M := by
+          rw [mul_pow, mul_pow]
+  calc (1 + ‖u‖) ^ M * |(dirDeriv' (anisoLinearMapInv m hm p₀ v))^[n]
+        (fun z => Real.exp (-(‖z‖ ^ 2))) (anisoLinearMapInv m hm p₀ u)|
+      ≤ (((m + 1) / m) ^ M * (1 + ‖p₀‖) ^ M * (1 + ‖anisoLinearMapInv m hm p₀ u‖) ^ M) *
+          (80 * (1 + ‖anisoLinearMapInv m hm p₀ u‖) ^ 4 *
+            Real.exp (-(‖anisoLinearMapInv m hm p₀ u‖ ^ 2))) :=
+        mul_le_mul hpowM (gaussIso_dirDeriv_bound n hn hLv _) (abs_nonneg _) (by positivity)
+    _ = ((m + 1) / m) ^ M * 80 * ((1 + ‖anisoLinearMapInv m hm p₀ u‖) ^ K *
+          Real.exp (-(‖anisoLinearMapInv m hm p₀ u‖ ^ 2))) * (1 + ‖p₀‖) ^ M := by
+        dsimp only [K]; rw [pow_add]; ring
+    _ ≤ ((m + 1) / m) ^ M * 80 * ((2 : ℝ) ^ K * (1 + (Nat.factorial K : ℝ))) * (1 + ‖p₀‖) ^ M :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (hgauss_poly (anisoLinearMapInv m hm p₀ u)) (by positivity))
+          (by positivity)
+
+private theorem anisoQuadInv_singDerivBound (m : ℝ) (hm : 0 < m) (N : ℕ) :
+    SingDerivBound' N 2 (fun p₀ u => (anisoQuad m hm p₀ u)⁻¹) := by
+  have hQ_poly (n : ℕ) : PolyDerivBound' n (anisoQuad m hm) := by
+    have h1 : PolyDerivBound' n (fun _ u : PauliJordan.Momentum => ‖u‖ ^ 2) :=
+      polyDerivBound'_of_hasTemperateGrowth n (Function.hasTemperateGrowth_norm_sq PauliJordan.Momentum)
+    have hlin : PolyDerivBound' n (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) := by
+      have heq : (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) =
+          fun p₀ u => ∑ j : Fin 3, p₀ j * u j := funext fun p₀ => funext fun u => by
+        rw [PiLp.inner_apply]
+        exact Finset.sum_congr rfl fun j _ => by simp [RCLike.inner_apply, mul_comm]
+      rw [heq]
+      refine polyDerivBound'_sum Finset.univ fun j _ => polyDerivBound'_mul
+        (polyDerivBound'_of_q_only n ⟨1, 1, zero_le_one, fun p₀ => by
+          rw [Real.norm_eq_abs, one_mul, pow_one]
+          exact le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ j) (by linarith)⟩)
+        (polyDerivBound'_of_hasTemperateGrowth n (EuclideanSpace.proj j).hasTemperateGrowth)
+    have hinvω : PolyDerivBound' n (fun p₀ _ : PauliJordan.Momentum => (onShellEnergy m hm p₀)⁻¹) :=
+      polyDerivBound'_of_q_only n ⟨0, m⁻¹, by positivity, fun p₀ => by
+        rw [Real.norm_eq_abs, abs_inv, abs_of_pos (onShellEnergy_pos m hm p₀), pow_zero, mul_one]
+        exact inv_anti₀ hm (onShellEnergy_ge_mass m hm p₀)⟩
+    have hdiv := polyDerivBound'_mul hlin hinvω
+    have hsq : PolyDerivBound' n (fun p₀ u => (inner ℝ p₀ u / onShellEnergy m hm p₀) ^ 2) := by
+      have heq : (fun p₀ u => (inner ℝ p₀ u / onShellEnergy m hm p₀) ^ 2) =
+          fun p₀ u => (inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹) *
+            (inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹) := funext fun p₀ => funext fun u => by
+        rw [div_eq_mul_inv, sq]
+      rw [heq]; exact polyDerivBound'_mul hdiv hdiv
+    exact polyDerivBound'_sub h1 hsq
+  have hd1_le : ∀ {v : PauliJordan.Momentum}, ‖v‖ ≤ 1 → ∀ p₀ u,
+      |dirDeriv' v (anisoQuad m hm p₀) u| ≤ 4 * ‖u‖ := fun {v} hv p₀ u => by
+    have hsq_d : HasFDerivAt (fun w : PauliJordan.Momentum => ‖w‖ ^ 2) ((2 : ℕ) • innerSL ℝ u) u :=
+      (hasStrictFDerivAt_norm_sq u).hasFDerivAt
+    have hlin_d : HasFDerivAt (fun w : PauliJordan.Momentum => inner ℝ p₀ w / onShellEnergy m hm p₀)
+        ((onShellEnergy m hm p₀)⁻¹ • innerSL ℝ p₀) u := by
+      have hfn : (fun w => inner ℝ p₀ w / onShellEnergy m hm p₀) =
+          fun w => (onShellEnergy m hm p₀)⁻¹ * inner ℝ p₀ w := funext fun w => by rw [div_eq_mul_inv, mul_comm]
+      rw [hfn]; exact (innerSL ℝ p₀).hasFDerivAt.const_mul _
+    have hsub_d : dirDeriv' v (anisoQuad m hm p₀) u =
+        2 * inner ℝ u v - 2 * (inner ℝ p₀ u / onShellEnergy m hm p₀) *
+          (inner ℝ p₀ v / onShellEnergy m hm p₀) := by
+      unfold anisoQuad
+      have hsq2 : (fun w => (inner ℝ p₀ w / onShellEnergy m hm p₀) ^ 2) =
+          fun w => (inner ℝ p₀ w / onShellEnergy m hm p₀) * (inner ℝ p₀ w / onShellEnergy m hm p₀) :=
+        funext fun w => sq _
+      rw [dirDeriv'_sub v hsq_d.differentiableAt (hlin_d.differentiableAt.fun_pow 2), hsq2,
+        dirDeriv'_mul v hlin_d.differentiableAt hlin_d.differentiableAt]
+      unfold dirDeriv'
+      rw [hsq_d.fderiv, hlin_d.fderiv]
+      simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
+      ring
+    rw [hsub_d]
+    have hnorm_p0 : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+      have h := onShellEnergy_sq m hm p₀
+      nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+    have h1 : |2 * inner ℝ u v| ≤ 2 * ‖u‖ := by
+      rw [abs_mul, abs_of_pos two_pos]
+      calc 2 * |inner ℝ u v| ≤ 2 * (‖u‖ * ‖v‖) := by gcongr; exact abs_real_inner_le_norm u v
+        _ ≤ 2 * (‖u‖ * 1) := by gcongr
+        _ = 2 * ‖u‖ := by ring
+    have h2 : |inner ℝ p₀ u / onShellEnergy m hm p₀| ≤ ‖u‖ := by
+      rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_iff₀ (onShellEnergy_pos m hm p₀)]
+      calc |inner ℝ p₀ u| ≤ ‖p₀‖ * ‖u‖ := abs_real_inner_le_norm p₀ u
+        _ ≤ onShellEnergy m hm p₀ * ‖u‖ := by gcongr
+        _ = ‖u‖ * onShellEnergy m hm p₀ := by ring
+    have h3 : |inner ℝ p₀ v / onShellEnergy m hm p₀| ≤ 1 := by
+      rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_one (onShellEnergy_pos m hm p₀)]
+      calc |inner ℝ p₀ v| ≤ ‖p₀‖ * ‖v‖ := abs_real_inner_le_norm p₀ v
+        _ ≤ onShellEnergy m hm p₀ * 1 := mul_le_mul hnorm_p0 hv (norm_nonneg v) (onShellEnergy_pos m hm p₀).le
+        _ = onShellEnergy m hm p₀ := mul_one _
+    have h23 : |2 * (inner ℝ p₀ u / onShellEnergy m hm p₀) *
+        (inner ℝ p₀ v / onShellEnergy m hm p₀)| ≤ 2 * ‖u‖ := by
+      rw [abs_mul, abs_mul, abs_of_pos two_pos]
+      calc 2 * |inner ℝ p₀ u / onShellEnergy m hm p₀| * |inner ℝ p₀ v / onShellEnergy m hm p₀|
+          ≤ 2 * ‖u‖ * 1 := by gcongr
+        _ = 2 * ‖u‖ := mul_one _
+    calc |2 * inner ℝ u v - 2 * (inner ℝ p₀ u / onShellEnergy m hm p₀) *
+            (inner ℝ p₀ v / onShellEnergy m hm p₀)|
+        ≤ |2 * inner ℝ u v| + |2 * (inner ℝ p₀ u / onShellEnergy m hm p₀) *
+            (inner ℝ p₀ v / onShellEnergy m hm p₀)| := abs_sub _ _
+      _ ≤ 2 * ‖u‖ + 2 * ‖u‖ := add_le_add h1 h23
+      _ = 4 * ‖u‖ := by ring
+  have hsm (p₀ : PauliJordan.Momentum) :
+      ContDiffOn ℝ ∞ (fun u => (anisoQuad m hm p₀ u)⁻¹) ({0}ᶜ : Set PauliJordan.Momentum) :=
+    ((hQ_poly 0).1 p₀).contDiffOn.inv fun u hu => (anisoQuad_pos m hm p₀ u hu).ne'
+  have hbase : ∀ p₀ u : PauliJordan.Momentum, u ≠ 0 →
+      ‖u‖ ^ 2 * |(anisoQuad m hm p₀ u)⁻¹| ≤ ((m + 1) / m) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+    intro p₀ u hu
+    have hQpos : 0 < anisoQuad m hm p₀ u := anisoQuad_pos m hm p₀ u hu
+    have hQge := anisoQuad_ge m hm p₀ u
+    have hω_le : onShellEnergy m hm p₀ / m ≤ ((m + 1) / m) * (1 + ‖p₀‖) := by
+      rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right (onShellEnergy_le_add' m hm p₀) hm.le
+    rw [abs_inv, abs_of_pos hQpos, mul_inv_le_iff₀ hQpos]
+    have h1u : (1 : ℝ) ≤ (1 + ‖u‖) ^ 2 := one_le_pow₀ (by linarith [norm_nonneg u])
+    have h1 : ‖u‖ ^ 2 ≤ (onShellEnergy m hm p₀ / m) ^ 2 * anisoQuad m hm p₀ u := by
+      have hω := onShellEnergy_pos m hm p₀
+      have h2 := mul_le_mul_of_nonneg_left hQge (sq_nonneg (onShellEnergy m hm p₀ / m))
+      have hcancel : (onShellEnergy m hm p₀ / m) ^ 2 * ((m / onShellEnergy m hm p₀) ^ 2 * ‖u‖ ^ 2) =
+          ‖u‖ ^ 2 := by field_simp [hm.ne', hω.ne']
+      linarith
+    have hωm_nn : 0 ≤ onShellEnergy m hm p₀ / m := div_nonneg (onShellEnergy_pos m hm p₀).le hm.le
+    calc ‖u‖ ^ 2 ≤ (onShellEnergy m hm p₀ / m) ^ 2 * anisoQuad m hm p₀ u := h1
+      _ ≤ (((m + 1) / m) * (1 + ‖p₀‖)) ^ 2 * anisoQuad m hm p₀ u := by gcongr
+      _ = ((m + 1) / m) ^ 2 * (1 + ‖p₀‖) ^ 2 * 1 * anisoQuad m hm p₀ u := by rw [mul_pow]; ring
+      _ ≤ ((m + 1) / m) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 * anisoQuad m hm p₀ u := by gcongr
+  refine ⟨hsm, ?_⟩
+  induction N with
+  | zero =>
+    refine ⟨2, ((m + 1) / m) ^ 2, by positivity, fun n hn _ _ p₀ u hu => ?_⟩
+    have hn0 : n = 0 := Nat.le_zero.mp hn; subst hn0
+    simpa [Real.norm_eq_abs] using hbase p₀ u hu
+  | succ N ih =>
+    rcases ih with ⟨dp, Cp, hCp0, hbp⟩
+    rcases (hQ_poly (N + 1)).2 with ⟨dD, CD, hCD0, hbD⟩
+    set B0 : ℝ := ((m + 1) / m) ^ 2
+    set K1 : ℝ := max 4 CD
+    have hK1 : 0 ≤ K1 := le_trans (by norm_num) (le_max_left _ _)
+    set d_new : ℕ := dp + dD + (N + 1) + 2
+    set C_new : ℝ := max Cp (B0 * (2 : ℝ) ^ (N + 1) * K1 * Cp)
+    refine ⟨d_new, C_new, le_trans hCp0 (le_max_left _ _), fun n hn v hv p₀ u hu => ?_⟩
+    by_cases hleN : n ≤ N
+    · have hq : (1 + ‖p₀‖) ^ dp ≤ (1 + ‖p₀‖) ^ d_new :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+      have hu' : (1 + ‖u‖) ^ dp ≤ (1 + ‖u‖) ^ d_new :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+      calc ‖u‖ ^ (n + 2) * ‖(dirDeriv' v)^[n] (fun w => (anisoQuad m hm p₀ w)⁻¹) u‖
+          ≤ Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp := hbp n hleN v hv p₀ u hu
+        _ ≤ C_new * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by gcongr; exact le_max_left _ _
+    · have hn_eq : n = N + 1 := by omega
+      subst hn_eq
+      have hQpos : 0 < anisoQuad m hm p₀ u := anisoQuad_pos m hm p₀ u hu
+      have hprod : ∀ w ∈ ({0}ᶜ : Set PauliJordan.Momentum),
+          anisoQuad m hm p₀ w * (anisoQuad m hm p₀ w)⁻¹ = 1 := fun w hw =>
+        mul_inv_cancel₀ (anisoQuad_pos m hm p₀ w hw).ne'
+      have hzero : (dirDeriv' v)^[N + 1] (fun w => anisoQuad m hm p₀ w * (anisoQuad m hm p₀ w)⁻¹) u = 0 := by
+        rw [dirDeriv'_iterate_congr_open isOpen_compl_singleton v hprod (N + 1) hu]
+        exact dirDeriv'_iterate_const v (1 : ℝ) (Nat.succ_pos N) u
+      rw [dirDeriv'_iterate_mul isOpen_compl_singleton v ((hQ_poly (N + 1)).1 p₀).contDiffOn
+        (hsm p₀) (N + 1) hu] at hzero
+      have hmem : (0, N + 1) ∈ Finset.HasAntidiagonal.antidiagonal (N + 1) := by simp
+      rw [← Finset.add_sum_erase _ _ hmem] at hzero
+      simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq] at hzero
+      have hsolve : anisoQuad m hm p₀ u * (dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u =
+          -∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+            (Nat.choose (N + 1) ij.1 : ℝ) •
+              ((dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u *
+                (dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u) := by linarith
+      have hsum_c : ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+          (Nat.choose (N + 1) ij.1 : ℝ) ≤ (2 : ℝ) ^ (N + 1) := by
+        calc _ ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (N + 1), (Nat.choose (N + 1) ij.1 : ℝ) :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+                (fun _ _ _ => Nat.cast_nonneg _)
+          _ = (2 : ℝ) ^ (N + 1) := by
+              rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk
+                (fun ij => (Nat.choose (N + 1) ij.1 : ℝ)) (N + 1)]
+              simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+                congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose (N + 1))
+      have hmid : ‖u‖ ^ (N + 1) * (|anisoQuad m hm p₀ u| *
+          |(dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|) ≤
+          (2 : ℝ) ^ (N + 1) * K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+            (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+        rw [← abs_mul, hsolve, abs_neg]
+        calc ‖u‖ ^ (N + 1) * |∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1), _|
+            ≤ ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ) *
+                  (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) := by
+              refine (mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)).trans ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_le_sum fun ij hij => ?_
+              have hij_sum : ij.1 + ij.2 = N + 1 :=
+                Finset.HasAntidiagonal.mem_antidiagonal.mp (Finset.mem_of_mem_erase hij)
+              have hij1_pos : 1 ≤ ij.1 := by
+                by_contra h0; exact Finset.ne_of_mem_erase hij (Prod.ext (by omega) (by omega))
+              have hij2_le : ij.2 ≤ N := by omega
+              have hinv_b := hbp ij.2 hij2_le v hv p₀ u hu
+              rw [Real.norm_eq_abs] at hinv_b
+              rw [smul_eq_mul, abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_mul,
+                show ‖u‖ ^ (N + 1) * ((Nat.choose (N + 1) ij.1 : ℝ) *
+                  (|(dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u| *
+                    |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|)) =
+                  (Nat.choose (N + 1) ij.1 : ℝ) *
+                    (‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|) by ring]
+              refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+              by_cases h1 : ij.1 = 1
+              · have h2 : ij.2 = N := by omega
+                have hq : (1 + ‖p₀‖) ^ dp ≤ (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+                have hu' : (1 + ‖u‖) ^ dp ≤ (1 + ‖u‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+                calc ‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|
+                    ≤ ‖u‖ ^ (N + 1) * (4 * ‖u‖) *
+                      |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u| := by
+                      gcongr; rw [h1, Function.iterate_one]; exact hd1_le hv p₀ u
+                  _ = 4 * (‖u‖ ^ (ij.2 + 2) *
+                        |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|) := by
+                      rw [h2]; ring
+                  _ ≤ K1 * (Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp) := by
+                      gcongr; exact le_max_left _ _
+                  _ ≤ K1 * (Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) := by
+                      gcongr
+                  _ = K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by ring
+              · have hpow_split : ‖u‖ ^ (N + 1) = ‖u‖ ^ (ij.1 - 2) * ‖u‖ ^ (ij.2 + 2) := by
+                  rw [← pow_add, show ij.1 - 2 + (ij.2 + 2) = N + 1 by omega]
+                have hupow : ‖u‖ ^ (ij.1 - 2) ≤ (1 + ‖u‖) ^ (N + 1) :=
+                  (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+                    (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+                have hd_b := hbD ij.1 (by omega) v hv p₀ u
+                rw [Real.norm_eq_abs] at hd_b
+                have hq : (1 + ‖p₀‖) ^ (dD + dp) ≤ (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+                calc ‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|
+                    = ‖u‖ ^ (ij.1 - 2) * |(dirDeriv' v)^[ij.1] (anisoQuad m hm p₀) u| *
+                        (‖u‖ ^ (ij.2 + 2) * |(dirDeriv' v)^[ij.2] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|) := by
+                      rw [hpow_split]; ring
+                  _ ≤ (1 + ‖u‖) ^ (N + 1) * (CD * (1 + ‖p₀‖) ^ dD * (1 + ‖u‖) ^ dD) *
+                        (Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp) := by gcongr
+                  _ = CD * Cp * (1 + ‖p₀‖) ^ (dD + dp) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+                      rw [pow_add, pow_add, pow_add]; ring
+                  _ ≤ K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+                      gcongr; exact le_max_right _ _
+          _ = (∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ)) *
+                (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) :=
+              (Finset.sum_mul _ _ _).symm
+          _ ≤ (2 : ℝ) ^ (N + 1) * K1 * Cp *
+                (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+              rw [show (2 : ℝ) ^ (N + 1) * K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+                  (1 + ‖u‖) ^ (dp + dD + (N + 1)) =
+                  (2 : ℝ) ^ (N + 1) * (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+                    (1 + ‖u‖) ^ (dp + dD + (N + 1))) by ring]
+              gcongr
+      rw [Real.norm_eq_abs]
+      have hcancel : |(anisoQuad m hm p₀ u)⁻¹| * |anisoQuad m hm p₀ u| = 1 := by
+        rw [abs_inv]; exact inv_mul_cancel₀ (abs_pos.mpr hQpos.ne').ne'
+      calc ‖u‖ ^ (N + 1 + 2) * |(dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|
+          = (‖u‖ ^ 2 * |(anisoQuad m hm p₀ u)⁻¹|) *
+              (‖u‖ ^ (N + 1) * (|anisoQuad m hm p₀ u| *
+                |(dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|)) := by
+            have heq1 : (‖u‖ ^ 2 * |(anisoQuad m hm p₀ u)⁻¹|) *
+                (‖u‖ ^ (N + 1) * (|anisoQuad m hm p₀ u| *
+                  |(dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|)) =
+                ‖u‖ ^ (N + 1 + 2) * ((|(anisoQuad m hm p₀ u)⁻¹| * |anisoQuad m hm p₀ u|) *
+                  |(dirDeriv' v)^[N + 1] (fun w => (anisoQuad m hm p₀ w)⁻¹) u|) := by
+              rw [pow_add]; ring
+            rw [heq1, hcancel, one_mul]
+        _ ≤ (B0 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) *
+              ((2 : ℝ) ^ (N + 1) * K1 * Cp *
+                (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) :=
+            mul_le_mul (hbase p₀ u hu) hmid (by positivity) (by positivity)
+        _ = (B0 * (2 : ℝ) ^ (N + 1) * K1 * Cp) * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by
+            simp only [d_new, pow_add]; ring
+        _ ≤ C_new * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by gcongr; exact le_max_right _ _
+
+private def minusDenomMid (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) : ℝ :=
+  lorentzInner
+    (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))
+    (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))
+
+private theorem minusDenomMid_eq (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) :
+    minusDenomMid m hm p₀ u =
+      (2 * Real.pi) ^ 2 * (‖u‖ ^ 2 -
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ^ 2) := by
+  have hnorm : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+  have h0 : (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) 0 =
+      2 * Real.pi * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+    change 2 * Real.pi * onShellEnergy m hm _ - 2 * Real.pi * onShellEnergy m hm _ = _; ring
+  have h1 : (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) 1 =
+      2 * Real.pi * u 0 := by
+    change 2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0) = _
+    ring
+  have h2 : (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) 2 =
+      2 * Real.pi * u 1 := by
+    change 2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1) = _
+    ring
+  have h3 : (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) 3 =
+      2 * Real.pi * u 2 := by
+    change 2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) • u 2) = _
+    ring
+  unfold minusDenomMid lorentzInner
+  simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four]
+  simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+    add_zero, zero_add]
+  rw [h0, h1, h2, h3, hnorm]; ring
+
+private theorem minusDenomMid_ge (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) :
+    (2 * Real.pi * m) ^ 2 * ‖u‖ ^ 2 ≤
+      onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) *
+        minusDenomMid m hm p₀ u := by
+  have hD := LinearizedEinsteinExistence.momentum_diff_lorentzInner_ge m hm
+    (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u)
+  have hsub : (p₀ + (1 / 2 : ℝ) • u) - (p₀ - (1 / 2 : ℝ) • u) = u := by
+    ext j; change (p₀ j + (1 / 2 : ℝ) * u j) - (p₀ j - (1 / 2 : ℝ) * u j) = u j; ring
+  rw [hsub] at hD
+  exact hD
+
+private theorem minusDenomMid_pos (m : ℝ) (hm : 0 < m) (p₀ u : PauliJordan.Momentum) (hu : u ≠ 0) :
+    0 < minusDenomMid m hm p₀ u := by
+  have hD := minusDenomMid_ge m hm p₀ u
+  have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hu
+  have hω_pos : 0 < onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) :=
+    mul_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _)
+  have hpos : 0 < (2 * Real.pi * m) ^ 2 * ‖u‖ ^ 2 := by positivity
+  nlinarith
+
+private theorem abs_dirDeriv'_minusDenomMid_le (m : ℝ) (hm : 0 < m)
+    {v : PauliJordan.Momentum} (hv : ‖v‖ ≤ 1) (p₀ u : PauliJordan.Momentum) :
+    |dirDeriv' v (minusDenomMid m hm p₀) u| ≤ 16 * Real.pi ^ 2 * ‖u‖ := by
+  have hω_d1 : ∀ p : PauliJordan.Momentum, |dirDeriv' v (onShellEnergy m hm) p| ≤ 1 := fun p => by
+    have h := ((hasStrictFDerivAt_norm_sq p).hasFDerivAt.add_const (m ^ 2)).sqrt
+      (by positivity : ‖p‖ ^ 2 + m ^ 2 ≠ 0)
+    have hfd : HasFDerivAt (onShellEnergy m hm) ((onShellEnergy m hm p)⁻¹ • innerSL ℝ p) p := by
+      have hfn : onShellEnergy m hm = fun q => Real.sqrt (‖q‖ ^ 2 + m ^ 2) := rfl
+      rw [hfn]; convert h using 1
+      ext w; simp only [smul_apply, innerSL_apply_apply, smul_eq_mul,
+        nsmul_eq_mul, Nat.cast_ofNat]; field_simp [(onShellEnergy_pos m hm p).ne']
+    unfold dirDeriv'; rw [hfd.fderiv, smul_apply, innerSL_apply_apply, smul_eq_mul, abs_mul,
+      abs_inv, abs_of_pos (onShellEnergy_pos m hm p)]
+    have hnp : ‖p‖ ≤ onShellEnergy m hm p := by
+      have := onShellEnergy_sq m hm p; nlinarith [norm_nonneg p, onShellEnergy_pos m hm p]
+    have hin : |inner ℝ p v| ≤ onShellEnergy m hm p :=
+      (abs_real_inner_le_norm p v).trans ((mul_le_mul_of_nonneg_left hv (norm_nonneg p)).trans
+        (by linarith))
+    have hinv_nn : 0 ≤ (onShellEnergy m hm p)⁻¹ := inv_nonneg.mpr (onShellEnergy_pos m hm p).le
+    calc (onShellEnergy m hm p)⁻¹ * |inner ℝ p v|
+        ≤ (onShellEnergy m hm p)⁻¹ * onShellEnergy m hm p := mul_le_mul_of_nonneg_left hin hinv_nn
+      _ = 1 := inv_mul_cancel₀ (onShellEnergy_pos m hm p).ne'
+  have hsub_le := abs_onShellEnergy_mid_sub_le m hm p₀ u
+  have hfn : minusDenomMid m hm p₀ = fun w =>
+      (2 * Real.pi) ^ 2 • (‖w‖ ^ 2 - (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w) -
+        onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) ^ 2) := funext fun w => by
+    rw [minusDenomMid_eq, smul_eq_mul, show p₀ - (1 / 2 : ℝ) • w = p₀ + (-1 / 2 : ℝ) • w by
+      ext j; change p₀ j - (1 / 2 : ℝ) * w j = p₀ j + (-1 / 2 : ℝ) * w j; ring]
+  rw [hfn]
+  have hd_norm : HasFDerivAt (fun w : PauliJordan.Momentum => ‖w‖ ^ 2) ((2 : ℕ) • innerSL ℝ u) u :=
+    (hasStrictFDerivAt_norm_sq u).hasFDerivAt
+  have hωsm : ContDiff ℝ ∞ (onShellEnergy m hm) := (onShellEnergy_hasTemperateGrowth m hm).1
+  have hd_p : DifferentiableAt ℝ (fun w => onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w)) u :=
+    ((hωsm.comp (contDiff_const.add (contDiff_id.const_smul (1 / 2 : ℝ)))).differentiable (by simp)) u
+  have hd_m : DifferentiableAt ℝ (fun w => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) u :=
+    ((hωsm.comp (contDiff_const.add (contDiff_id.const_smul (-1 / 2 : ℝ)))).differentiable (by simp)) u
+  have hd_sub := hd_p.fun_sub hd_m
+  rw [dirDeriv'_const_smul v ((2 * Real.pi) ^ 2) (hd_norm.differentiableAt.fun_sub (hd_sub.fun_pow 2)),
+    dirDeriv'_sub v hd_norm.differentiableAt (hd_sub.fun_pow 2)]
+  have hterm1 : dirDeriv' v (fun w : PauliJordan.Momentum => ‖w‖ ^ 2) u = 2 * inner ℝ u v := by
+    unfold dirDeriv'; rw [hd_norm.fderiv, smul_apply, innerSL_apply_apply, nsmul_eq_mul, Nat.cast_ofNat]
+  have hterm2 : dirDeriv' v (fun w => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w) -
+        onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) ^ 2) u =
+      2 * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) *
+        ((1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (1 / 2 : ℝ) • u) +
+          (1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ - (1 / 2 : ℝ) • u)) := by
+    have hsq : (fun w => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w) -
+        onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) ^ 2) =
+        fun w => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w) -
+          onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) *
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w) -
+          onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) := funext fun w => sq _
+    rw [hsq, dirDeriv'_mul v hd_sub hd_sub, dirDeriv'_sub v hd_p hd_m]
+    have hdp : dirDeriv' v (fun w => onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • w)) u =
+        (1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (1 / 2 : ℝ) • u) := by
+      simpa [pow_one, smul_eq_mul] using dirDeriv'_iterate_comp_affine v p₀ (1 / 2 : ℝ) hωsm 1 u
+    have hdm : dirDeriv' v (fun w => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • w)) u =
+        (-1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (-1 / 2 : ℝ) • u) := by
+      simpa [pow_one, smul_eq_mul] using dirDeriv'_iterate_comp_affine v p₀ (-1 / 2 : ℝ) hωsm 1 u
+    have hpm : p₀ + (-1 / 2 : ℝ) • u = p₀ - (1 / 2 : ℝ) • u := by
+      ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring
+    rw [hdp, hdm, hpm]; ring
+  rw [hterm1, hterm2, smul_eq_mul, abs_mul, abs_of_nonneg (sq_nonneg _)]
+  have h1 : |2 * inner ℝ u v| ≤ 2 * ‖u‖ := by
+    rw [abs_mul, abs_of_pos two_pos]
+    calc 2 * |inner ℝ u v| ≤ 2 * (‖u‖ * ‖v‖) := by gcongr; exact abs_real_inner_le_norm u v
+      _ ≤ 2 * (‖u‖ * 1) := by gcongr
+      _ = 2 * ‖u‖ := by ring
+  have h2 : |2 * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) *
+        ((1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (1 / 2 : ℝ) • u) +
+          (1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ - (1 / 2 : ℝ) • u))| ≤ 2 * ‖u‖ := by
+    rw [abs_mul, abs_mul, abs_of_pos two_pos]
+    have havg : |(1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (1 / 2 : ℝ) • u) +
+        (1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ - (1 / 2 : ℝ) • u)| ≤ 1 := by
+      calc _ ≤ |(1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ + (1 / 2 : ℝ) • u)| +
+              |(1 / 2 : ℝ) * dirDeriv' v (onShellEnergy m hm) (p₀ - (1 / 2 : ℝ) • u)| :=
+            abs_add_le _ _
+        _ = (1 / 2 : ℝ) * |dirDeriv' v (onShellEnergy m hm) _| +
+              (1 / 2 : ℝ) * |dirDeriv' v (onShellEnergy m hm) _| := by
+            rw [abs_mul, abs_mul, abs_of_pos (by norm_num)]
+        _ ≤ (1 / 2 : ℝ) * 1 + (1 / 2 : ℝ) * 1 := by gcongr <;> exact hω_d1 _
+        _ = 1 := by norm_num
+    calc 2 * |onShellEnergy m hm _ - onShellEnergy m hm _| * |_|
+        ≤ 2 * ‖u‖ * 1 := by gcongr
+      _ = 2 * ‖u‖ := by ring
+  calc (2 * Real.pi) ^ 2 * |2 * inner ℝ u v - _|
+      ≤ (2 * Real.pi) ^ 2 * (|2 * inner ℝ u v| + |_|) := by gcongr; exact abs_sub _ _
+    _ ≤ (2 * Real.pi) ^ 2 * (2 * ‖u‖ + 2 * ‖u‖) := by gcongr
+    _ = 16 * Real.pi ^ 2 * ‖u‖ := by ring
+
+private theorem minusDenomMidInv_singDerivBound (m : ℝ) (hm : 0 < m) (N : ℕ) :
+    SingDerivBound' N 2 (fun p₀ u => (minusDenomMid m hm p₀ u)⁻¹) := by
+  have hD_poly (n : ℕ) : PolyDerivBound' n (minusDenomMid m hm) := by
+    have heq : minusDenomMid m hm = fun p₀ u =>
+        (2 * Real.pi) ^ 2 * (‖u‖ ^ 2 -
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) ^ 2) := funext fun p₀ => funext fun u => by
+      rw [minusDenomMid_eq, show p₀ - (1 / 2 : ℝ) • u = p₀ + (-1 / 2 : ℝ) • u by
+        ext j; change p₀ j - (1 / 2 : ℝ) * u j = p₀ j + (-1 / 2 : ℝ) * u j; ring]
+    rw [heq]
+    have hωp := polyDerivBound'_of_affine_hasTemperateGrowth n (1 / 2 : ℝ)
+      (onShellEnergy_hasTemperateGrowth m hm)
+    have hωm := polyDerivBound'_of_affine_hasTemperateGrowth n (-1 / 2 : ℝ)
+      (onShellEnergy_hasTemperateGrowth m hm)
+    have hdiff := polyDerivBound'_sub hωp hωm
+    have hsq : PolyDerivBound' n (fun p₀ u =>
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+          onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) ^ 2) := by
+      have hs : (fun p₀ u => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+          onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) ^ 2) =
+          fun p₀ u => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) *
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) := funext fun _ => funext fun _ => sq _
+      rw [hs]; exact polyDerivBound'_mul hdiff hdiff
+    exact polyDerivBound'_mul (polyDerivBound'_const n ((2 * Real.pi) ^ 2))
+      (polyDerivBound'_sub
+        (polyDerivBound'_of_hasTemperateGrowth n (Function.hasTemperateGrowth_norm_sq PauliJordan.Momentum))
+        hsq)
+  have hd1_le : ∀ {v : PauliJordan.Momentum}, ‖v‖ ≤ 1 → ∀ p₀ u,
+      |dirDeriv' v (minusDenomMid m hm p₀) u| ≤ 16 * Real.pi ^ 2 * ‖u‖ :=
+    fun hv p₀ u => abs_dirDeriv'_minusDenomMid_le m hm hv p₀ u
+  have hsm (p₀ : PauliJordan.Momentum) :
+      ContDiffOn ℝ ∞ (fun u => (minusDenomMid m hm p₀ u)⁻¹) ({0}ᶜ : Set PauliJordan.Momentum) :=
+    ((hD_poly 0).1 p₀).contDiffOn.inv fun u hu => (minusDenomMid_pos m hm p₀ u hu).ne'
+  have hbase : ∀ p₀ u : PauliJordan.Momentum, u ≠ 0 →
+      ‖u‖ ^ 2 * |(minusDenomMid m hm p₀ u)⁻¹| ≤
+        ((m + 1) ^ 2 / (2 * Real.pi * m) ^ 2) * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+    intro p₀ u hu
+    have hDpos := minusDenomMid_pos m hm p₀ u hu
+    have hDge := minusDenomMid_ge m hm p₀ u
+    have hω_le : onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) ≤
+        (m + 1) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+      have hp1 : 1 + ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by
+        have h := norm_add_le p₀ ((1 / 2 : ℝ) • u)
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)] at h
+        nlinarith [norm_nonneg p₀, norm_nonneg u]
+      have hm1 : 1 + ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by
+        have h := norm_sub_le p₀ ((1 / 2 : ℝ) • u)
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)] at h
+        nlinarith [norm_nonneg p₀, norm_nonneg u]
+      calc _ ≤ ((m + 1) * (1 + ‖p₀ + (1 / 2 : ℝ) • u‖)) *
+              ((m + 1) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖)) :=
+            mul_le_mul (onShellEnergy_le_add' m hm _) (onShellEnergy_le_add' m hm _)
+              (onShellEnergy_pos m hm _).le (by positivity)
+        _ ≤ ((m + 1) * ((1 + ‖p₀‖) * (1 + ‖u‖))) * ((m + 1) * ((1 + ‖p₀‖) * (1 + ‖u‖))) := by gcongr
+        _ = (m + 1) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by ring
+    have h1 := hDge.trans (mul_le_mul_of_nonneg_right hω_le hDpos.le)
+    rw [abs_inv, abs_of_pos hDpos, mul_inv_le_iff₀ hDpos]
+    have hpm : 0 < (2 * Real.pi * m) ^ 2 := by positivity
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hpm]
+    linarith
+  refine ⟨hsm, ?_⟩
+  induction N with
+  | zero =>
+    refine ⟨2, (m + 1) ^ 2 / (2 * Real.pi * m) ^ 2, by positivity, fun n hn _ _ p₀ u hu => ?_⟩
+    have hn0 : n = 0 := Nat.le_zero.mp hn; subst hn0
+    simpa [Real.norm_eq_abs] using hbase p₀ u hu
+  | succ N ih =>
+    rcases ih with ⟨dp, Cp, hCp0, hbp⟩
+    rcases (hD_poly (N + 1)).2 with ⟨dD, CD, hCD0, hbD⟩
+    set B0 : ℝ := (m + 1) ^ 2 / (2 * Real.pi * m) ^ 2
+    set K1 : ℝ := max (16 * Real.pi ^ 2) CD
+    have hK1 : 0 ≤ K1 := le_trans (by positivity) (le_max_left _ _)
+    set d_new : ℕ := dp + dD + (N + 1) + 2
+    set C_new : ℝ := max Cp (B0 * (2 : ℝ) ^ (N + 1) * K1 * Cp)
+    refine ⟨d_new, C_new, le_trans hCp0 (le_max_left _ _), fun n hn v hv p₀ u hu => ?_⟩
+    by_cases hleN : n ≤ N
+    · have hq : (1 + ‖p₀‖) ^ dp ≤ (1 + ‖p₀‖) ^ d_new :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+      have hu' : (1 + ‖u‖) ^ dp ≤ (1 + ‖u‖) ^ d_new :=
+        pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+      calc ‖u‖ ^ (n + 2) * ‖(dirDeriv' v)^[n] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u‖
+          ≤ Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp := hbp n hleN v hv p₀ u hu
+        _ ≤ C_new * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by gcongr; exact le_max_left _ _
+    · have hn_eq : n = N + 1 := by omega
+      subst hn_eq
+      have hDpos := minusDenomMid_pos m hm p₀ u hu
+      have hprod : ∀ w ∈ ({0}ᶜ : Set PauliJordan.Momentum),
+          minusDenomMid m hm p₀ w * (minusDenomMid m hm p₀ w)⁻¹ = 1 := fun w hw =>
+        mul_inv_cancel₀ (minusDenomMid_pos m hm p₀ w hw).ne'
+      have hzero : (dirDeriv' v)^[N + 1] (fun w => minusDenomMid m hm p₀ w * (minusDenomMid m hm p₀ w)⁻¹) u = 0 := by
+        rw [dirDeriv'_iterate_congr_open isOpen_compl_singleton v hprod (N + 1) hu]
+        exact dirDeriv'_iterate_const v (1 : ℝ) (Nat.succ_pos N) u
+      rw [dirDeriv'_iterate_mul isOpen_compl_singleton v ((hD_poly (N + 1)).1 p₀).contDiffOn
+        (hsm p₀) (N + 1) hu] at hzero
+      have hmem : (0, N + 1) ∈ Finset.HasAntidiagonal.antidiagonal (N + 1) := by simp
+      rw [← Finset.add_sum_erase _ _ hmem] at hzero
+      simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq] at hzero
+      have hsolve : minusDenomMid m hm p₀ u * (dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u =
+          -∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+            (Nat.choose (N + 1) ij.1 : ℝ) •
+              ((dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u *
+                (dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u) := by linarith
+      have hsum_c : ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+          (Nat.choose (N + 1) ij.1 : ℝ) ≤ (2 : ℝ) ^ (N + 1) := by
+        calc _ ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (N + 1), (Nat.choose (N + 1) ij.1 : ℝ) :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
+                (fun _ _ _ => Nat.cast_nonneg _)
+          _ = (2 : ℝ) ^ (N + 1) := by
+              rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk
+                (fun ij => (Nat.choose (N + 1) ij.1 : ℝ)) (N + 1)]
+              simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+                congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose (N + 1))
+      have hmid : ‖u‖ ^ (N + 1) * (|minusDenomMid m hm p₀ u| *
+          |(dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|) ≤
+          (2 : ℝ) ^ (N + 1) * K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+            (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+        rw [← abs_mul, hsolve, abs_neg]
+        calc ‖u‖ ^ (N + 1) * |∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1), _|
+            ≤ ∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ) *
+                  (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) := by
+              refine (mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)).trans ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_le_sum fun ij hij => ?_
+              have hij_sum : ij.1 + ij.2 = N + 1 :=
+                Finset.HasAntidiagonal.mem_antidiagonal.mp (Finset.mem_of_mem_erase hij)
+              have hij1_pos : 1 ≤ ij.1 := by
+                by_contra h0; exact Finset.ne_of_mem_erase hij (Prod.ext (by omega) (by omega))
+              have hij2_le : ij.2 ≤ N := by omega
+              have hinv_b := hbp ij.2 hij2_le v hv p₀ u hu
+              rw [Real.norm_eq_abs] at hinv_b
+              rw [smul_eq_mul, abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_mul,
+                show ‖u‖ ^ (N + 1) * ((Nat.choose (N + 1) ij.1 : ℝ) *
+                  (|(dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u| *
+                    |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|)) =
+                  (Nat.choose (N + 1) ij.1 : ℝ) *
+                    (‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|) by ring]
+              refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+              by_cases h1 : ij.1 = 1
+              · have h2 : ij.2 = N := by omega
+                have hq : (1 + ‖p₀‖) ^ dp ≤ (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+                have hu' : (1 + ‖u‖) ^ dp ≤ (1 + ‖u‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+                calc ‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|
+                    ≤ ‖u‖ ^ (N + 1) * (16 * Real.pi ^ 2 * ‖u‖) *
+                      |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u| := by
+                      gcongr; rw [h1, Function.iterate_one]; exact hd1_le hv p₀ u
+                  _ = 16 * Real.pi ^ 2 * (‖u‖ ^ (ij.2 + 2) *
+                        |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|) := by
+                      rw [h2]; ring
+                  _ ≤ K1 * (Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp) := by
+                      gcongr; exact le_max_left _ _
+                  _ ≤ K1 * (Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) := by
+                      gcongr
+                  _ = K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by ring
+              · have hpow_split : ‖u‖ ^ (N + 1) = ‖u‖ ^ (ij.1 - 2) * ‖u‖ ^ (ij.2 + 2) := by
+                  rw [← pow_add, show ij.1 - 2 + (ij.2 + 2) = N + 1 by omega]
+                have hupow : ‖u‖ ^ (ij.1 - 2) ≤ (1 + ‖u‖) ^ (N + 1) :=
+                  (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+                    (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+                have hd_b := hbD ij.1 (by omega) v hv p₀ u
+                rw [Real.norm_eq_abs] at hd_b
+                have hq : (1 + ‖p₀‖) ^ (dD + dp) ≤ (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) :=
+                  pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+                calc ‖u‖ ^ (N + 1) * |(dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u| *
+                      |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|
+                    = ‖u‖ ^ (ij.1 - 2) * |(dirDeriv' v)^[ij.1] (minusDenomMid m hm p₀) u| *
+                        (‖u‖ ^ (ij.2 + 2) * |(dirDeriv' v)^[ij.2] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|) := by
+                      rw [hpow_split]; ring
+                  _ ≤ (1 + ‖u‖) ^ (N + 1) * (CD * (1 + ‖p₀‖) ^ dD * (1 + ‖u‖) ^ dD) *
+                        (Cp * (1 + ‖p₀‖) ^ dp * (1 + ‖u‖) ^ dp) := by gcongr
+                  _ = CD * Cp * (1 + ‖p₀‖) ^ (dD + dp) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+                      rw [pow_add, pow_add, pow_add]; ring
+                  _ ≤ K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+                      gcongr; exact le_max_right _ _
+          _ = (∑ ij ∈ (Finset.HasAntidiagonal.antidiagonal (N + 1)).erase (0, N + 1),
+                (Nat.choose (N + 1) ij.1 : ℝ)) *
+                (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) :=
+              (Finset.sum_mul _ _ _).symm
+          _ ≤ (2 : ℝ) ^ (N + 1) * K1 * Cp *
+                (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1)) := by
+              rw [show (2 : ℝ) ^ (N + 1) * K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+                  (1 + ‖u‖) ^ (dp + dD + (N + 1)) =
+                  (2 : ℝ) ^ (N + 1) * (K1 * Cp * (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) *
+                    (1 + ‖u‖) ^ (dp + dD + (N + 1))) by ring]
+              gcongr
+      rw [Real.norm_eq_abs]
+      have hcancel : |(minusDenomMid m hm p₀ u)⁻¹| * |minusDenomMid m hm p₀ u| = 1 := by
+        rw [abs_inv]; exact inv_mul_cancel₀ (abs_pos.mpr hDpos.ne').ne'
+      calc ‖u‖ ^ (N + 1 + 2) * |(dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|
+          = (‖u‖ ^ 2 * |(minusDenomMid m hm p₀ u)⁻¹|) *
+              (‖u‖ ^ (N + 1) * (|minusDenomMid m hm p₀ u| *
+                |(dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|)) := by
+            have heq1 : (‖u‖ ^ 2 * |(minusDenomMid m hm p₀ u)⁻¹|) *
+                (‖u‖ ^ (N + 1) * (|minusDenomMid m hm p₀ u| *
+                  |(dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|)) =
+                ‖u‖ ^ (N + 1 + 2) * ((|(minusDenomMid m hm p₀ u)⁻¹| * |minusDenomMid m hm p₀ u|) *
+                  |(dirDeriv' v)^[N + 1] (fun w => (minusDenomMid m hm p₀ w)⁻¹) u|) := by
+              rw [pow_add]; ring
+            rw [heq1, hcancel, one_mul]
+        _ ≤ (B0 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) *
+              ((2 : ℝ) ^ (N + 1) * K1 * Cp *
+                (1 + ‖p₀‖) ^ (dp + dD + (N + 1)) * (1 + ‖u‖) ^ (dp + dD + (N + 1))) :=
+            mul_le_mul (hbase p₀ u hu) hmid (by positivity) (by positivity)
+        _ = (B0 * (2 : ℝ) ^ (N + 1) * K1 * Cp) * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by
+            simp only [d_new, pow_add]; ring
+        _ ≤ C_new * (1 + ‖p₀‖) ^ d_new * (1 + ‖u‖) ^ d_new := by gcongr; exact le_max_right _ _
+
+private theorem singDerivBound'_mul_norm_sq {N : ℕ}
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℝ}
+    (hA : SingDerivBound' N 2 A) :
+    SingDerivBound' N 0 (fun p₀ u => ‖u‖ ^ 2 * A p₀ u) := by
+  have heq : (fun p₀ u : PauliJordan.Momentum => ‖u‖ ^ 2 * A p₀ u) =
+      fun p₀ u => (u 0 * (u 0 * A p₀ u) + u 1 * (u 1 * A p₀ u)) + u 2 * (u 2 * A p₀ u) :=
+    funext fun p₀ => funext fun u => by
+      have hnorm : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+      rw [hnorm]; ring
+  have hj (j : Fin 3) : SingDerivBound' N 0 (fun p₀ u => u j * (u j * A p₀ u)) := by
+    have hp : PolyDerivBound' N (fun _ u : PauliJordan.Momentum => u j) :=
+      polyDerivBound'_of_hasTemperateGrowth N (EuclideanSpace.proj j).hasTemperateGrowth
+    have hv : ∃ d0 C0, 0 ≤ C0 ∧ ∀ _ u : PauliJordan.Momentum,
+        ‖u j‖ ≤ C0 * (1 + ‖(0 : PauliJordan.Momentum)‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ :=
+      ⟨0, 1, zero_le_one, fun _ u => by
+        simp only [pow_zero, mul_one, one_mul]
+        exact PiLp.norm_apply_le u j⟩
+    have hv' : ∃ d0 C0, 0 ≤ C0 ∧ ∀ q u : PauliJordan.Momentum,
+        ‖u j‖ ≤ C0 * (1 + ‖q‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ :=
+      ⟨0, 1, zero_le_one, fun _ u => by simp only [pow_zero, mul_one, one_mul]; exact PiLp.norm_apply_le u j⟩
+    exact singDerivBound'_mul_vanishing (singDerivBound'_mul_vanishing hA hp hv') hp hv'
+  rw [heq]
+  exact singDerivBound'_add (singDerivBound'_add (hj 0) (hj 1)) (hj 2)
+
+private theorem singDerivBound'_mul_inner_sq {N : ℕ}
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℝ}
+    (hA : SingDerivBound' N 2 A) :
+    SingDerivBound' N 0 (fun p₀ u => inner ℝ p₀ u ^ 2 * A p₀ u) := by
+  have hlin : PolyDerivBound' N (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) := by
+    have heq : (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) =
+        fun p₀ u => ∑ j : Fin 3, p₀ j * u j := funext fun p₀ => funext fun u => by
+      rw [PiLp.inner_apply]
+      exact Finset.sum_congr rfl fun j _ => by simp [RCLike.inner_apply, mul_comm]
+    rw [heq]
+    refine polyDerivBound'_sum Finset.univ fun j _ => polyDerivBound'_mul
+      (polyDerivBound'_of_q_only N ⟨1, 1, zero_le_one, fun p₀ => by
+        rw [Real.norm_eq_abs, one_mul, pow_one]
+        exact le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ j) (by linarith)⟩)
+      (polyDerivBound'_of_hasTemperateGrowth N (EuclideanSpace.proj j).hasTemperateGrowth)
+  have hv : ∃ d0 C0, 0 ≤ C0 ∧ ∀ p₀ u : PauliJordan.Momentum,
+      ‖inner ℝ p₀ u‖ ≤ C0 * (1 + ‖p₀‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ :=
+    ⟨1, 1, zero_le_one, fun p₀ u => by
+      rw [Real.norm_eq_abs, one_mul, pow_one, pow_one]
+      have h1 := abs_real_inner_le_norm p₀ u
+      have hp : ‖p₀‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by nlinarith [norm_nonneg p₀, norm_nonneg u]
+      exact h1.trans (mul_le_mul_of_nonneg_right hp (norm_nonneg u))⟩
+  have heq : (fun p₀ u => inner ℝ p₀ u ^ 2 * A p₀ u) =
+      fun p₀ u => inner ℝ p₀ u * (inner ℝ p₀ u * A p₀ u) := funext fun _ => funext fun _ => by ring
+  rw [heq]
+  exact singDerivBound'_mul_vanishing (singDerivBound'_mul_vanishing hA hlin hv) hlin hv
+
+private theorem omega_mid_mul_sub_sq_sing {N : ℕ} (m : ℝ) (hm : 0 < m)
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℝ} (hA : SingDerivBound' N 2 A) :
+    SingDerivBound' N 0 (fun p₀ u =>
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        onShellEnergy m hm p₀ ^ 2) * A p₀ u) := by
+  have hid : ∀ p₀ u,
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        onShellEnergy m hm p₀ ^ 2) * A p₀ u =
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+        onShellEnergy m hm p₀ ^ 2)⁻¹ *
+        (((1 / 2 : ℝ) * onShellEnergy m hm p₀ ^ 2 + (1 / 16 : ℝ) * ‖u‖ ^ 2) * (‖u‖ ^ 2 * A p₀ u) -
+          (inner ℝ p₀ u ^ 2 * A p₀ u)) := fun p₀ u => by
+    have hpos : 0 < onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) + onShellEnergy m hm p₀ ^ 2 := by
+      have := onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)
+      have := onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)
+      have := onShellEnergy_pos m hm p₀
+      positivity
+    have hnum : (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ^ 2 -
+        (onShellEnergy m hm p₀ ^ 2) ^ 2 =
+        ((1 / 2 : ℝ) * onShellEnergy m hm p₀ ^ 2 + (1 / 16 : ℝ) * ‖u‖ ^ 2) * ‖u‖ ^ 2 -
+          inner ℝ p₀ u ^ 2 := by
+      rw [mul_pow, onShellEnergy_sq, onShellEnergy_sq, norm_add_sq_real, norm_sub_sq_real,
+        inner_smul_right, norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      have h0 := onShellEnergy_sq m hm p₀
+      have hlin : ‖p₀‖ ^ 2 + m ^ 2 = onShellEnergy m hm p₀ ^ 2 := h0.symm
+      calc ((‖p₀‖ ^ 2 + 2 * ((1 / 2 : ℝ) * inner ℝ p₀ u) + (1 / 2 * ‖u‖) ^ 2 + m ^ 2) *
+              (‖p₀‖ ^ 2 - 2 * ((1 / 2 : ℝ) * inner ℝ p₀ u) + (1 / 2 * ‖u‖) ^ 2 + m ^ 2)) -
+            (onShellEnergy m hm p₀ ^ 2) ^ 2
+          = ((onShellEnergy m hm p₀ ^ 2 + (1 / 4 : ℝ) * ‖u‖ ^ 2 + inner ℝ p₀ u) *
+              (onShellEnergy m hm p₀ ^ 2 + (1 / 4 : ℝ) * ‖u‖ ^ 2 - inner ℝ p₀ u)) -
+            (onShellEnergy m hm p₀ ^ 2) ^ 2 := by rw [← hlin]; ring
+        _ = _ := by ring
+    have h1 : onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        onShellEnergy m hm p₀ ^ 2 =
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+          onShellEnergy m hm p₀ ^ 2)⁻¹ *
+          (((1 / 2 : ℝ) * onShellEnergy m hm p₀ ^ 2 + (1 / 16 : ℝ) * ‖u‖ ^ 2) * ‖u‖ ^ 2 -
+            inner ℝ p₀ u ^ 2) := by
+      rw [← hnum]; field_simp [hpos.ne']; ring
+    rw [h1]; ring
+  have hωp := polyDerivBound'_of_affine_hasTemperateGrowth N (1 / 2 : ℝ)
+    (onShellEnergy_hasTemperateGrowth m hm)
+  have hωm : PolyDerivBound' N (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+    have heq : (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) =
+        fun p₀ u => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u) := funext fun p₀ => funext fun u => by
+      congr 1; ext j; change p₀ j - (1 / 2 : ℝ) * u j = p₀ j + (-1 / 2 : ℝ) * u j; ring
+    rw [heq]; exact polyDerivBound'_of_affine_hasTemperateGrowth N (-1 / 2 : ℝ)
+      (onShellEnergy_hasTemperateGrowth m hm)
+  have hω0 : PolyDerivBound' N (fun p₀ _ : PauliJordan.Momentum => onShellEnergy m hm p₀ ^ 2) :=
+    polyDerivBound'_of_q_only N ⟨2, (m + 1) ^ 2, by positivity, fun p₀ => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      calc onShellEnergy m hm p₀ ^ 2 ≤ ((m + 1) * (1 + ‖p₀‖)) ^ 2 :=
+            pow_le_pow_left₀ (onShellEnergy_pos m hm p₀).le (onShellEnergy_le_add' m hm p₀) 2
+        _ = (m + 1) ^ 2 * (1 + ‖p₀‖) ^ 2 := mul_pow _ _ 2⟩
+  have hden_inv : PolyDerivBound' N (fun p₀ u =>
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+        onShellEnergy m hm p₀ ^ 2)⁻¹) :=
+    polyDerivBound'_inv_of_lower (c0 := 2 * m ^ 2) (by positivity)
+      (polyDerivBound'_add (polyDerivBound'_mul hωp hωm) hω0)
+      (fun p₀ u => by
+        have h1 := onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u)
+        have h2 := onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)
+        have h3 := onShellEnergy_ge_mass m hm p₀
+        rw [abs_of_pos (by nlinarith)]; nlinarith)
+  have hcoef : PolyDerivBound' N (fun p₀ u =>
+      (1 / 2 : ℝ) * onShellEnergy m hm p₀ ^ 2 + (1 / 16 : ℝ) * ‖u‖ ^ 2) :=
+    polyDerivBound'_add (polyDerivBound'_mul (polyDerivBound'_const N _) hω0)
+      (polyDerivBound'_mul (polyDerivBound'_const N _)
+        (polyDerivBound'_of_hasTemperateGrowth N (Function.hasTemperateGrowth_norm_sq PauliJordan.Momentum)))
+  rw [show (fun p₀ u => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - onShellEnergy m hm p₀ ^ 2) * A p₀ u) = _ from
+      funext fun p₀ => funext fun u => hid p₀ u]
+  have hinner := singDerivBound'_sub
+    (singDerivBound'_mul (singDerivBound'_of_poly hcoef) (singDerivBound'_mul_norm_sq hA))
+    (singDerivBound'_mul_inner_sq hA)
+  simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hden_inv) hinner
+
+private theorem omega_mid_add_sub_two_sing {N : ℕ} (m : ℝ) (hm : 0 < m)
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℝ} (hA : SingDerivBound' N 2 A) :
+    SingDerivBound' N 0 (fun p₀ u =>
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        2 * onShellEnergy m hm p₀) * A p₀ u) := by
+  have hid : ∀ p₀ u,
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        2 * onShellEnergy m hm p₀) * A p₀ u =
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+        2 * onShellEnergy m hm p₀)⁻¹ *
+        ((1 / 2 : ℝ) * (‖u‖ ^ 2 * A p₀ u) +
+          2 * ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+            onShellEnergy m hm p₀ ^ 2) * A p₀ u)) := fun p₀ u => by
+    have hpos : 0 < onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) + 2 * onShellEnergy m hm p₀ := by
+      have := onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)
+      have := onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)
+      have := onShellEnergy_pos m hm p₀
+      linarith
+    have hsq : (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ^ 2 -
+        (2 * onShellEnergy m hm p₀) ^ 2 =
+        (1 / 2 : ℝ) * ‖u‖ ^ 2 + 2 * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - onShellEnergy m hm p₀ ^ 2) := by
+      have h1 := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+      have h2 := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+      have h0 := onShellEnergy_sq m hm p₀
+      have hpar : ‖p₀ + (1 / 2 : ℝ) • u‖ ^ 2 + ‖p₀ - (1 / 2 : ℝ) • u‖ ^ 2 =
+          2 * ‖p₀‖ ^ 2 + (1 / 2 : ℝ) * ‖u‖ ^ 2 := by
+        rw [norm_add_sq_real, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
+          abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; ring
+      nlinarith
+    have h1 : onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+        2 * onShellEnergy m hm p₀ =
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+          2 * onShellEnergy m hm p₀)⁻¹ *
+          ((1 / 2 : ℝ) * ‖u‖ ^ 2 + 2 * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - onShellEnergy m hm p₀ ^ 2)) := by
+      rw [← hsq]; field_simp [hpos.ne']; ring
+    rw [h1]; ring
+  have hωp := polyDerivBound'_of_affine_hasTemperateGrowth N (1 / 2 : ℝ)
+    (onShellEnergy_hasTemperateGrowth m hm)
+  have hωm : PolyDerivBound' N (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+    have heq : (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) =
+        fun p₀ u => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u) := funext fun p₀ => funext fun u => by
+      congr 1; ext j; change p₀ j - (1 / 2 : ℝ) * u j = p₀ j + (-1 / 2 : ℝ) * u j; ring
+    rw [heq]; exact polyDerivBound'_of_affine_hasTemperateGrowth N (-1 / 2 : ℝ)
+      (onShellEnergy_hasTemperateGrowth m hm)
+  have hω0 : PolyDerivBound' N (fun p₀ _ : PauliJordan.Momentum => 2 * onShellEnergy m hm p₀) :=
+    polyDerivBound'_of_q_only N ⟨1, 2 * (m + 1), by positivity, fun p₀ => by
+      rw [Real.norm_eq_abs, abs_mul, abs_of_pos two_pos, abs_of_pos (onShellEnergy_pos m hm p₀), pow_one]
+      linarith [onShellEnergy_le_add' m hm p₀]⟩
+  have hden_inv : PolyDerivBound' N (fun p₀ u =>
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+        2 * onShellEnergy m hm p₀)⁻¹) :=
+    polyDerivBound'_inv_of_lower (c0 := 4 * m) (by positivity)
+      (polyDerivBound'_add (polyDerivBound'_add hωp hωm) hω0)
+      (fun p₀ u => by
+        have h1 := onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u)
+        have h2 := onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)
+        have h3 := onShellEnergy_ge_mass m hm p₀
+        rw [abs_of_pos (by linarith)]; linarith)
+  rw [show (fun p₀ u => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - 2 * onShellEnergy m hm p₀) * A p₀ u) = _ from
+      funext fun p₀ => funext fun u => hid p₀ u]
+  have hinner := singDerivBound'_add
+    (singDerivBound'_mul (singDerivBound'_of_poly (polyDerivBound'_const N (1 / 2 : ℝ)))
+      (singDerivBound'_mul_norm_sq hA))
+    (singDerivBound'_mul (singDerivBound'_of_poly (polyDerivBound'_const N (2 : ℝ)))
+      (omega_mid_mul_sub_sq_sing m hm hA))
+  simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hden_inv) hinner
+
+private theorem kernelDiff_singDerivBound (m : ℝ) (hm : 0 < m) (a b : Fin 4) :
+    let A_exact : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+      (minusDenomMid m hm p₀ u)⁻¹
+    let A_model : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+      ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹
+    SingDerivBound' 4 0 (fun p₀ u => A_exact p₀ u - A_model p₀ u) := by
+  intro A_exact A_model
+  have hD_sing : SingDerivBound' 4 2 (fun p₀ u => (minusDenomMid m hm p₀ u)⁻¹) :=
+    minusDenomMidInv_singDerivBound m hm 4
+  have hQ_sing : SingDerivBound' 4 2 (fun p₀ u => (anisoQuad m hm p₀ u)⁻¹) :=
+    anisoQuadInv_singDerivBound m hm 4
+  have hωp := polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ)
+    (onShellEnergy_hasTemperateGrowth m hm)
+  have hωm : PolyDerivBound' 4 (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+    have heq : (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) =
+        fun p₀ u => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u) := funext fun p₀ => funext fun u => by
+      congr 1; ext j; change p₀ j - (1 / 2 : ℝ) * u j = p₀ j + (-1 / 2 : ℝ) * u j; ring
+    rw [heq]; exact polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ)
+      (onShellEnergy_hasTemperateGrowth m hm)
+  have hω0_inv : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum => (onShellEnergy m hm p₀)⁻¹) :=
+    polyDerivBound'_of_q_only 4 ⟨0, m⁻¹, by positivity, fun p₀ => by
+      rw [Real.norm_eq_abs, abs_inv, abs_of_pos (onShellEnergy_pos m hm p₀), pow_zero, mul_one]
+      exact inv_anti₀ hm (onShellEnergy_ge_mass m hm p₀)⟩
+  have hωpm_inv : PolyDerivBound' 4 (fun p₀ u =>
+      (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹) :=
+    polyDerivBound'_inv_of_lower (c0 := m ^ 2) (by positivity) (polyDerivBound'_mul hωp hωm)
+      (fun p₀ u => by
+        have h1 := onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u)
+        have h2 := onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)
+        rw [abs_of_pos (mul_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _))]; nlinarith)
+  have hkp (μ : Fin 4) : PolyDerivBound' 4 (fun p₀ u =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ) :=
+    polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ) (waveMomentum4_hasTemperateGrowth' m hm μ)
+  have hkm (μ : Fin 4) : PolyDerivBound' 4 (fun p₀ u =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) := by
+    have heq : (fun p₀ u => LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) =
+        fun p₀ u => LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (-1 / 2 : ℝ) • u) μ :=
+      funext fun p₀ => funext fun u => by
+        congr 1; ext j; change p₀ j - (1 / 2 : ℝ) * u j = p₀ j + (-1 / 2 : ℝ) * u j; ring
+    rw [heq]; exact polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ)
+      (waveMomentum4_hasTemperateGrowth' m hm μ)
+  have hk0 (μ : Fin 4) : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p₀ μ) :=
+    polyDerivBound'_of_q_only 4 ⟨1, 2 * Real.pi * (m + 1), by positivity, fun p₀ => by
+      simpa [Real.norm_eq_abs, pow_one] using waveMomentum4_abs_le' m hm p₀ μ⟩
+  have hK_poly : PolyDerivBound' 4 (fun p₀ u =>
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) := by
+    unfold LinearizedEinsteinExistence.kernelMinus
+    have hlin : PolyDerivBound' 4 (fun p₀ u =>
+        lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) := by
+      have heq : (fun p₀ u => lorentzInner
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) =
+          fun p₀ u => ∑ μ : Fin 4, (∑ ν : Fin 4, minkowskiMetric μ ν *
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) ν) *
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ := rfl
+      rw [heq]
+      refine polyDerivBound'_sum Finset.univ fun μ _ => polyDerivBound'_mul
+        (polyDerivBound'_sum Finset.univ fun ν _ =>
+          polyDerivBound'_mul (polyDerivBound'_const 4 _) (hkp ν)) (hkm μ)
+    exact polyDerivBound'_sub
+      (polyDerivBound'_mul (polyDerivBound'_const 4 _)
+        (polyDerivBound'_add (polyDerivBound'_mul (hkp a) (hkm b))
+          (polyDerivBound'_mul (hkp b) (hkm a))))
+      (polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_const 4 _))
+        (polyDerivBound'_add hlin (polyDerivBound'_const 4 _)))
+  have hT1 : SingDerivBound' 4 0 (fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) - 1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+      (minusDenomMid m hm p₀ u)⁻¹) := by
+    have heq : (fun p₀ u => (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) - 1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b * (minusDenomMid m hm p₀ u)⁻¹) =
+      fun p₀ u => (-(1 / 4 : ℝ) * (onShellEnergy m hm p₀)⁻¹ * (onShellEnergy m hm p₀)⁻¹ *
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) *
+        ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+          onShellEnergy m hm p₀ ^ 2) * (minusDenomMid m hm p₀ u)⁻¹) := funext fun p₀ => funext fun u => by
+      have h1 := (onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)).ne'
+      have h2 := (onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)).ne'
+      have h0 := (onShellEnergy_pos m hm p₀).ne'
+      field_simp [h1, h2, h0]; ring
+    rw [heq]
+    have hpre : PolyDerivBound' 4 (fun p₀ u =>
+        -(1 / 4 : ℝ) * (onShellEnergy m hm p₀)⁻¹ * (onShellEnergy m hm p₀)⁻¹ *
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) :=
+      polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_mul
+        (polyDerivBound'_mul (polyDerivBound'_const 4 _) hω0_inv) hω0_inv) hωpm_inv) hK_poly
+    simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hpre)
+      (omega_mid_mul_sub_sq_sing m hm hD_sing)
+  have hT2 : SingDerivBound' 4 0 (fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      (LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+      (minusDenomMid m hm p₀ u)⁻¹) := by
+    let sFn : Fin 4 → PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun μ p₀ u =>
+      (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ +
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) / 2 -
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ μ
+    let dFn : Fin 4 → PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun μ p₀ u =>
+      (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) / 2
+    have hs_sing : ∀ μ : Fin 4, SingDerivBound' 4 0 (fun p₀ u => sFn μ p₀ u * (minusDenomMid m hm p₀ u)⁻¹) := by
+      intro μ
+      fin_cases μ
+      · change SingDerivBound' 4 0 (fun p₀ u => sFn 0 p₀ u * (minusDenomMid m hm p₀ u)⁻¹)
+        have heq : (fun p₀ u => sFn 0 p₀ u * (minusDenomMid m hm p₀ u)⁻¹) =
+            fun p₀ u => Real.pi * ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - 2 * onShellEnergy m hm p₀) *
+              (minusDenomMid m hm p₀ u)⁻¹) := funext fun p₀ => funext fun u => by
+          dsimp only [sFn]
+          change ((2 * Real.pi * onShellEnergy m hm _ + 2 * Real.pi * onShellEnergy m hm _) / 2 -
+            2 * Real.pi * onShellEnergy m hm p₀) * _ = _
+          ring
+        rw [heq]
+        simpa only [zero_add] using singDerivBound'_mul
+          (singDerivBound'_of_poly (polyDerivBound'_const 4 Real.pi))
+          (omega_mid_add_sub_two_sing m hm hD_sing)
+      · change SingDerivBound' 4 0 (fun p₀ u => sFn 1 p₀ u * (minusDenomMid m hm p₀ u)⁻¹)
+        have hz : (fun p₀ u => sFn 1 p₀ u * (minusDenomMid m hm p₀ u)⁻¹) = fun _ _ => (0 : ℝ) :=
+          funext fun p₀ => funext fun u => by
+            dsimp only [sFn]
+            change ((2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) +
+              2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)) / 2 - 2 * Real.pi * p₀ 0) * _ = 0
+            ring
+        rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+      · change SingDerivBound' 4 0 (fun p₀ u => sFn 2 p₀ u * (minusDenomMid m hm p₀ u)⁻¹)
+        have hz : (fun p₀ u => sFn 2 p₀ u * (minusDenomMid m hm p₀ u)⁻¹) = fun _ _ => (0 : ℝ) :=
+          funext fun p₀ => funext fun u => by
+            dsimp only [sFn]
+            change ((2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) +
+              2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)) / 2 - 2 * Real.pi * p₀ 1) * _ = 0
+            ring
+        rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+      · change SingDerivBound' 4 0 (fun p₀ u => sFn 3 p₀ u * (minusDenomMid m hm p₀ u)⁻¹)
+        have hz : (fun p₀ u => sFn 3 p₀ u * (minusDenomMid m hm p₀ u)⁻¹) = fun _ _ => (0 : ℝ) :=
+          funext fun p₀ => funext fun u => by
+            dsimp only [sFn]
+            change ((2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) +
+              2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)) / 2 - 2 * Real.pi * p₀ 2) * _ = 0
+            ring
+        rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+    have hs_poly (μ : Fin 4) : PolyDerivBound' 4 (sFn μ) := by
+      have heq : sFn μ = fun p₀ u =>
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ +
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) * (1 / 2 : ℝ) -
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ μ := funext fun _ => funext fun _ => by
+        dsimp only [sFn]; ring
+      rw [heq]
+      exact polyDerivBound'_sub (polyDerivBound'_mul (polyDerivBound'_add (hkp μ) (hkm μ))
+        (polyDerivBound'_const 4 (1 / 2 : ℝ))) (hk0 μ)
+    have hd_poly (μ : Fin 4) : PolyDerivBound' 4 (dFn μ) := by
+      have heq : dFn μ = fun p₀ u =>
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) * (1 / 2 : ℝ) :=
+        funext fun _ => funext fun _ => by dsimp only [dFn]; ring
+      rw [heq]
+      exact polyDerivBound'_mul (polyDerivBound'_sub (hkp μ) (hkm μ)) (polyDerivBound'_const 4 (1 / 2 : ℝ))
+    have hd_van (μ : Fin 4) : ∃ d0 C0, 0 ≤ C0 ∧ ∀ p₀ u : PauliJordan.Momentum,
+        ‖dFn μ p₀ u‖ ≤ C0 * (1 + ‖p₀‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ := by
+      refine ⟨0, Real.pi, Real.pi_pos.le, fun p₀ u => ?_⟩
+      simp only [pow_zero, mul_one, Real.norm_eq_abs, dFn]
+      have hdiff_le : |LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ| ≤
+          2 * Real.pi * ‖u‖ := by
+        have hpi : 0 ≤ 2 * Real.pi := by positivity
+        fin_cases μ
+        · change |2 * Real.pi * onShellEnergy m hm _ - 2 * Real.pi * onShellEnergy m hm _| ≤ _
+          rw [← mul_sub, abs_mul, abs_of_nonneg hpi]
+          exact mul_le_mul_of_nonneg_left (abs_onShellEnergy_mid_sub_le m hm p₀ u) hpi
+        · change |2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)| ≤ _
+          rw [show 2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0) =
+            2 * Real.pi * u 0 by ring, abs_mul, abs_of_nonneg hpi]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 0) hpi
+        · change |2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)| ≤ _
+          rw [show 2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1) =
+            2 * Real.pi * u 1 by ring, abs_mul, abs_of_nonneg hpi]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 1) hpi
+        · change |2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)| ≤ _
+          rw [show 2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2) =
+            2 * Real.pi * u 2 by ring, abs_mul, abs_of_nonneg hpi]
+          exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 2) hpi
+      rw [abs_div, show |(2 : ℝ)| = 2 by norm_num]; linarith
+    have hid_K : ∀ p₀ u,
+        (LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * (minusDenomMid m hm p₀ u)⁻¹ =
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a * (sFn b p₀ u * (minusDenomMid m hm p₀ u)⁻¹) +
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b * (sFn a p₀ u * (minusDenomMid m hm p₀ u)⁻¹) +
+        sFn a p₀ u * (sFn b p₀ u * (minusDenomMid m hm p₀ u)⁻¹) -
+        dFn a p₀ u * (dFn b p₀ u * (minusDenomMid m hm p₀ u)⁻¹) +
+        ((1 / 2 : ℝ) * minkowskiMat (d := 4) a b * (2 * Real.pi) ^ 2) *
+          ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+              onShellEnergy m hm p₀ ^ 2) * (minusDenomMid m hm p₀ u)⁻¹ +
+            (1 / 4 : ℝ) * (‖u‖ ^ 2 * (minusDenomMid m hm p₀ u)⁻¹)) := fun p₀ u => by
+      have hlin : lorentzInner
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) +
+          (2 * Real.pi * m) ^ 2 =
+          -((2 * Real.pi) ^ 2 * ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - onShellEnergy m hm p₀ ^ 2) +
+            (1 / 4 : ℝ) * ‖u‖ ^ 2)) := by
+        have hnorm_p0 : p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2 = onShellEnergy m hm p₀ ^ 2 - m ^ 2 := by
+          have h1 : ‖p₀‖ ^ 2 = p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2 := by
+            rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+          linarith [onShellEnergy_sq m hm p₀]
+        have hnorm_u : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 := by
+          rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+        unfold lorentzInner
+        simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four]
+        simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+          add_zero, zero_add]
+        have hkp0 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 0 =
+            2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) := rfl
+        have hkm0 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 0 =
+            2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := rfl
+        have hkp1 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 1 =
+            2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) := rfl
+        have hkm1 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 1 =
+            2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0) := rfl
+        have hkp2 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 2 =
+            2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) := rfl
+        have hkm2 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 2 =
+            2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1) := rfl
+        have hkp3 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 3 =
+            2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) := rfl
+        have hkm3 : LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 3 =
+            2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2) := rfl
+        rw [hkp0, hkm0, hkp1, hkm1, hkp2, hkm2, hkp3, hkm3, hnorm_u]
+        simp only [neg_one_mul, one_mul]
+        have hstep : -(2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u)) *
+              (2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) +
+            2 * Real.pi * (p₀ 0 + 1 / 2 * u 0) * (2 * Real.pi * (p₀ 0 - 1 / 2 * u 0)) +
+            2 * Real.pi * (p₀ 1 + 1 / 2 * u 1) * (2 * Real.pi * (p₀ 1 - 1 / 2 * u 1)) +
+            2 * Real.pi * (p₀ 2 + 1 / 2 * u 2) * (2 * Real.pi * (p₀ 2 - 1 / 2 * u 2)) +
+            (2 * Real.pi * m) ^ 2 =
+            (2 * Real.pi) ^ 2 * (p₀ 0 ^ 2 + p₀ 1 ^ 2 + p₀ 2 ^ 2 + m ^ 2 -
+              onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+                onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+              (1 / 4 : ℝ) * (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2)) := by ring
+        rw [hstep, hnorm_p0]; ring
+      unfold LinearizedEinsteinExistence.kernelMinus
+      rw [hlin]
+      dsimp only [sFn, dFn]
+      ring
+    have hpre0 : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum => 1 / (4 * onShellEnergy m hm p₀ ^ 2)) := by
+      have heq : (fun p₀ _ : PauliJordan.Momentum => 1 / (4 * onShellEnergy m hm p₀ ^ 2)) =
+          fun p₀ _ => (1 / 4 : ℝ) * (onShellEnergy m hm p₀)⁻¹ * (onShellEnergy m hm p₀)⁻¹ :=
+        funext fun p₀ => funext fun _ => by field_simp [(onShellEnergy_pos m hm p₀).ne']
+      rw [heq]; exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) hω0_inv) hω0_inv
+    have hKdiff_sing : SingDerivBound' 4 0 (fun p₀ u =>
+        (LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * (minusDenomMid m hm p₀ u)⁻¹) := by
+      rw [show _ = _ from funext fun p₀ => funext fun u => hid_K p₀ u]
+      have h1 : SingDerivBound' (𝕜 := ℝ) 4 0 _ := by
+        simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly (hk0 a)) (hs_sing b)
+      have h2 : SingDerivBound' (𝕜 := ℝ) 4 0 _ := by
+        simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly (hk0 b)) (hs_sing a)
+      have h3 : SingDerivBound' (𝕜 := ℝ) 4 0 _ := by
+        simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly (hs_poly a)) (hs_sing b)
+      have h4 : SingDerivBound' (𝕜 := ℝ) 4 0 _ :=
+        singDerivBound'_mul_vanishing
+          (singDerivBound'_mul_vanishing hD_sing (hd_poly b) (hd_van b)) (hd_poly a) (hd_van a)
+      have h5b : SingDerivBound' 4 0 (fun p₀ u => (1 / 4 : ℝ) * (‖u‖ ^ 2 * (minusDenomMid m hm p₀ u)⁻¹)) := by
+        simpa only [zero_add] using singDerivBound'_mul
+          (singDerivBound'_of_poly (polyDerivBound'_const 4 (1 / 4 : ℝ)))
+          (singDerivBound'_mul_norm_sq hD_sing)
+      have h5 : SingDerivBound' (𝕜 := ℝ) 4 0 _ := by
+        simpa only [zero_add] using singDerivBound'_mul
+          (singDerivBound'_of_poly (polyDerivBound'_const 4 _))
+          (singDerivBound'_add (omega_mid_mul_sub_sq_sing m hm hD_sing) h5b)
+      exact singDerivBound'_add (singDerivBound'_sub (singDerivBound'_add (singDerivBound'_add h1 h2) h3) h4) h5
+    have heq2 : (fun p₀ u => (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+        (minusDenomMid m hm p₀ u)⁻¹) =
+        fun p₀ u => (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+          ((LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+              LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * (minusDenomMid m hm p₀ u)⁻¹) :=
+      funext fun _ => funext fun _ => by ring
+    rw [heq2]
+    simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hpre0) hKdiff_sing
+  have hT3 : SingDerivBound' 4 0 (fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+      ((minusDenomMid m hm p₀ u)⁻¹ - ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹)) := by
+    have hω_sub_eq : ∀ p₀ u,
+        onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) =
+          2 * inner ℝ p₀ u / (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := fun p₀ u => by
+      have hpos : 0 < onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) :=
+        add_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _)
+      rw [eq_div_iff hpos.ne']
+      have h1 := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+      have h2 := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+      have hdiff : ‖p₀ + (1 / 2 : ℝ) • u‖ ^ 2 - ‖p₀ - (1 / 2 : ℝ) • u‖ ^ 2 = 2 * inner ℝ p₀ u := by
+        rw [norm_add_sq_real, norm_sub_sq_real, inner_smul_right]; ring
+      nlinarith
+    have hinv_diff : ∀ p₀ u, u ≠ 0 →
+        (minusDenomMid m hm p₀ u)⁻¹ - ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹ =
+        -((onShellEnergy m hm p₀)⁻¹ *
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+          ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+            2 * onShellEnergy m hm p₀) * (minusDenomMid m hm p₀ u)⁻¹)) *
+        ((inner ℝ p₀ u / onShellEnergy m hm p₀ +
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+          (inner ℝ p₀ u * (anisoQuad m hm p₀ u)⁻¹)) := fun p₀ u hu => by
+      have hDne : minusDenomMid m hm p₀ u ≠ 0 := (minusDenomMid_pos m hm p₀ u hu).ne'
+      have hQne : anisoQuad m hm p₀ u ≠ 0 := (anisoQuad_pos m hm p₀ u hu).ne'
+      have hωne : onShellEnergy m hm p₀ ≠ 0 := (onShellEnergy_pos m hm p₀).ne'
+      have hsum_ne : onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) ≠ 0 :=
+        (add_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _)).ne'
+      have hpi_ne : (2 * Real.pi) ^ 2 ≠ 0 := by positivity
+      have hdiff : (2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u - minusDenomMid m hm p₀ u =
+          (2 * Real.pi) ^ 2 *
+            ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ^ 2 -
+              (inner ℝ p₀ u / onShellEnergy m hm p₀) ^ 2) := by
+        rw [minusDenomMid_eq]; unfold anisoQuad; ring
+      have hfac : (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) - inner ℝ p₀ u / onShellEnergy m hm p₀ =
+          -(inner ℝ p₀ u * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) - 2 * onShellEnergy m hm p₀) /
+            (onShellEnergy m hm p₀ * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)))) := by
+        rw [hω_sub_eq]; field_simp [hωne, hsum_ne]; ring
+      have h1 : (minusDenomMid m hm p₀ u)⁻¹ - ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹ =
+          ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u - minusDenomMid m hm p₀ u) /
+            (minusDenomMid m hm p₀ u * ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)) := by
+        field_simp [hDne, hQne, hpi_ne]
+      rw [h1, hdiff]
+      have h2 : (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ^ 2 -
+          (inner ℝ p₀ u / onShellEnergy m hm p₀) ^ 2 =
+          (inner ℝ p₀ u / onShellEnergy m hm p₀ +
+            (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+          ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) -
+            inner ℝ p₀ u / onShellEnergy m hm p₀) := by ring
+      rw [h2, hfac]
+      field_simp [hDne, hQne, hωne, hsum_ne, hpi_ne]
+    have hsum_inv : PolyDerivBound' 4 (fun p₀ u =>
+        (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹) :=
+      polyDerivBound'_inv_of_lower (c0 := 2 * m) (by positivity)
+        (polyDerivBound'_add hωp hωm)
+        (fun p₀ u => by
+          have h1 := onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u)
+          have h2 := onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)
+          rw [abs_of_pos (by linarith)]; linarith)
+    have hleft : SingDerivBound' 4 0 (fun p₀ u =>
+        -((onShellEnergy m hm p₀)⁻¹ *
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+          ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+            2 * onShellEnergy m hm p₀) * (minusDenomMid m hm p₀ u)⁻¹))) := by
+      have h1 := singDerivBound'_mul
+        (singDerivBound'_of_poly (polyDerivBound'_mul hω0_inv hsum_inv))
+        (omega_mid_add_sub_two_sing m hm hD_sing)
+      rw [zero_add] at h1
+      exact singDerivBound'_neg h1
+    have hlin_poly : PolyDerivBound' 4 (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) := by
+      have heq : (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) =
+          fun p₀ u => ∑ j : Fin 3, p₀ j * u j := funext fun p₀ => funext fun u => by
+        rw [PiLp.inner_apply]
+        exact Finset.sum_congr rfl fun j _ => by simp [RCLike.inner_apply, mul_comm]
+      rw [heq]
+      refine polyDerivBound'_sum Finset.univ fun j _ => polyDerivBound'_mul
+        (polyDerivBound'_of_q_only 4 ⟨1, 1, zero_le_one, fun p₀ => by
+          rw [Real.norm_eq_abs, one_mul, pow_one]
+          exact le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ j) (by linarith)⟩)
+        (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj j).hasTemperateGrowth)
+    have hlin_van : ∃ d0 C0, 0 ≤ C0 ∧ ∀ p₀ u : PauliJordan.Momentum,
+        ‖inner ℝ p₀ u‖ ≤ C0 * (1 + ‖p₀‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ :=
+      ⟨1, 1, zero_le_one, fun p₀ u => by
+        rw [Real.norm_eq_abs, one_mul, pow_one, pow_one]
+        have h1 := abs_real_inner_le_norm p₀ u
+        have hp : ‖p₀‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by nlinarith [norm_nonneg p₀, norm_nonneg u]
+        exact h1.trans (mul_le_mul_of_nonneg_right hp (norm_nonneg u))⟩
+    have hfac2_poly : PolyDerivBound' 4 (fun p₀ u =>
+        inner ℝ p₀ u / onShellEnergy m hm p₀ +
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) := by
+      have heq : (fun p₀ u => inner ℝ p₀ u / onShellEnergy m hm p₀) =
+          fun p₀ u => inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹ := funext fun _ => funext fun _ => div_eq_mul_inv _ _
+      exact polyDerivBound'_add (heq ▸ polyDerivBound'_mul hlin_poly hω0_inv) (polyDerivBound'_sub hωp hωm)
+    have hfac2_van : ∃ d0 C0, 0 ≤ C0 ∧ ∀ p₀ u : PauliJordan.Momentum,
+        ‖inner ℝ p₀ u / onShellEnergy m hm p₀ +
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))‖ ≤
+          C0 * (1 + ‖p₀‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ := by
+      refine ⟨0, 2, by norm_num, fun p₀ u => ?_⟩
+      simp only [pow_zero, mul_one, Real.norm_eq_abs]
+      have h1 : |inner ℝ p₀ u / onShellEnergy m hm p₀| ≤ ‖u‖ := by
+        rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_iff₀ (onShellEnergy_pos m hm p₀)]
+        have hnp : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+          have := onShellEnergy_sq m hm p₀; nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+        calc |inner ℝ p₀ u| ≤ ‖p₀‖ * ‖u‖ := abs_real_inner_le_norm p₀ u
+          _ ≤ onShellEnergy m hm p₀ * ‖u‖ := by gcongr
+          _ = ‖u‖ * onShellEnergy m hm p₀ := by ring
+      have h2 : |onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)| ≤ ‖u‖ := by
+        rw [hω_sub_eq, abs_div, abs_mul, abs_of_pos two_pos,
+          abs_of_pos (add_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _)),
+          div_le_iff₀ (add_pos (onShellEnergy_pos m hm _) (onShellEnergy_pos m hm _))]
+        have hnp1 : ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) := by
+          have := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+          nlinarith [norm_nonneg (p₀ + (1 / 2 : ℝ) • u), onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)]
+        have hnp2 : ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := by
+          have := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+          nlinarith [norm_nonneg (p₀ - (1 / 2 : ℝ) • u), onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)]
+        have h2p : 2 * ‖p₀‖ ≤ onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := by
+          have htri : ‖(2 : ℝ) • p₀‖ ≤ ‖p₀ + (1 / 2 : ℝ) • u‖ + ‖p₀ - (1 / 2 : ℝ) • u‖ := by
+            have heq : (2 : ℝ) • p₀ = (p₀ + (1 / 2 : ℝ) • u) + (p₀ - (1 / 2 : ℝ) • u) := by
+              ext j; change 2 * p₀ j = (p₀ j + (1 / 2 : ℝ) * u j) + (p₀ j - (1 / 2 : ℝ) * u j); ring
+            rw [heq]; exact norm_add_le _ _
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos two_pos] at htri
+          linarith
+        calc 2 * |inner ℝ p₀ u| ≤ 2 * (‖p₀‖ * ‖u‖) := by gcongr; exact abs_real_inner_le_norm p₀ u
+          _ = ‖u‖ * (2 * ‖p₀‖) := by ring
+          _ ≤ ‖u‖ * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+                onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by gcongr
+      calc _ ≤ |inner ℝ p₀ u / onShellEnergy m hm p₀| +
+              |onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)| :=
+            abs_add_le _ _
+        _ ≤ ‖u‖ + ‖u‖ := add_le_add h1 h2
+        _ = 2 * ‖u‖ := by ring
+    have hright : SingDerivBound' 4 0 (fun p₀ u =>
+        (inner ℝ p₀ u / onShellEnergy m hm p₀ +
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+          (inner ℝ p₀ u * (anisoQuad m hm p₀ u)⁻¹)) :=
+      singDerivBound'_mul_vanishing
+        (singDerivBound'_mul_vanishing hQ_sing hlin_poly hlin_van) hfac2_poly hfac2_van
+    have hdiff_sing : SingDerivBound' 4 0 (fun p₀ u =>
+        (minusDenomMid m hm p₀ u)⁻¹ - ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹) := by
+      have hprod := singDerivBound'_mul hleft hright
+      rw [zero_add] at hprod
+      rcases hprod with ⟨hps, d, C, hC, hb⟩
+      refine ⟨fun p₀ => (hps p₀).congr (fun u hu => hinv_diff p₀ u hu), d, C, hC,
+        fun n hn v hv p₀ u hu => ?_⟩
+      rw [dirDeriv'_iterate_congr_open isOpen_compl_singleton v (fun w hw => hinv_diff p₀ w hw) n hu]
+      exact hb n hn v hv p₀ u hu
+    have hpre_kk : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum =>
+        (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b)) := by
+      have hpre0 : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum => 1 / (4 * onShellEnergy m hm p₀ ^ 2)) := by
+        have heq : (fun p₀ _ : PauliJordan.Momentum => 1 / (4 * onShellEnergy m hm p₀ ^ 2)) =
+            fun p₀ _ => (1 / 4 : ℝ) * (onShellEnergy m hm p₀)⁻¹ * (onShellEnergy m hm p₀)⁻¹ :=
+          funext fun p₀ => funext fun _ => by field_simp [(onShellEnergy_pos m hm p₀).ne']
+        rw [heq]; exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) hω0_inv) hω0_inv
+      exact polyDerivBound'_mul hpre0 (polyDerivBound'_mul (hk0 a) (hk0 b))
+    simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hpre_kk) hdiff_sing
+  have hsplit : (fun p₀ u => A_exact p₀ u - A_model p₀ u) = fun p₀ u =>
+      ((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) - 1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b * (minusDenomMid m hm p₀ u)⁻¹ +
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b -
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * (minusDenomMid m hm p₀ u)⁻¹) +
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+        ((minusDenomMid m hm p₀ u)⁻¹ - ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹) :=
+    funext fun p₀ => funext fun u => by dsimp only [A_exact, A_model]; ring
+  rw [hsplit]
+  exact singDerivBound'_add (singDerivBound'_add hT1 hT2) hT3
+
+end PrivateSingAlgebra
+
+section PrivateRemainderAssembly
+
+private theorem ae_snd_ne_zero :
+    ∀ᵐ pu : PauliJordan.Momentum × PauliJordan.Momentum
+      ∂((volume : Measure PauliJordan.Momentum).prod volume), pu.2 ≠ 0 := by
+  rw [ae_iff]
+  have h0 : ((volume : Measure PauliJordan.Momentum).prod volume)
+      (Set.univ ×ˢ ({0} : Set PauliJordan.Momentum)) = 0 := by
+    rw [Measure.prod_prod, measure_singleton, mul_zero]
+  exact measure_mono_null (fun pu (hpu : ¬pu.2 ≠ 0) => ⟨Set.mem_univ _, by simpa using hpu⟩) h0
+
+private theorem anisoLinearMap_stdEdge_norm_ge (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) (y : Fin 2 → ℝ) :
+    ‖y‖ ≤ ‖anisoLinearMap m hm p₀ (xSp' (LinearizedAreaIdentity.stdEdgeParam 0 y))‖ := by
+  let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+  have hsq : ‖y‖ ^ 2 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by
+    rw [anisoLinearMap_xSp_norm_sq m hm p₀ x₀ rfl]
+    have hli : lorentzInner x₀ x₀ = y 0 ^ 2 + y 1 ^ 2 := by
+      simp only [x₀, lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec,
+        Matrix.diagonal_apply, Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      norm_num; ring
+    have hmax : ‖y‖ ≤ max |y 0| |y 1| :=
+      (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg _))).mpr fun i => by
+        fin_cases i
+        · simpa [Real.norm_eq_abs] using le_max_left |y 0| |y 1|
+        · simpa [Real.norm_eq_abs] using le_max_right |y 0| |y 1|
+    have hsqy : ‖y‖ ^ 2 ≤ (max |y 0| |y 1|) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hmax 2
+    rw [hli]
+    rcases max_cases |y 0| |y 1| with ⟨hm', _⟩ | ⟨hm', _⟩
+    · rw [hm', sq_abs] at hsqy; nlinarith [sq_nonneg (y 1), sq_nonneg (lorentzInner x₀ (modeVelocity4 m hm p₀))]
+    · rw [hm', sq_abs] at hsqy; nlinarith [sq_nonneg (y 0), sq_nonneg (lorentzInner x₀ (modeVelocity4 m hm p₀))]
+  nlinarith [norm_nonneg y, norm_nonneg (anisoLinearMap m hm p₀ (xSp' x₀))]
+
+private theorem anisoLinearMap_single_inner_div_le (m : ℝ) (hm : 0 < m)
+    (p₀ x : PauliJordan.Momentum) (hx : 0 < ‖anisoLinearMap m hm p₀ x‖) (l : Fin 3) :
+    |inner ℝ (anisoLinearMap m hm p₀ x)
+        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+      ‖anisoLinearMap m hm p₀ x‖| ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+  rw [abs_div, abs_of_pos hx, div_le_iff₀ hx]
+  have hLe : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+    have hsq : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ^ 2 ≤
+        ((1 + 1 / m) * (1 + ‖p₀‖)) ^ 2 := by
+      rw [anisoLinearMap_norm_sq, EuclideanSpace.norm_single, Real.norm_eq_abs, abs_one, one_pow]
+      have hin : |inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ))| ≤ ‖p₀‖ := by
+        calc _ ≤ ‖p₀‖ * ‖(EuclideanSpace.single l (1 : ℝ) : PauliJordan.Momentum)‖ := abs_real_inner_le_norm _ _
+          _ = ‖p₀‖ := by simp
+      have hdiv : (inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ)) / m) ^ 2 ≤ (‖p₀‖ / m) ^ 2 := by
+        rw [div_pow, div_pow, ← sq_abs (inner ℝ p₀ _)]
+        exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hin 2) (sq_nonneg m)
+      have h1m : 0 < 1 / m := by positivity
+      nlinarith [norm_nonneg p₀, sq_nonneg (‖p₀‖ / m), show (‖p₀‖ / m) ^ 2 = (1 / m) ^ 2 * ‖p₀‖ ^ 2 by ring]
+    nlinarith [norm_nonneg (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))),
+      show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity]
+  calc |inner ℝ (anisoLinearMap m hm p₀ x) _|
+      ≤ ‖anisoLinearMap m hm p₀ x‖ * ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ :=
+        abs_real_inner_le_norm _ _
+    _ ≤ ‖anisoLinearMap m hm p₀ x‖ * ((1 + 1 / m) * (1 + ‖p₀‖)) := by gcongr
+    _ = (1 + 1 / m) * (1 + ‖p₀‖) * ‖anisoLinearMap m hm p₀ x‖ := by ring
+
+private theorem continuous_anisoLinearMap (m : ℝ) (hm : 0 < m) (w : PauliJordan.Momentum) :
+    Continuous (fun p₀ : PauliJordan.Momentum => anisoLinearMap m hm p₀ w) := by
+  have heq : (fun p₀ : PauliJordan.Momentum => anisoLinearMap m hm p₀ w) =
+      fun p₀ => w + (inner ℝ p₀ w / (m * (onShellEnergy m hm p₀ + m))) • p₀ :=
+    funext fun p₀ => anisoLinearMap_apply m hm p₀ w
+  rw [heq]
+  exact continuous_const.add (((continuous_inner.comp (continuous_id.prodMk continuous_const)).div
+    (continuous_const.mul ((onShellEnergy_contDiff m hm).continuous.add continuous_const))
+    fun p₀ => (mul_pos hm (add_pos (onShellEnergy_pos m hm p₀) hm)).ne').smul continuous_id)
+
+private theorem continuousOn_schwingerTailDeriv :
+    ContinuousOn schwingerTailDeriv (Set.Ioi 0) := by
+  have hIoi_c : Continuous (fun r : ℝ => ∫ s in Set.Ioi (Real.pi * r), Real.exp (-(s ^ 2))) := by
+    have hsub : ∀ x : ℝ, (∫ s in Set.Ioi x, Real.exp (-(s ^ 2))) =
+        (∫ s in Set.Ioi (0 : ℝ), Real.exp (-(s ^ 2))) - ∫ s in (0 : ℝ)..x, Real.exp (-(s ^ 2)) := fun x => by
+      have h_int : IntegrableOn (fun s : ℝ => Real.exp (-(s ^ 2))) Set.univ := by
+        simpa [Measure.restrict_univ] using integrable_exp_neg_mul_sq zero_lt_one
+      by_cases hx0' : 0 ≤ x
+      · rw [intervalIntegral.integral_of_le hx0', ← setIntegral_union (Set.Ioc_disjoint_Ioi le_rfl)
+          measurableSet_Ioi (h_int.mono_set (Set.subset_univ _)) (h_int.mono_set (Set.subset_univ _)),
+          Set.Ioc_union_Ioi_eq_Ioi hx0']; ring
+      · push Not at hx0'
+        rw [intervalIntegral.integral_symm, intervalIntegral.integral_of_le hx0'.le]
+        have hu : Set.Ioi x = Set.Ioc x 0 ∪ Set.Ioi (0 : ℝ) := (Set.Ioc_union_Ioi_eq_Ioi hx0'.le).symm
+        rw [hu, setIntegral_union (Set.Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
+          (h_int.mono_set (Set.subset_univ _)) (h_int.mono_set (Set.subset_univ _))]; ring
+    have h1 : Continuous (fun x : ℝ => ∫ s in Set.Ioi x, Real.exp (-(s ^ 2))) := by
+      simp_rw [hsub]
+      exact continuous_const.sub (intervalIntegral.continuous_primitive
+        (fun a b => (by simpa [Measure.restrict_univ] using
+          integrable_exp_neg_mul_sq zero_lt_one : Integrable (fun s : ℝ => Real.exp (-(s ^ 2)))).intervalIntegrable) 0)
+    exact h1.comp (continuous_const.mul continuous_id)
+  unfold schwingerTailDeriv
+  refine (((continuous_const.mul hIoi_c).continuousOn.div (continuous_id.pow 2).continuousOn
+    fun r hr => pow_ne_zero 2 (Set.mem_Ioi.mp hr).ne').neg).sub ?_
+  exact (continuous_const.mul (Real.continuous_exp.comp
+    (((continuous_const.mul continuous_id).pow 2).neg))).continuousOn.div continuousOn_id
+    fun r hr => (Set.mem_Ioi.mp hr).ne'
+
+private theorem pd_traceReversed_entry {H : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ}
+    {c : Fin 4} {x : Fin 4 → ℝ} (hH : ∀ i j : Fin 4, DifferentiableAt ℝ (fun w => H w i j) x)
+    (a b : Fin 4) :
+    pd c (fun w => traceReversed H w a b) x =
+      traceReversed (fun _ => Matrix.of fun i j => pd c (fun w => H w i j) x) 0 a b := by
+  have heq : (fun w => traceReversed H w a b) =
+      fun w => H w a b - ((1 / 2 : ℝ) * minkowskiMat (d := 4) a b) *
+        ∑ i : Fin 4, ∑ j : Fin 4, minkowskiMat (d := 4) i j * H w i j := funext fun w => by
+    unfold traceReversed metricTraceFlat
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
+  rw [heq]
+  have hsum_d : DifferentiableAt ℝ (fun w => ∑ i : Fin 4, ∑ j : Fin 4, minkowskiMat (d := 4) i j * H w i j) x :=
+    DifferentiableAt.fun_sum fun i _ => DifferentiableAt.fun_sum fun j _ => (differentiableAt_const _).mul (hH i j)
+  rw [pd_sub (hH a b) ((differentiableAt_const _).mul hsum_d) c,
+    pd_const_mul ((1 / 2 : ℝ) * minkowskiMat (d := 4) a b) hsum_d c,
+    pd_sum Finset.univ (fun i _ => DifferentiableAt.fun_sum fun j _ => (differentiableAt_const _).mul (hH i j)) c]
+  have hinner (i : Fin 4) : pd c (fun w => ∑ j : Fin 4, minkowskiMat (d := 4) i j * H w i j) x =
+      ∑ j : Fin 4, minkowskiMat (d := 4) i j * pd c (fun w => H w i j) x := by
+    rw [pd_sum Finset.univ (fun j _ => (differentiableAt_const _).mul (hH i j)) c]
+    exact Finset.sum_congr rfl fun j _ => pd_const_mul (minkowskiMat (d := 4) i j) (hH i j) c
+  simp_rw [hinner]
+  unfold traceReversed metricTraceFlat
+  simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply]; ring
+
+private theorem traceReversedSolution_contDiff (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4)
+    (i j : Fin 4) :
+    ContDiff ℝ ∞ (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j) := by
+  have htr_inv : ∀ w, LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j =
+      traceReversed (LinearizedEinsteinExistence.gravitySolution m hm G f) w i j := fun w => by
+    unfold LinearizedEinsteinExistence.gravitySolution traceReversed metricTraceFlat
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four,
+      minkowskiMat, Matrix.of_apply, minkowskiDiag]
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+      add_zero, zero_add]
+    fin_cases i <;> fin_cases j <;> norm_num <;> ring
+  simp_rw [htr_inv]
+  unfold traceReversed metricTraceFlat
+  simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+  have hg_sm := (LinearizedEinsteinExistence.gravitySolution_smooth_and_symm m hm G f).1
+  exact (contDiffOn_univ.mp (hg_sm i j)).sub
+    (((contDiff_const.mul (ContDiff.sum fun p _ => ContDiff.sum fun q _ =>
+      contDiff_const.mul (contDiffOn_univ.mp (hg_sm p q)))).mul contDiff_const))
+
+private def midpointLinearEquiv :
+    (PauliJordan.Momentum × PauliJordan.Momentum) ≃L[ℝ]
+      (PauliJordan.Momentum × PauliJordan.Momentum) :=
+  ContinuousLinearEquiv.equivOfInverse
+    ((ContinuousLinearMap.fst ℝ PauliJordan.Momentum PauliJordan.Momentum +
+        (1 / 2 : ℝ) • ContinuousLinearMap.snd ℝ PauliJordan.Momentum PauliJordan.Momentum).prod
+      (ContinuousLinearMap.fst ℝ PauliJordan.Momentum PauliJordan.Momentum -
+        (1 / 2 : ℝ) • ContinuousLinearMap.snd ℝ PauliJordan.Momentum PauliJordan.Momentum))
+    ((((1 / 2 : ℝ) • (ContinuousLinearMap.fst ℝ PauliJordan.Momentum PauliJordan.Momentum +
+        ContinuousLinearMap.snd ℝ PauliJordan.Momentum PauliJordan.Momentum))).prod
+      (ContinuousLinearMap.fst ℝ PauliJordan.Momentum PauliJordan.Momentum -
+        ContinuousLinearMap.snd ℝ PauliJordan.Momentum PauliJordan.Momentum))
+    (fun ⟨p₀, u⟩ => by
+      ext j <;> simp <;> ring)
+    (fun ⟨p, q⟩ => by
+      ext j <;> simp <;> ring)
+
+private theorem measurePreserving_midpoint :
+    MeasurePreserving (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2))
+      ((volume : Measure PauliJordan.Momentum).prod volume)
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+  let s1 : PauliJordan.Momentum × PauliJordan.Momentum →
+      PauliJordan.Momentum × PauliJordan.Momentum := fun pu => (pu.1 - (1 / 2 : ℝ) • pu.2, pu.2)
+  let s2 : PauliJordan.Momentum × PauliJordan.Momentum →
+      PauliJordan.Momentum × PauliJordan.Momentum := fun qu => (qu.1, qu.1 + qu.2)
+  have hs1_meas : Measurable s1 :=
+    (continuous_fst.sub (continuous_const.smul continuous_snd)).measurable.prodMk measurable_snd
+  have hs2_meas : Measurable s2 :=
+    measurable_fst.prodMk (measurable_fst.add measurable_snd)
+  have hs1 : MeasurePreserving s1
+      ((volume : Measure PauliJordan.Momentum).prod volume)
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    refine ⟨hs1_meas, Measure.ext fun A hA => ?_⟩
+    rw [Measure.map_apply hs1_meas hA, Measure.prod_apply_symm (hs1_meas hA),
+      Measure.prod_apply_symm hA]
+    refine lintegral_congr fun u => ?_
+    have hpre : Prod.mk · u ⁻¹' (s1 ⁻¹' A) =
+        (fun p₀ : PauliJordan.Momentum => p₀ - (1 / 2 : ℝ) • u) ⁻¹' (Prod.mk · u ⁻¹' A) := rfl
+    rw [hpre]
+    exact MeasureTheory.measure_preimage_sub_right volume _ _
+  have hs2 : MeasurePreserving s2
+      ((volume : Measure PauliJordan.Momentum).prod volume)
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    refine ⟨hs2_meas, Measure.ext fun A hA => ?_⟩
+    rw [Measure.map_apply hs2_meas hA, Measure.prod_apply (hs2_meas hA), Measure.prod_apply hA]
+    refine lintegral_congr fun q => ?_
+    have hpre : Prod.mk q ⁻¹' (s2 ⁻¹' A) =
+        (fun u : PauliJordan.Momentum => q + u) ⁻¹' (Prod.mk q ⁻¹' A) := rfl
+    rw [hpre]
+    exact MeasureTheory.measure_preimage_add_left volume _ _
+  have hcomp := (Measure.measurePreserving_swap (μ := (volume : Measure PauliJordan.Momentum))
+    (ν := (volume : Measure PauliJordan.Momentum))).comp (hs2.comp hs1)
+  have heq : (Prod.swap ∘ (s2 ∘ s1)) = fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) := by
+    funext ⟨p₀, u⟩
+    simp only [Function.comp_apply, s1, s2, Prod.swap_prod_mk]
+    refine Prod.ext ?_ rfl
+    ext j
+    change (p₀ j - (1 / 2 : ℝ) * u j) + u j = p₀ j + (1 / 2 : ℝ) * u j
+    ring
+  rwa [heq] at hcomp
+
+private theorem massShellMeasure_le_smul_volume (m : ℝ) (hm : 0 < m) :
+    massShellMeasure m hm ≤ ENNReal.ofReal (1 / (2 * m)) • (volume : Measure PauliJordan.Momentum) := by
+  unfold massShellMeasure
+  refine Measure.le_iff.mpr fun s hs => ?_
+  rw [withDensity_apply _ hs, Measure.smul_apply, smul_eq_mul, ← setLIntegral_const]
+  refine setLIntegral_mono_ae (Measurable.ennreal_ofReal (measurable_const.div
+    (measurable_const.mul (onShellEnergy_contDiff m hm).continuous.measurable))).aemeasurable
+    (Filter.Eventually.of_forall fun p _ => ENNReal.ofReal_le_ofReal ?_)
+  exact one_div_le_one_div_of_le (by positivity)
+    (mul_le_mul_of_nonneg_left (onShellEnergy_ge_mass m hm p) zero_le_two)
+
+private theorem integrable_massShellProd_of_volume' {E : Type*} [NormedAddCommGroup E]
+    (m : ℝ) (hm : 0 < m) {F : PauliJordan.Momentum × PauliJordan.Momentum → E}
+    (hF : Integrable F ((volume : Measure PauliJordan.Momentum).prod volume)) :
+    Integrable F ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+  have hle : (massShellMeasure m hm).prod (massShellMeasure m hm) ≤
+      (ENNReal.ofReal (1 / (2 * m)) * ENNReal.ofReal (1 / (2 * m))) •
+        ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    calc (massShellMeasure m hm).prod (massShellMeasure m hm)
+        ≤ (ENNReal.ofReal (1 / (2 * m)) • (volume : Measure PauliJordan.Momentum)).prod
+            (ENNReal.ofReal (1 / (2 * m)) • (volume : Measure PauliJordan.Momentum)) :=
+          Measure.prod_mono (massShellMeasure_le_smul_volume m hm)
+            (massShellMeasure_le_smul_volume m hm)
+      _ = _ := by rw [Measure.prod_smul_left, Measure.prod_smul_right, smul_smul]
+  exact (hF.smul_measure (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)).mono_measure hle
+
+private theorem integral_massShellProd_eq_volume {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (m : ℝ) (hm : 0 < m)
+    {F : PauliJordan.Momentum × PauliJordan.Momentum → E}
+    (hF : Integrable F ((massShellMeasure m hm).prod (massShellMeasure m hm))) :
+    ∫ pq, F pq ∂((massShellMeasure m hm).prod (massShellMeasure m hm)) =
+      ∫ pq, (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) • F pq
+        ∂((volume : Measure PauliJordan.Momentum).prod volume) := by
+  have hρ_meas : Measurable (fun p : PauliJordan.Momentum =>
+      ENNReal.ofReal (1 / (2 * onShellEnergy m hm p))) :=
+    Measurable.ennreal_ofReal (measurable_const.div (measurable_const.mul
+      (onShellEnergy_contDiff m hm).continuous.measurable))
+  have hρ_fin : ∀ᵐ p : PauliJordan.Momentum ∂volume,
+      ENNReal.ofReal (1 / (2 * onShellEnergy m hm p)) < ⊤ :=
+    Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
+  have hprod_ms : ∫ pq, F pq ∂((massShellMeasure m hm).prod (massShellMeasure m hm)) =
+      ∫ p, ∫ q, (1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) • F (p, q)
+        ∂volume ∂volume := by
+    rw [integral_prod F hF]
+    unfold massShellMeasure
+    rw [integral_withDensity_eq_integral_toReal_smul hρ_meas hρ_fin]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p).le,
+      integral_withDensity_eq_integral_toReal_smul hρ_meas hρ_fin, ← integral_smul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun q => ?_)
+    dsimp only
+    rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm q).le, smul_smul]
+    congr 1
+    field_simp [(onShellEnergy_pos m hm p).ne', (onShellEnergy_pos m hm q).ne']
+    ring
+  have hF_vol : Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) • F pq)
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    have hms_prod_eq : (massShellMeasure m hm).prod (massShellMeasure m hm) =
+        ((volume : Measure PauliJordan.Momentum).prod volume).withDensity
+          (fun pq => ENNReal.ofReal (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2))) := by
+      unfold massShellMeasure
+      rw [← Measure.withDensity_prod_withDensity]
+      refine withDensity_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+      rw [← ENNReal.ofReal_mul (massShellDensity_pos m hm pq.1).le]
+      congr 1
+      field_simp [(onShellEnergy_pos m hm pq.1).ne', (onShellEnergy_pos m hm pq.2).ne']
+      ring
+    rw [hms_prod_eq] at hF
+    have hρ2_meas : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        ENNReal.ofReal (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2))) :=
+      Measurable.ennreal_ofReal (measurable_const.div ((measurable_const.mul
+        ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).mul
+        ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_snd)))
+    have h1 := (integrable_withDensity_iff_integrable_smul' hρ2_meas
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)).mp hF
+    refine h1.congr (Filter.Eventually.of_forall fun pq => ?_)
+    dsimp only
+    rw [ENNReal.toReal_ofReal (div_nonneg zero_le_one
+      (by nlinarith [onShellEnergy_pos m hm pq.1, onShellEnergy_pos m hm pq.2]))]
+  rw [hprod_ms, ← integral_prod _ hF_vol]
+
+private theorem integral_massShellProd_eq_midpoint (m : ℝ) (hm : 0 < m)
+    {F : PauliJordan.Momentum × PauliJordan.Momentum → ℂ}
+    (hF_mid : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      ((1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+        onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) : ℝ) : ℂ) *
+      F (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2))
+      ((volume : Measure PauliJordan.Momentum).prod volume)) :
+    Integrable F ((massShellMeasure m hm).prod (massShellMeasure m hm)) ∧
+    ∫ pq, F pq ∂((massShellMeasure m hm).prod (massShellMeasure m hm)) =
+      ∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        ((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) : ℝ) : ℂ) *
+        F (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) := by
+  have hmid_emb : MeasurableEmbedding (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2)) :=
+    midpointLinearEquiv.toHomeomorph.measurableEmbedding
+  have hF_vol : Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) • F pq)
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    rw [← measurePreserving_midpoint.integrable_comp_emb hmid_emb]
+    refine hF_mid.congr (Filter.Eventually.of_forall fun pu => ?_)
+    simp only [Function.comp_apply, Complex.real_smul]
+  have hms_prod_eq : (massShellMeasure m hm).prod (massShellMeasure m hm) =
+      ((volume : Measure PauliJordan.Momentum).prod volume).withDensity
+        (fun pq => ENNReal.ofReal (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2))) := by
+    unfold massShellMeasure
+    rw [← Measure.withDensity_prod_withDensity]
+    refine withDensity_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+    rw [← ENNReal.ofReal_mul (massShellDensity_pos m hm pq.1).le]
+    congr 1
+    field_simp [(onShellEnergy_pos m hm pq.1).ne', (onShellEnergy_pos m hm pq.2).ne']
+    ring
+  have hρ2_meas : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      ENNReal.ofReal (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2))) :=
+    Measurable.ennreal_ofReal (measurable_const.div ((measurable_const.mul
+      ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).mul
+      ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_snd)))
+  have hF_ms : Integrable F ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+    rw [hms_prod_eq, integrable_withDensity_iff_integrable_smul' hρ2_meas
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    refine hF_vol.congr (Filter.Eventually.of_forall fun pq => ?_)
+    dsimp only
+    rw [ENNReal.toReal_ofReal (div_nonneg zero_le_one
+      (by nlinarith [onShellEnergy_pos m hm pq.1, onShellEnergy_pos m hm pq.2]))]
+  refine ⟨hF_ms, ?_⟩
+  rw [integral_massShellProd_eq_volume m hm hF_ms,
+    ← measurePreserving_midpoint.integral_comp hmid_emb
+      (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) • F pq),
+    ← integral_prod _ hF_mid]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun pu => ?_)
+  simp only [Complex.real_smul]
+
+private def oscPhaseInt {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    (K : α → Fin 4 → ℝ) (g : α → ℂ) (x : Fin 4 → ℝ) : ℂ :=
+  ∫ a, Complex.exp ((∑ μi : Fin 4, x μi * K a μi : ℝ) * Complex.I) * g a ∂μ
+
+private theorem hasFDerivAt_oscPhaseInt {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {K : α → Fin 4 → ℝ} {g : α → ℂ}
+    (hK : ∀ μi : Fin 4, Measurable (fun a => K a μi))
+    (hg : Integrable g μ)
+    (hKg : Integrable (fun a => (∑ μi : Fin 4, |K a μi|) * ‖g a‖) μ)
+    (x : Fin 4 → ℝ) :
+    HasFDerivAt (oscPhaseInt μ K g)
+      (∑ c : Fin 4,
+        (ContinuousLinearMap.proj c : (Fin 4 → ℝ) →L[ℝ] ℝ).smulRight
+          (oscPhaseInt μ K (fun a => ((K a c : ℝ) : ℂ) * Complex.I * g a) x)) x := by
+  let F : (Fin 4 → ℝ) → α → ℂ := fun z a =>
+    Complex.exp ((∑ μi : Fin 4, z μi * K a μi : ℝ) * Complex.I) * g a
+  let F' : (Fin 4 → ℝ) → α → ((Fin 4 → ℝ) →L[ℝ] ℂ) := fun z a =>
+    (Complex.exp ((∑ μi : Fin 4, z μi * K a μi : ℝ) * Complex.I) * g a * Complex.I) •
+      (Complex.ofRealCLM.comp
+        (∑ μi : Fin 4, K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ)))
+  have hpt : ∀ a z, HasFDerivAt (fun w => F w a) (F' z a) z := fun a z => by
+    have hlin : HasFDerivAt (fun w : Fin 4 → ℝ => ∑ μi : Fin 4, w μi * K a μi)
+        (∑ μi : Fin 4, K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ)) z := by
+      have h1 : ∀ μi : Fin 4, HasFDerivAt (fun w : Fin 4 → ℝ => w μi * K a μi)
+          (K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ)) z := fun μi => by
+        have h := ((ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ).hasFDerivAt (x := z)).mul_const (K a μi)
+        convert h using 1
+        ext v; simp [smul_apply, ContinuousLinearMap.proj_apply, mul_comm]
+      have hsum := HasFDerivAt.fun_sum (u := Finset.univ) fun μi _ => h1 μi
+      exact hsum
+    have hci : HasFDerivAt (fun w : Fin 4 → ℝ => ((∑ μi : Fin 4, w μi * K a μi : ℝ) : ℂ) * Complex.I)
+        ((Complex.I • Complex.ofRealCLM).comp
+          (∑ μi : Fin 4, K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ))) z := by
+      have h1 := (Complex.ofRealCLM.hasFDerivAt.comp z hlin).const_mul Complex.I
+      have hfn : (fun w : Fin 4 → ℝ => ((∑ μi : Fin 4, w μi * K a μi : ℝ) : ℂ) * Complex.I) =
+          fun w => Complex.I * ((∑ μi : Fin 4, w μi * K a μi : ℝ) : ℂ) := funext fun w => mul_comm _ _
+      rw [hfn]
+      convert h1 using 1
+      ext v; simp [ContinuousLinearMap.comp_apply, smul_apply, smul_eq_mul]
+    have hexp := ((Complex.hasDerivAt_exp _).hasFDerivAt.restrictScalars ℝ).comp z hci
+    have hmul := hexp.mul_const (g a)
+    convert hmul using 1
+    ext v
+    simp only [F', smul_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.one_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      ContinuousLinearMap.restrictScalars_apply, Complex.ofRealCLM_apply, sum_apply,
+      ContinuousLinearMap.proj_apply, smul_eq_mul]
+    ring
+  have hexp_meas : ∀ z : Fin 4 → ℝ, Measurable (fun a =>
+      Complex.exp ((∑ μi : Fin 4, z μi * K a μi : ℝ) * Complex.I)) := fun z =>
+    Complex.continuous_exp.measurable.comp
+      ((Complex.continuous_ofReal.measurable.comp
+        (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK μi))).mul
+        measurable_const)
+  have hF_meas : ∀ z : Fin 4 → ℝ, AEStronglyMeasurable (F z) μ := fun z =>
+    (hexp_meas z).aestronglyMeasurable.mul hg.aestronglyMeasurable
+  have hF_int : Integrable (F x) μ := by
+    refine hg.norm.mono' (hF_meas x) (Filter.Eventually.of_forall fun a => ?_)
+    simp only [F, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, le_refl]
+  have hF'_meas : AEStronglyMeasurable (F' x) μ := by
+    have hs : AEStronglyMeasurable (fun a =>
+        Complex.exp ((∑ μi : Fin 4, x μi * K a μi : ℝ) * Complex.I) * g a * Complex.I) μ :=
+      ((hexp_meas x).aestronglyMeasurable.mul hg.aestronglyMeasurable).mul
+        aestronglyMeasurable_const
+    have hclm1 : AEStronglyMeasurable (fun a =>
+        ∑ μi : Fin 4, K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ)) μ :=
+      (Finset.measurable_sum Finset.univ fun μi _ =>
+        (continuous_id.smul (continuous_const : Continuous fun _ : ℝ =>
+          (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ))).measurable.comp (hK μi)).aestronglyMeasurable
+    have hclm2 : AEStronglyMeasurable (fun a =>
+        Complex.ofRealCLM.comp
+          (∑ μi : Fin 4, K a μi • (ContinuousLinearMap.proj μi : (Fin 4 → ℝ) →L[ℝ] ℝ))) μ :=
+      (ContinuousLinearMap.compL ℝ (Fin 4 → ℝ) ℝ ℂ Complex.ofRealCLM).continuous.comp_aestronglyMeasurable hclm1
+    exact hs.smul hclm2
+  have h_le : ∀ z a, ‖F' z a‖ ≤ (∑ μi : Fin 4, |K a μi|) * ‖g a‖ := fun z a => by
+    refine ContinuousLinearMap.opNorm_le_bound _
+      (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (norm_nonneg _)) fun v => ?_
+    simp only [F', smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+      sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+    rw [norm_mul, norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul,
+      Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+    have hsum_le : |∑ μi : Fin 4, K a μi * v μi| ≤ (∑ μi : Fin 4, |K a μi|) * ‖v‖ := by
+      calc |∑ μi : Fin 4, K a μi * v μi|
+          ≤ ∑ μi : Fin 4, |K a μi * v μi| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ μi : Fin 4, |K a μi| * ‖v‖ := Finset.sum_le_sum fun μi _ => by
+            rw [abs_mul]
+            exact mul_le_mul_of_nonneg_left
+              (by simpa [Real.norm_eq_abs] using norm_le_pi_norm v μi) (abs_nonneg _)
+        _ = (∑ μi : Fin 4, |K a μi|) * ‖v‖ := (Finset.sum_mul _ _ _).symm
+    calc ‖g a‖ * |∑ μi : Fin 4, K a μi * v μi|
+        ≤ ‖g a‖ * ((∑ μi : Fin 4, |K a μi|) * ‖v‖) := by gcongr
+      _ = (∑ μi : Fin 4, |K a μi|) * ‖g a‖ * ‖v‖ := by ring
+  have hd := hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (s := Set.univ) Filter.univ_mem
+    (Filter.Eventually.of_forall hF_meas) hF_int hF'_meas
+    (Filter.Eventually.of_forall fun a z _ => h_le z a) hKg
+    (Filter.Eventually.of_forall fun a z _ => hpt a z)
+  have hclm_eq : (∑ c : Fin 4,
+      (ContinuousLinearMap.proj c : (Fin 4 → ℝ) →L[ℝ] ℝ).smulRight
+        (oscPhaseInt μ K (fun a => ((K a c : ℝ) : ℂ) * Complex.I * g a) x)) =
+      ∫ a, F' x a ∂μ := by
+    ext v
+    have hF'_int : Integrable (F' x) μ :=
+      hKg.mono' hF'_meas (Filter.Eventually.of_forall fun a => h_le x a)
+    rw [ContinuousLinearMap.integral_apply hF'_int v]
+    simp only [sum_apply, ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.proj_apply]
+    have hterm_int : ∀ c : Fin 4,
+        Integrable (fun a => v c • (Complex.exp ((∑ μi : Fin 4, x μi * K a μi : ℝ) * Complex.I) *
+          (((K a c : ℝ) : ℂ) * Complex.I * g a))) μ := fun c => by
+      have hm : AEStronglyMeasurable (fun a =>
+          Complex.exp ((∑ μi : Fin 4, x μi * K a μi : ℝ) * Complex.I) *
+            (((K a c : ℝ) : ℂ) * Complex.I * g a)) μ :=
+        (hexp_meas x).aestronglyMeasurable.mul
+          (((Complex.continuous_ofReal.measurable.comp (hK c)).aestronglyMeasurable.mul
+            aestronglyMeasurable_const).mul hg.aestronglyMeasurable)
+      refine Integrable.smul (v c) (hKg.mono' hm (Filter.Eventually.of_forall fun a => ?_))
+      rw [norm_mul, norm_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul,
+        Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+      exact mul_le_mul_of_nonneg_right
+        (Finset.single_le_sum (f := fun μi => |K a μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ c))
+        (norm_nonneg _)
+    have hsum_eq : ∑ c : Fin 4, v c • oscPhaseInt μ K (fun a => ((K a c : ℝ) : ℂ) * Complex.I * g a) x =
+        ∫ a, ∑ c : Fin 4, v c • (Complex.exp ((∑ μi : Fin 4, x μi * K a μi : ℝ) * Complex.I) *
+          (((K a c : ℝ) : ℂ) * Complex.I * g a)) ∂μ := by
+      rw [integral_finsetSum Finset.univ fun c _ => hterm_int c]
+      exact Finset.sum_congr rfl fun c _ => by rw [integral_smul]; rfl
+    rw [hsum_eq]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun a => ?_)
+    simp only [F', smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+      sum_apply, ContinuousLinearMap.proj_apply, smul_eq_mul, Complex.real_smul,
+      Complex.ofReal_sum, Complex.ofReal_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun c _ => by ring
+  rwa [hclm_eq]
+
+private theorem pd_real_oscPhaseInt {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {K : α → Fin 4 → ℝ} {g : α → ℂ}
+    (hK : ∀ μi : Fin 4, Measurable (fun a => K a μi))
+    (hg : Integrable g μ)
+    (hKg : Integrable (fun a => (∑ μi : Fin 4, |K a μi|) * ‖g a‖) μ)
+    (c : Fin 4) (x : Fin 4 → ℝ) :
+    pd c (fun z => (oscPhaseInt μ K g z).re) x =
+      (oscPhaseInt μ K (fun a => ((K a c : ℝ) : ℂ) * Complex.I * g a) x).re := by
+  have hfd := Complex.reCLM.hasFDerivAt.comp x (hasFDerivAt_oscPhaseInt hK hg hKg x)
+  unfold pd
+  change (fderiv ℝ (Complex.reCLM ∘ oscPhaseInt μ K g) x) (Pi.single c 1) = _
+  rw [hfd.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, sum_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.proj_apply, Pi.single_apply, ite_smul, one_smul, zero_smul,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Complex.reCLM_apply]
+
+private theorem pd_pd_real_oscPhaseInt {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {K : α → Fin 4 → ℝ} {g : α → ℂ}
+    (hK : ∀ μi : Fin 4, Measurable (fun a => K a μi))
+    (hg : Integrable g μ)
+    (hKg : Integrable (fun a => (∑ μi : Fin 4, |K a μi|) * ‖g a‖) μ)
+    (hK2g : Integrable (fun a => (∑ μi : Fin 4, |K a μi|) ^ 2 * ‖g a‖) μ)
+    (c d : Fin 4) (x : Fin 4 → ℝ) :
+    pd c (pd d (fun z => (oscPhaseInt μ K g z).re)) x =
+      (oscPhaseInt μ K (fun a =>
+        ((K a c : ℝ) : ℂ) * Complex.I * (((K a d : ℝ) : ℂ) * Complex.I * g a)) x).re := by
+  have hfun : pd d (fun z => (oscPhaseInt μ K g z).re) =
+      fun z => (oscPhaseInt μ K (fun a => ((K a d : ℝ) : ℂ) * Complex.I * g a) z).re :=
+    funext fun z => pd_real_oscPhaseInt hK hg hKg d z
+  have hg1 : Integrable (fun a => ((K a d : ℝ) : ℂ) * Complex.I * g a) μ := by
+    have hm : AEStronglyMeasurable (fun a => ((K a d : ℝ) : ℂ) * Complex.I * g a) μ :=
+      ((Complex.continuous_ofReal.measurable.comp (hK d)).aestronglyMeasurable.mul
+        aestronglyMeasurable_const).mul hg.aestronglyMeasurable
+    refine hKg.mono' hm (Filter.Eventually.of_forall fun a => ?_)
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+    exact mul_le_mul_of_nonneg_right
+      (Finset.single_le_sum (f := fun μi => |K a μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d))
+      (norm_nonneg _)
+  have hKg1 : Integrable (fun a => (∑ μi : Fin 4, |K a μi|) *
+      ‖((K a d : ℝ) : ℂ) * Complex.I * g a‖) μ := by
+    have hm : AEStronglyMeasurable (fun a => (∑ μi : Fin 4, |K a μi|) *
+        ‖((K a d : ℝ) : ℂ) * Complex.I * g a‖) μ :=
+      (Finset.measurable_sum Finset.univ fun μi _ => (hK μi).abs).aestronglyMeasurable.mul
+        hg1.aestronglyMeasurable.norm
+    refine hK2g.mono' hm (Filter.Eventually.of_forall fun a => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _)
+      (norm_nonneg _)), norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+    have hle : |K a d| ≤ ∑ μi : Fin 4, |K a μi| :=
+      Finset.single_le_sum (f := fun μi => |K a μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d)
+    have hsum_nn : 0 ≤ ∑ μi : Fin 4, |K a μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+    calc (∑ μi : Fin 4, |K a μi|) * (|K a d| * ‖g a‖)
+        = ((∑ μi : Fin 4, |K a μi|) * |K a d|) * ‖g a‖ := by ring
+      _ ≤ ((∑ μi : Fin 4, |K a μi|) * (∑ μi : Fin 4, |K a μi|)) * ‖g a‖ := by gcongr
+      _ = (∑ μi : Fin 4, |K a μi|) ^ 2 * ‖g a‖ := by ring
+  rw [hfun]
+  exact pd_real_oscPhaseInt hK hg1 hKg1 c x
+
+private theorem rapid_vanishing_of_zero {ι : Type*}
+    {H : ι → PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hHs : ∀ i q, ContDiff ℝ ∞ (H i q))
+    (hH0 : ∀ i q, H i q 0 = 0)
+    (hHb : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≤ 1, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ (i : ι) (q u : PauliJordan.Momentum),
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (H i q) u‖ ≤ C) :
+    ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ (i : ι) (q u : PauliJordan.Momentum),
+      (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖H i q u‖ ≤ C * ‖u‖ := fun M => by
+  obtain ⟨C, hC0, hC⟩ := hHb M
+  refine ⟨(2 : ℝ) ^ M * C, by positivity, fun i q u => ?_⟩
+  by_cases hu1 : 1 ≤ ‖u‖
+  · have h2 : (1 : ℝ) ≤ (2 : ℝ) ^ M := one_le_pow₀ (by norm_num)
+    calc (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖H i q u‖
+        ≤ C := by simpa only [Function.iterate_zero, id_eq] using hC 0 (by omega) 0 (by simp) i q u
+      _ = C * 1 := (mul_one C).symm
+      _ ≤ (2 : ℝ) ^ M * C * ‖u‖ := by nlinarith [hC0]
+  · push Not at hu1
+    by_cases hu0 : u = 0
+    · subst hu0; simp [hH0]
+    · have hun : 0 < ‖u‖ := norm_pos_iff.mpr hu0
+      let v : PauliJordan.Momentum := (‖u‖)⁻¹ • u
+      have hv : ‖v‖ ≤ 1 := by
+        simp only [v, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hun, inv_mul_cancel₀ hun.ne', le_rfl]
+      let γ : ℝ → ℂ := fun t => H i q (t • u)
+      have hγ_d : ∀ t : ℝ, HasDerivAt γ ((‖u‖ : ℝ) • dirDeriv' v (H i q) (t • u)) t := fun t => by
+        have hl : HasDerivAt (fun s : ℝ => s • u) u t := by
+          simpa using (hasDerivAt_id' t).smul_const u
+        have hc := ((hHs i q).differentiable (by simp) (t • u)).hasFDerivAt.comp_hasDerivAt t hl
+        change HasDerivAt γ _ t at hc
+        convert hc using 1
+        unfold dirDeriv'
+        rw [← ContinuousLinearMap.map_smul]
+        congr 1
+        simp only [v, smul_smul, mul_inv_cancel₀ hun.ne', one_smul]
+      have hlip : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          ‖deriv γ t‖ ≤ (C / (1 + ‖q‖) ^ M) * ‖u‖ := fun t _ => by
+        rw [(hγ_d t).deriv, norm_smul, Real.norm_eq_abs, abs_of_pos hun]
+        have h1 := hC 1 le_rfl v hv i q (t • u)
+        rw [Function.iterate_one] at h1
+        have h1tu : (1 : ℝ) ≤ (1 + ‖t • u‖) ^ M := one_le_pow₀ (by linarith [norm_nonneg (t • u)])
+        have hbd : (1 + ‖q‖) ^ M * ‖dirDeriv' v (H i q) (t • u)‖ ≤ C := by
+          calc (1 + ‖q‖) ^ M * ‖dirDeriv' v (H i q) (t • u)‖
+              = (1 + ‖q‖) ^ M * 1 * ‖dirDeriv' v (H i q) (t • u)‖ := by ring
+            _ ≤ (1 + ‖q‖) ^ M * (1 + ‖t • u‖) ^ M * ‖dirDeriv' v (H i q) (t • u)‖ := by gcongr
+            _ ≤ C := h1
+        rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity : 0 < (1 + ‖q‖) ^ M)]
+        linarith
+      have hmv := Convex.norm_image_sub_le_of_norm_deriv_le (fun t _ => (hγ_d t).differentiableAt)
+        hlip (convex_Icc (0 : ℝ) 1) (Set.left_mem_Icc.mpr zero_le_one) (Set.right_mem_Icc.mpr zero_le_one)
+      simp only [γ, one_smul, zero_smul, hH0, sub_zero, Real.norm_eq_abs, abs_one, mul_one] at hmv
+      have hu2 : (1 + ‖u‖) ^ M ≤ (2 : ℝ) ^ M := pow_le_pow_left₀ (by positivity) (by linarith) M
+      have hq_mul : (1 + ‖q‖) ^ M * ‖H i q u‖ ≤ C * ‖u‖ := by
+        have h := mul_le_mul_of_nonneg_left hmv (by positivity : 0 ≤ (1 + ‖q‖) ^ M)
+        have hc : (1 + ‖q‖) ^ M * (C / (1 + ‖q‖) ^ M * ‖u‖) = C * ‖u‖ := by
+          field_simp [(by positivity : (0 : ℝ) < (1 + ‖q‖) ^ M).ne']
+        linarith
+      calc (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖H i q u‖
+          = (1 + ‖u‖) ^ M * ((1 + ‖q‖) ^ M * ‖H i q u‖) := by ring
+        _ ≤ (2 : ℝ) ^ M * (C * ‖u‖) := mul_le_mul hu2 hq_mul (by positivity) (by positivity)
+        _ = (2 : ℝ) ^ M * C * ‖u‖ := by ring
+
+private theorem rapid_vanishing2_of_zero
+    {H : PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hHs : ∀ q, ContDiff ℝ ∞ (H q))
+    (hH0 : ∀ q, H q 0 = 0)
+    (hHd0 : ∀ v q, dirDeriv' v (H q) 0 = 0)
+    (hHb : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ n ≤ 2, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (H q) u‖ ≤ C) :
+    ∀ j < 2, ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (H q) u‖ ≤ C * ‖u‖ ^ (2 - j) := by
+  have h1_all : ∀ M : ℕ, ∃ C1 : ℝ, 0 ≤ C1 ∧ ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ q u : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖dirDeriv' v (H q) u‖ ≤ C1 * ‖u‖ := fun M => by
+    have hvan := rapid_vanishing_of_zero (ι := {v : PauliJordan.Momentum // ‖v‖ ≤ 1})
+      (H := fun v q u => dirDeriv' v.val (H q) u)
+      (fun v q => by simpa only [Function.iterate_one] using dirDeriv'_iterate_contDiff v.val (hHs q) 1)
+      (fun v q => hHd0 v.val q)
+      (fun M' => by
+        obtain ⟨C, hC0, hC⟩ := hHb M'
+        refine ⟨2 * C, by linarith, fun n hn w hw v q u => ?_⟩
+        interval_cases n
+        · simp only [Function.iterate_zero, id_eq]
+          have hb1 : (1 + ‖q‖) ^ M' * (1 + ‖u‖) ^ M' * ‖dirDeriv' v.val (H q) u‖ ≤ C := by
+            simpa only [Function.iterate_one] using hC 1 (by omega) v.val v.property q u
+          linarith
+        · simp only [Function.iterate_one]
+          have hpol : ∀ a b : PauliJordan.Momentum, ‖a‖ ≤ 1 → ‖b‖ ≤ 1 →
+              ‖iteratedFDeriv ℝ 2 (H q) u ![a, b]‖ ≤
+                ‖dirDeriv' ((1 / 2 : ℝ) • (a + b)) (dirDeriv' ((1 / 2 : ℝ) • (a + b)) (H q)) u‖ +
+                ‖dirDeriv' ((1 / 2 : ℝ) • (a - b)) (dirDeriv' ((1 / 2 : ℝ) • (a - b)) (H q)) u‖ := by
+            intro a b _ _
+            have hsym := (hHs q).isSymmSndFDerivAt (by simp) (x := u)
+            have h2 (z : PauliJordan.Momentum) :
+                dirDeriv' z (dirDeriv' z (H q)) u = fderiv ℝ (fderiv ℝ (H q)) u z z := by
+              unfold dirDeriv'
+              have hf : (fun y => fderiv ℝ (H q) y z) =
+                  (ContinuousLinearMap.apply ℝ ℂ z) ∘ (fderiv ℝ (H q)) := rfl
+              rw [hf]
+              have hfd1 : HasFDerivAt (fderiv ℝ (H q)) (fderiv ℝ (fderiv ℝ (H q)) u) u :=
+                (((hHs q).fderiv_right (by simp)).differentiable (by simp) u).hasFDerivAt
+              rw [((ContinuousLinearMap.apply ℝ ℂ z).hasFDerivAt.comp u hfd1).fderiv]
+              rfl
+            rw [h2, h2, iteratedFDeriv_two_apply]
+            have hid : fderiv ℝ (fderiv ℝ (H q)) u a b =
+                fderiv ℝ (fderiv ℝ (H q)) u ((1 / 2 : ℝ) • (a + b)) ((1 / 2 : ℝ) • (a + b)) -
+                fderiv ℝ (fderiv ℝ (H q)) u ((1 / 2 : ℝ) • (a - b)) ((1 / 2 : ℝ) • (a - b)) := by
+              simp only [map_smul, map_add, map_sub, smul_apply, add_apply, sub_apply,
+                smul_add, smul_sub, smul_smul, hsym.eq a b]
+              module
+            rw [hid]
+            exact norm_sub_le _ _
+          have hpol_wv := hpol w v.val hw v.property
+          have hp_le : ‖(1 / 2 : ℝ) • (w + v.val)‖ ≤ 1 := by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+            have := norm_add_le w v.val; linarith [v.property]
+          have hm_le : ‖(1 / 2 : ℝ) • (w - v.val)‖ ≤ 1 := by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+            have := norm_sub_le w v.val; linarith [v.property]
+          have h1eq : dirDeriv' w (dirDeriv' v.val (H q)) u = iteratedFDeriv ℝ 2 (H q) u ![w, v.val] := by
+            unfold dirDeriv'
+            rw [iteratedFDeriv_two_apply]
+            have hf : (fun z => fderiv ℝ (H q) z v.val) =
+                (ContinuousLinearMap.apply ℝ ℂ v.val) ∘ (fderiv ℝ (H q)) := rfl
+            rw [hf]
+            have hfd1 : HasFDerivAt (fderiv ℝ (H q)) (fderiv ℝ (fderiv ℝ (H q)) u) u :=
+              (((hHs q).fderiv_right (by simp)).differentiable (by simp) u).hasFDerivAt
+            rw [((ContinuousLinearMap.apply ℝ ℂ v.val).hasFDerivAt.comp u hfd1).fderiv]
+            rfl
+          rw [h1eq]
+          have hb1 := hC 2 le_rfl ((1 / 2 : ℝ) • (w + v.val)) hp_le q u
+          have hb2 := hC 2 le_rfl ((1 / 2 : ℝ) • (w - v.val)) hm_le q u
+          simp only [Function.iterate_succ_apply', Function.iterate_one] at hb1 hb2
+          calc (1 + ‖q‖) ^ M' * (1 + ‖u‖) ^ M' * ‖iteratedFDeriv ℝ 2 (H q) u ![w, v.val]‖
+              ≤ (1 + ‖q‖) ^ M' * (1 + ‖u‖) ^ M' *
+                  (‖dirDeriv' ((1 / 2 : ℝ) • (w + v.val)) (dirDeriv' ((1 / 2 : ℝ) • (w + v.val)) (H q)) u‖ +
+                   ‖dirDeriv' ((1 / 2 : ℝ) • (w - v.val)) (dirDeriv' ((1 / 2 : ℝ) • (w - v.val)) (H q)) u‖) :=
+                mul_le_mul_of_nonneg_left hpol_wv (by positivity)
+            _ = (1 + ‖q‖) ^ M' * (1 + ‖u‖) ^ M' *
+                  ‖dirDeriv' ((1 / 2 : ℝ) • (w + v.val)) (dirDeriv' ((1 / 2 : ℝ) • (w + v.val)) (H q)) u‖ +
+                (1 + ‖q‖) ^ M' * (1 + ‖u‖) ^ M' *
+                  ‖dirDeriv' ((1 / 2 : ℝ) • (w - v.val)) (dirDeriv' ((1 / 2 : ℝ) • (w - v.val)) (H q)) u‖ := by ring
+            _ ≤ C + C := add_le_add hb1 hb2
+            _ = 2 * C := by ring)
+    obtain ⟨C1, hC10, hC1⟩ := hvan M
+    exact ⟨C1, hC10, fun v hv q u => hC1 ⟨v, hv⟩ q u⟩
+  intro j hj M
+  interval_cases j
+  · obtain ⟨C0, hC00, hC0⟩ := hHb M
+    obtain ⟨C1, hC10, hC1⟩ := h1_all M
+    refine ⟨max C0 ((2 : ℝ) ^ M * C1), le_trans hC00 (le_max_left _ _), fun _ _ q u => ?_⟩
+    simp only [Function.iterate_zero, id_eq, Nat.sub_zero]
+    by_cases hu1 : 1 ≤ ‖u‖
+    · have hu2 : 1 ≤ ‖u‖ ^ 2 := by nlinarith
+      calc (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖H q u‖
+          ≤ C0 := by simpa only [Function.iterate_zero, id_eq] using hC0 0 (by omega) 0 (by simp) q u
+        _ ≤ C0 * ‖u‖ ^ 2 := by nlinarith
+        _ ≤ max C0 ((2 : ℝ) ^ M * C1) * ‖u‖ ^ 2 := by gcongr; exact le_max_left _ _
+    · push Not at hu1
+      by_cases hu0 : u = 0
+      · subst hu0; simp [hH0]
+      · have hun : 0 < ‖u‖ := norm_pos_iff.mpr hu0
+        let v : PauliJordan.Momentum := (‖u‖)⁻¹ • u
+        have hv : ‖v‖ ≤ 1 := by
+          simp only [v, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hun, inv_mul_cancel₀ hun.ne', le_rfl]
+        let γ : ℝ → ℂ := fun t => H q (t • u)
+        have hγ_d : ∀ t : ℝ, HasDerivAt γ ((‖u‖ : ℝ) • dirDeriv' v (H q) (t • u)) t := fun t => by
+          have hl : HasDerivAt (fun s : ℝ => s • u) u t := by
+            simpa using (hasDerivAt_id' t).smul_const u
+          have hc := ((hHs q).differentiable (by simp) (t • u)).hasFDerivAt.comp_hasDerivAt t hl
+          change HasDerivAt γ _ t at hc
+          convert hc using 1
+          unfold dirDeriv'
+          rw [← ContinuousLinearMap.map_smul]
+          congr 1
+          simp only [v, smul_smul, mul_inv_cancel₀ hun.ne', one_smul]
+        have hlip : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+            ‖deriv γ t‖ ≤ (C1 / (1 + ‖q‖) ^ M) * ‖u‖ ^ 2 := fun t ht => by
+          rw [(hγ_d t).deriv, norm_smul, Real.norm_eq_abs, abs_of_pos hun]
+          have h1 := hC1 v hv q (t • u)
+          have h1tu : (1 : ℝ) ≤ (1 + ‖t • u‖) ^ M := one_le_pow₀ (by linarith [norm_nonneg (t • u)])
+          have htu : ‖t • u‖ ≤ ‖u‖ := by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1]
+            exact mul_le_of_le_one_left hun.le ht.2
+          have hbd : (1 + ‖q‖) ^ M * ‖dirDeriv' v (H q) (t • u)‖ ≤ C1 * ‖u‖ := by
+            calc (1 + ‖q‖) ^ M * ‖dirDeriv' v (H q) (t • u)‖
+                = (1 + ‖q‖) ^ M * 1 * ‖dirDeriv' v (H q) (t • u)‖ := by ring
+              _ ≤ (1 + ‖q‖) ^ M * (1 + ‖t • u‖) ^ M * ‖dirDeriv' v (H q) (t • u)‖ := by gcongr
+              _ ≤ C1 * ‖t • u‖ := h1
+              _ ≤ C1 * ‖u‖ := by gcongr
+          rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity : 0 < (1 + ‖q‖) ^ M)]
+          nlinarith
+        have hmv := Convex.norm_image_sub_le_of_norm_deriv_le (fun t _ => (hγ_d t).differentiableAt)
+          hlip (convex_Icc (0 : ℝ) 1) (Set.left_mem_Icc.mpr zero_le_one) (Set.right_mem_Icc.mpr zero_le_one)
+        simp only [γ, one_smul, zero_smul, hH0, sub_zero, Real.norm_eq_abs, abs_one, mul_one] at hmv
+        have hu2 : (1 + ‖u‖) ^ M ≤ (2 : ℝ) ^ M := pow_le_pow_left₀ (by positivity) (by linarith) M
+        have hq_mul : (1 + ‖q‖) ^ M * ‖H q u‖ ≤ C1 * ‖u‖ ^ 2 := by
+          have h := mul_le_mul_of_nonneg_left hmv (by positivity : 0 ≤ (1 + ‖q‖) ^ M)
+          have hc : (1 + ‖q‖) ^ M * (C1 / (1 + ‖q‖) ^ M * ‖u‖ ^ 2) = C1 * ‖u‖ ^ 2 := by
+            field_simp [(by positivity : (0 : ℝ) < (1 + ‖q‖) ^ M).ne']
+          linarith
+        calc (1 + ‖q‖) ^ M * (1 + ‖u‖) ^ M * ‖H q u‖
+            = (1 + ‖u‖) ^ M * ((1 + ‖q‖) ^ M * ‖H q u‖) := by ring
+          _ ≤ (2 : ℝ) ^ M * (C1 * ‖u‖ ^ 2) := mul_le_mul hu2 hq_mul (by positivity) (by positivity)
+          _ = ((2 : ℝ) ^ M * C1) * ‖u‖ ^ 2 := by ring
+          _ ≤ max C0 ((2 : ℝ) ^ M * C1) * ‖u‖ ^ 2 := by gcongr; exact le_max_right _ _
+  · obtain ⟨C1, hC10, hC1⟩ := h1_all M
+    refine ⟨C1, hC10, fun v hv q u => ?_⟩
+    simpa only [Function.iterate_one, show (2 : ℕ) - 1 = 1 by norm_num, pow_one] using hC1 v hv q u
+
+private theorem phaseTwist_mid_rapid_decay (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (N M : ℕ) :
+    (∀ τ p₀, ContDiff ℝ ∞ (fun u =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • u))) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ N,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+          ‖(dirDeriv' v)^[n] (fun w =>
+            (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • w)) *
+              phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • w)) u‖ ≤ C := by
+  obtain ⟨hsm_t, Ct, hCt0, hbt⟩ := phaseTwist_uniform_schwartz_decay m hm f N (2 * M)
+  have hsm_p (τ p₀ : _) : ContDiff ℝ ∞ (fun w : PauliJordan.Momentum =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • w))) :=
+    Complex.conjCLE.contDiff.comp ((hsm_t τ).comp (contDiff_const.add (contDiff_id.const_smul (1 / 2 : ℝ))))
+  have hsm_m (τ p₀ : _) : ContDiff ℝ ∞ (fun w : PauliJordan.Momentum =>
+      phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • w)) :=
+    (hsm_t τ).comp (contDiff_const.sub (contDiff_id.const_smul (1 / 2 : ℝ)))
+  refine ⟨fun τ p₀ => (hsm_p τ p₀).mul (hsm_m τ p₀), (2 : ℝ) ^ N * Ct ^ 2, by positivity,
+    fun τ hτ n hn v hv p₀ u => ?_⟩
+  rw [dirDeriv'_iterate_mul isOpen_univ v (hsm_p τ p₀).contDiffOn (hsm_m τ p₀).contDiffOn n (Set.mem_univ u)]
+  have hpeetre1 : 1 + ‖p₀‖ ≤ (1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) := by
+    have h2p : 2 * ‖p₀‖ ≤ ‖p₀ + (1 / 2 : ℝ) • u‖ + ‖p₀ - (1 / 2 : ℝ) • u‖ := by
+      have heq : (2 : ℝ) • p₀ = (p₀ + (1 / 2 : ℝ) • u) + (p₀ - (1 / 2 : ℝ) • u) := by
+        ext j; change 2 * p₀ j = (p₀ j + (1 / 2 : ℝ) * u j) + (p₀ j - (1 / 2 : ℝ) * u j); ring
+      have htri := norm_add_le (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u)
+      rw [← heq, norm_smul, Real.norm_eq_abs, abs_of_pos two_pos] at htri
+      exact htri
+    nlinarith [norm_nonneg p₀, norm_nonneg (p₀ + (1 / 2 : ℝ) • u), norm_nonneg (p₀ - (1 / 2 : ℝ) • u)]
+  have hpeetre2 : 1 + ‖u‖ ≤ (1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) := by
+    have hu_tri : ‖u‖ ≤ ‖p₀ + (1 / 2 : ℝ) • u‖ + ‖p₀ - (1 / 2 : ℝ) • u‖ := by
+      have heq : u = (p₀ + (1 / 2 : ℝ) • u) - (p₀ - (1 / 2 : ℝ) • u) := by
+        ext j; change u j = (p₀ j + (1 / 2 : ℝ) * u j) - (p₀ j - (1 / 2 : ℝ) * u j); ring
+      rw [heq]; exact norm_sub_le (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u)
+    nlinarith [norm_nonneg (p₀ + (1 / 2 : ℝ) • u), norm_nonneg (p₀ - (1 / 2 : ℝ) • u)]
+  have hpow : (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M ≤
+      (1 + ‖p₀ + (1 / 2 : ℝ) • u‖) ^ (2 * M) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) ^ (2 * M) := by
+    calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M
+        ≤ ((1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖)) ^ M *
+            ((1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖)) ^ M :=
+          mul_le_mul (pow_le_pow_left₀ (by positivity) hpeetre1 M)
+            (pow_le_pow_left₀ (by positivity) hpeetre2 M) (by positivity) (by positivity)
+      _ = (1 + ‖p₀ + (1 / 2 : ℝ) • u‖) ^ (2 * M) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) ^ (2 * M) := by
+          rw [mul_pow, show 2 * M = M + M by omega, pow_add, pow_add]; ring
+  have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) =
+      (2 : ℝ) ^ n := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+    simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+      congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+  calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+        ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, _‖
+      ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) * Ct ^ 2 := by
+        refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun ij hij => ?_
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+        have hd1 : ‖(dirDeriv' v)^[ij.1] (fun w =>
+            (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • w))) u‖ ≤
+            ‖(dirDeriv' v)^[ij.1] (phaseTwist m hm f τ) (p₀ + (1 / 2 : ℝ) • u)‖ := by
+          have hsm_a : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum =>
+              phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • w)) Set.univ :=
+            ((hsm_t τ).comp (contDiff_const.add (contDiff_id.const_smul (1 / 2 : ℝ)))).contDiffOn
+          rw [dirDeriv'_iterate_conj isOpen_univ v hsm_a ij.1 (Set.mem_univ u), RCLike.norm_conj,
+            dirDeriv'_iterate_comp_affine v p₀ (1 / 2 : ℝ) (hsm_t τ) ij.1 u,
+            norm_smul, Real.norm_eq_abs, abs_pow, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+          exact mul_le_of_le_one_left (norm_nonneg _)
+            (pow_le_one₀ (by norm_num) (by norm_num))
+        have hd2 : ‖(dirDeriv' v)^[ij.2] (fun w =>
+            phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • w)) u‖ ≤
+            ‖(dirDeriv' v)^[ij.2] (phaseTwist m hm f τ) (p₀ - (1 / 2 : ℝ) • u)‖ := by
+          have hfn : (fun w => phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • w)) =
+              fun w => phaseTwist m hm f τ (p₀ + (-1 / 2 : ℝ) • w) := funext fun w => by
+            congr 1; ext j; change p₀ j - (1 / 2 : ℝ) * w j = p₀ j + (-1 / 2 : ℝ) * w j; ring
+          rw [hfn, dirDeriv'_iterate_comp_affine v p₀ (-1 / 2 : ℝ) (hsm_t τ) ij.2 u,
+            show p₀ + (-1 / 2 : ℝ) • u = p₀ - (1 / 2 : ℝ) • u by
+              ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring,
+            norm_smul, Real.norm_eq_abs, abs_pow, show |(-1 / 2 : ℝ)| = 1 / 2 by norm_num]
+          exact mul_le_of_le_one_left (norm_nonneg _)
+            (pow_le_one₀ (by norm_num) (by norm_num))
+        calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+              ((Nat.choose n ij.1 : ℝ) *
+                (‖(dirDeriv' v)^[ij.1] _ u‖ * ‖(dirDeriv' v)^[ij.2] _ u‖))
+            ≤ ((1 + ‖p₀ + (1 / 2 : ℝ) • u‖) ^ (2 * M) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) ^ (2 * M)) *
+              ((Nat.choose n ij.1 : ℝ) *
+                (‖(dirDeriv' v)^[ij.1] (phaseTwist m hm f τ) (p₀ + (1 / 2 : ℝ) • u)‖ *
+                 ‖(dirDeriv' v)^[ij.2] (phaseTwist m hm f τ) (p₀ - (1 / 2 : ℝ) • u)‖)) := by gcongr
+          _ = (Nat.choose n ij.1 : ℝ) *
+                (((1 + ‖p₀ + (1 / 2 : ℝ) • u‖) ^ (2 * M) *
+                    ‖(dirDeriv' v)^[ij.1] (phaseTwist m hm f τ) (p₀ + (1 / 2 : ℝ) • u)‖) *
+                 ((1 + ‖p₀ - (1 / 2 : ℝ) • u‖) ^ (2 * M) *
+                    ‖(dirDeriv' v)^[ij.2] (phaseTwist m hm f τ) (p₀ - (1 / 2 : ℝ) • u)‖)) := by ring
+          _ ≤ (Nat.choose n ij.1 : ℝ) * (Ct * Ct) := by
+              refine mul_le_mul_of_nonneg_left (mul_le_mul
+                (hbt τ hτ ij.1 (by omega) v hv _) (hbt τ hτ ij.2 (by omega) v hv _)
+                (by positivity) hCt0) (Nat.cast_nonneg _)
+          _ = (Nat.choose n ij.1 : ℝ) * Ct ^ 2 := by ring
+    _ = (2 : ℝ) ^ n * Ct ^ 2 := by rw [← Finset.sum_mul, hsum_c]
+    _ ≤ (2 : ℝ) ^ N * Ct ^ 2 := by
+        have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hn; gcongr
+
+private theorem phaseTwist_plus_rapid_decay (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (N M : ℕ) :
+    (∀ τ q, ContDiff ℝ ∞ (fun p =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ p) * (starRingEnd ℂ) (phaseTwist m hm f τ q))) ∧
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ N,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ q p : PauliJordan.Momentum,
+        (1 + ‖q‖) ^ M * (1 + ‖p‖) ^ M *
+          ‖(dirDeriv' v)^[n] (fun w =>
+            (starRingEnd ℂ) (phaseTwist m hm f τ w) *
+              (starRingEnd ℂ) (phaseTwist m hm f τ q)) p‖ ≤ C := by
+  obtain ⟨hsm_t, Ct, hCt0, hbt⟩ := phaseTwist_uniform_schwartz_decay m hm f N M
+  refine ⟨fun τ q => (Complex.conjCLE.contDiff.comp (hsm_t τ)).mul contDiff_const,
+    Ct ^ 2, by positivity, fun τ hτ n hn v hv q p => ?_⟩
+  have hfn : (fun w => (starRingEnd ℂ) (phaseTwist m hm f τ w) * (starRingEnd ℂ) (phaseTwist m hm f τ q)) =
+      fun w => ((starRingEnd ℂ) (phaseTwist m hm f τ q)) * ((starRingEnd ℂ) (phaseTwist m hm f τ w)) :=
+    funext fun w => mul_comm _ _
+  have hsm_c : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ w)) Set.univ :=
+    (Complex.conjCLE.contDiff.comp (hsm_t τ)).contDiffOn
+  rw [hfn, dirDeriv'_iterate_mul isOpen_univ v contDiff_const.contDiffOn hsm_c n (Set.mem_univ p),
+    Finset.sum_eq_single (0, n)]
+  · simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq]
+    rw [dirDeriv'_iterate_conj isOpen_univ v (hsm_t τ).contDiffOn n (Set.mem_univ p),
+      norm_mul, RCLike.norm_conj, RCLike.norm_conj]
+    have hq0 : (1 + ‖q‖) ^ M * ‖phaseTwist m hm f τ q‖ ≤ Ct := by
+      simpa only [Function.iterate_zero, id_eq] using hbt τ hτ 0 (Nat.zero_le _) v hv q
+    have hp1 : (1 + ‖p‖) ^ M * ‖(dirDeriv' v)^[n] (phaseTwist m hm f τ) p‖ ≤ Ct :=
+      hbt τ hτ n hn v hv p
+    calc (1 + ‖q‖) ^ M * (1 + ‖p‖) ^ M *
+          (‖phaseTwist m hm f τ q‖ * ‖(dirDeriv' v)^[n] (phaseTwist m hm f τ) p‖)
+        = ((1 + ‖q‖) ^ M * ‖phaseTwist m hm f τ q‖) *
+          ((1 + ‖p‖) ^ M * ‖(dirDeriv' v)^[n] (phaseTwist m hm f τ) p‖) := by ring
+      _ ≤ Ct * Ct := mul_le_mul hq0 hp1 (by positivity) hCt0
+      _ = Ct ^ 2 := by ring
+  · intro ij hij hne
+    have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+    have h1 : 1 ≤ ij.1 := by by_contra h0; exact hne (Prod.ext (by omega) (by omega))
+    rw [dirDeriv'_iterate_const v _ h1 p, zero_mul, smul_zero]
+  · intro hmem; exact (hmem (by simp)).elim
+
+private theorem plusDenom_le_neg (m : ℝ) (hm : 0 < m) (p q : PauliJordan.Momentum) :
+    lorentzInner
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q)
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) ≤
+      -(4 * (2 * Real.pi * m) ^ 2) := by
+  have hωp := onShellEnergy_pos m hm p
+  have hωq := onShellEnergy_pos m hm q
+  have hprod_ge : ‖p‖ * ‖q‖ + m ^ 2 ≤ onShellEnergy m hm p * onShellEnergy m hm q := by
+    have hsq : (‖p‖ * ‖q‖ + m ^ 2) ^ 2 ≤ (onShellEnergy m hm p * onShellEnergy m hm q) ^ 2 := by
+      rw [mul_pow, onShellEnergy_sq, onShellEnergy_sq]
+      nlinarith [sq_nonneg (‖p‖ - ‖q‖), sq_nonneg m]
+    nlinarith [mul_nonneg (norm_nonneg p) (norm_nonneg q), mul_pos hωp hωq]
+  have hin : inner ℝ p q ≤ ‖p‖ * ‖q‖ := (le_abs_self _).trans (abs_real_inner_le_norm p q)
+  have hnorm_sum : ‖p + q‖ ^ 2 = ‖p‖ ^ 2 + 2 * inner ℝ p q + ‖q‖ ^ 2 := norm_add_sq_real p q
+  have hnorm_p : ‖p‖ ^ 2 = p 0 ^ 2 + p 1 ^ 2 + p 2 ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+  have hnorm_q : ‖q‖ ^ 2 = q 0 ^ 2 + q 1 ^ 2 + q 2 ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+  have hin_coord : inner ℝ p q = p 0 * q 0 + p 1 * q 1 + p 2 * q 2 := by
+    rw [PiLp.inner_apply]; simp [Fin.sum_univ_three, RCLike.inner_apply]; ring
+  have hl_eq : lorentzInner
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q)
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) =
+      -((2 * Real.pi) ^ 2 * ((onShellEnergy m hm p + onShellEnergy m hm q) ^ 2 - ‖p + q‖ ^ 2)) := by
+    unfold lorentzInner
+    simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four]
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+      add_zero, zero_add]
+    have h0 : (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) 0 =
+        2 * Real.pi * (onShellEnergy m hm p + onShellEnergy m hm q) := by
+      change 2 * Real.pi * onShellEnergy m hm p + 2 * Real.pi * onShellEnergy m hm q = _; ring
+    have h1 : (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) 1 = 2 * Real.pi * (p 0 + q 0) := by
+      change 2 * Real.pi * p 0 + 2 * Real.pi * q 0 = _; ring
+    have h2 : (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) 2 = 2 * Real.pi * (p 1 + q 1) := by
+      change 2 * Real.pi * p 1 + 2 * Real.pi * q 1 = _; ring
+    have h3 : (LinearizedEinsteinExistence.waveMomentum4 m hm p +
+        LinearizedEinsteinExistence.waveMomentum4 m hm q) 3 = 2 * Real.pi * (p 2 + q 2) := by
+      change 2 * Real.pi * p 2 + 2 * Real.pi * q 2 = _; ring
+    rw [h0, h1, h2, h3, hnorm_sum, hnorm_p, hnorm_q, hin_coord]
+    ring
+  rw [hl_eq]
+  have hge : 4 * m ^ 2 ≤ (onShellEnergy m hm p + onShellEnergy m hm q) ^ 2 - ‖p + q‖ ^ 2 := by
+    rw [hnorm_sum]
+    have h1 := onShellEnergy_sq m hm p
+    have h2 := onShellEnergy_sq m hm q
+    nlinarith
+  have hpi : 0 ≤ (2 * Real.pi) ^ 2 := sq_nonneg _
+  nlinarith
+
+private theorem traceReversedPlus_uniform_decay (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ) (a b c d : Fin 4),
+      |LinearizedEinsteinExistence.traceReversedPlus m hm G f
+          (LinearizedAreaIdentity.stdEdgeParam τ y) a b| ≤ C / (1 + ‖y‖) ^ 3 ∧
+      |pd c (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ C / (1 + ‖y‖) ^ 3 ∧
+      |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  let Kp : PauliJordan.Momentum × PauliJordan.Momentum → Fin 4 → ℝ := fun pq μ =>
+    LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ +
+      LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ
+  have hK_meas : ∀ μ : Fin 4, Measurable (fun pq => Kp pq μ) := fun μ =>
+    ((waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable.comp measurable_fst).add
+      ((waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable.comp measurable_snd)
+  have hkp : ∀ μ : Fin 4, PolyDerivBound' 4 (fun _ p : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+    polyDerivBound'_of_hasTemperateGrowth 4 (waveMomentum4_hasTemperateGrowth' m hm μ)
+  have hkq : ∀ μ : Fin 4, PolyDerivBound' 4 (fun q _ : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm q μ) := fun μ =>
+    polyDerivBound'_of_q_only 4 ⟨1, 2 * Real.pi * (m + 1), by positivity, fun q => by
+      rw [Real.norm_eq_abs, pow_one]; exact waveMomentum4_abs_le' m hm q μ⟩
+  have hKp_poly : ∀ μ : Fin 4, PolyDerivBound' 4 (fun q p => Kp (p, q) μ) := fun μ =>
+    polyDerivBound'_add (hkp μ) (hkq μ)
+  have hden_poly : PolyDerivBound' 4 (fun q p => lorentzInner (Kp (p, q)) (Kp (p, q))) := by
+    have heq : (fun q p => lorentzInner (Kp (p, q)) (Kp (p, q))) =
+        fun q p => ∑ μ : Fin 4, (minkowskiMat (d := 4) μ μ) * (Kp (p, q) μ * Kp (p, q) μ) := by
+      funext q p
+      unfold lorentzInner
+      simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four,
+        minkowskiMat, Matrix.of_apply, minkowskiDiag]
+      simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+        add_zero, zero_add]
+      ring
+    rw [heq]
+    exact polyDerivBound'_sum Finset.univ fun μ _ =>
+      polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_mul (hKp_poly μ) (hKp_poly μ))
+  have hden_inv : PolyDerivBound' 4 (fun q p => (lorentzInner (Kp (p, q)) (Kp (p, q)))⁻¹) :=
+    polyDerivBound'_inv_of_lower (c0 := 4 * (2 * Real.pi * m) ^ 2) (by positivity) hden_poly
+      (fun q p => by
+        dsimp only [Kp]
+        have hle := plusDenom_le_neg m hm p q
+        rw [abs_of_neg (by linarith [show (0 : ℝ) < 4 * (2 * Real.pi * m) ^ 2 by positivity])]; linarith)
+  have hωp_inv : PolyDerivBound' 4 (fun _ p : PauliJordan.Momentum => (onShellEnergy m hm p)⁻¹) :=
+    polyDerivBound'_inv_of_lower (c0 := m) hm
+      (polyDerivBound'_of_hasTemperateGrowth 4 (onShellEnergy_hasTemperateGrowth m hm))
+      (fun _ p => by rw [abs_of_pos (onShellEnergy_pos m hm p)]; exact onShellEnergy_ge_mass m hm p)
+  have hωq_inv : PolyDerivBound' 4 (fun q _ : PauliJordan.Momentum => (onShellEnergy m hm q)⁻¹) :=
+    polyDerivBound'_of_q_only 4 ⟨0, m⁻¹, by positivity, fun q => by
+      rw [Real.norm_eq_abs, abs_inv, abs_of_pos (onShellEnergy_pos m hm q), pow_zero, mul_one]
+      exact inv_anti₀ hm (onShellEnergy_ge_mass m hm q)⟩
+  have hpre : PolyDerivBound' 4 (fun q p => 1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q)) := by
+    have heq : (fun q p => 1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q)) =
+        fun q p => (1 / 4 : ℝ) * (onShellEnergy m hm p)⁻¹ * (onShellEnergy m hm q)⁻¹ :=
+      funext fun q => funext fun p => by field_simp [(onShellEnergy_pos m hm p).ne', (onShellEnergy_pos m hm q).ne']
+    rw [heq]; exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) hωp_inv) hωq_inv
+  have hKplus_poly (a b : Fin 4) : PolyDerivBound' 4 (fun q p =>
+      LinearizedEinsteinExistence.kernelPlus m hm p q a b) := by
+    unfold LinearizedEinsteinExistence.kernelPlus
+    have hlin : PolyDerivBound' 4 (fun q p => lorentzInner
+        (LinearizedEinsteinExistence.waveMomentum4 m hm p)
+        (LinearizedEinsteinExistence.waveMomentum4 m hm q)) := by
+      have heq : (fun q p => lorentzInner
+          (LinearizedEinsteinExistence.waveMomentum4 m hm p)
+          (LinearizedEinsteinExistence.waveMomentum4 m hm q)) =
+          fun q p => ∑ μ : Fin 4, minkowskiMat (d := 4) μ μ *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm p μ *
+              LinearizedEinsteinExistence.waveMomentum4 m hm q μ) := funext fun q => funext fun p => by
+        unfold lorentzInner
+        simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four,
+          minkowskiMat, Matrix.of_apply, minkowskiDiag]
+        simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+          add_zero, zero_add]
+        ring
+      rw [heq]
+      exact polyDerivBound'_sum Finset.univ fun μ _ =>
+        polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_mul (hkp μ) (hkq μ))
+    exact polyDerivBound'_add
+      (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_add
+        (polyDerivBound'_mul (hkp a) (hkq b)) (polyDerivBound'_mul (hkp b) (hkq a))))
+      (polyDerivBound'_mul (polyDerivBound'_const 4 _)
+        (polyDerivBound'_add (polyDerivBound'_neg hlin) (polyDerivBound'_const 4 _)))
+  have hdecay_of_poly : ∀ (P : PauliJordan.Momentum → PauliJordan.Momentum → ℂ),
+      Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum => P pq.2 pq.1) →
+      PolyDerivBound' 4 (fun q p =>
+        ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P q p) →
+      (∀ M : ℕ, Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (∑ μi : Fin 4, |Kp pq μi|) ^ M *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm))) ∧
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+        ‖oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+          (fun pq => (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1)
+          (LinearizedAreaIdentity.stdEdgeParam τ y)‖ ≤ C / (1 + ‖y‖) ^ 3 := fun P hP_meas hP => by
+    have hP_sing : SingDerivBound' 4 0 (fun q p =>
+        ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P q p) :=
+      singDerivBound'_of_poly hP
+    have hW_unif : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ 4,
+        ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ q p : PauliJordan.Momentum,
+          (1 + ‖q‖) ^ M * (1 + ‖p‖) ^ M *
+            ‖(dirDeriv' v)^[n] (fun w =>
+              (starRingEnd ℂ) (phaseTwist m hm f τ w) *
+                (starRingEnd ℂ) (phaseTwist m hm f τ q)) p‖ ≤ CW := fun M =>
+      (phaseTwist_plus_rapid_decay m hm f 4 M).2
+    have hosc_const : ∃ K : ℝ, 0 ≤ K ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ q : PauliJordan.Momentum,
+        ∀ x : Fin 4 → ℝ, x 0 = 0 →
+          (1 + ‖x‖) ^ 3 *
+            ‖∫ p : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x) p : ℝ) * Complex.I) *
+                (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P q p *
+                  ((starRingEnd ℂ) (phaseTwist m hm f τ p) *
+                    (starRingEnd ℂ) (phaseTwist m hm f τ q)))‖ ≤
+            K * radialSingWeight' 0 q := by
+      rcases hP_sing with ⟨hPs, dP, CP, hCP, hbP⟩
+      obtain ⟨CW, hCW, hbW⟩ := hW_unif (dP + 4 + 4)
+      obtain ⟨Kosc, hKosc0, hKosc⟩ := oscillatory_singular_decay_s2
+      refine ⟨Kosc * ((2 : ℝ) ^ 4 * CP * CW), by positivity, fun τ hτ q x hx0 => ?_⟩
+      have hsm_prod : ContDiffOn ℝ ∞ (fun w =>
+          ((1 / (4 * onShellEnergy m hm w * onShellEnergy m hm q) : ℝ) : ℂ) * P q w *
+            ((starRingEnd ℂ) (phaseTwist m hm f τ w) *
+              (starRingEnd ℂ) (phaseTwist m hm f τ q))) ({0}ᶜ : Set PauliJordan.Momentum) :=
+        (hPs q).mul ((phaseTwist_plus_rapid_decay m hm f 4 0).1 τ q).contDiffOn
+      have hFb : ∀ r ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p : PauliJordan.Momentum, p ≠ 0 →
+          ‖p‖ ^ r * ‖(dirDeriv' v)^[r] (fun w =>
+            ((1 / (4 * onShellEnergy m hm w * onShellEnergy m hm q) : ℝ) : ℂ) * P q w *
+              ((starRingEnd ℂ) (phaseTwist m hm f τ w) *
+                (starRingEnd ℂ) (phaseTwist m hm f τ q))) p‖ ≤
+            (((2 : ℝ) ^ 4 * CP * CW) * radialSingWeight' 0 q) * radialSingWeight' 0 p := fun r hr v hv p hp => by
+        rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hPs q)
+          ((phaseTwist_plus_rapid_decay m hm f 4 0).1 τ q).contDiffOn r hp]
+        have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) = (2 : ℝ) ^ r := by
+          rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose r ij.1 : ℝ)) r]
+          simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+            congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose r)
+        simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+        rw [show (2 : ℝ) ^ 4 * CP * CW * ((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖p‖) ^ 4)⁻¹ =
+            ((2 : ℝ) ^ 4 * CP * CW) * (((1 + ‖q‖) ^ 4)⁻¹ * ((1 + ‖p‖) ^ 4)⁻¹) by ring,
+          ← mul_inv, le_mul_inv_iff₀ (by positivity)]
+        calc ‖p‖ ^ r * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, _‖ * ((1 + ‖q‖) ^ 4 * (1 + ‖p‖) ^ 4)
+            ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) * (CP * CW) := by
+              refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+                (by positivity)) (by positivity)).trans ?_
+              rw [Finset.mul_sum, Finset.sum_mul]
+              refine Finset.sum_le_sum fun ij hij => ?_
+              have hsum : ij.1 + ij.2 = r := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+              rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+              have hpow : ‖p‖ ^ r = ‖p‖ ^ ij.1 * ‖p‖ ^ ij.2 := by rw [← pow_add, hsum]
+              have hp2 : ‖p‖ ^ ij.2 ≤ (1 + ‖p‖) ^ 4 :=
+                (pow_le_pow_left₀ (norm_nonneg p) (by linarith) _).trans
+                  (pow_le_pow_right₀ (by linarith [norm_nonneg p]) (by omega))
+              have hq' : (1 + ‖q‖) ^ (dP + 4) ≤ (1 + ‖q‖) ^ (dP + 4 + 4) :=
+                pow_le_pow_right₀ (by linarith [norm_nonneg q]) (by omega)
+              calc ‖p‖ ^ r * ((Nat.choose r ij.1 : ℝ) * (‖(dirDeriv' v)^[ij.1] _ p‖ * ‖(dirDeriv' v)^[ij.2] _ p‖)) *
+                    ((1 + ‖q‖) ^ 4 * (1 + ‖p‖) ^ 4)
+                  = (Nat.choose r ij.1 : ℝ) * ((‖p‖ ^ (ij.1 + 0) * ‖(dirDeriv' v)^[ij.1] _ p‖) *
+                      ‖p‖ ^ ij.2 * ‖(dirDeriv' v)^[ij.2] _ p‖ * ((1 + ‖q‖) ^ 4 * (1 + ‖p‖) ^ 4)) := by
+                    rw [hpow]; simp only [add_zero]; ring
+                _ ≤ (Nat.choose r ij.1 : ℝ) * ((CP * (1 + ‖q‖) ^ dP * (1 + ‖p‖) ^ dP) *
+                      (1 + ‖p‖) ^ 4 * ‖(dirDeriv' v)^[ij.2] _ p‖ * ((1 + ‖q‖) ^ 4 * (1 + ‖p‖) ^ 4)) := by
+                    have hA' := hbP ij.1 (by omega) v hv q p hp; gcongr
+                _ = (Nat.choose r ij.1 : ℝ) * (CP * ((1 + ‖q‖) ^ (dP + 4) *
+                      (1 + ‖p‖) ^ (dP + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ p‖)) := by
+                    rw [pow_add, pow_add, pow_add]; ring
+                _ ≤ (Nat.choose r ij.1 : ℝ) * (CP * ((1 + ‖q‖) ^ (dP + 4 + 4) *
+                      (1 + ‖p‖) ^ (dP + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ p‖)) := by gcongr
+                _ ≤ (Nat.choose r ij.1 : ℝ) * (CP * CW) := by
+                    gcongr; exact hbW τ hτ ij.2 (by omega) v hv q p
+          _ = (2 : ℝ) ^ r * CP * CW := by rw [← Finset.sum_mul, hsum_c]; ring
+          _ ≤ (2 : ℝ) ^ 4 * CP * CW := by
+              have h2 : (2 : ℝ) ^ r ≤ (2 : ℝ) ^ 4 := pow_le_pow_right₀ (by norm_num) hr; gcongr
+      have hres := hKosc _ (((2 : ℝ) ^ 4 * CP * CW) * radialSingWeight' 0 q) hsm_prod
+        (by unfold radialSingWeight'; positivity) hFb x hx0
+      simpa only [mul_assoc] using hres
+    have hvol_M : ∀ M : ℕ, Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (∑ μi : Fin 4, |Kp pq μi|) ^ M *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1‖)
+        ((volume : Measure PauliJordan.Momentum).prod volume) := fun M => by
+      rcases hP with ⟨_, dP, CP, hCP0, hbP⟩
+      obtain ⟨_, CW, hCW0, hbW⟩ := phaseTwist_plus_rapid_decay m hm f 0 (dP + M + 5)
+      have hrad : Integrable (radialSingWeight' 0) volume := integrable_radialSingWeight' 0 (by omega)
+      have hP0 : ∀ q p, ‖P q p‖ ≤ 4 * (m + 1) ^ 2 * CP * (1 + ‖q‖) ^ (dP + 1) * (1 + ‖p‖) ^ (dP + 1) := by
+        intro q p
+        have h1 := hbP 0 (Nat.zero_le _) 0 (by simp) q p
+        have hden_pos : 0 < 4 * onShellEnergy m hm p * onShellEnergy m hm q := by
+          nlinarith [onShellEnergy_pos m hm p, onShellEnergy_pos m hm q]
+        simp only [Function.iterate_zero, id_eq, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (div_pos one_pos hden_pos)] at h1
+        have hωp := onShellEnergy_le_add' m hm p
+        have hωq := onShellEnergy_le_add' m hm q
+        have hmul := mul_le_mul_of_nonneg_left h1 hden_pos.le
+        have hcancel : 4 * onShellEnergy m hm p * onShellEnergy m hm q *
+            (1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) * ‖P q p‖) = ‖P q p‖ := by
+          field_simp [(onShellEnergy_pos m hm p).ne', (onShellEnergy_pos m hm q).ne']
+        rw [hcancel] at hmul
+        calc ‖P q p‖ ≤ 4 * onShellEnergy m hm p * onShellEnergy m hm q * (CP * (1 + ‖q‖) ^ dP * (1 + ‖p‖) ^ dP) := hmul
+          _ ≤ 4 * ((m + 1) * (1 + ‖p‖)) * ((m + 1) * (1 + ‖q‖)) * (CP * (1 + ‖q‖) ^ dP * (1 + ‖p‖) ^ dP) := by gcongr
+          _ = 4 * (m + 1) ^ 2 * CP * (1 + ‖q‖) ^ (dP + 1) * (1 + ‖p‖) ^ (dP + 1) := by rw [pow_succ, pow_succ]; ring
+      have hK_le : ∀ pq : PauliJordan.Momentum × PauliJordan.Momentum,
+          ∑ μi : Fin 4, |Kp pq μi| ≤ 16 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := fun pq => by
+        have hμ : ∀ μi : Fin 4, |Kp pq μi| ≤ 4 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := fun μi => by
+          have h1 := waveMomentum4_abs_le' m hm pq.1 μi
+          have h2 := waveMomentum4_abs_le' m hm pq.2 μi
+          have h1p : 1 ≤ 1 + ‖pq.1‖ := by linarith [norm_nonneg pq.1]
+          have h1q : 1 ≤ 1 + ‖pq.2‖ := by linarith [norm_nonneg pq.2]
+          calc |Kp pq μi| ≤ |LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μi| +
+                |LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μi| := abs_add_le _ _
+            _ ≤ 2 * Real.pi * (m + 1) * (1 + ‖pq.1‖) + 2 * Real.pi * (m + 1) * (1 + ‖pq.2‖) := add_le_add h1 h2
+            _ ≤ 4 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+                have h12 : (1 + ‖pq.1‖) + (1 + ‖pq.2‖) ≤ 2 * ((1 + ‖pq.1‖) * (1 + ‖pq.2‖)) := by
+                  nlinarith [norm_nonneg pq.1, norm_nonneg pq.2]
+                nlinarith [show 0 ≤ 2 * Real.pi * (m + 1) by positivity]
+        calc ∑ μi : Fin 4, |Kp pq μi| ≤ ∑ _μi : Fin 4, (4 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) :=
+              Finset.sum_le_sum fun μi _ => hμ μi
+          _ = 16 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by simp; ring
+      have hmeas : AEStronglyMeasurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          (∑ μi : Fin 4, |Kp pq μi|) ^ M *
+            ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1‖)
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        have hcf := massShellRestrictionFn_continuous m hm f
+        have h1 : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+            (∑ μi : Fin 4, |Kp pq μi|) ^ M) :=
+          (Finset.measurable_sum Finset.univ fun μi _ => (hK_meas μi).abs).pow_const M
+        have h2 : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1) :=
+          (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+            (Complex.continuous_conj.comp (hcf.comp continuous_snd))).measurable).mul hP_meas
+        exact (h1.mul h2.norm).aestronglyMeasurable
+      set B : ℝ := (16 * Real.pi * (m + 1)) ^ M * (4 * (m + 1) ^ 2 * CP) * CW
+      refine ((hrad.mul_prod hrad).const_mul B).mono' hmeas (Filter.Eventually.of_forall fun pq => ?_)
+      simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) M)
+        (norm_nonneg _)),
+        show B * (((1 + ‖pq.1‖) ^ 4)⁻¹ * ((1 + ‖pq.2‖) ^ 4)⁻¹) =
+          B * ((1 + ‖pq.1‖) ^ 4 * (1 + ‖pq.2‖) ^ 4)⁻¹ by rw [mul_inv],
+        le_mul_inv_iff₀ (by positivity)]
+      have hW0 : (1 + ‖pq.2‖) ^ (dP + M + 5) * (1 + ‖pq.1‖) ^ (dP + M + 5) *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ ≤ CW := by
+        have h := hbW 0 (by norm_num) 0 le_rfl 0 (by simp) pq.2 pq.1
+        simpa only [Function.iterate_zero, id_eq, phaseTwist, zero_mul, Complex.ofReal_zero,
+          neg_zero, Complex.exp_zero, one_mul] using h
+      have hKM : (∑ μi : Fin 4, |Kp pq μi|) ^ M ≤
+          (16 * Real.pi * (m + 1)) ^ M * (1 + ‖pq.1‖) ^ M * (1 + ‖pq.2‖) ^ M := by
+        calc (∑ μi : Fin 4, |Kp pq μi|) ^ M
+            ≤ (16 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) ^ M :=
+              pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) (hK_le pq) M
+          _ = _ := by rw [mul_pow, mul_pow]
+      rw [norm_mul]
+      calc (∑ μi : Fin 4, |Kp pq μi|) ^ M *
+            (‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ * ‖P pq.2 pq.1‖) *
+            ((1 + ‖pq.1‖) ^ 4 * (1 + ‖pq.2‖) ^ 4)
+          ≤ ((16 * Real.pi * (m + 1)) ^ M * (1 + ‖pq.1‖) ^ M * (1 + ‖pq.2‖) ^ M) *
+            (‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ *
+              (4 * (m + 1) ^ 2 * CP * (1 + ‖pq.2‖) ^ (dP + 1) * (1 + ‖pq.1‖) ^ (dP + 1))) *
+            ((1 + ‖pq.1‖) ^ 4 * (1 + ‖pq.2‖) ^ 4) := by
+              have hP' := hP0 pq.2 pq.1; gcongr
+        _ = (16 * Real.pi * (m + 1)) ^ M * (4 * (m + 1) ^ 2 * CP) *
+            ((1 + ‖pq.2‖) ^ (dP + M + 5) * (1 + ‖pq.1‖) ^ (dP + M + 5) *
+              ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+                (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖) := by
+              rw [show dP + M + 5 = (dP + 1) + M + 4 by omega, pow_add, pow_add, pow_add, pow_add]
+              ring
+        _ ≤ B := by dsimp only [B]; gcongr
+    have hint_M : ∀ M : ℕ, Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (∑ μi : Fin 4, |Kp pq μi|) ^ M *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      fun M => integrable_massShellProd_of_volume' m hm (hvol_M M)
+    obtain ⟨K, hK0, hK⟩ := hosc_const
+    refine ⟨hint_M, K * ∫ q : PauliJordan.Momentum, radialSingWeight' 0 q,
+      mul_nonneg hK0 (integral_nonneg fun q => by unfold radialSingWeight'; positivity),
+      fun τ hτ y => ?_⟩
+    let x₀ : Fin 4 → ℝ := LinearizedAreaIdentity.stdEdgeParam 0 y
+    have hx0 : x₀ 0 = 0 := rfl
+    have hnx0 : ‖x₀‖ = ‖y‖ := by
+      apply le_antisymm
+      · refine (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr fun i => ?_
+        fin_cases i
+        · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+        · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+        · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 0
+        · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 1
+      · refine (pi_norm_le_iff_of_nonneg (norm_nonneg x₀)).mpr fun i => ?_
+        fin_cases i
+        · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 2
+        · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 3
+    have hmeas_g : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+          (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1) := by
+      have hcf := massShellRestrictionFn_continuous m hm f
+      exact (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+        (Complex.continuous_conj.comp (hcf.comp continuous_snd))).measurable).mul hP_meas
+    have hmeas_exp : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp pq μi : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK_meas μi))).mul measurable_const)
+    have hvol_int : Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        (1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) •
+          (Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp pq μi : ℝ) * Complex.I) *
+            ((starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1)))
+        ((volume : Measure PauliJordan.Momentum).prod volume) := by
+      have h0 := hvol_M 0
+      simp only [pow_zero, one_mul] at h0
+      have hρ_meas : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2)) :=
+        measurable_const.div ((measurable_const.mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_snd))
+      refine (h0.const_mul (1 / (4 * m ^ 2))).mono'
+        (hρ_meas.smul (hmeas_exp.mul hmeas_g)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun pq => ?_)
+      have hden_pos : 0 < 4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2 := by
+        nlinarith [onShellEnergy_pos m hm pq.1, onShellEnergy_pos m hm pq.2]
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (div_pos one_pos hden_pos),
+        norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+      exact one_div_le_one_div_of_le (by positivity)
+        (by nlinarith [onShellEnergy_ge_mass m hm pq.1, onShellEnergy_ge_mass m hm pq.2])
+    have hint_f : Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp pq μi : ℝ) * Complex.I) *
+          ((starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P pq.2 pq.1))
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+      have h0 := hint_M 0
+      simp only [pow_zero, one_mul] at h0
+      refine h0.mono' (hmeas_exp.mul hmeas_g).aestronglyMeasurable (Filter.Eventually.of_forall fun pq => ?_)
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    rw [oscPhaseInt, integral_massShellProd_eq_volume m hm hint_f, integral_prod_symm _ hvol_int]
+    have hinner_eq : ∀ q : PauliJordan.Momentum,
+        ∫ p : PauliJordan.Momentum,
+          (1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) •
+            (Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp (p, q) μi : ℝ) * Complex.I) *
+              ((starRingEnd ℂ) (massShellRestrictionFn m hm f p) *
+                (starRingEnd ℂ) (massShellRestrictionFn m hm f q) * P q p)) =
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) q : ℝ) * Complex.I) *
+          ∫ p : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) p : ℝ) * Complex.I) *
+              (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P q p *
+                ((starRingEnd ℂ) (phaseTwist m hm f τ p) * (starRingEnd ℂ) (phaseTwist m hm f τ q))) := by
+      intro q
+      rw [← integral_const_mul]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      have hexp_split : Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp (p, q) μi : ℝ) * Complex.I) =
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) q : ℝ) * Complex.I) *
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) p : ℝ) * Complex.I) *
+          (starRingEnd ℂ) (Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm p 0 +
+            LinearizedEinsteinExistence.waveMomentum4 m hm p 1) : ℝ) : ℂ) * Complex.I)) *
+          (starRingEnd ℂ) (Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm q 0 +
+            LinearizedEinsteinExistence.waveMomentum4 m hm q 1) : ℝ) : ℂ) * Complex.I)) := by
+        rw [← Complex.exp_conj, ← Complex.exp_conj, ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
+        congr 1
+        simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I, neg_mul, mul_neg, neg_neg]
+        have hsum_eq : ∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Kp (p, q) μi =
+            2 * Real.pi * inner ℝ (xSp' x₀) q + 2 * Real.pi * inner ℝ (xSp' x₀) p +
+            τ * (LinearizedEinsteinExistence.waveMomentum4 m hm p 0 +
+              LinearizedEinsteinExistence.waveMomentum4 m hm p 1) +
+            τ * (LinearizedEinsteinExistence.waveMomentum4 m hm q 0 +
+              LinearizedEinsteinExistence.waveMomentum4 m hm q 1) := by
+          simp only [Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam, Kp, Matrix.cons_val_zero,
+            Matrix.cons_val_one, Matrix.cons_val, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+            Fin.sum_univ_three, xSp', x₀, WithLp.ofLp_toLp]
+          change τ * (2 * Real.pi * onShellEnergy m hm p + 2 * Real.pi * onShellEnergy m hm q) +
+            τ * (2 * Real.pi * p 0 + 2 * Real.pi * q 0) +
+            y 0 * (2 * Real.pi * p 1 + 2 * Real.pi * q 1) +
+            y 1 * (2 * Real.pi * p 2 + 2 * Real.pi * q 2) =
+            2 * Real.pi * (q 0 * 0 + q 1 * y 0 + q 2 * y 1) +
+            2 * Real.pi * (p 0 * 0 + p 1 * y 0 + p 2 * y 1) +
+            τ * (2 * Real.pi * onShellEnergy m hm p + 2 * Real.pi * p 0) +
+            τ * (2 * Real.pi * onShellEnergy m hm q + 2 * Real.pi * q 0)
+          ring
+        rw [hsum_eq]; push_cast; ring
+      simp only [Complex.real_smul, phaseTwist, map_mul]
+      rw [hexp_split]; ring
+    have houter_int : Integrable (fun q : PauliJordan.Momentum =>
+        (1 + ‖x₀‖) ^ 3 * ‖∫ p : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) p : ℝ) * Complex.I) *
+            (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P q p *
+              ((starRingEnd ℂ) (phaseTwist m hm f τ p) * (starRingEnd ℂ) (phaseTwist m hm f τ q)))‖)
+        volume := by
+      have h1 := (hvol_int.integral_prod_right).norm.const_mul ((1 + ‖x₀‖) ^ 3)
+      refine h1.congr (Filter.Eventually.of_forall fun q => ?_)
+      dsimp only
+      rw [hinner_eq q, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    simp_rw [hinner_eq]
+    rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3), mul_comm, ← hnx0]
+    have hrad := integrable_radialSingWeight' 0 (by omega)
+    calc (1 + ‖x₀‖) ^ 3 * ‖∫ q : PauliJordan.Momentum, _‖
+        ≤ (1 + ‖x₀‖) ^ 3 * ∫ q : PauliJordan.Momentum,
+            ‖Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) q : ℝ) * Complex.I) *
+              ∫ p : PauliJordan.Momentum, _‖ :=
+          mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (by positivity)
+      _ = ∫ q : PauliJordan.Momentum,
+            (1 + ‖x₀‖) ^ 3 * ‖∫ p : PauliJordan.Momentum, _‖ := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun q => ?_)
+          dsimp only
+          rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+      _ ≤ ∫ q : PauliJordan.Momentum, K * radialSingWeight' 0 q :=
+          integral_mono houter_int (hrad.const_mul K) (fun q => hK τ hτ q x₀ hx0)
+      _ = K * ∫ q : PauliJordan.Momentum, radialSingWeight' 0 q := integral_const_mul K _
+  have hper (a b c d : Fin 4) : ∃ Cab : ℝ, 0 ≤ Cab ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+      |LinearizedEinsteinExistence.traceReversedPlus m hm G f
+          (LinearizedAreaIdentity.stdEdgeParam τ y) a b| ≤ Cab / (1 + ‖y‖) ^ 3 ∧
+      |pd c (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ Cab / (1 + ‖y‖) ^ 3 ∧
+      |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ Cab / (1 + ‖y‖) ^ 3 := by
+    let P0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun q p =>
+      ((LinearizedEinsteinExistence.kernelPlus m hm p q a b *
+        (lorentzInner (Kp (p, q)) (Kp (p, q)))⁻¹ : ℝ) : ℂ)
+    let P1 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun q p =>
+      ((Kp (p, q) c : ℝ) : ℂ) * Complex.I * P0 q p
+    let P2 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun q p =>
+      ((Kp (p, q) c : ℝ) : ℂ) * Complex.I * (((Kp (p, q) d : ℝ) : ℂ) * Complex.I * P0 q p)
+    have hP0_meas : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum => P0 pq.2 pq.1) := by
+      have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+        (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+      have hlin_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+            (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2)) := by
+        unfold lorentzInner dotProduct Matrix.mulVec
+        exact Finset.measurable_sum Finset.univ fun μ _ =>
+          (Finset.measurable_sum Finset.univ fun ν _ =>
+            measurable_const.mul ((hk_m ν).comp measurable_fst)).mul ((hk_m μ).comp measurable_snd)
+      have hnum_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.kernelPlus m hm pq.1 pq.2 a b) := by
+        unfold LinearizedEinsteinExistence.kernelPlus
+        exact (measurable_const.mul ((((hk_m a).comp measurable_fst).mul ((hk_m b).comp measurable_snd)).add
+          (((hk_m b).comp measurable_fst).mul ((hk_m a).comp measurable_snd)))).add
+          (measurable_const.mul (hlin_m.neg.add measurable_const))
+      have hden_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          lorentzInner (Kp pq) (Kp pq)) := by
+        unfold lorentzInner dotProduct Matrix.mulVec
+        exact Finset.measurable_sum Finset.univ fun μ _ =>
+          (Finset.measurable_sum Finset.univ fun ν _ => measurable_const.mul (hK_meas ν)).mul (hK_meas μ)
+      exact Complex.continuous_ofReal.measurable.comp (hnum_m.mul hden_m.inv)
+    have hP0_poly : PolyDerivBound' 4 (fun q p =>
+        ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P0 q p) := by
+      have heq : (fun q p => ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P0 q p) =
+          fun q p => (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q)) *
+            (LinearizedEinsteinExistence.kernelPlus m hm p q a b *
+              (lorentzInner (Kp (p, q)) (Kp (p, q)))⁻¹) : ℝ) : ℂ) :=
+        funext fun q => funext fun p => by dsimp only [P0]; push_cast; rfl
+      rw [heq]
+      exact polyDerivBound'_ofReal (polyDerivBound'_mul hpre (polyDerivBound'_mul (hKplus_poly a b) hden_inv))
+    have hP1_poly : PolyDerivBound' 4 (fun q p =>
+        ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P1 q p) := by
+      have heq : (fun q p => ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P1 q p) =
+          fun q p => (((Kp (p, q) c : ℝ) : ℂ) * Complex.I) *
+            (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P0 q p) :=
+        funext fun q => funext fun p => by dsimp only [P1]; ring
+      rw [heq]
+      exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_ofReal (hKp_poly c))
+        (polyDerivBound'_const 4 Complex.I)) hP0_poly
+    have hP2_poly : PolyDerivBound' 4 (fun q p =>
+        ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P2 q p) := by
+      have heq : (fun q p => ((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P2 q p) =
+          fun q p => (((Kp (p, q) c : ℝ) : ℂ) * Complex.I) *
+            ((((Kp (p, q) d : ℝ) : ℂ) * Complex.I) *
+              (((1 / (4 * onShellEnergy m hm p * onShellEnergy m hm q) : ℝ) : ℂ) * P0 q p)) :=
+        funext fun q => funext fun p => by dsimp only [P2]; ring
+      rw [heq]
+      exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_ofReal (hKp_poly c))
+        (polyDerivBound'_const 4 Complex.I))
+        (polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_ofReal (hKp_poly d))
+          (polyDerivBound'_const 4 Complex.I)) hP0_poly)
+    obtain ⟨hmom0, C0, hC0, hB0⟩ := hdecay_of_poly P0 hP0_meas hP0_poly
+    obtain ⟨_, C1, hC1, hB1⟩ := hdecay_of_poly P1
+      (((Complex.continuous_ofReal.measurable.comp (hK_meas c)).mul measurable_const).mul hP0_meas) hP1_poly
+    obtain ⟨_, C2, hC2, hB2⟩ := hdecay_of_poly P2
+      (((Complex.continuous_ofReal.measurable.comp (hK_meas c)).mul measurable_const).mul
+        (((Complex.continuous_ofReal.measurable.comp (hK_meas d)).mul measurable_const).mul hP0_meas)) hP2_poly
+    let g0 : PauliJordan.Momentum × PauliJordan.Momentum → ℂ := fun pq =>
+      (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+        (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P0 pq.2 pq.1
+    have hg0_int : Integrable g0 ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+      have h0 := hmom0 0; simp only [pow_zero, one_mul] at h0
+      have hcf := massShellRestrictionFn_continuous m hm f
+      have hmg : Measurable g0 := (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+        (Complex.continuous_conj.comp (hcf.comp continuous_snd))).measurable).mul hP0_meas
+      exact h0.mono' hmg.aestronglyMeasurable (Filter.Eventually.of_forall fun _ => le_rfl)
+    have hKg0 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖g0 pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+      simpa only [pow_one] using hmom0 1
+    have hK2g0 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * ‖g0 pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) := hmom0 2
+    have hplus_eq : (fun z : Fin 4 → ℝ => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b) =
+        fun z => 16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0 z).re := by
+      funext z
+      unfold LinearizedEinsteinExistence.traceReversedPlus oscPhaseInt
+      simp only [Matrix.of_apply]
+      congr 1
+      have hmeas_exp : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((∑ μi : Fin 4, z μi * Kp pq μi : ℝ) * Complex.I)) :=
+        Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+          (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK_meas μi))).mul measurable_const)
+      have hint_z : Integrable (fun pq =>
+          Complex.exp ((∑ μi : Fin 4, z μi * Kp pq μi : ℝ) * Complex.I) * g0 pq)
+          ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+        refine hg0_int.norm.mono' (hmeas_exp.aestronglyMeasurable.mul hg0_int.aestronglyMeasurable)
+          (Filter.Eventually.of_forall fun pq => ?_)
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+      rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hint_z]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+      simp only [Complex.reCLM_apply, g0, P0, Kp, div_eq_mul_inv]
+      have hre : ∀ (w : ℂ) (r : ℝ), (w * (r : ℂ)).re = w.re * r := fun w r => by simp [Complex.mul_re]
+      have hkp_eq : (fun μ => LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ +
+          LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ) =
+          LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 +
+            LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 := rfl
+      rw [hkp_eq, ← hre]
+      congr 1; ring
+    have hpd1_eq : ∀ z, pd c (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w a b) z =
+        16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+          (fun pq => (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P1 pq.2 pq.1) z).re := fun z => by
+      rw [hplus_eq, pd_const_mul (16 * G)
+          (Complex.reCLM.hasFDerivAt.comp z (hasFDerivAt_oscPhaseInt hK_meas hg0_int hKg0 z)).differentiableAt c,
+        pd_real_oscPhaseInt hK_meas hg0_int hKg0 c z]
+      congr 2; unfold oscPhaseInt; refine integral_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+      simp only [g0, P1]; ring
+    have hpd2_eq : ∀ z, pd c (pd d (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w a b)) z =
+        16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+          (fun pq => (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) * P2 pq.2 pq.1) z).re := fun z => by
+      have hfun : pd d (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w a b) =
+          fun w => 16 * G * pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0 u).re) w :=
+        funext fun w => by
+          rw [hplus_eq, pd_const_mul (16 * G)
+            (Complex.reCLM.hasFDerivAt.comp w (hasFDerivAt_oscPhaseInt hK_meas hg0_int hKg0 w)).differentiableAt d]
+      rw [hfun]
+      have hd_diff : DifferentiableAt ℝ (pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0 u).re)) z := by
+        have heq1 : pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0 u).re) =
+            fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+              (fun pq => ((Kp pq d : ℝ) : ℂ) * Complex.I * g0 pq) u).re :=
+          funext fun u => pd_real_oscPhaseInt hK_meas hg0_int hKg0 d u
+        rw [heq1]
+        have hg1 : Integrable (fun pq => ((Kp pq d : ℝ) : ℂ) * Complex.I * g0 pq)
+            ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+          refine hKg0.mono' (((Complex.continuous_ofReal.measurable.comp (hK_meas d)).aestronglyMeasurable.mul
+            aestronglyMeasurable_const).mul hg0_int.aestronglyMeasurable) (Filter.Eventually.of_forall fun pq => ?_)
+          rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          exact mul_le_mul_of_nonneg_right
+            (Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d)) (norm_nonneg _)
+        have hKg1 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖((Kp pq d : ℝ) : ℂ) * Complex.I * g0 pq‖)
+            ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+          refine hK2g0.mono' ((Finset.measurable_sum Finset.univ fun μi _ => (hK_meas μi).abs).aestronglyMeasurable.mul
+            hg1.aestronglyMeasurable.norm) (Filter.Eventually.of_forall fun pq => ?_)
+          rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (norm_nonneg _)),
+            norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          have hle : |Kp pq d| ≤ ∑ μi : Fin 4, |Kp pq μi| :=
+            Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d)
+          have hsnn : 0 ≤ ∑ μi : Fin 4, |Kp pq μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+          calc (∑ μi : Fin 4, |Kp pq μi|) * (|Kp pq d| * ‖g0 pq‖)
+              = ((∑ μi : Fin 4, |Kp pq μi|) * |Kp pq d|) * ‖g0 pq‖ := by ring
+            _ ≤ ((∑ μi : Fin 4, |Kp pq μi|) * (∑ μi : Fin 4, |Kp pq μi|)) * ‖g0 pq‖ := by gcongr
+            _ = (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * ‖g0 pq‖ := by ring
+        exact (Complex.reCLM.hasFDerivAt.comp z (hasFDerivAt_oscPhaseInt hK_meas hg1 hKg1 z)).differentiableAt
+      rw [pd_const_mul (16 * G) hd_diff c, pd_pd_real_oscPhaseInt hK_meas hg0_int hKg0 hK2g0 c d z]
+      congr 2; unfold oscPhaseInt; refine integral_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+      simp only [g0, P2]; ring
+    refine ⟨16 * |G| * (C0 + C1 + C2), by positivity, fun τ hτ y => ?_⟩
+    have hb0 : |LinearizedEinsteinExistence.traceReversedPlus m hm G f
+        (LinearizedAreaIdentity.stdEdgeParam τ y) a b| ≤ 16 * |G| * C0 / (1 + ‖y‖) ^ 3 := by
+      rw [show LinearizedEinsteinExistence.traceReversedPlus m hm G f
+          (LinearizedAreaIdentity.stdEdgeParam τ y) a b =
+          16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0
+            (LinearizedAreaIdentity.stdEdgeParam τ y)).re from congrFun hplus_eq _,
+        abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+      calc 16 * |G| * |(oscPhaseInt _ Kp g0 _).re|
+          ≤ 16 * |G| * ‖oscPhaseInt _ Kp g0 _‖ :=
+            mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+        _ ≤ 16 * |G| * (C0 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB0 τ hτ y) (by positivity)
+        _ = 16 * |G| * C0 / (1 + ‖y‖) ^ 3 := by ring
+    have hb1 : |pd c (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b)
+        (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ 16 * |G| * C1 / (1 + ‖y‖) ^ 3 := by
+      rw [hpd1_eq, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+      calc 16 * |G| * |(oscPhaseInt _ Kp _ _).re|
+          ≤ 16 * |G| * ‖oscPhaseInt _ Kp _ _‖ :=
+            mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+        _ ≤ 16 * |G| * (C1 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB1 τ hτ y) (by positivity)
+        _ = 16 * |G| * C1 / (1 + ‖y‖) ^ 3 := by ring
+    have hb2 : |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedPlus m hm G f z a b))
+        (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ 16 * |G| * C2 / (1 + ‖y‖) ^ 3 := by
+      rw [hpd2_eq, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+      calc 16 * |G| * |(oscPhaseInt _ Kp _ _).re|
+          ≤ 16 * |G| * ‖oscPhaseInt _ Kp _ _‖ :=
+            mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+        _ ≤ 16 * |G| * (C2 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB2 τ hτ y) (by positivity)
+        _ = 16 * |G| * C2 / (1 + ‖y‖) ^ 3 := by ring
+    exact ⟨hb0.trans (div_le_div_of_nonneg_right (by nlinarith [abs_nonneg G]) (by positivity)),
+      hb1.trans (div_le_div_of_nonneg_right (by nlinarith [abs_nonneg G]) (by positivity)),
+      hb2.trans (div_le_div_of_nonneg_right (by nlinarith [abs_nonneg G]) (by positivity))⟩
+  choose Cab hCab0 hCab using hper
+  refine ⟨∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, Cab a b c d,
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _,
+    fun τ hτ y a b c d => ?_⟩
+  have hle : Cab a b c d ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, ∑ c' : Fin 4, ∑ d' : Fin 4, Cab a' b' c' d' :=
+    le_trans (Finset.single_le_sum (f := fun d' => Cab a b c d') (fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ d))
+      (le_trans (Finset.single_le_sum (f := fun c' => ∑ d', Cab a b c' d')
+          (fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ c))
+        (le_trans (Finset.single_le_sum (f := fun b' => ∑ c', ∑ d', Cab a b' c' d')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ b))
+          (Finset.single_le_sum (f := fun a' => ∑ b', ∑ c', ∑ d', Cab a' b' c' d')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+              Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ a))))
+  have h := hCab a b c d τ hτ y
+  exact ⟨h.1.trans (div_le_div_of_nonneg_right hle (by positivity)),
+    h.2.1.trans (div_le_div_of_nonneg_right hle (by positivity)),
+    h.2.2.trans (div_le_div_of_nonneg_right hle (by positivity))⟩
+
+private theorem midpoint_osc_decay_of_sing0
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    {W : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hA : SingDerivBound' 4 0 A)
+    (hWs : ∀ τ p₀, ContDiff ℝ ∞ (W τ p₀))
+    (hWb : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ 4,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W τ p₀) u‖ ≤ CW)
+    (hAW_meas : ∀ τ, Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      A pu.1 pu.2 * W τ pu.1 pu.2)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      ‖∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (A p₀ u * W τ p₀ u)‖ ≤ C / (1 + ‖y‖) ^ 3 := by
+  rcases hA with ⟨hAs, dA, CA, hCA0, hbA⟩
+  obtain ⟨CW, hCW0, hbW⟩ := hWb (dA + 4 + 4)
+  obtain ⟨Kosc, hKosc0, hKosc⟩ := oscillatory_singular_decay_s2
+  have hrad := integrable_radialSingWeight' 0 (by omega)
+  let M0 : ℝ := (2 : ℝ) ^ 4 * CA * CW
+  refine ⟨Kosc * M0 * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀,
+    mul_nonneg (by positivity) (integral_nonneg fun p₀ => by unfold radialSingWeight'; positivity),
+    fun τ hτ y => ?_⟩
+  dsimp only
+  let x₀ : Fin 4 → ℝ := LinearizedAreaIdentity.stdEdgeParam 0 y
+  have hx0 : x₀ 0 = 0 := rfl
+  have hnx0 : ‖x₀‖ = ‖y‖ := by
+    apply le_antisymm
+    · refine (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr fun i => ?_
+      fin_cases i
+      · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+      · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 0
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 1
+    · refine (pi_norm_le_iff_of_nonneg (norm_nonneg x₀)).mpr fun i => ?_
+      fin_cases i
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 2
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 3
+  have hpt : ∀ p₀ : PauliJordan.Momentum,
+      (1 + ‖x₀‖) ^ 3 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (A p₀ u * W τ p₀ u)‖ ≤ Kosc * M0 * radialSingWeight' 0 p₀ := fun p₀ => by
+    have hsm : ContDiffOn ℝ ∞ (fun u => A p₀ u * W τ p₀ u) ({0}ᶜ : Set PauliJordan.Momentum) :=
+      (hAs p₀).mul (hWs τ p₀).contDiffOn
+    have hFb : ∀ r ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ u : PauliJordan.Momentum, u ≠ 0 →
+        ‖u‖ ^ r * ‖(dirDeriv' v)^[r] (fun w => A p₀ w * W τ p₀ w) u‖ ≤
+          (M0 * radialSingWeight' 0 p₀) * radialSingWeight' 0 u := fun r hr v hv u hu => by
+      have hmul := singDerivBound'_mul_rapid
+        (A := A) (W := W τ) ⟨hAs, dA, CA, hCA0, hbA⟩ (hWs τ)
+        (fun M => let ⟨C', hC'0, hC'⟩ := hWb M; ⟨C', hC'0, fun n hn v' hv' q' u' => hC' τ hτ n hn v' hv' q' u'⟩)
+      rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hAs p₀) (hWs τ p₀).contDiffOn r hu]
+      have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) = (2 : ℝ) ^ r := by
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose r ij.1 : ℝ)) r]
+        simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+          congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose r)
+      simp only [radialSingWeight', pow_zero, inv_one, mul_one, M0]
+      rw [show (2 : ℝ) ^ 4 * CA * CW * ((1 + ‖p₀‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹ =
+          ((2 : ℝ) ^ 4 * CA * CW) * (((1 + ‖p₀‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹) by ring,
+        ← mul_inv, le_mul_inv_iff₀ (by positivity)]
+      calc ‖u‖ ^ r * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, _‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)
+          ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) * (CA * CW) := by
+            refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+              (by positivity)) (by positivity)).trans ?_
+            rw [Finset.mul_sum, Finset.sum_mul]
+            refine Finset.sum_le_sum fun ij hij => ?_
+            have hsum : ij.1 + ij.2 = r := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+            have hpow : ‖u‖ ^ r = ‖u‖ ^ ij.1 * ‖u‖ ^ ij.2 := by rw [← pow_add, hsum]
+            have hu2 : ‖u‖ ^ ij.2 ≤ (1 + ‖u‖) ^ 4 :=
+              (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+                (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+            have hq' : (1 + ‖p₀‖) ^ (dA + 4) ≤ (1 + ‖p₀‖) ^ (dA + 4 + 4) :=
+              pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+            calc ‖u‖ ^ r * ((Nat.choose r ij.1 : ℝ) * (‖(dirDeriv' v)^[ij.1] _ u‖ * ‖(dirDeriv' v)^[ij.2] _ u‖)) *
+                  ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)
+                = (Nat.choose r ij.1 : ℝ) * ((‖u‖ ^ (ij.1 + 0) * ‖(dirDeriv' v)^[ij.1] _ u‖) *
+                    ‖u‖ ^ ij.2 * ‖(dirDeriv' v)^[ij.2] _ u‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+                  rw [hpow]; simp only [add_zero]; ring
+              _ ≤ (Nat.choose r ij.1 : ℝ) * ((CA * (1 + ‖p₀‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                    (1 + ‖u‖) ^ 4 * ‖(dirDeriv' v)^[ij.2] _ u‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+                  have hA' := hbA ij.1 (by omega) v hv p₀ u hu; gcongr
+              _ = (Nat.choose r ij.1 : ℝ) * (CA * ((1 + ‖p₀‖) ^ (dA + 4) *
+                    (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ u‖)) := by
+                  rw [pow_add, pow_add, pow_add]; ring
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * ((1 + ‖p₀‖) ^ (dA + 4 + 4) *
+                    (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ u‖)) := by gcongr
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * CW) := by
+                  gcongr; exact hbW τ hτ ij.2 (by omega) v hv p₀ u
+        _ = (2 : ℝ) ^ r * CA * CW := by rw [← Finset.sum_mul, hsum_c]; ring
+        _ ≤ (2 : ℝ) ^ 4 * CA * CW := by
+            have h2 : (2 : ℝ) ^ r ≤ (2 : ℝ) ^ 4 := pow_le_pow_right₀ (by norm_num) hr; gcongr
+    have hres := hKosc _ (M0 * radialSingWeight' 0 p₀) hsm (by unfold radialSingWeight'; positivity) hFb x₀ hx0
+    simpa only [mul_assoc] using hres
+  have hprod_int : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) * (A pu.1 pu.2 * W τ pu.1 pu.2))
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+    refine ((hrad.mul_prod hrad).const_mul (CA * CW)).mono' (hexp_m.mul (hAW_meas τ)).aestronglyMeasurable ?_
+    filter_upwards [ae_snd_ne_zero] with pu hpu
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul]
+    simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+    rw [show CA * CW * (((1 + ‖pu.1‖) ^ 4)⁻¹ * ((1 + ‖pu.2‖) ^ 4)⁻¹) =
+        CA * CW * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)⁻¹ by rw [mul_inv],
+      le_mul_inv_iff₀ (by positivity)]
+    have hA0 := hbA 0 (Nat.zero_le _) 0 (by simp) pu.1 pu.2 hpu
+    simp only [Function.iterate_zero, id_eq, zero_add, pow_zero, one_mul] at hA0
+    have hW0 := hbW τ hτ 0 (Nat.zero_le _) 0 (by simp) pu.1 pu.2
+    simp only [Function.iterate_zero, id_eq] at hW0
+    have hq' : (1 + ‖pu.1‖) ^ (dA + 4) ≤ (1 + ‖pu.1‖) ^ (dA + 4 + 4) :=
+      pow_le_pow_right₀ (by linarith [norm_nonneg pu.1]) (by omega)
+    have hu' : (1 + ‖pu.2‖) ^ (dA + 4) ≤ (1 + ‖pu.2‖) ^ (dA + 4 + 4) :=
+      pow_le_pow_right₀ (by linarith [norm_nonneg pu.2]) (by omega)
+    calc ‖A pu.1 pu.2‖ * ‖W τ pu.1 pu.2‖ * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)
+        ≤ (CA * (1 + ‖pu.1‖) ^ dA * (1 + ‖pu.2‖) ^ dA) * ‖W τ pu.1 pu.2‖ *
+            ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+      _ = CA * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4) * ‖W τ pu.1 pu.2‖) := by
+            rw [pow_add, pow_add]; ring
+      _ ≤ CA * ((1 + ‖pu.1‖) ^ (dA + 4 + 4) * (1 + ‖pu.2‖) ^ (dA + 4 + 4) * ‖W τ pu.1 pu.2‖) := by gcongr
+      _ ≤ CA * CW := by gcongr
+  rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3), mul_comm, ← hnx0]
+  calc (1 + ‖x₀‖) ^ 3 * ‖∫ p₀ : PauliJordan.Momentum, _‖
+      ≤ (1 + ‖x₀‖) ^ 3 * ∫ p₀ : PauliJordan.Momentum, ‖∫ u : PauliJordan.Momentum, _‖ :=
+        mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (by positivity)
+    _ = ∫ p₀ : PauliJordan.Momentum, (1 + ‖x₀‖) ^ 3 * ‖∫ u : PauliJordan.Momentum, _‖ :=
+        (integral_const_mul _ _).symm
+    _ ≤ ∫ p₀ : PauliJordan.Momentum, (Kosc * M0) * radialSingWeight' 0 p₀ :=
+        integral_mono (hprod_int.integral_prod_left.norm.const_mul _)
+          (hrad.const_mul (Kosc * M0)) hpt
+    _ = Kosc * M0 * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀ := integral_const_mul _ _
+
+private theorem midpoint_osc_decay_of_sing_vanish {k : ℕ}
+    {A : PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    {W : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ}
+    (hA : SingDerivBound' 4 k A)
+    (hWs : ∀ τ p₀, ContDiff ℝ ∞ (W τ p₀))
+    (hWb : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ 4,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W τ p₀) u‖ ≤ CW)
+    (hWvan : ∀ j < k, ∀ M : ℕ, ∃ CV : ℝ, 0 ≤ CV ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (W τ p₀) u‖ ≤ CV * ‖u‖ ^ (k - j))
+    (hAW_meas : ∀ τ, Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      A pu.1 pu.2 * W τ pu.1 pu.2)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      ‖∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (A p₀ u * W τ p₀ u)‖ ≤ C / (1 + ‖y‖) ^ 3 := by
+  rcases hA with ⟨hAs, dA, CA, hCA0, hbA⟩
+  obtain ⟨CW, hCW0, hbW⟩ := hWb (dA + 4 + 4)
+  have hvan_all : ∃ CV : ℝ, 0 ≤ CV ∧ ∀ j < k, ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[j] (W τ p₀) u‖ ≤
+          CV * ‖u‖ ^ (k - j) := by
+    have hstep : ∀ j : ℕ, ∃ Cj : ℝ, 0 ≤ Cj ∧ (j < k → ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+        ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+          (1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[j] (W τ p₀) u‖ ≤
+            Cj * ‖u‖ ^ (k - j)) := fun j => by
+      by_cases hj : j < k
+      · obtain ⟨CV, hCV0, hCV⟩ := hWvan j hj (dA + 4 + 4)
+        exact ⟨CV, hCV0, fun _ => hCV⟩
+      · exact ⟨0, le_rfl, fun h => (hj h).elim⟩
+    choose Cj hCj0 hCj using hstep
+    refine ⟨∑ j ∈ Finset.range k, Cj j, Finset.sum_nonneg fun j _ => hCj0 j, fun j hj τ hτ v hv p₀ u => ?_⟩
+    have hle : Cj j ≤ ∑ i ∈ Finset.range k, Cj i :=
+      Finset.single_le_sum (fun i _ => hCj0 i) (Finset.mem_range.mpr hj)
+    exact (hCj j hj τ hτ v hv p₀ u).trans (mul_le_mul_of_nonneg_right hle (by positivity))
+  rcases hvan_all with ⟨CV, hCV0, hbV⟩
+  set Kmax : ℝ := max CW CV
+  have hKmax0 : 0 ≤ Kmax := le_trans hCW0 (le_max_left _ _)
+  obtain ⟨Kosc, hKosc0, hKosc⟩ := oscillatory_singular_decay_s2
+  have hrad := integrable_radialSingWeight' 0 (by omega)
+  let M0 : ℝ := (2 : ℝ) ^ 4 * CA * Kmax
+  refine ⟨Kosc * M0 * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀,
+    mul_nonneg (by positivity) (integral_nonneg fun p₀ => by unfold radialSingWeight'; positivity),
+    fun τ hτ y => ?_⟩
+  dsimp only
+  let x₀ : Fin 4 → ℝ := LinearizedAreaIdentity.stdEdgeParam 0 y
+  have hx0 : x₀ 0 = 0 := rfl
+  have hnx0 : ‖x₀‖ = ‖y‖ := by
+    apply le_antisymm
+    · refine (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr fun i => ?_
+      fin_cases i
+      · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+      · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 0
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 1
+    · refine (pi_norm_le_iff_of_nonneg (norm_nonneg x₀)).mpr fun i => ?_
+      fin_cases i
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 2
+      · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 3
+  have hAW_b : ∀ r ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum, u ≠ 0 →
+      ‖u‖ ^ r * ‖(dirDeriv' v)^[r] (fun w => A p₀ w * W τ p₀ w) u‖ ≤
+        (M0 * radialSingWeight' 0 p₀) * radialSingWeight' 0 u := fun r hr v hv p₀ u hu => by
+    rw [dirDeriv'_iterate_mul isOpen_compl_singleton v (hAs p₀) (hWs τ p₀).contDiffOn r hu]
+    have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) = (2 : ℝ) ^ r := by
+      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose r ij.1 : ℝ)) r]
+      simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+        congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose r)
+    simp only [radialSingWeight', pow_zero, inv_one, mul_one, M0]
+    rw [show (2 : ℝ) ^ 4 * CA * Kmax * ((1 + ‖p₀‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹ =
+        ((2 : ℝ) ^ 4 * CA * Kmax) * (((1 + ‖p₀‖) ^ 4)⁻¹ * ((1 + ‖u‖) ^ 4)⁻¹) by ring,
+      ← mul_inv, le_mul_inv_iff₀ (by positivity)]
+    calc ‖u‖ ^ r * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, _‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)
+        ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal r, (Nat.choose r ij.1 : ℝ) * (CA * Kmax) := by
+          refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+            (by positivity)) (by positivity)).trans ?_
+          rw [Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_le_sum fun ij hij => ?_
+          have hsum : ij.1 + ij.2 = r := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+          rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul]
+          have hq' : (1 + ‖p₀‖) ^ (dA + 4) ≤ (1 + ‖p₀‖) ^ (dA + 4 + 4) :=
+            pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+          by_cases hlt : ij.2 < k
+          · have hpow : ‖u‖ ^ r * ‖u‖ ^ (k - ij.2) = ‖u‖ ^ (ij.1 + k) := by
+              rw [← pow_add, show r + (k - ij.2) = ij.1 + k by omega]
+            have hu4 : (1 + ‖u‖) ^ (dA + 4) ≤ (1 + ‖u‖) ^ (dA + 4 + 4) :=
+              pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+            have hW_u : ‖(dirDeriv' v)^[ij.2] (W τ p₀) u‖ ≤
+                CV * ‖u‖ ^ (k - ij.2) * ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹ := by
+              rw [le_mul_inv_iff₀ (by positivity)]
+              calc ‖(dirDeriv' v)^[ij.2] (W τ p₀) u‖ * ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))
+                  = (1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[ij.2] (W τ p₀) u‖ := by ring
+                _ ≤ CV * ‖u‖ ^ (k - ij.2) := hbV ij.2 hlt τ hτ v hv p₀ u
+            calc ‖u‖ ^ r * ((Nat.choose r ij.1 : ℝ) * (‖(dirDeriv' v)^[ij.1] _ u‖ * ‖(dirDeriv' v)^[ij.2] _ u‖)) *
+                  ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)
+                ≤ ‖u‖ ^ r * ((Nat.choose r ij.1 : ℝ) * (‖(dirDeriv' v)^[ij.1] _ u‖ *
+                    (CV * ‖u‖ ^ (k - ij.2) * ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹))) *
+                  ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) := by gcongr
+              _ = (Nat.choose r ij.1 : ℝ) * (CV * ((‖u‖ ^ r * ‖u‖ ^ (k - ij.2)) * ‖(dirDeriv' v)^[ij.1] _ u‖) *
+                    ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                    ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹) := by ring
+              _ = (Nat.choose r ij.1 : ℝ) * (CV * (‖u‖ ^ (ij.1 + k) * ‖(dirDeriv' v)^[ij.1] _ u‖) *
+                    ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                    ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹) := by rw [hpow]
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CV * (CA * (1 + ‖p₀‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                    ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) *
+                    ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹) := by
+                  have hA' := hbA ij.1 (by omega) v hv p₀ u hu; gcongr
+              _ = (Nat.choose r ij.1 : ℝ) * (CA * CV *
+                    (((1 + ‖p₀‖) ^ (dA + 4) * (1 + ‖u‖) ^ (dA + 4)) *
+                      ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹)) := by
+                  rw [pow_add, pow_add]; ring
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * CV * 1) := by
+                  have hrat : ((1 + ‖p₀‖) ^ (dA + 4) * (1 + ‖u‖) ^ (dA + 4)) *
+                      ((1 + ‖p₀‖) ^ (dA + 4 + 4) * (1 + ‖u‖) ^ (dA + 4 + 4))⁻¹ ≤ 1 := by
+                    rw [← div_eq_mul_inv, div_le_one (by positivity)]
+                    exact mul_le_mul hq' hu4 (by positivity) (by positivity)
+                  gcongr
+              _ = (Nat.choose r ij.1 : ℝ) * (CA * CV) := by rw [mul_one]
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * Kmax) := by gcongr; exact le_max_right _ _
+          · have hpow : ‖u‖ ^ r = ‖u‖ ^ (ij.1 + k) * ‖u‖ ^ (ij.2 - k) := by
+              rw [← pow_add, show ij.1 + k + (ij.2 - k) = r by omega]
+            have hu2 : ‖u‖ ^ (ij.2 - k) ≤ (1 + ‖u‖) ^ 4 :=
+              (pow_le_pow_left₀ (norm_nonneg u) (by linarith) _).trans
+                (pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega))
+            calc ‖u‖ ^ r * ((Nat.choose r ij.1 : ℝ) * (‖(dirDeriv' v)^[ij.1] _ u‖ * ‖(dirDeriv' v)^[ij.2] _ u‖)) *
+                  ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)
+                = (Nat.choose r ij.1 : ℝ) * ((‖u‖ ^ (ij.1 + k) * ‖(dirDeriv' v)^[ij.1] _ u‖) *
+                    ‖u‖ ^ (ij.2 - k) * ‖(dirDeriv' v)^[ij.2] _ u‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+                  rw [hpow]; ring
+              _ ≤ (Nat.choose r ij.1 : ℝ) * ((CA * (1 + ‖p₀‖) ^ dA * (1 + ‖u‖) ^ dA) *
+                    (1 + ‖u‖) ^ 4 * ‖(dirDeriv' v)^[ij.2] _ u‖ * ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4)) := by
+                  have hA' := hbA ij.1 (by omega) v hv p₀ u hu; gcongr
+              _ = (Nat.choose r ij.1 : ℝ) * (CA * ((1 + ‖p₀‖) ^ (dA + 4) *
+                    (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ u‖)) := by
+                  rw [pow_add, pow_add, pow_add]; ring
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * ((1 + ‖p₀‖) ^ (dA + 4 + 4) *
+                    (1 + ‖u‖) ^ (dA + 4 + 4) * ‖(dirDeriv' v)^[ij.2] _ u‖)) := by gcongr
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * CW) := by
+                  gcongr; exact hbW τ hτ ij.2 (by omega) v hv p₀ u
+              _ ≤ (Nat.choose r ij.1 : ℝ) * (CA * Kmax) := by gcongr; exact le_max_left _ _
+      _ = (2 : ℝ) ^ r * CA * Kmax := by rw [← Finset.sum_mul, hsum_c]; ring
+      _ ≤ (2 : ℝ) ^ 4 * CA * Kmax := by
+          have h2 : (2 : ℝ) ^ r ≤ (2 : ℝ) ^ 4 := pow_le_pow_right₀ (by norm_num) hr; gcongr
+  have hpt : ∀ p₀ : PauliJordan.Momentum,
+      (1 + ‖x₀‖) ^ 3 * ‖∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (A p₀ u * W τ p₀ u)‖ ≤ Kosc * M0 * radialSingWeight' 0 p₀ := fun p₀ => by
+    have hres := hKosc _ (M0 * radialSingWeight' 0 p₀) ((hAs p₀).mul (hWs τ p₀).contDiffOn)
+      (by unfold radialSingWeight'; positivity) (fun r hr v hv u hu => hAW_b r hr v hv p₀ u hu) x₀ hx0
+    simpa only [mul_assoc] using hres
+  have hprod_int : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) * (A pu.1 pu.2 * W τ pu.1 pu.2))
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+    have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+    refine ((hrad.mul_prod hrad).const_mul M0).mono' (hexp_m.mul (hAW_meas τ)).aestronglyMeasurable ?_
+    filter_upwards [ae_snd_ne_zero] with pu hpu
+    rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    have h0 := hAW_b 0 (Nat.zero_le _) 0 (by simp) pu.1 pu.2 hpu
+    simpa only [Function.iterate_zero, id_eq, pow_zero, one_mul, mul_assoc] using h0
+  rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3), mul_comm, ← hnx0]
+  calc (1 + ‖x₀‖) ^ 3 * ‖∫ p₀ : PauliJordan.Momentum, _‖
+      ≤ (1 + ‖x₀‖) ^ 3 * ∫ p₀ : PauliJordan.Momentum, ‖∫ u : PauliJordan.Momentum, _‖ :=
+        mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) (by positivity)
+    _ = ∫ p₀ : PauliJordan.Momentum, (1 + ‖x₀‖) ^ 3 * ‖∫ u : PauliJordan.Momentum, _‖ :=
+        (integral_const_mul _ _).symm
+    _ ≤ ∫ p₀ : PauliJordan.Momentum, (Kosc * M0) * radialSingWeight' 0 p₀ :=
+        integral_mono (hprod_int.integral_prod_left.norm.const_mul _)
+          (hrad.const_mul (Kosc * M0)) hpt
+    _ = Kosc * M0 * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀ := integral_const_mul _ _
+
+private def linWaveDiff (m : ℝ) (hm : 0 < m) (c : Fin 4)
+    (p₀ u : PauliJordan.Momentum) : ℝ :=
+  match c with
+  | ⟨0, _⟩ => 2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)
+  | ⟨1, _⟩ => 2 * Real.pi * u 0
+  | ⟨2, _⟩ => 2 * Real.pi * u 1
+  | ⟨3, _⟩ => 2 * Real.pi * u 2
+
+private theorem linWaveDiff_polyDerivBound (m : ℝ) (hm : 0 < m) (c : Fin 4) :
+    PolyDerivBound' 4 (linWaveDiff m hm c) := by
+  fin_cases c
+  · change PolyDerivBound' 4 (fun p₀ u => 2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀))
+    have hlin : PolyDerivBound' 4 (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) := by
+      have heq : (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) =
+          fun p₀ u => ∑ j : Fin 3, p₀ j * u j := funext fun p₀ => funext fun u => by
+        rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun j _ => by simp [RCLike.inner_apply, mul_comm]
+      rw [heq]
+      exact polyDerivBound'_sum Finset.univ fun j _ => polyDerivBound'_mul
+        (polyDerivBound'_of_q_only 4 ⟨1, 1, zero_le_one, fun p₀ => by
+          rw [Real.norm_eq_abs, one_mul, pow_one]
+          exact le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ j) (by linarith)⟩)
+        (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj j).hasTemperateGrowth)
+    have hω0_inv : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum => (onShellEnergy m hm p₀)⁻¹) :=
+      polyDerivBound'_of_q_only 4 ⟨0, m⁻¹, by positivity, fun p₀ => by
+        rw [Real.norm_eq_abs, abs_inv, abs_of_pos (onShellEnergy_pos m hm p₀), pow_zero, mul_one]
+        exact inv_anti₀ hm (onShellEnergy_ge_mass m hm p₀)⟩
+    have heq : (fun p₀ u => 2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)) =
+        fun p₀ u => (2 * Real.pi) * (inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹) :=
+      funext fun _ => funext fun _ => by rw [div_eq_mul_inv]
+    rw [heq]
+    exact polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_mul hlin hω0_inv)
+  · change PolyDerivBound' 4 (fun _ u : PauliJordan.Momentum => 2 * Real.pi * u 0)
+    exact polyDerivBound'_mul (polyDerivBound'_const 4 _)
+      (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth)
+  · change PolyDerivBound' 4 (fun _ u : PauliJordan.Momentum => 2 * Real.pi * u 1)
+    exact polyDerivBound'_mul (polyDerivBound'_const 4 _)
+      (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj (1 : Fin 3)).hasTemperateGrowth)
+  · change PolyDerivBound' 4 (fun _ u : PauliJordan.Momentum => 2 * Real.pi * u 2)
+    exact polyDerivBound'_mul (polyDerivBound'_const 4 _)
+      (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj (2 : Fin 3)).hasTemperateGrowth)
+
+private theorem linWaveDiff_abs_le (m : ℝ) (hm : 0 < m) (c : Fin 4) (p₀ u : PauliJordan.Momentum) :
+    |linWaveDiff m hm c p₀ u| ≤ 2 * Real.pi * ‖u‖ := by
+  have hpi : 0 ≤ 2 * Real.pi := by positivity
+  fin_cases c
+  · change |2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)| ≤ 2 * Real.pi * ‖u‖
+    rw [abs_mul, abs_of_nonneg hpi, abs_div, abs_of_pos (onShellEnergy_pos m hm p₀)]
+    refine mul_le_mul_of_nonneg_left ((div_le_iff₀ (onShellEnergy_pos m hm p₀)).mpr ?_) hpi
+    have hnp : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+      have := onShellEnergy_sq m hm p₀; nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+    calc |inner ℝ p₀ u| ≤ ‖p₀‖ * ‖u‖ := abs_real_inner_le_norm p₀ u
+      _ ≤ onShellEnergy m hm p₀ * ‖u‖ := by gcongr
+      _ = ‖u‖ * onShellEnergy m hm p₀ := by ring
+  · change |2 * Real.pi * u 0| ≤ 2 * Real.pi * ‖u‖
+    rw [abs_mul, abs_of_nonneg hpi]
+    exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 0) hpi
+  · change |2 * Real.pi * u 1| ≤ 2 * Real.pi * ‖u‖
+    rw [abs_mul, abs_of_nonneg hpi]
+    exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 1) hpi
+  · change |2 * Real.pi * u 2| ≤ 2 * Real.pi * ‖u‖
+    rw [abs_mul, abs_of_nonneg hpi]
+    exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 2) hpi
+
+private theorem kernelDiff1_singDerivBound (m : ℝ) (hm : 0 < m) (a b c : Fin 4) :
+    let A_exact : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+      (minusDenomMid m hm p₀ u)⁻¹
+    let A_model : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+      (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+        LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+      ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹
+    SingDerivBound' 4 0 (fun p₀ u =>
+      (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+      linWaveDiff m hm c p₀ u * A_model p₀ u) := by
+  intro A_exact A_model
+  have hT2 : SingDerivBound' 4 0 (fun p₀ u =>
+      linWaveDiff m hm c p₀ u * (A_exact p₀ u - A_model p₀ u)) := by
+    simpa only [zero_add] using singDerivBound'_mul
+      (singDerivBound'_of_poly (linWaveDiff_polyDerivBound m hm c))
+      (kernelDiff_singDerivBound m hm a b)
+  have hT1 : SingDerivBound' 4 0 (fun p₀ u =>
+      ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) -
+        linWaveDiff m hm c p₀ u) * A_exact p₀ u) := by
+    fin_cases c
+    · change SingDerivBound' 4 0 (fun p₀ u =>
+        ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 0 -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 0) -
+          2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)) * A_exact p₀ u)
+      have hωp := polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ) (onShellEnergy_hasTemperateGrowth m hm)
+      have hωm : PolyDerivBound' 4 (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+        have h := polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ) (onShellEnergy_hasTemperateGrowth m hm)
+        have heq : (fun p₀ u : PauliJordan.Momentum => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) =
+            fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := funext fun p₀ => funext fun u => by
+          congr 1; ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring
+        rwa [heq] at h
+      have hkp (μ : Fin 4) := polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ)
+        (waveMomentum4_hasTemperateGrowth' m hm μ)
+      have hkm (μ : Fin 4) : PolyDerivBound' 4 (fun p₀ u =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) := by
+        have h := polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ)
+          (waveMomentum4_hasTemperateGrowth' m hm μ)
+        have heq : (fun p₀ u : PauliJordan.Momentum =>
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (-1 / 2 : ℝ) • u) μ) =
+            fun p₀ u => LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ :=
+          funext fun p₀ => funext fun u => by
+            congr 1; ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring
+        rwa [heq] at h
+      have hω0_inv : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum => (onShellEnergy m hm p₀)⁻¹) :=
+        polyDerivBound'_of_q_only 4 ⟨0, m⁻¹, by positivity, fun p₀ => by
+          rw [Real.norm_eq_abs, abs_inv, abs_of_pos (onShellEnergy_pos m hm p₀), pow_zero, mul_one]
+          exact inv_anti₀ hm (onShellEnergy_ge_mass m hm p₀)⟩
+      have hωp_inv : PolyDerivBound' 4 (fun p₀ u => (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u))⁻¹) :=
+        polyDerivBound'_inv_of_lower (c0 := m) hm hωp
+          (fun p₀ u => by rw [abs_of_pos (onShellEnergy_pos m hm _)]; exact onShellEnergy_ge_mass m hm _)
+      have hωm_inv : PolyDerivBound' 4 (fun p₀ u => (onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹) :=
+        polyDerivBound'_inv_of_lower (c0 := m) hm hωm
+          (fun p₀ u => by rw [abs_of_pos (onShellEnergy_pos m hm _)]; exact onShellEnergy_ge_mass m hm _)
+      have hsum_inv : PolyDerivBound' 4 (fun p₀ u =>
+          (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹) :=
+        polyDerivBound'_inv_of_lower (c0 := 2 * m) (by positivity) (polyDerivBound'_add hωp hωm)
+          (fun p₀ u => by
+            have h1 := onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u)
+            have h2 := onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)
+            rw [abs_of_pos (by linarith)]; linarith)
+      have hK_poly : PolyDerivBound' 4 (fun p₀ u =>
+          LinearizedEinsteinExistence.kernelMinus m hm (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) := by
+        unfold LinearizedEinsteinExistence.kernelMinus
+        have hlin : PolyDerivBound' 4 (fun p₀ u => lorentzInner
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) := by
+          have heq : (fun p₀ u => lorentzInner
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) =
+              fun p₀ u => ∑ μ : Fin 4, minkowskiMat (d := 4) μ μ *
+                (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ *
+                  LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) :=
+            funext fun p₀ => funext fun u => by
+              unfold lorentzInner
+              simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply,
+                Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag]
+              simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false,
+                mul_zero, zero_mul, add_zero, zero_add]
+              ring
+          rw [heq]
+          exact polyDerivBound'_sum Finset.univ fun μ _ =>
+            polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_mul (hkp μ) (hkm μ))
+        exact polyDerivBound'_sub
+          (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_add
+            (polyDerivBound'_mul (hkp a) (hkm b)) (polyDerivBound'_mul (hkp b) (hkm a))))
+          (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_add hlin (polyDerivBound'_const 4 _)))
+      have hlin_poly : PolyDerivBound' 4 (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) := by
+        have heq : (fun p₀ u : PauliJordan.Momentum => inner ℝ p₀ u) =
+            fun p₀ u => ∑ j : Fin 3, p₀ j * u j := funext fun p₀ => funext fun u => by
+          rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun j _ => by simp [RCLike.inner_apply, mul_comm]
+        rw [heq]
+        exact polyDerivBound'_sum Finset.univ fun j _ => polyDerivBound'_mul
+          (polyDerivBound'_of_q_only 4 ⟨1, 1, zero_le_one, fun p₀ => by
+            rw [Real.norm_eq_abs, one_mul, pow_one]
+            exact le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ j) (by linarith)⟩)
+          (polyDerivBound'_of_hasTemperateGrowth 4 (EuclideanSpace.proj j).hasTemperateGrowth)
+      have hid : (fun p₀ u =>
+          ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 0 -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 0) -
+            2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)) * A_exact p₀ u) =
+          fun p₀ u => (-(Real.pi / 2) * inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹ *
+            (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+            (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u))⁻¹ *
+            (onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+            LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) *
+            ((onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) -
+              2 * onShellEnergy m hm p₀) * (minusDenomMid m hm p₀ u)⁻¹) := funext fun p₀ => funext fun u => by
+        have hω_sub : onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) - onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) =
+            2 * inner ℝ p₀ u / (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+          have hpos := add_pos (onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u))
+            (onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u))
+          rw [eq_div_iff hpos.ne']
+          have h1 := onShellEnergy_sq m hm (p₀ + (1 / 2 : ℝ) • u)
+          have h2 := onShellEnergy_sq m hm (p₀ - (1 / 2 : ℝ) • u)
+          have hnp := norm_add_sq_real p₀ ((1 / 2 : ℝ) • u)
+          have hnm := norm_sub_sq_real p₀ ((1 / 2 : ℝ) • u)
+          rw [inner_smul_right] at hnp hnm
+          nlinarith
+        have hω0_ne := (onShellEnergy_pos m hm p₀).ne'
+        have hωp_ne := (onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)).ne'
+        have hωm_ne := (onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)).ne'
+        have hsum_ne := (add_pos (onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u))
+          (onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u))).ne'
+        dsimp only [A_exact]
+        change ((2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+          2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) -
+          2 * Real.pi * (inner ℝ p₀ u / onShellEnergy m hm p₀)) * _ = _
+        have hsub2 : 2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) =
+            2 * Real.pi * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by ring
+        rw [hsub2, hω_sub]
+        field_simp [hω0_ne, hωp_ne, hωm_ne, hsum_ne]
+        ring
+      rw [hid]
+      have hfac : PolyDerivBound' 4 (fun p₀ u =>
+          -(Real.pi / 2) * inner ℝ p₀ u * (onShellEnergy m hm p₀)⁻¹ *
+            (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) + onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+            (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u))⁻¹ *
+            (onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹ *
+            LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) :=
+        polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_mul
+          (polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) hlin_poly) hω0_inv)
+          hsum_inv) hωp_inv) hωm_inv) hK_poly
+      simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hfac)
+        (omega_mid_add_sub_two_sing m hm (minusDenomMidInv_singDerivBound m hm 4))
+    · change SingDerivBound' 4 0 (fun p₀ u =>
+        ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 1 -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 1) -
+          2 * Real.pi * u 0) * A_exact p₀ u)
+      have hz : (fun p₀ u =>
+          ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 1 -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 1) -
+            2 * Real.pi * u 0) * A_exact p₀ u) = fun _ _ => (0 : ℝ) := funext fun p₀ => funext fun u => by
+        change ((2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)) -
+          2 * Real.pi * u 0) * _ = 0; ring
+      rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+    · change SingDerivBound' 4 0 (fun p₀ u =>
+        ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 2 -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 2) -
+          2 * Real.pi * u 1) * A_exact p₀ u)
+      have hz : (fun p₀ u =>
+          ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 2 -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 2) -
+            2 * Real.pi * u 1) * A_exact p₀ u) = fun _ _ => (0 : ℝ) := funext fun p₀ => funext fun u => by
+        change ((2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)) -
+          2 * Real.pi * u 1) * _ = 0; ring
+      rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+    · change SingDerivBound' 4 0 (fun p₀ u =>
+        ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 3 -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 3) -
+          2 * Real.pi * u 2) * A_exact p₀ u)
+      have hz : (fun p₀ u =>
+          ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 3 -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 3) -
+            2 * Real.pi * u 2) * A_exact p₀ u) = fun _ _ => (0 : ℝ) := funext fun p₀ => funext fun u => by
+        change ((2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)) -
+          2 * Real.pi * u 2) * _ = 0; ring
+      rw [hz]; exact singDerivBound'_of_poly (polyDerivBound'_const 4 0)
+  have hsplit : (fun p₀ u =>
+      (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+      linWaveDiff m hm c p₀ u * A_model p₀ u) =
+      fun p₀ u =>
+        ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) -
+          linWaveDiff m hm c p₀ u) * A_exact p₀ u +
+        linWaveDiff m hm c p₀ u * (A_exact p₀ u - A_model p₀ u) :=
+    funext fun _ => funext fun _ => by ring
+  rw [hsplit]
+  exact singDerivBound'_add hT1 hT2
+
+private theorem traceReversedMinus_midpoint_mom_integrable (m : ℝ) (hm : 0 < m)
+    (f : SchwartzSpace4) (a b : Fin 4) (M : ℕ) :
+    let Km : PauliJordan.Momentum × PauliJordan.Momentum → Fin 4 → ℝ := fun pq μ =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ -
+        LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ
+    let g0 : PauliJordan.Momentum × PauliJordan.Momentum → ℂ := fun pq =>
+      (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+        massShellRestrictionFn m hm f pq.2 *
+        ((LinearizedEinsteinExistence.kernelMinus m hm pq.1 pq.2 a b *
+          (lorentzInner (Km pq) (Km pq))⁻¹ : ℝ) : ℂ)
+    Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (∑ μi : Fin 4, |Km (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) μi|) ^ M *
+        ((1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+          onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) *
+          ‖g0 (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2)‖))
+      ((volume : Measure PauliJordan.Momentum).prod volume) := by
+  intro Km g0
+  have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+    (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+  have hK_meas : ∀ μ : Fin 4, Measurable (fun pq => Km pq μ) := fun μ =>
+    ((hk_m μ).comp measurable_fst).sub ((hk_m μ).comp measurable_snd)
+  have hg0_meas : Measurable g0 := by
+    have hcf := massShellRestrictionFn_continuous m hm f
+    have hlin_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+          (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2)) := by
+      unfold lorentzInner dotProduct Matrix.mulVec
+      exact Finset.measurable_sum Finset.univ fun μ _ =>
+        (Finset.measurable_sum Finset.univ fun ν _ =>
+          measurable_const.mul ((hk_m ν).comp measurable_fst)).mul ((hk_m μ).comp measurable_snd)
+    have hnum_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        LinearizedEinsteinExistence.kernelMinus m hm pq.1 pq.2 a b) := by
+      unfold LinearizedEinsteinExistence.kernelMinus
+      exact (measurable_const.mul ((((hk_m a).comp measurable_fst).mul ((hk_m b).comp measurable_snd)).add
+        (((hk_m b).comp measurable_fst).mul ((hk_m a).comp measurable_snd)))).sub
+        (measurable_const.mul (hlin_m.add measurable_const))
+    have hden_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        lorentzInner (Km pq) (Km pq)) := by
+      unfold lorentzInner dotProduct Matrix.mulVec
+      exact Finset.measurable_sum Finset.univ fun μ _ =>
+        (Finset.measurable_sum Finset.univ fun ν _ => measurable_const.mul (hK_meas ν)).mul (hK_meas μ)
+    exact (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+      (hcf.comp continuous_snd)).measurable).mul
+      (Complex.continuous_ofReal.measurable.comp (hnum_m.mul hden_m.inv))
+  have hD_sing := minusDenomMidInv_singDerivBound m hm 0
+  rcases hD_sing with ⟨_, dD, CD, hCD0, hbD⟩
+  obtain ⟨_, CW, hCW0, hbW⟩ := phaseTwist_mid_rapid_decay m hm f 0 (dD + M + 7)
+  have hrad0 := integrable_radialSingWeight' 0 (by omega)
+  have hrad2 := integrable_radialSingWeight' 2 le_rfl
+  have hmid_c : Continuous (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2)) := midpointLinearEquiv.continuous
+  have hmeas : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (∑ μi : Fin 4, |Km (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) μi|) ^ M *
+        ((1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+          onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) *
+          ‖g0 (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2)‖)) := by
+    have h1 : Measurable (fun pq => (∑ μi : Fin 4, |Km pq μi|) ^ M *
+        ((1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2)) * ‖g0 pq‖)) :=
+      ((Finset.measurable_sum Finset.univ fun μi _ => (hK_meas μi).abs).pow_const M).mul
+        ((measurable_const.div ((measurable_const.mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_snd))).mul hg0_meas.norm)
+    exact h1.comp hmid_c.measurable
+  set B : ℝ := (8 * Real.pi) ^ M * (1 / (4 * m ^ 2)) * (28 * (Real.pi * (m + 1)) ^ 2) * CD * CW
+  refine ((hrad0.mul_prod hrad2).const_mul B).mono' hmeas.aestronglyMeasurable ?_
+  filter_upwards [ae_snd_ne_zero] with pu hpu
+  rcases pu with ⟨p₀, u⟩
+  change u ≠ 0 at hpu
+  have hK_le : ∑ μi : Fin 4, |Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi| ≤ 8 * Real.pi * (1 + ‖u‖) := by
+    have hμ : ∀ μi : Fin 4, |Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi| ≤ 2 * Real.pi * ‖u‖ := fun μi => by
+      have hpi : 0 ≤ 2 * Real.pi := by positivity
+      fin_cases μi
+      · change |2 * Real.pi * onShellEnergy m hm _ - 2 * Real.pi * onShellEnergy m hm _| ≤ _
+        rw [← mul_sub, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (abs_onShellEnergy_mid_sub_le m hm p₀ u) hpi
+      · change |2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0) =
+          2 * Real.pi * u 0 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 0) hpi
+      · change |2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1) =
+          2 * Real.pi * u 1 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 1) hpi
+      · change |2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2) =
+          2 * Real.pi * u 2 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 2) hpi
+    calc ∑ μi : Fin 4, |Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi|
+        ≤ ∑ _μi : Fin 4, (2 * Real.pi * ‖u‖) := Finset.sum_le_sum fun μi _ => hμ μi
+      _ = 8 * Real.pi * ‖u‖ := by simp; ring
+      _ ≤ 8 * Real.pi * (1 + ‖u‖) := by linarith [Real.pi_pos]
+  have hKnum : |LinearizedEinsteinExistence.kernelMinus m hm
+      (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b| ≤
+      28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+    have hp_le : 1 + ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by
+      have h1 : ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ ‖p₀‖ + (1 / 2 : ℝ) * ‖u‖ := by
+        calc ‖p₀ + (1 / 2 : ℝ) • u‖ ≤ ‖p₀‖ + ‖(1 / 2 : ℝ) • u‖ := norm_add_le _ _
+          _ = ‖p₀‖ + (1 / 2 : ℝ) * ‖u‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+      nlinarith [norm_nonneg p₀, norm_nonneg u]
+    have hm_le : 1 + ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ (1 + ‖p₀‖) * (1 + ‖u‖) := by
+      have h1 : ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ ‖p₀‖ + (1 / 2 : ℝ) * ‖u‖ := by
+        calc ‖p₀ - (1 / 2 : ℝ) • u‖ ≤ ‖p₀‖ + ‖(1 / 2 : ℝ) • u‖ := norm_sub_le _ _
+          _ = ‖p₀‖ + (1 / 2 : ℝ) * ‖u‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
+      nlinarith [norm_nonneg p₀, norm_nonneg u]
+    have hprod_le : (1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖) ≤
+        (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+      calc _ ≤ ((1 + ‖p₀‖) * (1 + ‖u‖)) * ((1 + ‖p₀‖) * (1 + ‖u‖)) :=
+            mul_le_mul hp_le hm_le (by positivity) (by positivity)
+        _ = _ := by ring
+    have hkk : ∀ μ ν : Fin 4,
+        |LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ *
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) ν| ≤
+          4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := fun μ ν => by
+      rw [abs_mul]
+      calc _ ≤ (2 * Real.pi * (m + 1) * (1 + ‖p₀ + (1 / 2 : ℝ) • u‖)) *
+            (2 * Real.pi * (m + 1) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖)) :=
+            mul_le_mul (waveMomentum4_abs_le' m hm _ μ) (waveMomentum4_abs_le' m hm _ ν)
+              (abs_nonneg _) (by positivity)
+        _ = 4 * (Real.pi * (m + 1)) ^ 2 *
+              ((1 + ‖p₀ + (1 / 2 : ℝ) • u‖) * (1 + ‖p₀ - (1 / 2 : ℝ) • u‖)) := by ring
+        _ ≤ 4 * (Real.pi * (m + 1)) ^ 2 * ((1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) := by gcongr
+        _ = _ := by ring
+    have hlin_le : |lorentzInner
+        (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+        (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))| ≤
+        16 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+      have hsum_eq : lorentzInner
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) =
+          ∑ μ : Fin 4, minkowskiMat (d := 4) μ μ *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ *
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) := by
+        unfold lorentzInner
+        simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four,
+          minkowskiMat, Matrix.of_apply, minkowskiDiag]
+        simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false,
+          mul_zero, zero_mul, add_zero, zero_add]
+        ring
+      rw [hsum_eq]
+      calc _ ≤ ∑ μ : Fin 4, |minkowskiMat (d := 4) μ μ * _| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _μ : Fin 4, (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) := by
+            refine Finset.sum_le_sum fun μ _ => ?_
+            rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag],
+              one_mul]
+            exact hkk μ μ
+        _ = _ := by simp; ring
+    have hη_le : |minkowskiMat (d := 4) a b| ≤ 1 := by
+      fin_cases a <;> fin_cases b <;> norm_num [minkowskiMat, minkowskiDiag]
+    have hm2_le : (2 * Real.pi * m) ^ 2 ≤ 4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+      have h1 : (1 : ℝ) ≤ (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 :=
+        one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by linarith [norm_nonneg p₀]))
+          (one_le_pow₀ (by linarith [norm_nonneg u]))
+      have hm_sq : m ^ 2 ≤ (m + 1) ^ 2 := by nlinarith
+      have hpi2 : 0 ≤ 4 * Real.pi ^ 2 := by positivity
+      have h2 : (2 * Real.pi * m) ^ 2 ≤ 4 * (Real.pi * (m + 1)) ^ 2 := by
+        calc (2 * Real.pi * m) ^ 2 = (4 * Real.pi ^ 2) * m ^ 2 := by ring
+          _ ≤ (4 * Real.pi ^ 2) * (m + 1) ^ 2 := mul_le_mul_of_nonneg_left hm_sq hpi2
+          _ = 4 * (Real.pi * (m + 1)) ^ 2 := by ring
+      nlinarith [show 0 ≤ 4 * (Real.pi * (m + 1)) ^ 2 by positivity]
+    unfold LinearizedEinsteinExistence.kernelMinus
+    calc _ ≤ |(1 / 2 : ℝ) * _| + |(1 / 2 : ℝ) * minkowskiMat (d := 4) a b * _| := abs_sub _ _
+      _ ≤ (1 / 2 : ℝ) * (|LinearizedEinsteinExistence.waveMomentum4 m hm _ a * _| +
+            |LinearizedEinsteinExistence.waveMomentum4 m hm _ b * _|) +
+          (1 / 2 : ℝ) * 1 * (|lorentzInner _ _| + (2 * Real.pi * m) ^ 2) := by
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+          refine add_le_add (mul_le_mul_of_nonneg_left (abs_add_le _ _) (by norm_num)) ?_
+          have h3 : |lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)) + (2 * Real.pi * m) ^ 2| ≤
+              |lorentzInner _ _| + (2 * Real.pi * m) ^ 2 :=
+            (abs_add_le _ _).trans (by rw [abs_of_nonneg (sq_nonneg (2 * Real.pi * m))])
+          exact mul_le_mul (mul_le_mul_of_nonneg_left hη_le (by norm_num)) h3 (abs_nonneg _) (by norm_num)
+      _ ≤ (1 / 2 : ℝ) * (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 +
+            4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) +
+          (1 / 2 : ℝ) * 1 * (16 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 +
+            4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) := by
+          gcongr; exact hkk a b; exact hkk b a
+      _ ≤ 28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 := by
+          nlinarith [show 0 ≤ (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2 by positivity]
+  have hD0 := hbD 0 le_rfl 0 (by simp) p₀ u hpu
+  simp only [Function.iterate_zero, id_eq, zero_add, Real.norm_eq_abs] at hD0
+  have hW0 := hbW 0 (by norm_num) 0 le_rfl 0 (by simp) p₀ u
+  simp only [Function.iterate_zero, id_eq, phaseTwist, zero_mul, Complex.ofReal_zero, neg_zero,
+    Complex.exp_zero, one_mul] at hW0
+  have hρ_pos : 0 < 1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) :=
+    div_pos one_pos (by nlinarith [onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u),
+      onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)])
+  have hρ_le : 1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+      onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) ≤ 1 / (4 * m ^ 2) :=
+    one_div_le_one_div_of_le (by positivity)
+      (by nlinarith [onShellEnergy_ge_mass m hm (p₀ + (1 / 2 : ℝ) • u),
+        onShellEnergy_ge_mass m hm (p₀ - (1 / 2 : ℝ) • u)])
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) M)
+    (mul_nonneg hρ_pos.le (norm_nonneg _)))]
+  have hu_pos : 0 < ‖u‖ := norm_pos_iff.mpr hpu
+  rw [show B * (radialSingWeight' 0 p₀ * radialSingWeight' 2 u) =
+      B * ((1 + ‖p₀‖) ^ 4 * (‖u‖ ^ 2 * (1 + ‖u‖) ^ 4))⁻¹ by
+        unfold radialSingWeight'; simp only [pow_zero, inv_one, mul_one, mul_inv]; ring,
+    le_mul_inv_iff₀ (by positivity)]
+  have hD_inv : |(minusDenomMid m hm p₀ u)⁻¹| * ‖u‖ ^ 2 ≤ CD * (1 + ‖p₀‖) ^ dD * (1 + ‖u‖) ^ dD := by
+    linarith
+  have hKM : (∑ μi : Fin 4, |Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi|) ^ M ≤
+      (8 * Real.pi) ^ M * (1 + ‖u‖) ^ M := by
+    calc _ ≤ (8 * Real.pi * (1 + ‖u‖)) ^ M :=
+          pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) hK_le M
+      _ = _ := mul_pow _ _ _
+  have hg0_norm : ‖g0 (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u)‖ =
+      ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+        massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)‖ *
+      |LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b| *
+      |(minusDenomMid m hm p₀ u)⁻¹| := by
+    simp only [g0, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul, Km, minusDenomMid]
+    ring
+  rw [hg0_norm]
+  have hq_pow : (1 + ‖p₀‖) ^ (dD + 6) ≤ (1 + ‖p₀‖) ^ (dD + M + 7) :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+  have hu_pow : (1 + ‖u‖) ^ (dD + M + 6) ≤ (1 + ‖u‖) ^ (dD + M + 7) :=
+    pow_le_pow_right₀ (by linarith [norm_nonneg u]) (by omega)
+  calc (∑ μi : Fin 4, |Km _ μi|) ^ M *
+        (1 / (4 * onShellEnergy m hm _ * onShellEnergy m hm _) *
+          (‖_‖ * |LinearizedEinsteinExistence.kernelMinus m hm _ _ a b| * |(minusDenomMid m hm p₀ u)⁻¹|)) *
+        ((1 + ‖p₀‖) ^ 4 * (‖u‖ ^ 2 * (1 + ‖u‖) ^ 4))
+      = (∑ μi : Fin 4, |Km _ μi|) ^ M *
+        (1 / (4 * onShellEnergy m hm _ * onShellEnergy m hm _)) *
+        |LinearizedEinsteinExistence.kernelMinus m hm _ _ a b| *
+        (|(minusDenomMid m hm p₀ u)⁻¹| * ‖u‖ ^ 2) *
+        ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+          massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)‖ *
+        ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) := by ring
+    _ ≤ ((8 * Real.pi) ^ M * (1 + ‖u‖) ^ M) * (1 / (4 * m ^ 2)) *
+        (28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 * (1 + ‖u‖) ^ 2) *
+        (CD * (1 + ‖p₀‖) ^ dD * (1 + ‖u‖) ^ dD) *
+        ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+          massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)‖ *
+        ((1 + ‖p₀‖) ^ 4 * (1 + ‖u‖) ^ 4) := by gcongr
+    _ = (8 * Real.pi) ^ M * (1 / (4 * m ^ 2)) * (28 * (Real.pi * (m + 1)) ^ 2) * CD *
+        ((1 + ‖p₀‖) ^ (dD + 6) * (1 + ‖u‖) ^ (dD + M + 6) *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+            massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)‖) := by
+        rw [show dD + 6 = 2 + dD + 4 by omega, show dD + M + 6 = M + 2 + dD + 4 by omega,
+          pow_add, pow_add, pow_add, pow_add, pow_add]; ring
+    _ ≤ (8 * Real.pi) ^ M * (1 / (4 * m ^ 2)) * (28 * (Real.pi * (m + 1)) ^ 2) * CD *
+        ((1 + ‖p₀‖) ^ (dD + M + 7) * (1 + ‖u‖) ^ (dD + M + 7) *
+          ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+            massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)‖) := by gcongr
+    _ ≤ B := by dsimp only [B]; gcongr
+
+private theorem traceReversedMinus_midpoint_formulas (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) (a b : Fin 4) :
+    let A_exact : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+      (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+        onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+      LinearizedEinsteinExistence.kernelMinus m hm
+        (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+      (minusDenomMid m hm p₀ u)⁻¹
+    let W_mid : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • u)
+    (∀ (τ : ℝ) (y : Fin 2 → ℝ),
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      LinearizedEinsteinExistence.traceReversedMinus m hm G f
+          (LinearizedAreaIdentity.stdEdgeParam τ y) a b =
+        16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+            ((A_exact p₀ u : ℂ) * W_mid τ p₀ u)).re) ∧
+    (∀ (c : Fin 4) (τ : ℝ) (y : Fin 2 → ℝ),
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      pd c (fun z => LinearizedEinsteinExistence.traceReversedMinus m hm G f z a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+            ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c : ℝ) : ℂ) *
+              Complex.I * (A_exact p₀ u : ℂ)) * W_mid τ p₀ u)).re) ∧
+    (∀ (c d : Fin 4) (τ : ℝ) (y : Fin 2 → ℝ),
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedMinus m hm G f z a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+            ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c : ℝ) : ℂ) *
+              Complex.I *
+              (((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) d -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) d : ℝ) : ℂ) *
+                Complex.I * (A_exact p₀ u : ℂ))) * W_mid τ p₀ u)).re) := by
+  intro A_exact W_mid
+  let Km : PauliJordan.Momentum × PauliJordan.Momentum → Fin 4 → ℝ := fun pq μ =>
+    LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ -
+      LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ
+  have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+    (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+  have hK_meas : ∀ μ : Fin 4, Measurable (fun pq => Km pq μ) := fun μ =>
+    ((hk_m μ).comp measurable_fst).sub ((hk_m μ).comp measurable_snd)
+  let g0 : PauliJordan.Momentum × PauliJordan.Momentum → ℂ := fun pq =>
+    (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+      massShellRestrictionFn m hm f pq.2 *
+      ((LinearizedEinsteinExistence.kernelMinus m hm pq.1 pq.2 a b *
+        (lorentzInner (Km pq) (Km pq))⁻¹ : ℝ) : ℂ)
+  have hg0_meas : Measurable g0 := by
+    have hcf := massShellRestrictionFn_continuous m hm f
+    have hlin_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+          (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2)) := by
+      unfold lorentzInner dotProduct Matrix.mulVec
+      exact Finset.measurable_sum Finset.univ fun μ _ =>
+        (Finset.measurable_sum Finset.univ fun ν _ =>
+          measurable_const.mul ((hk_m ν).comp measurable_fst)).mul ((hk_m μ).comp measurable_snd)
+    have hnum_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        LinearizedEinsteinExistence.kernelMinus m hm pq.1 pq.2 a b) := by
+      unfold LinearizedEinsteinExistence.kernelMinus
+      exact (measurable_const.mul ((((hk_m a).comp measurable_fst).mul ((hk_m b).comp measurable_snd)).add
+        (((hk_m b).comp measurable_fst).mul ((hk_m a).comp measurable_snd)))).sub
+        (measurable_const.mul (hlin_m.add measurable_const))
+    have hden_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        lorentzInner (Km pq) (Km pq)) := by
+      unfold lorentzInner dotProduct Matrix.mulVec
+      exact Finset.measurable_sum Finset.univ fun μ _ =>
+        (Finset.measurable_sum Finset.univ fun ν _ => measurable_const.mul (hK_meas ν)).mul (hK_meas μ)
+    exact (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+      (hcf.comp continuous_snd)).measurable).mul
+      (Complex.continuous_ofReal.measurable.comp (hnum_m.mul hden_m.inv))
+  have hmid_mom : ∀ M : ℕ, Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (∑ μi : Fin 4, |Km (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) μi|) ^ M *
+        ((1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+          onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) *
+          ‖g0 (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2)‖))
+      ((volume : Measure PauliJordan.Momentum).prod volume) :=
+    fun M => traceReversedMinus_midpoint_mom_integrable m hm f a b M
+  have hms_mom : ∀ M : ℕ, Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (∑ μi : Fin 4, |Km pq μi|) ^ M * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := fun M => by
+    have h1 := (integral_massShellProd_eq_midpoint m hm
+      (F := fun pq => (((∑ μi : Fin 4, |Km pq μi|) ^ M * ‖g0 pq‖ : ℝ) : ℂ))
+      (by
+        refine (Complex.ofRealCLM.integrable_comp (hmid_mom M)).congr (Filter.Eventually.of_forall fun pu => ?_)
+        simp only [Function.comp_apply, Complex.ofRealCLM_apply]; push_cast; ring)).1
+    exact (Complex.reCLM.integrable_comp h1).congr (Filter.Eventually.of_forall fun pq => by
+      simp [Complex.reCLM_apply])
+  have hg0_int : Integrable g0 ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+    have h0 := hms_mom 0; simp only [pow_zero, one_mul] at h0
+    exact h0.mono' hg0_meas.aestronglyMeasurable (Filter.Eventually.of_forall fun _ => le_rfl)
+  have hKg0 : Integrable (fun pq => (∑ μi : Fin 4, |Km pq μi|) * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+    simpa only [pow_one] using hms_mom 1
+  have hK2g0 : Integrable (fun pq => (∑ μi : Fin 4, |Km pq μi|) ^ 2 * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := hms_mom 2
+  have hminus_eq : (fun z : Fin 4 → ℝ => LinearizedEinsteinExistence.traceReversedMinus m hm G f z a b) =
+      fun z => 16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km g0 z).re := by
+    funext z
+    unfold LinearizedEinsteinExistence.traceReversedMinus oscPhaseInt
+    simp only [Matrix.of_apply]; congr 1
+    have hmeas_exp : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((∑ μi : Fin 4, z μi * Km pq μi : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK_meas μi))).mul measurable_const)
+    have hint_z : Integrable (fun pq =>
+        Complex.exp ((∑ μi : Fin 4, z μi * Km pq μi : ℝ) * Complex.I) * g0 pq)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+      refine hg0_int.norm.mono' (hmeas_exp.aestronglyMeasurable.mul hg0_int.aestronglyMeasurable)
+        (Filter.Eventually.of_forall fun pq => ?_)
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hint_z]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+    simp only [Complex.reCLM_apply, g0, Km, div_eq_mul_inv]
+    have hre : ∀ (w : ℂ) (r : ℝ), (w * (r : ℂ)).re = w.re * r := fun w r => by simp [Complex.mul_re]
+    have hkm_eq : (fun μ => LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ -
+        LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ) =
+        LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 -
+          LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 := rfl
+    rw [hkm_eq, ← hre]
+    congr 1; ring
+  have hexp_mid : ∀ (τ : ℝ) (y : Fin 2 → ℝ) (p₀ u : PauliJordan.Momentum),
+      Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+          Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi : ℝ) * Complex.I) *
+        ((starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+          massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u)) =
+      Complex.exp ((2 * Real.pi * inner ℝ (xSp' (LinearizedAreaIdentity.stdEdgeParam 0 y)) u : ℝ) * Complex.I) *
+        W_mid τ p₀ u := fun τ y p₀ u => by
+    have hsplit : Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+        Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi : ℝ) * Complex.I) =
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' (LinearizedAreaIdentity.stdEdgeParam 0 y)) u : ℝ) * Complex.I) *
+        (starRingEnd ℂ) (Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 0 +
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 1) : ℝ) : ℂ) * Complex.I)) *
+        Complex.exp (-((τ * (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 0 +
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 1) : ℝ) : ℂ) * Complex.I) := by
+      rw [← Complex.exp_conj, ← Complex.exp_add, ← Complex.exp_add]
+      congr 1
+      simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I, neg_mul, mul_neg, neg_neg]
+      have hsum_eq : ∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+          Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi =
+          2 * Real.pi * inner ℝ (xSp' (LinearizedAreaIdentity.stdEdgeParam 0 y)) u +
+          τ * (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 0 +
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) 1) -
+          τ * (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 0 +
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) 1) := by
+        simp only [Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam, Km, Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.cons_val, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+          Fin.sum_univ_three, xSp', WithLp.ofLp_toLp]
+        change τ * (2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) -
+            2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) +
+          τ * (2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)) +
+          y 0 * (2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)) +
+          y 1 * (2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)) =
+          2 * Real.pi * (u 0 * 0 + u 1 * y 0 + u 2 * y 1) +
+          τ * (2 * Real.pi * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) +
+            2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0)) -
+          τ * (2 * Real.pi * onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) +
+            2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0))
+        ring
+      rw [hsum_eq]; push_cast; ring
+    simp only [W_mid, phaseTwist, map_mul]
+    rw [hsplit]; ring
+  have hmid_to_int : ∀ (M : ℕ) (P : PauliJordan.Momentum × PauliJordan.Momentum → ℂ),
+      Measurable P →
+      (∀ pq, ‖P pq‖ ≤ (∑ μi : Fin 4, |Km pq μi|) ^ M) →
+      ∀ (τ : ℝ) (y : Fin 2 → ℝ),
+        oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km
+          (fun pq => P pq * g0 pq) (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        ∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' (LinearizedAreaIdentity.stdEdgeParam 0 y)) u : ℝ) * Complex.I) *
+            ((P (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) * (A_exact p₀ u : ℂ)) * W_mid τ p₀ u) := by
+    intro M P hP_m hP_le τ y
+    have hmeas_exp : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi * Km pq μi : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK_meas μi))).mul measurable_const)
+    have hmid_int : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+        ((1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+          onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) : ℝ) : ℂ) *
+        (Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+            Km (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) μi : ℝ) * Complex.I) *
+          (P (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2) *
+            g0 (pu.1 + (1 / 2 : ℝ) • pu.2, pu.1 - (1 / 2 : ℝ) • pu.2))))
+        ((volume : Measure PauliJordan.Momentum).prod volume) := by
+      have hρ_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+          ((1 / (4 * onShellEnergy m hm pq.1 * onShellEnergy m hm pq.2) : ℝ) : ℂ)) :=
+        Complex.continuous_ofReal.measurable.comp (measurable_const.div ((measurable_const.mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).mul
+          ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_snd)))
+      refine (hmid_mom M).mono'
+        ((hρ_m.mul (hmeas_exp.mul (hP_m.mul hg0_meas))).comp midpointLinearEquiv.continuous.measurable).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun pu => ?_)
+      have hρ_pos : 0 < 1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+          onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) :=
+        div_pos one_pos (by nlinarith [onShellEnergy_pos m hm (pu.1 + (1 / 2 : ℝ) • pu.2),
+          onShellEnergy_pos m hm (pu.1 - (1 / 2 : ℝ) • pu.2)])
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ_pos,
+        norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul]
+      calc 1 / (4 * onShellEnergy m hm _ * onShellEnergy m hm _) * (‖P _‖ * ‖g0 _‖)
+          = ‖P _‖ * (1 / (4 * onShellEnergy m hm _ * onShellEnergy m hm _) * ‖g0 _‖) := by ring
+        _ ≤ (∑ μi : Fin 4, |Km _ μi|) ^ M *
+            (1 / (4 * onShellEnergy m hm _ * onShellEnergy m hm _) * ‖g0 _‖) :=
+          mul_le_mul_of_nonneg_right (hP_le _) (mul_nonneg hρ_pos.le (norm_nonneg _))
+    unfold oscPhaseInt
+    rw [(integral_massShellProd_eq_midpoint m hm hmid_int).2]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ =>
+      integral_congr_ae (Filter.Eventually.of_forall fun u => ?_))
+    dsimp only [g0, A_exact, minusDenomMid, Km]
+    have hrearr :
+        ((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) : ℝ) : ℂ) *
+          (Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μi -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μi) : ℝ) * Complex.I) *
+            (P (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) *
+              ((starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+                massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u) *
+                ((LinearizedEinsteinExistence.kernelMinus m hm
+                    (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+                  (lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+                    LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))
+                    (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+                      LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)))⁻¹ : ℝ) : ℂ)))) =
+        (Complex.exp ((∑ μi : Fin 4, LinearizedAreaIdentity.stdEdgeParam τ y μi *
+            Km (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) μi : ℝ) * Complex.I) *
+          ((starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • u)) *
+            massShellRestrictionFn m hm f (p₀ - (1 / 2 : ℝ) • u))) *
+          (P (p₀ + (1 / 2 : ℝ) • u, p₀ - (1 / 2 : ℝ) • u) *
+            ((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+                onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) *
+              LinearizedEinsteinExistence.kernelMinus m hm
+                (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+              (lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))
+                (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) -
+                  LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u)))⁻¹ : ℝ) : ℂ)) := by
+      push_cast; simp only [Km]; ring
+    rw [hrearr, hexp_mid τ y p₀ u]; ring
+  refine ⟨fun τ y => ?_, fun c τ y => ?_, fun c d τ y => ?_⟩
+  · dsimp only
+    rw [congrFun hminus_eq _]
+    have h0 := hmid_to_int 0 (fun _ => (1 : ℂ)) measurable_const (fun _ => by simp) τ y
+    simpa only [one_mul] using congrArg (fun z : ℂ => 16 * G * z.re) h0
+  · dsimp only
+    rw [hminus_eq,
+      pd_const_mul (16 * G)
+        (Complex.reCLM.hasFDerivAt.comp _ (hasFDerivAt_oscPhaseInt hK_meas hg0_int hKg0 _)).differentiableAt c,
+      pd_real_oscPhaseInt hK_meas hg0_int hKg0 c _]
+    have h1 := hmid_to_int 1 (fun pq => ((Km pq c : ℝ) : ℂ) * Complex.I)
+      ((Complex.continuous_ofReal.measurable.comp (hK_meas c)).mul measurable_const)
+      (fun pq => by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one, pow_one]
+        exact Finset.single_le_sum (f := fun μi => |Km pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ c)) τ y
+    exact congrArg (fun z : ℂ => 16 * G * z.re) h1
+  · dsimp only
+    have hfun : pd d (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w a b) =
+        fun w => 16 * G * pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km g0 u).re) w :=
+      funext fun w => by
+        rw [hminus_eq,
+          pd_const_mul (16 * G)
+            (Complex.reCLM.hasFDerivAt.comp w (hasFDerivAt_oscPhaseInt hK_meas hg0_int hKg0 w)).differentiableAt d]
+    rw [hfun]
+    have hd_diff : DifferentiableAt ℝ (pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km g0 u).re))
+        (LinearizedAreaIdentity.stdEdgeParam τ y) := by
+      have heq1 : pd d (fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km g0 u).re) =
+          fun u => (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km
+            (fun pq => ((Km pq d : ℝ) : ℂ) * Complex.I * g0 pq) u).re :=
+        funext fun u => pd_real_oscPhaseInt hK_meas hg0_int hKg0 d u
+      rw [heq1]
+      have hg1 : Integrable (fun pq => ((Km pq d : ℝ) : ℂ) * Complex.I * g0 pq)
+          ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+        refine hKg0.mono' (((Complex.continuous_ofReal.measurable.comp (hK_meas d)).aestronglyMeasurable.mul
+          aestronglyMeasurable_const).mul hg0_int.aestronglyMeasurable) (Filter.Eventually.of_forall fun pq => ?_)
+        rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+        exact mul_le_mul_of_nonneg_right
+          (Finset.single_le_sum (f := fun μi => |Km pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d)) (norm_nonneg _)
+      have hKg1 : Integrable (fun pq => (∑ μi : Fin 4, |Km pq μi|) * ‖((Km pq d : ℝ) : ℂ) * Complex.I * g0 pq‖)
+          ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+        refine hK2g0.mono' ((Finset.measurable_sum Finset.univ fun μi _ => (hK_meas μi).abs).aestronglyMeasurable.mul
+          hg1.aestronglyMeasurable.norm) (Filter.Eventually.of_forall fun pq => ?_)
+        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (norm_nonneg _)),
+          norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+        have hle : |Km pq d| ≤ ∑ μi : Fin 4, |Km pq μi| :=
+          Finset.single_le_sum (f := fun μi => |Km pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d)
+        have hsnn : 0 ≤ ∑ μi : Fin 4, |Km pq μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+        calc (∑ μi : Fin 4, |Km pq μi|) * (|Km pq d| * ‖g0 pq‖)
+            = ((∑ μi : Fin 4, |Km pq μi|) * |Km pq d|) * ‖g0 pq‖ := by ring
+          _ ≤ ((∑ μi : Fin 4, |Km pq μi|) * (∑ μi : Fin 4, |Km pq μi|)) * ‖g0 pq‖ := by gcongr
+          _ = (∑ μi : Fin 4, |Km pq μi|) ^ 2 * ‖g0 pq‖ := by ring
+      exact (Complex.reCLM.hasFDerivAt.comp _ (hasFDerivAt_oscPhaseInt hK_meas hg1 hKg1 _)).differentiableAt
+    rw [pd_const_mul (16 * G) hd_diff c, pd_pd_real_oscPhaseInt hK_meas hg0_int hKg0 hK2g0 c d _]
+    have h2 := hmid_to_int 2 (fun pq => (((Km pq c : ℝ) : ℂ) * Complex.I) * (((Km pq d : ℝ) : ℂ) * Complex.I))
+      (((Complex.continuous_ofReal.measurable.comp (hK_meas c)).mul measurable_const).mul
+        ((Complex.continuous_ofReal.measurable.comp (hK_meas d)).mul measurable_const))
+      (fun pq => by
+        rw [norm_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+          Real.norm_eq_abs, Complex.norm_I, mul_one, mul_one, sq]
+        exact mul_le_mul
+          (Finset.single_le_sum (f := fun μi => |Km pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ c))
+          (Finset.single_le_sum (f := fun μi => |Km pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ d))
+          (abs_nonneg _) (Finset.sum_nonneg fun _ _ => abs_nonneg _)) τ y
+    have hmul_assoc : oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km
+        (fun pq => ((Km pq c : ℝ) : ℂ) * Complex.I * (((Km pq d : ℝ) : ℂ) * Complex.I * g0 pq))
+        (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Km
+          (fun pq => (((Km pq c : ℝ) : ℂ) * Complex.I * (((Km pq d : ℝ) : ℂ) * Complex.I)) * g0 pq)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) := by
+      unfold oscPhaseInt; refine integral_congr_ae (Filter.Eventually.of_forall fun pq => by ring)
+    rw [hmul_assoc, h2]
+    congr 2; refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ =>
+      integral_congr_ae (Filter.Eventually.of_forall fun u => by simp only [Km]; ring))
+
+private theorem traceReversedMinus_pd2_uniform_decay (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ) (a b c d : Fin 4),
+      |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedMinus m hm G f z a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  have hper (a b c d : Fin 4) : ∃ Cab : ℝ, 0 ≤ Cab ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ,
+      |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedMinus m hm G f z a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ Cab / (1 + ‖y‖) ^ 3 := by
+    let A2 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      (((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c : ℝ) : ℂ) * Complex.I) *
+      (((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) d -
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) d : ℝ) : ℂ) * Complex.I *
+        (((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+          LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+          (minusDenomMid m hm p₀ u)⁻¹ : ℝ) : ℂ))
+    let W_mid : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • u)
+    have hkp (μ : Fin 4) := polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ)
+      (waveMomentum4_hasTemperateGrowth' m hm μ)
+    have hkm (μ : Fin 4) : PolyDerivBound' 4 (fun p₀ u =>
+        LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) := by
+      have h := polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ)
+        (waveMomentum4_hasTemperateGrowth' m hm μ)
+      have heq : (fun p₀ u : PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (-1 / 2 : ℝ) • u) μ) =
+          fun p₀ u => LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ :=
+        funext fun p₀ => funext fun u => by
+          congr 1; ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring
+      rwa [heq] at h
+    have hdk_van (μ : Fin 4) : ∃ d0 C0, 0 ≤ C0 ∧ ∀ p₀ u : PauliJordan.Momentum,
+        ‖LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ -
+          LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ‖ ≤
+          C0 * (1 + ‖p₀‖) ^ d0 * (1 + ‖u‖) ^ d0 * ‖u‖ := by
+      refine ⟨0, 2 * Real.pi, by positivity, fun p₀ u => ?_⟩
+      simp only [pow_zero, mul_one, Real.norm_eq_abs]
+      have hpi : 0 ≤ 2 * Real.pi := by positivity
+      fin_cases μ
+      · change |2 * Real.pi * onShellEnergy m hm _ - 2 * Real.pi * onShellEnergy m hm _| ≤ _
+        rw [← mul_sub, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (abs_onShellEnergy_mid_sub_le m hm p₀ u) hpi
+      · change |2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 0 + (1 / 2 : ℝ) * u 0) - 2 * Real.pi * (p₀ 0 - (1 / 2 : ℝ) * u 0) =
+          2 * Real.pi * u 0 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 0) hpi
+      · change |2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 1 + (1 / 2 : ℝ) * u 1) - 2 * Real.pi * (p₀ 1 - (1 / 2 : ℝ) * u 1) =
+          2 * Real.pi * u 1 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 1) hpi
+      · change |2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2)| ≤ _
+        rw [show 2 * Real.pi * (p₀ 2 + (1 / 2 : ℝ) * u 2) - 2 * Real.pi * (p₀ 2 - (1 / 2 : ℝ) * u 2) =
+          2 * Real.pi * u 2 by ring, abs_mul, abs_of_nonneg hpi]
+        exact mul_le_mul_of_nonneg_left (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u 2) hpi
+    have hωp := polyDerivBound'_of_affine_hasTemperateGrowth 4 (1 / 2 : ℝ) (onShellEnergy_hasTemperateGrowth m hm)
+    have hωm : PolyDerivBound' 4 (fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u)) := by
+      have h := polyDerivBound'_of_affine_hasTemperateGrowth 4 (-1 / 2 : ℝ) (onShellEnergy_hasTemperateGrowth m hm)
+      have heq : (fun p₀ u : PauliJordan.Momentum => onShellEnergy m hm (p₀ + (-1 / 2 : ℝ) • u)) =
+          fun p₀ u => onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u) := funext fun p₀ => funext fun u => by
+        congr 1; ext j; change p₀ j + (-1 / 2 : ℝ) * u j = p₀ j - (1 / 2 : ℝ) * u j; ring
+      rwa [heq] at h
+    have hpre_poly : PolyDerivBound' 4 (fun p₀ u =>
+        (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) := by
+      have hωp_inv := polyDerivBound'_inv_of_lower (c0 := m) hm hωp
+        (fun _ _ => by rw [abs_of_pos (onShellEnergy_pos m hm _)]; exact onShellEnergy_ge_mass m hm _)
+      have hωm_inv := polyDerivBound'_inv_of_lower (c0 := m) hm hωm
+        (fun _ _ => by rw [abs_of_pos (onShellEnergy_pos m hm _)]; exact onShellEnergy_ge_mass m hm _)
+      have hK_poly : PolyDerivBound' 4 (fun p₀ u =>
+          LinearizedEinsteinExistence.kernelMinus m hm (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) := by
+        unfold LinearizedEinsteinExistence.kernelMinus
+        have hlin : PolyDerivBound' 4 (fun p₀ u => lorentzInner
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) := by
+          have heq : (fun p₀ u => lorentzInner
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u))
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u))) =
+              fun p₀ u => ∑ μ : Fin 4, minkowskiMat (d := 4) μ μ *
+                (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) μ *
+                  LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) μ) :=
+            funext fun p₀ => funext fun u => by
+              unfold lorentzInner
+              simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply,
+                Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag]
+              simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false,
+                mul_zero, zero_mul, add_zero, zero_add]
+              ring
+          rw [heq]
+          exact polyDerivBound'_sum Finset.univ fun μ _ =>
+            polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_mul (hkp μ) (hkm μ))
+        exact polyDerivBound'_sub
+          (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_add
+            (polyDerivBound'_mul (hkp a) (hkm b)) (polyDerivBound'_mul (hkp b) (hkm a))))
+          (polyDerivBound'_mul (polyDerivBound'_const 4 _) (polyDerivBound'_add hlin (polyDerivBound'_const 4 _)))
+      have heq : (fun p₀ u =>
+          (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+            onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+          LinearizedEinsteinExistence.kernelMinus m hm
+            (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) =
+          fun p₀ u => ((1 / 4 : ℝ) * (onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u))⁻¹ *
+            (onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))⁻¹) *
+            LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b :=
+        funext fun p₀ => funext fun u => by
+          field_simp [(onShellEnergy_pos m hm (p₀ + (1 / 2 : ℝ) • u)).ne',
+            (onShellEnergy_pos m hm (p₀ - (1 / 2 : ℝ) • u)).ne']
+      rw [heq]
+      exact polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_mul (polyDerivBound'_const 4 _) hωp_inv) hωm_inv) hK_poly
+    have hA2_sing : SingDerivBound' 4 0 A2 := by
+      have hreal : SingDerivBound' 4 0 (fun p₀ u =>
+          (LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) *
+          ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) d -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) d) *
+            (minusDenomMid m hm p₀ u)⁻¹)) :=
+        singDerivBound'_mul_vanishing
+          (singDerivBound'_mul_vanishing (minusDenomMidInv_singDerivBound m hm 4)
+            (polyDerivBound'_sub (hkp d) (hkm d)) (hdk_van d))
+          (polyDerivBound'_sub (hkp c) (hkm c)) (hdk_van c)
+      have hmul_r := singDerivBound'_mul (singDerivBound'_of_poly hpre_poly) hreal
+      rw [zero_add] at hmul_r
+      have hA2_eq : A2 = fun p₀ u => (-1 : ℂ) *
+          ((((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+            LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b) *
+            ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) *
+            ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) d -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) d) *
+              (minusDenomMid m hm p₀ u)⁻¹)) : ℝ) : ℂ) := funext fun p₀ => funext fun u => by
+        dsimp only [A2]; push_cast
+        have hI2 : Complex.I * Complex.I = (-1 : ℂ) := Complex.I_mul_I
+        linear_combination
+          (((1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+              onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+            LinearizedEinsteinExistence.kernelMinus m hm
+              (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+            ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) *
+            ((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) d -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) d) *
+              (minusDenomMid m hm p₀ u)⁻¹)) : ℝ) : ℂ) * hI2
+      rw [hA2_eq]
+      simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly (polyDerivBound'_const 4 (-1 : ℂ)))
+        (singDerivBound'_ofReal hmul_r)
+    have hA2W_meas : ∀ τ, Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+        A2 pu.1 pu.2 * W_mid τ pu.1 pu.2) := fun τ => by
+      have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+        (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+      have hp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 + (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.add (continuous_const.smul continuous_snd)).measurable
+      have hm_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 - (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.sub (continuous_const.smul continuous_snd)).measurable
+      have hlin_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 + (1 / 2 : ℝ) • pu.2))
+            (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) := by
+        unfold lorentzInner dotProduct Matrix.mulVec
+        exact Finset.measurable_sum Finset.univ fun μ _ =>
+          (Finset.measurable_sum Finset.univ fun ν _ =>
+            measurable_const.mul ((hk_m ν).comp hp_m)).mul ((hk_m μ).comp hm_m)
+      have hK_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.kernelMinus m hm (pu.1 + (1 / 2 : ℝ) • pu.2)
+            (pu.1 - (1 / 2 : ℝ) • pu.2) a b) := by
+        unfold LinearizedEinsteinExistence.kernelMinus
+        exact (measurable_const.mul ((((hk_m a).comp hp_m).mul ((hk_m b).comp hm_m)).add
+          (((hk_m b).comp hp_m).mul ((hk_m a).comp hm_m)))).sub
+          (measurable_const.mul (hlin_m.add measurable_const))
+      have hD_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          minusDenomMid m hm pu.1 pu.2) := by
+        have heq : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => minusDenomMid m hm pu.1 pu.2) =
+            fun pu => (2 * Real.pi) ^ 2 * (‖pu.2‖ ^ 2 -
+              (onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) -
+                onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) ^ 2) :=
+          funext fun pu => minusDenomMid_eq m hm pu.1 pu.2
+        rw [heq]
+        exact measurable_const.mul ((measurable_snd.norm.pow_const 2).sub
+          ((((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m).sub
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m)).pow_const 2))
+      have hA2_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => A2 pu.1 pu.2) := by
+        have hρ_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+              onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) :=
+          measurable_const.div ((measurable_const.mul
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m)).mul
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m))
+        have hdk_m (μ : Fin 4) : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            ((LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 + (1 / 2 : ℝ) • pu.2) μ -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 - (1 / 2 : ℝ) • pu.2) μ : ℝ) : ℂ) * Complex.I) :=
+          (Complex.continuous_ofReal.measurable.comp (((hk_m μ).comp hp_m).sub ((hk_m μ).comp hm_m))).mul measurable_const
+        exact (hdk_m c).mul ((hdk_m d).mul (Complex.continuous_ofReal.measurable.comp ((hρ_m.mul hK_m).mul hD_m.inv)))
+      have hW_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => W_mid τ pu.1 pu.2) := by
+        have ht_c := ((phaseTwist_uniform_schwartz_decay m hm f 0 0).1 τ).continuous
+        exact (Complex.continuous_conj.measurable.comp (ht_c.measurable.comp hp_m)).mul (ht_c.measurable.comp hm_m)
+      exact hA2_m.mul hW_m
+    obtain ⟨C0, hC0, hB0⟩ := midpoint_osc_decay_of_sing0 hA2_sing
+      (phaseTwist_mid_rapid_decay m hm f 4 0).1
+      (fun M => (phaseTwist_mid_rapid_decay m hm f 4 M).2) hA2W_meas
+    refine ⟨16 * |G| * C0, by positivity, fun τ hτ y => ?_⟩
+    rw [(traceReversedMinus_midpoint_formulas m hm G f a b).2.2 c d τ y,
+      abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+    calc 16 * |G| * |(∫ p₀, ∫ u, _).re|
+        ≤ 16 * |G| * ‖∫ p₀, ∫ u, _‖ :=
+          mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+      _ ≤ 16 * |G| * (C0 / (1 + ‖y‖) ^ 3) :=
+          mul_le_mul_of_nonneg_left (hB0 τ hτ y) (by positivity)
+      _ = 16 * |G| * C0 / (1 + ‖y‖) ^ 3 := by ring
+  choose Cab hCab0 hCab using hper
+  refine ⟨∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, Cab a b c d,
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _,
+    fun τ hτ y a b c d => ?_⟩
+  have hle : Cab a b c d ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, ∑ c' : Fin 4, ∑ d' : Fin 4, Cab a' b' c' d' :=
+    le_trans (Finset.single_le_sum (f := fun d' => Cab a b c d') (fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ d))
+      (le_trans (Finset.single_le_sum (f := fun c' => ∑ d', Cab a b c' d')
+          (fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ c))
+        (le_trans (Finset.single_le_sum (f := fun b' => ∑ c', ∑ d', Cab a b' c' d')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ b))
+          (Finset.single_le_sum (f := fun a' => ∑ b', ∑ c', ∑ d', Cab a' b' c' d')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+              Finset.sum_nonneg fun _ _ => hCab0 _ _ _ _) (Finset.mem_univ a))))
+  exact (hCab a b c d τ hτ y).trans (div_le_div_of_nonneg_right hle (by positivity))
+
+private theorem traceReversed_mat_outer_u4 (m : ℝ) (hm : 0 < m) (p₀ : PauliJordan.Momentum)
+    (α : ℝ) (a b : Fin 4) :
+    let u := modeVelocity4 m hm p₀
+    let M : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun i j =>
+      α * (minkowskiMat (d := 4) i i * u i) * (minkowskiMat (d := 4) j j * u j)
+    traceReversed (fun _ => M) 0 a b =
+      (α / 2) * (minkowskiMat (d := 4) a b +
+        2 * (minkowskiMat (d := 4) a a * u a) * (minkowskiMat (d := 4) b b * u b)) := by
+  intro u M
+  have htr : metricTraceFlat (fun _ => M) 0 = -α := by
+    have hli : lorentzInner u u = -1 := modeVelocity4_lorentzInner m hm p₀
+    unfold metricTraceFlat
+    simp only [M, Matrix.of_apply, Fin.sum_univ_four, minkowskiMat, minkowskiDiag]
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+      add_zero, zero_add]
+    unfold lorentzInner at hli
+    simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply, Fin.sum_univ_four] at hli
+    simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+      add_zero, zero_add] at hli
+    calc -(α * (-u 0) * (-u 0)) + α * u 1 * u 1 + α * u 2 * u 2 + α * u 3 * u 3
+        = α * (-(u 0 * u 0) + u 1 * u 1 + u 2 * u 2 + u 3 * u 3) := by ring
+      _ = α * (-1) := by rw [hli]
+      _ = -α := by ring
+  unfold traceReversed
+  simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, htr, M, Matrix.of_apply]
+  ring
+
+private theorem waveMomentum4_eq_neg_modeVelocity4 (m : ℝ) (hm : 0 < m)
+    (p₀ : PauliJordan.Momentum) (a : Fin 4) :
+    LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a =
+      -(2 * Real.pi * m) * (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) := by
+  fin_cases a
+  · change 2 * Real.pi * onShellEnergy m hm p₀ = -(2 * Real.pi * m) * ((-1) * (onShellEnergy m hm p₀ / m))
+    field_simp [hm.ne']
+  · change 2 * Real.pi * p₀ 0 = -(2 * Real.pi * m) * (1 * (-(p₀ 0) / m))
+    field_simp [hm.ne']
+  · change 2 * Real.pi * p₀ 1 = -(2 * Real.pi * m) * (1 * (-(p₀ 1) / m))
+    field_simp [hm.ne']
+  · change 2 * Real.pi * p₀ 2 = -(2 * Real.pi * m) * (1 * (-(p₀ 2) / m))
+    field_simp [hm.ne']
+
+private theorem traceReversed_entry_bound {M N : Matrix (Fin 4) (Fin 4) ℝ} {B : ℝ}
+    (hB : ∀ i j : Fin 4, |M i j - N i j| ≤ B) (a b : Fin 4) :
+    |traceReversed (fun _ => M) 0 a b - traceReversed (fun _ => N) 0 a b| ≤ 3 * B := by
+  have htr : |metricTraceFlat (fun _ => M) 0 - metricTraceFlat (fun _ => N) 0| ≤ 4 * B := by
+    have heq : metricTraceFlat (fun _ => M) 0 - metricTraceFlat (fun _ => N) 0 =
+        ∑ i : Fin 4, minkowskiMat (d := 4) i i * (M i i - N i i) := by
+      unfold metricTraceFlat
+      simp only [Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag]
+      simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul,
+        add_zero, zero_add]
+      ring
+    rw [heq]
+    calc _ ≤ ∑ i : Fin 4, |minkowskiMat (d := 4) i i * (M i i - N i i)| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _i : Fin 4, B := Finset.sum_le_sum fun i _ => by
+          rw [abs_mul, show |minkowskiMat (d := 4) i i| = 1 by fin_cases i <;> norm_num [minkowskiMat, minkowskiDiag],
+            one_mul]
+          exact hB i i
+      _ = 4 * B := by simp
+  have hη : |minkowskiMat (d := 4) a b| ≤ 1 := by
+    fin_cases a <;> fin_cases b <;> norm_num [minkowskiMat, minkowskiDiag]
+  unfold traceReversed
+  simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+  have hdiff : M a b - 1 / 2 * metricTraceFlat (fun _ => M) 0 * minkowskiMat (d := 4) a b -
+      (N a b - 1 / 2 * metricTraceFlat (fun _ => N) 0 * minkowskiMat (d := 4) a b) =
+      (M a b - N a b) - (1 / 2 : ℝ) * (metricTraceFlat (fun _ => M) 0 - metricTraceFlat (fun _ => N) 0) *
+        minkowskiMat (d := 4) a b := by ring
+  rw [hdiff]
+  calc _ ≤ |M a b - N a b| + |(1 / 2 : ℝ) * (metricTraceFlat (fun _ => M) 0 - metricTraceFlat (fun _ => N) 0) *
+        minkowskiMat (d := 4) a b| := abs_sub _ _
+    _ ≤ B + (1 / 2 : ℝ) * (4 * B) * 1 := by
+        rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+        have hB0 : 0 ≤ B := le_trans (abs_nonneg _) (hB 0 0)
+        have h1 := hB a b
+        have h2 : (1 / 2 : ℝ) * |metricTraceFlat (fun _ => M) 0 - metricTraceFlat (fun _ => N) 0| *
+            |minkowskiMat (d := 4) a b| ≤ (1 / 2 : ℝ) * (4 * B) * 1 := by gcongr
+        linarith
+    _ = 3 * B := by ring
+
+private theorem traceReversedPlus_contDiff2 (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4)
+    (i j : Fin 4) :
+    ContDiff ℝ 2 (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j) := by
+  have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+    (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+  let Kp : PauliJordan.Momentum × PauliJordan.Momentum → Fin 4 → ℝ := fun pq μ =>
+    LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ + LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ
+  have hK_m : ∀ μ : Fin 4, Measurable (fun pq => Kp pq μ) := fun μ =>
+    ((hk_m μ).comp measurable_fst).add ((hk_m μ).comp measurable_snd)
+  let g0 : PauliJordan.Momentum × PauliJordan.Momentum → ℂ := fun pq =>
+    (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+      (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2) *
+      ((LinearizedEinsteinExistence.kernelPlus m hm pq.1 pq.2 i j *
+        (lorentzInner (Kp pq) (Kp pq))⁻¹ : ℝ) : ℂ)
+  have hlin_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+        (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2)) := by
+    unfold lorentzInner dotProduct Matrix.mulVec
+    exact Finset.measurable_sum Finset.univ fun μ _ =>
+      (Finset.measurable_sum Finset.univ fun ν _ =>
+        measurable_const.mul ((hk_m ν).comp measurable_fst)).mul ((hk_m μ).comp measurable_snd)
+  have hnum_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      LinearizedEinsteinExistence.kernelPlus m hm pq.1 pq.2 i j) := by
+    unfold LinearizedEinsteinExistence.kernelPlus
+    exact (measurable_const.mul ((((hk_m i).comp measurable_fst).mul ((hk_m j).comp measurable_snd)).add
+      (((hk_m j).comp measurable_fst).mul ((hk_m i).comp measurable_snd)))).add
+      (measurable_const.mul (hlin_m.neg.add measurable_const))
+  have hden_m : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum => lorentzInner (Kp pq) (Kp pq)) := by
+    unfold lorentzInner dotProduct Matrix.mulVec
+    exact Finset.measurable_sum Finset.univ fun μ _ =>
+      (Finset.measurable_sum Finset.univ fun ν _ => measurable_const.mul (hK_m ν)).mul (hK_m μ)
+  have hcf := massShellRestrictionFn_continuous m hm f
+  have hg0_m : Measurable g0 :=
+    (((Complex.continuous_conj.comp (hcf.comp continuous_fst)).mul
+      (Complex.continuous_conj.comp (hcf.comp continuous_snd))).measurable).mul
+      (Complex.continuous_ofReal.measurable.comp (hnum_m.mul hden_m.inv))
+  have hrad := integrable_radialSingWeight' 0 (by omega)
+  obtain ⟨_, CW, hCW0, hbW⟩ := phaseTwist_plus_rapid_decay m hm f 0 10
+  have hmom (M : ℕ) (hM : M ≤ 3) : Integrable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+      (∑ μi : Fin 4, |Kp pq μi|) ^ M * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+    apply integrable_massShellProd_of_volume' m hm
+    set B : ℝ := (16 * Real.pi * (m + 1)) ^ M * (28 * (Real.pi * (m + 1)) ^ 2 / (4 * (2 * Real.pi * m) ^ 2)) * CW
+    refine ((hrad.mul_prod hrad).const_mul B).mono'
+      (((Finset.measurable_sum Finset.univ fun μi _ => (hK_m μi).abs).pow_const M).mul hg0_m.norm).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun pq => ?_)
+    simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) M) (norm_nonneg _)),
+      show B * (((1 + ‖pq.1‖) ^ 4)⁻¹ * ((1 + ‖pq.2‖) ^ 4)⁻¹) =
+        B * ((1 + ‖pq.1‖) ^ 4 * (1 + ‖pq.2‖) ^ 4)⁻¹ by rw [mul_inv], le_mul_inv_iff₀ (by positivity)]
+    have hW0 : (1 + ‖pq.2‖) ^ 10 * (1 + ‖pq.1‖) ^ 10 *
+        ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+          (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ ≤ CW := by
+      have h := hbW 0 (by norm_num) 0 le_rfl 0 (by simp) pq.2 pq.1
+      simpa only [Function.iterate_zero, id_eq, phaseTwist, zero_mul, Complex.ofReal_zero,
+        neg_zero, Complex.exp_zero, one_mul] using h
+    have hK_le : ∑ μi : Fin 4, |Kp pq μi| ≤ 16 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+      have hμ (μi : Fin 4) : |Kp pq μi| ≤ 4 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+        have h1 := waveMomentum4_abs_le' m hm pq.1 μi
+        have h2 := waveMomentum4_abs_le' m hm pq.2 μi
+        have h12 : (1 + ‖pq.1‖) + (1 + ‖pq.2‖) ≤ 2 * ((1 + ‖pq.1‖) * (1 + ‖pq.2‖)) := by
+          nlinarith [norm_nonneg pq.1, norm_nonneg pq.2]
+        calc _ ≤ |LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μi| +
+              |LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μi| := abs_add_le _ _
+          _ ≤ 2 * Real.pi * (m + 1) * (1 + ‖pq.1‖) + 2 * Real.pi * (m + 1) * (1 + ‖pq.2‖) := add_le_add h1 h2
+          _ ≤ _ := by nlinarith [show 0 ≤ 2 * Real.pi * (m + 1) by positivity]
+      calc _ ≤ ∑ _μi : Fin 4, (4 * Real.pi * (m + 1) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) := Finset.sum_le_sum fun μi _ => hμ μi
+        _ = _ := by simp; ring
+    have hKM : (∑ μi : Fin 4, |Kp pq μi|) ^ M ≤ (16 * Real.pi * (m + 1)) ^ M * (1 + ‖pq.1‖) ^ M * (1 + ‖pq.2‖) ^ M :=
+      (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) hK_le M).trans (by rw [mul_pow, mul_pow])
+    have hden_ge : 4 * (2 * Real.pi * m) ^ 2 ≤ |lorentzInner (Kp pq) (Kp pq)| := by
+      dsimp only [Kp]
+      have hle := plusDenom_le_neg m hm pq.1 pq.2
+      rw [abs_of_neg (by linarith [show (0 : ℝ) < 4 * (2 * Real.pi * m) ^ 2 by positivity])]; linarith
+    have hnum_le : |LinearizedEinsteinExistence.kernelPlus m hm pq.1 pq.2 i j| ≤
+        28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+      have hkk (μ ν : Fin 4) : |LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ *
+          LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 ν| ≤
+          4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+        rw [abs_mul]
+        calc _ ≤ (2 * Real.pi * (m + 1) * (1 + ‖pq.1‖)) * (2 * Real.pi * (m + 1) * (1 + ‖pq.2‖)) :=
+              mul_le_mul (waveMomentum4_abs_le' m hm pq.1 μ) (waveMomentum4_abs_le' m hm pq.2 ν)
+                (abs_nonneg _) (by positivity)
+          _ = _ := by ring
+      have hlin_le : |lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+          (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2)| ≤
+          16 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+        have hsum_eq : lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+            (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2) =
+            ∑ μ : Fin 4, minkowskiMat (d := 4) μ μ *
+              (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ *
+                LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ) := by
+          unfold lorentzInner; simp only [dotProduct, Matrix.mulVec, minkowskiMetric, Matrix.diagonal_apply,
+            Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag]
+          simp (config := { decide := true }) only [Fin.isValue, ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add]; ring
+        rw [hsum_eq]
+        calc _ ≤ ∑ μ : Fin 4, |minkowskiMat (d := 4) μ μ * _| := Finset.abs_sum_le_sum_abs _ _
+          _ ≤ ∑ _μ : Fin 4, (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) :=
+              Finset.sum_le_sum fun μ _ => by
+                rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag], one_mul]
+                exact hkk μ μ
+          _ = _ := by simp; ring
+      have hη_le : |minkowskiMat (d := 4) i j| ≤ 1 := by fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, minkowskiDiag]
+      have hm2_le : (2 * Real.pi * m) ^ 2 ≤ 4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+        have h1 : (1 : ℝ) ≤ (1 + ‖pq.1‖) * (1 + ‖pq.2‖) :=
+          one_le_mul_of_one_le_of_one_le (by linarith [norm_nonneg pq.1]) (by linarith [norm_nonneg pq.2])
+        have hm_sq : m ^ 2 ≤ (m + 1) ^ 2 := by nlinarith
+        have h2 : (2 * Real.pi * m) ^ 2 ≤ 4 * (Real.pi * (m + 1)) ^ 2 := by
+          calc (2 * Real.pi * m) ^ 2 = (4 * Real.pi ^ 2) * m ^ 2 := by ring
+            _ ≤ (4 * Real.pi ^ 2) * (m + 1) ^ 2 := mul_le_mul_of_nonneg_left hm_sq (by positivity)
+            _ = 4 * (Real.pi * (m + 1)) ^ 2 := by ring
+        nlinarith [show 0 ≤ 4 * (Real.pi * (m + 1)) ^ 2 by positivity]
+      unfold LinearizedEinsteinExistence.kernelPlus
+      calc _ ≤ |(1 / 2 : ℝ) * _| + |(1 / 2 : ℝ) * minkowskiMat (d := 4) i j * _| := abs_add_le _ _
+        _ ≤ (1 / 2 : ℝ) * (|LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 i * _| +
+              |LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 j * _|) +
+            (1 / 2 : ℝ) * 1 * (|lorentzInner _ _| + (2 * Real.pi * m) ^ 2) := by
+            rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+            refine add_le_add (mul_le_mul_of_nonneg_left (abs_add_le _ _) (by norm_num)) ?_
+            have h3 : |-lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm pq.1)
+                (LinearizedEinsteinExistence.waveMomentum4 m hm pq.2) + (2 * Real.pi * m) ^ 2| ≤
+                |lorentzInner _ _| + (2 * Real.pi * m) ^ 2 :=
+              (abs_add_le _ _).trans (by rw [abs_neg, abs_of_nonneg (sq_nonneg (2 * Real.pi * m))])
+            exact mul_le_mul (mul_le_mul_of_nonneg_left hη_le (by norm_num)) h3 (abs_nonneg _) (by norm_num)
+        _ ≤ (1 / 2 : ℝ) * (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) +
+              4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) +
+            (1 / 2 : ℝ) * 1 * (16 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) +
+              4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) := by
+            gcongr; exact hkk i j; exact hkk j i
+        _ ≤ 28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) := by
+            nlinarith [show 0 ≤ (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖) by positivity]
+    have hg0_n : ‖g0 pq‖ ≤ ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+        (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ *
+        ((28 * (Real.pi * (m + 1)) ^ 2 / (4 * (2 * Real.pi * m) ^ 2)) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) := by
+      dsimp only [g0]; rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_inv]
+      refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+      rw [← div_eq_mul_inv]
+      calc _ ≤ (28 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖pq.1‖) * (1 + ‖pq.2‖)) / (4 * (2 * Real.pi * m) ^ 2) :=
+            div_le_div₀ (by positivity) hnum_le (by positivity) hden_ge
+        _ = _ := by ring
+    have hp_le : (1 + ‖pq.1‖) ^ (M + 5) ≤ (1 + ‖pq.1‖) ^ 10 :=
+      pow_le_pow_right₀ (by linarith [norm_nonneg pq.1]) (by omega)
+    have hq_le : (1 + ‖pq.2‖) ^ (M + 5) ≤ (1 + ‖pq.2‖) ^ 10 :=
+      pow_le_pow_right₀ (by linarith [norm_nonneg pq.2]) (by omega)
+    calc _ ≤ ((16 * Real.pi * (m + 1)) ^ M * (1 + ‖pq.1‖) ^ M * (1 + ‖pq.2‖) ^ M) *
+          (‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+            (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖ *
+            ((28 * (Real.pi * (m + 1)) ^ 2 / (4 * (2 * Real.pi * m) ^ 2)) * (1 + ‖pq.1‖) * (1 + ‖pq.2‖))) *
+          ((1 + ‖pq.1‖) ^ 4 * (1 + ‖pq.2‖) ^ 4) := by gcongr
+      _ = (16 * Real.pi * (m + 1)) ^ M * (28 * (Real.pi * (m + 1)) ^ 2 / (4 * (2 * Real.pi * m) ^ 2)) *
+          ((1 + ‖pq.2‖) ^ (M + 5) * (1 + ‖pq.1‖) ^ (M + 5) *
+            ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖) := by
+          rw [show M + 5 = M + 1 + 4 by omega, pow_add, pow_add, pow_one, pow_add, pow_add, pow_one]; ring
+      _ ≤ (16 * Real.pi * (m + 1)) ^ M * (28 * (Real.pi * (m + 1)) ^ 2 / (4 * (2 * Real.pi * m) ^ 2)) *
+          ((1 + ‖pq.2‖) ^ 10 * (1 + ‖pq.1‖) ^ 10 *
+            ‖(starRingEnd ℂ) (massShellRestrictionFn m hm f pq.1) *
+              (starRingEnd ℂ) (massShellRestrictionFn m hm f pq.2)‖) := by gcongr
+      _ ≤ B := by dsimp only [B]; gcongr
+  have hg0_int : Integrable g0 ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by
+    have h0 := hmom 0 (by omega); simp only [pow_zero, one_mul] at h0
+    exact h0.mono' hg0_m.aestronglyMeasurable (Filter.Eventually.of_forall fun _ => le_rfl)
+  have hKg0 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := by simpa only [pow_one] using hmom 1 (by omega)
+  have hK2g0 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := hmom 2 (by omega)
+  have hK3g0 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) ^ 3 * ‖g0 pq‖)
+      ((massShellMeasure m hm).prod (massShellMeasure m hm)) := hmom 3 le_rfl
+  have hplus_eq : (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j) =
+      fun w => 16 * G * (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0 w).re := by
+    funext w; unfold LinearizedEinsteinExistence.traceReversedPlus oscPhaseInt
+    simp only [Matrix.of_apply]; congr 1
+    have hme : Measurable (fun pq : PauliJordan.Momentum × PauliJordan.Momentum =>
+        Complex.exp ((∑ μi : Fin 4, w μi * Kp pq μi : ℝ) * Complex.I)) :=
+      Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+        (Finset.measurable_sum Finset.univ fun μi _ => measurable_const.mul (hK_m μi))).mul measurable_const)
+    have hint_w : Integrable (fun pq => Complex.exp ((∑ μi : Fin 4, w μi * Kp pq μi : ℝ) * Complex.I) * g0 pq)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hg0_int.norm.mono' (hme.aestronglyMeasurable.mul hg0_int.aestronglyMeasurable)
+        (Filter.Eventually.of_forall fun pq => by rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul])
+    rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hint_w]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun pq => ?_)
+    simp only [Complex.reCLM_apply, g0, Kp, div_eq_mul_inv]
+    have hre : ∀ (z : ℂ) (r : ℝ), (z * (r : ℂ)).re = z.re * r := fun z r => by simp [Complex.mul_re]
+    have hkp_eq : (fun μ => LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 μ +
+        LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 μ) =
+        LinearizedEinsteinExistence.waveMomentum4 m hm pq.1 +
+          LinearizedEinsteinExistence.waveMomentum4 m hm pq.2 := rfl
+    rw [hkp_eq, ← hre]
+    congr 1; ring
+  rw [hplus_eq]
+  let smL (μ : Fin 4) : ℂ →L[ℝ] ((Fin 4 → ℝ) →L[ℝ] ℂ) :=
+    ({ toFun := fun z => (ContinuousLinearMap.proj μ : (Fin 4 → ℝ) →L[ℝ] ℝ).smulRight z
+       map_add' := fun z1 z2 => by ext v; simp [add_apply, smul_add]
+       map_smul' := fun r z => by ext v; simp [smul_apply, smul_comm] } :
+      ℂ →ₗ[ℝ] ((Fin 4 → ℝ) →L[ℝ] ℂ)).toContinuousLinearMap
+  have hosc_c1 (h : PauliJordan.Momentum × PauliJordan.Momentum → ℂ)
+      (hh : Integrable h ((massShellMeasure m hm).prod (massShellMeasure m hm)))
+      (hKh : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖h pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)))
+      (hK2h : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * ‖h pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm))) :
+      ContDiff ℝ 1 (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp h) := by
+    rw [contDiff_one_iff_fderiv]
+    refine ⟨fun w => (hasFDerivAt_oscPhaseInt hK_m hh hKh w).differentiableAt, ?_⟩
+    have hfd_eq : fderiv ℝ (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp h) =
+        fun w => ∑ μ : Fin 4, smL μ
+          (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+            (fun pq => ((Kp pq μ : ℝ) : ℂ) * Complex.I * h pq) w) :=
+      funext fun w => (hasFDerivAt_oscPhaseInt hK_m hh hKh w).fderiv
+    rw [hfd_eq]
+    refine continuous_finsetSum Finset.univ fun μ _ => (smL μ).continuous.comp ?_
+    have hh1 : Integrable (fun pq => ((Kp pq μ : ℝ) : ℂ) * Complex.I * h pq)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hKh.mono' (((Complex.continuous_ofReal.measurable.comp (hK_m μ)).aestronglyMeasurable.mul
+        aestronglyMeasurable_const).mul hh.aestronglyMeasurable) (Filter.Eventually.of_forall fun pq => by
+          rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          exact mul_le_mul_of_nonneg_right
+            (Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ μ)) (norm_nonneg _))
+    have hKh1 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖((Kp pq μ : ℝ) : ℂ) * Complex.I * h pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hK2h.mono' ((Finset.measurable_sum Finset.univ fun μi _ => (hK_m μi).abs).aestronglyMeasurable.mul
+        hh1.aestronglyMeasurable.norm) (Filter.Eventually.of_forall fun pq => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (norm_nonneg _)),
+            norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          have hle : |Kp pq μ| ≤ ∑ μi : Fin 4, |Kp pq μi| :=
+            Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ μ)
+          have hsnn : 0 ≤ ∑ μi : Fin 4, |Kp pq μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+          calc (∑ μi : Fin 4, |Kp pq μi|) * (|Kp pq μ| * ‖h pq‖)
+              = ((∑ μi : Fin 4, |Kp pq μi|) * |Kp pq μ|) * ‖h pq‖ := by ring
+            _ ≤ ((∑ μi : Fin 4, |Kp pq μi|) * (∑ μi : Fin 4, |Kp pq μi|)) * ‖h pq‖ := by gcongr
+            _ = _ := by ring)
+    exact continuous_iff_continuousAt.mpr fun w => (hasFDerivAt_oscPhaseInt hK_m hh1 hKh1 w).differentiableAt.continuousAt
+  have hosc_c2 : ContDiff ℝ 2 (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0) := by
+    rw [show (2 : WithTop ℕ∞) = (1 : ℕ) + 1 by norm_num, contDiff_succ_iff_fderiv]
+    refine ⟨fun w => (hasFDerivAt_oscPhaseInt hK_m hg0_int hKg0 w).differentiableAt, ?_⟩
+    have hfd_eq : fderiv ℝ (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp g0) =
+        fun w => ∑ μ : Fin 4, smL μ
+          (oscPhaseInt ((massShellMeasure m hm).prod (massShellMeasure m hm)) Kp
+            (fun pq => ((Kp pq μ : ℝ) : ℂ) * Complex.I * g0 pq) w) :=
+      funext fun w => (hasFDerivAt_oscPhaseInt hK_m hg0_int hKg0 w).fderiv
+    rw [hfd_eq]
+    refine ContDiff.sum fun μ _ => ?_
+    have hg1 : Integrable (fun pq => ((Kp pq μ : ℝ) : ℂ) * Complex.I * g0 pq)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hKg0.mono' (((Complex.continuous_ofReal.measurable.comp (hK_m μ)).aestronglyMeasurable.mul
+        aestronglyMeasurable_const).mul hg0_int.aestronglyMeasurable) (Filter.Eventually.of_forall fun pq => by
+          rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          exact mul_le_mul_of_nonneg_right
+            (Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ μ)) (norm_nonneg _))
+    have hKg1 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) * ‖((Kp pq μ : ℝ) : ℂ) * Complex.I * g0 pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hK2g0.mono' ((Finset.measurable_sum Finset.univ fun μi _ => (hK_m μi).abs).aestronglyMeasurable.mul
+        hg1.aestronglyMeasurable.norm) (Filter.Eventually.of_forall fun pq => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) (norm_nonneg _)),
+            norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          have hle : |Kp pq μ| ≤ ∑ μi : Fin 4, |Kp pq μi| :=
+            Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ μ)
+          have hsnn : 0 ≤ ∑ μi : Fin 4, |Kp pq μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+          calc (∑ μi : Fin 4, |Kp pq μi|) * (|Kp pq μ| * ‖g0 pq‖)
+              = ((∑ μi : Fin 4, |Kp pq μi|) * |Kp pq μ|) * ‖g0 pq‖ := by ring
+            _ ≤ ((∑ μi : Fin 4, |Kp pq μi|) * (∑ μi : Fin 4, |Kp pq μi|)) * ‖g0 pq‖ := by gcongr
+            _ = _ := by ring)
+    have hK2g1 : Integrable (fun pq => (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * ‖((Kp pq μ : ℝ) : ℂ) * Complex.I * g0 pq‖)
+        ((massShellMeasure m hm).prod (massShellMeasure m hm)) :=
+      hK3g0.mono' (((Finset.measurable_sum Finset.univ fun μi _ => (hK_m μi).abs).pow_const 2).aestronglyMeasurable.mul
+        hg1.aestronglyMeasurable.norm) (Filter.Eventually.of_forall fun pq => by
+          rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (pow_nonneg (Finset.sum_nonneg fun _ _ => abs_nonneg _) 2) (norm_nonneg _)),
+            norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          have hle : |Kp pq μ| ≤ ∑ μi : Fin 4, |Kp pq μi| :=
+            Finset.single_le_sum (f := fun μi => |Kp pq μi|) (fun _ _ => abs_nonneg _) (Finset.mem_univ μ)
+          have hsnn : 0 ≤ ∑ μi : Fin 4, |Kp pq μi| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+          calc (∑ μi : Fin 4, |Kp pq μi|) ^ 2 * (|Kp pq μ| * ‖g0 pq‖)
+              = ((∑ μi : Fin 4, |Kp pq μi|) ^ 2 * |Kp pq μ|) * ‖g0 pq‖ := by ring
+            _ ≤ ((∑ μi : Fin 4, |Kp pq μi|) ^ 2 * (∑ μi : Fin 4, |Kp pq μi|)) * ‖g0 pq‖ := by gcongr
+            _ = _ := by ring)
+    exact (smL μ).contDiff.comp (hosc_c1 _ hg1 hKg1 hK2g1)
+  exact contDiff_const.mul (Complex.reCLM.contDiff.comp hosc_c2)
+
+private theorem gravitySolution_sub_approx_RW0_vanishing (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    let β : Fin 3 → PauliJordan.Momentum → ℝ := fun j p₀ =>
+      ((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+        fderiv ℝ (massShellRestrictionFn m hm f) p₀ (EuclideanSpace.single j (1 : ℝ))).im
+    let W_mid0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f 0 (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f 0 (p₀ - (1 / 2 : ℝ) • u)
+    let W_mod0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) +
+        ∑ j : Fin 3, ((-(β j p₀ / (2 * Real.pi)) : ℝ) : ℂ) *
+          (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I)
+    let R_W0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      W_mid0 p₀ u - W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)
+    (∀ p₀, ContDiff ℝ ∞ (R_W0 p₀)) ∧
+    (∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (R_W0 p₀) u‖ ≤ CW) ∧
+    (∀ j < 2, ∀ M : ℕ, ∃ CV : ℝ, 0 ≤ CV ∧ ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (R_W0 p₀) u‖ ≤ CV * ‖u‖ ^ (2 - j)) := by
+  intro β W_mid0 W_mod0 R_W0
+  let gs := massShellRestrictionSchwartz m hm f
+  have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+    funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+  have hβ_dec : ∀ (j : Fin 3) (M : ℕ), ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+      (1 + ‖p₀‖) ^ M * |β j p₀| ≤ C := fun j M => by
+    obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+    refine ⟨C / m, by positivity, fun p₀ => ?_⟩
+    have h := (hC p₀).2 j
+    unfold dipoleWeight at h
+    rw [one_mul, abs_mul, abs_neg, abs_of_pos hm] at h
+    rw [le_div_iff₀ hm]; dsimp only [β]; linarith
+  have hF2_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+      (1 + ‖p₀‖) ^ M * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 ≤ C := fun M => by
+    obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+    refine ⟨C / (2 * Real.pi * m), by positivity, fun p₀ => ?_⟩
+    have h := (hC p₀).1
+    unfold monopoleWeight at h
+    rw [mul_one, abs_of_nonneg (by positivity)] at h
+    rw [le_div_iff₀ (by positivity)]; linarith
+  have hW_mod_sm : ∀ p₀, ContDiff ℝ ∞ (W_mod0 p₀) := fun p₀ =>
+    contDiff_const.add (ContDiff.sum fun j _ => contDiff_const.mul
+      ((Complex.ofRealCLM.contDiff.comp (contDiff_const.mul (EuclideanSpace.proj j).contDiff)).mul contDiff_const))
+  have hRW0_sm : ∀ p₀, ContDiff ℝ ∞ (R_W0 p₀) := fun p₀ =>
+    ((phaseTwist_mid_rapid_decay m hm f 4 0).1 0 p₀).sub
+      ((hW_mod_sm p₀).mul (Complex.ofRealCLM.contDiff.comp ((anisoGauss_rapid_decay m hm 0).1 p₀)))
+  have hRW0_zero : ∀ p₀, R_W0 p₀ 0 = 0 := fun p₀ => by
+    simp only [R_W0, W_mid0, W_mod0, smul_zero, add_zero, sub_zero, anisoQuad, norm_zero,
+      inner_zero_right, zero_div, sq, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one,
+      mul_one, PiLp.zero_apply, zero_mul, Complex.ofReal_zero, Finset.sum_const_zero, add_zero,
+      phaseTwist, Complex.exp_zero, one_mul, RCLike.conj_mul]
+    push_cast; ring
+  have hRW0_dzero : ∀ v p₀, dirDeriv' v (R_W0 p₀) 0 = 0 := fun v p₀ => by
+    have hQ0 : dirDeriv' v (fun w => (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) 0 = 0 := by
+      have h1 := dirDeriv'_iterate_ofReal isOpen_univ v ((anisoGauss_rapid_decay m hm 0).1 p₀).contDiffOn 1 (Set.mem_univ 0)
+      rw [Function.iterate_one, Function.iterate_one] at h1
+      rw [h1]
+      have hQ_d0 : dirDeriv' v (anisoQuad m hm p₀) 0 = 0 := by
+        have hsq : HasFDerivAt (fun w : PauliJordan.Momentum => ‖w‖ ^ 2) ((2 : ℕ) • innerSL ℝ (0 : PauliJordan.Momentum)) 0 :=
+          (hasStrictFDerivAt_norm_sq 0).hasFDerivAt
+        have hlin : HasFDerivAt (fun w : PauliJordan.Momentum => inner ℝ p₀ w / onShellEnergy m hm p₀)
+            ((onShellEnergy m hm p₀)⁻¹ • innerSL ℝ p₀) 0 := by
+          have hfn : (fun w => inner ℝ p₀ w / onShellEnergy m hm p₀) =
+              fun w => (onShellEnergy m hm p₀)⁻¹ * inner ℝ p₀ w := funext fun w => by rw [div_eq_mul_inv, mul_comm]
+          rw [hfn]; exact (innerSL ℝ p₀).hasFDerivAt.const_mul _
+        unfold anisoQuad
+        have hsq2 : (fun w => (inner ℝ p₀ w / onShellEnergy m hm p₀) ^ 2) =
+            fun w => (inner ℝ p₀ w / onShellEnergy m hm p₀) * (inner ℝ p₀ w / onShellEnergy m hm p₀) :=
+          funext fun w => sq _
+        rw [dirDeriv'_sub v hsq.differentiableAt (hlin.differentiableAt.fun_pow 2), hsq2,
+          dirDeriv'_mul v hlin.differentiableAt hlin.differentiableAt]
+        unfold dirDeriv'; rw [hsq.fderiv]; simp
+      have hsmQ : ContDiff ℝ ∞ (anisoQuad m hm p₀) := by
+        unfold anisoQuad
+        exact (contDiff_id.norm_sq ℝ).sub (((innerSL ℝ p₀).contDiff.div_const _).pow 2)
+      have hexp_d := (Real.hasDerivAt_exp (-(anisoQuad m hm p₀ 0))).hasFDerivAt.comp 0
+        ((hsmQ.differentiable (by simp) 0).hasFDerivAt.neg)
+      change ((fderiv ℝ (Real.exp ∘ fun w => -(anisoQuad m hm p₀ w)) 0 v : ℝ) : ℂ) = 0
+      rw [hexp_d.fderiv]
+      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply,
+        ContinuousLinearMap.one_apply, ContinuousLinearMap.toSpanSingleton_apply, neg_apply, smul_eq_mul]
+      have h0' : fderiv ℝ (anisoQuad m hm p₀) 0 v = 0 := hQ_d0
+      rw [h0']; simp
+    have hmid_d0 : dirDeriv' v (W_mid0 p₀) 0 =
+        -((((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+          fderiv ℝ (massShellRestrictionFn m hm f) p₀ v).im : ℝ) : ℂ) * Complex.I := by
+      have hF_sm : ContDiff ℝ ∞ (massShellRestrictionFn m hm f) := hfg ▸ gs.smooth'
+      have hW_eq : W_mid0 p₀ = fun w =>
+          (starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • w)) *
+            massShellRestrictionFn m hm f (p₀ + (-1 / 2 : ℝ) • w) := funext fun w => by
+        simp only [W_mid0, phaseTwist, zero_mul, Complex.ofReal_zero, neg_zero, Complex.exp_zero, one_mul]
+        congr 2; ext j; change p₀ j - (1 / 2 : ℝ) * w j = p₀ j + (-1 / 2 : ℝ) * w j; ring
+      rw [hW_eq]
+      have hp_sm : ContDiff ℝ ∞ (fun w => massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • w)) :=
+        hF_sm.comp (contDiff_const.add (contDiff_id.const_smul (1 / 2 : ℝ)))
+      have hm_sm : ContDiff ℝ ∞ (fun w => massShellRestrictionFn m hm f (p₀ + (-1 / 2 : ℝ) • w)) :=
+        hF_sm.comp (contDiff_const.add (contDiff_id.const_smul (-1 / 2 : ℝ)))
+      rw [dirDeriv'_mul v (Complex.conjCLE.contDiff.comp hp_sm |>.differentiable (by simp) 0)
+        (hm_sm.differentiable (by simp) 0)]
+      have hd1 : dirDeriv' v (fun w => (starRingEnd ℂ) (massShellRestrictionFn m hm f (p₀ + (1 / 2 : ℝ) • w))) 0 =
+          (1 / 2 : ℝ) • (starRingEnd ℂ) (fderiv ℝ (massShellRestrictionFn m hm f) p₀ v) := by
+        have h1 := dirDeriv'_iterate_conj isOpen_univ v hp_sm.contDiffOn 1 (Set.mem_univ 0)
+        rw [Function.iterate_one, Function.iterate_one] at h1
+        rw [h1]
+        have h2 := dirDeriv'_iterate_comp_affine v p₀ (1 / 2 : ℝ) hF_sm 1 0
+        simp only [Function.iterate_one, pow_one, smul_zero, add_zero] at h2
+        rw [h2, map_smul]; rfl
+      have hd2 : dirDeriv' v (fun w => massShellRestrictionFn m hm f (p₀ + (-1 / 2 : ℝ) • w)) 0 =
+          (-1 / 2 : ℝ) • fderiv ℝ (massShellRestrictionFn m hm f) p₀ v := by
+        have h2 := dirDeriv'_iterate_comp_affine v p₀ (-1 / 2 : ℝ) hF_sm 1 0
+        simp only [Function.iterate_one, pow_one, smul_zero, add_zero] at h2
+        exact h2
+      rw [hd1, hd2, smul_zero, add_zero]
+      set z : ℂ := (starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+        fderiv ℝ (massShellRestrictionFn m hm f) p₀ v
+      have hconj_z : (starRingEnd ℂ) z = (starRingEnd ℂ) (fderiv ℝ (massShellRestrictionFn m hm f) p₀ v) *
+          massShellRestrictionFn m hm f p₀ := by
+        simp only [z, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply, mul_comm]
+      have hsub : (1 / 2 : ℝ) • (starRingEnd ℂ) (fderiv ℝ (massShellRestrictionFn m hm f) p₀ v) *
+            massShellRestrictionFn m hm f p₀ +
+          (starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+            ((-1 / 2 : ℝ) • fderiv ℝ (massShellRestrictionFn m hm f) p₀ v) =
+          (1 / 2 : ℂ) * ((starRingEnd ℂ) z - z) := by
+        rw [hconj_z]; simp only [Complex.real_smul, z]; push_cast; ring
+      rw [hsub, Complex.conj_sub_self_eq_neg_two_mul_im_I]
+      ring
+    have hmod_d0 : dirDeriv' v (W_mod0 p₀) 0 =
+        -((((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+          fderiv ℝ (massShellRestrictionFn m hm f) p₀ v).im : ℝ) : ℂ) * Complex.I := by
+      let L (j : Fin 3) : PauliJordan.Momentum →L[ℝ] ℂ :=
+        (-((β j p₀ : ℝ) : ℂ) * Complex.I) • (Complex.ofRealCLM.comp (EuclideanSpace.proj j))
+      have hlin_f (j : Fin 3) : (fun w : PauliJordan.Momentum =>
+          ((-(β j p₀ / (2 * Real.pi)) : ℝ) : ℂ) * (((2 * Real.pi * w j : ℝ) : ℂ) * Complex.I)) = ⇑(L j) := by
+        funext w
+        simp only [L, smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+          EuclideanSpace.proj_apply, smul_eq_mul]
+        have hpi : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (0 : ℝ) < 2 * Real.pi).ne'
+        push_cast; field_simp [hpi]
+      have hW_eq : W_mod0 p₀ = fun w => ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) +
+          (L 0 + L 1 + L 2) w := funext fun w => by
+        simp only [W_mod0, Fin.sum_univ_three, hlin_f, add_apply]
+      rw [hW_eq, dirDeriv'_add v (differentiableAt_const _) (L 0 + L 1 + L 2).differentiableAt,
+        dirDeriv'_const, zero_add]
+      have hdL : dirDeriv' v (⇑(L 0 + L 1 + L 2)) 0 = (L 0 + L 1 + L 2) v := by
+        unfold dirDeriv'; rw [(L 0 + L 1 + L 2).hasFDerivAt.fderiv]
+      rw [hdL]
+      have hv_exp : v = ∑ j : Fin 3, v j • EuclideanSpace.single j (1 : ℝ) := by
+        ext i; fin_cases i <;> simp [Fin.sum_univ_three, EuclideanSpace.single_apply]
+      have hfd_sum : ((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+          fderiv ℝ (massShellRestrictionFn m hm f) p₀ v).im = ∑ j : Fin 3, β j p₀ * v j := by
+        conv_lhs => rw [hv_exp]
+        rw [map_sum, Finset.mul_sum, Complex.im_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [map_smul, Complex.real_smul,
+          show (starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+            ((v j : ℂ) * fderiv ℝ (massShellRestrictionFn m hm f) p₀ (EuclideanSpace.single j 1)) =
+            (v j : ℂ) * ((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+              fderiv ℝ (massShellRestrictionFn m hm f) p₀ (EuclideanSpace.single j 1)) by ring,
+          Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+        dsimp only [β]; ring
+      rw [hfd_sum, Fin.sum_univ_three]
+      simp only [L, add_apply, smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+        EuclideanSpace.proj_apply, smul_eq_mul]
+      push_cast; ring
+    unfold R_W0
+    rw [dirDeriv'_sub v (((phaseTwist_mid_rapid_decay m hm f 4 0).1 0 p₀).differentiable (by simp) 0)
+        (((hW_mod_sm p₀).mul (Complex.ofRealCLM.contDiff.comp ((anisoGauss_rapid_decay m hm 0).1 p₀))).differentiable (by simp) 0),
+      dirDeriv'_mul v ((hW_mod_sm p₀).differentiable (by simp) 0)
+        ((Complex.ofRealCLM.contDiff.comp ((anisoGauss_rapid_decay m hm 0).1 p₀)).differentiable (by simp) 0),
+      hmid_d0, hmod_d0, hQ0, mul_zero, add_zero]
+    simp [anisoQuad]
+  have hRW0_rapid : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 →
+      ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (R_W0 p₀) u‖ ≤ CW := fun M => by
+    obtain ⟨_, C1, hC10, hB1⟩ := phaseTwist_mid_rapid_decay m hm f 4 M
+    obtain ⟨hG_sm, CG, hCG0, hBG⟩ := anisoGauss_rapid_decay m hm (M + 1)
+    obtain ⟨CF2, hCF20, hBF2⟩ := hF2_dec (2 * M + 1)
+    have hβ_sum : ∃ Cβ : ℝ, 0 ≤ Cβ ∧ ∀ j : Fin 3, ∀ p₀, (1 + ‖p₀‖) ^ (2 * M + 1) * |β j p₀| ≤ Cβ := by
+      choose Cj hCj0 hCj using fun j => hβ_dec j (2 * M + 1)
+      exact ⟨∑ j : Fin 3, Cj j, Finset.sum_nonneg fun j _ => hCj0 j, fun j p₀ =>
+        (hCj j p₀).trans (Finset.single_le_sum (fun i _ => hCj0 i) (Finset.mem_univ j))⟩
+    obtain ⟨Cβ, hCβ0, hBβ⟩ := hβ_sum
+    have hmod_b : ∀ n ≤ 4, ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ (2 * M + 1) * ‖(dirDeriv' v)^[n] (W_mod0 p₀) u‖ ≤ (CF2 + 3 * Cβ) * (1 + ‖u‖) := by
+      intro n hn v hv p₀ u
+      let L (j : Fin 3) : PauliJordan.Momentum →L[ℝ] ℂ :=
+        (-((β j p₀ : ℝ) : ℂ) * Complex.I) • (Complex.ofRealCLM.comp (EuclideanSpace.proj j))
+      let Ltot : PauliJordan.Momentum →L[ℝ] ℂ := L 0 + L 1 + L 2
+      have hlin_f (j : Fin 3) : (fun w : PauliJordan.Momentum =>
+          ((-(β j p₀ / (2 * Real.pi)) : ℝ) : ℂ) * (((2 * Real.pi * w j : ℝ) : ℂ) * Complex.I)) = ⇑(L j) := by
+        funext w
+        simp only [L, smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+          EuclideanSpace.proj_apply, smul_eq_mul]
+        have hpi : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (0 : ℝ) < 2 * Real.pi).ne'
+        push_cast; field_simp [hpi]
+      have hW_eq : W_mod0 p₀ = fun w => ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) + Ltot w := funext fun w => by
+        simp only [W_mod0, Ltot, Fin.sum_univ_three, hlin_f, add_apply]
+      rw [hW_eq, dirDeriv'_iterate_add isOpen_univ v contDiff_const.contDiffOn Ltot.contDiff.contDiffOn n (Set.mem_univ u)]
+      have hLtot_b (w : PauliJordan.Momentum) (hw : ‖w‖ ≤ 1 + ‖u‖) :
+          (1 + ‖p₀‖) ^ (2 * M + 1) * ‖Ltot w‖ ≤ 3 * Cβ * (1 + ‖u‖) := by
+        have hLj (j : Fin 3) : (1 + ‖p₀‖) ^ (2 * M + 1) * ‖L j w‖ ≤ Cβ * (1 + ‖u‖) := by
+          simp only [L, smul_apply, ContinuousLinearMap.comp_apply, Complex.ofRealCLM_apply,
+            EuclideanSpace.proj_apply, smul_eq_mul, norm_mul, norm_neg,
+            Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one]
+          have hwj : |w j| ≤ 1 + ‖u‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j) hw
+          calc (1 + ‖p₀‖) ^ (2 * M + 1) * (|β j p₀| * |w j|)
+              = ((1 + ‖p₀‖) ^ (2 * M + 1) * |β j p₀|) * |w j| := by ring
+            _ ≤ Cβ * (1 + ‖u‖) := mul_le_mul (hBβ j p₀) hwj (abs_nonneg _) hCβ0
+        have htri : ‖Ltot w‖ ≤ ‖L 0 w‖ + ‖L 1 w‖ + ‖L 2 w‖ := by
+          simp only [Ltot, add_apply]
+          exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+        have h1 := hLj 0; have h2 := hLj 1; have h3 := hLj 2
+        nlinarith [show 0 ≤ (1 + ‖p₀‖) ^ (2 * M + 1) by positivity]
+      have hd1 : ∀ w, dirDeriv' v (⇑Ltot) w = Ltot v := fun w => by
+        unfold dirDeriv'; rw [Ltot.hasFDerivAt.fderiv]
+      interval_cases n
+      · simp only [Function.iterate_zero, id_eq]
+        have h1 : (1 + ‖p₀‖) ^ (2 * M + 1) * ‖((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ)‖ ≤ CF2 * (1 + ‖u‖) := by
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+          exact (hBF2 p₀).trans (le_mul_of_one_le_right hCF20 (by linarith [norm_nonneg u]))
+        have h2 := hLtot_b u (by linarith [norm_nonneg u])
+        have htri := norm_add_le (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ)) (Ltot u)
+        nlinarith [show 0 ≤ (1 + ‖p₀‖) ^ (2 * M + 1) by positivity]
+      · rw [dirDeriv'_iterate_const v _ zero_lt_one u, zero_add, Function.iterate_one, hd1]
+        have h2 := hLtot_b v (by linarith [norm_nonneg u])
+        have hcf0 : 0 ≤ CF2 * (1 + ‖u‖) := by positivity
+        linarith
+      · have hd2 : (dirDeriv' v)^[2] (⇑Ltot) u = 0 := by
+          rw [Function.iterate_succ_apply', Function.iterate_one, show dirDeriv' v (⇑Ltot) = fun _ => Ltot v from funext hd1, dirDeriv'_const]
+        rw [dirDeriv'_iterate_const v _ (by norm_num) u, hd2, add_zero, norm_zero, mul_zero]; positivity
+      · have hd3 : (dirDeriv' v)^[3] (⇑Ltot) u = 0 := by
+          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one,
+            show dirDeriv' v (⇑Ltot) = fun _ => Ltot v from funext hd1,
+            show dirDeriv' v (fun _ => Ltot v) = fun _ => (0 : ℂ) from funext fun _ => dirDeriv'_const v _ _,
+            dirDeriv'_const]
+        rw [dirDeriv'_iterate_const v _ (by norm_num) u, hd3, add_zero, norm_zero, mul_zero]; positivity
+      · have hd4 : (dirDeriv' v)^[4] (⇑Ltot) u = 0 := by
+          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_succ_apply', Function.iterate_one,
+            show dirDeriv' v (⇑Ltot) = fun _ => Ltot v from funext hd1,
+            show dirDeriv' v (fun _ => Ltot v) = fun _ => (0 : ℂ) from funext fun _ => dirDeriv'_const v _ _,
+            show dirDeriv' v (fun _ => (0 : ℂ)) = fun _ => (0 : ℂ) from funext fun _ => dirDeriv'_const v _ _,
+            dirDeriv'_const]
+        rw [dirDeriv'_iterate_const v _ (by norm_num) u, hd4, add_zero, norm_zero, mul_zero]; positivity
+    refine ⟨C1 + (2 : ℝ) ^ 4 * (CF2 + 3 * Cβ) * CG, by positivity, fun n hn v hv p₀ u => ?_⟩
+    have hsm1 : ContDiffOn ℝ ∞ (W_mid0 p₀) Set.univ := ((phaseTwist_mid_rapid_decay m hm f 4 0).1 0 p₀).contDiffOn
+    have hsmG : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum => (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) Set.univ :=
+      (Complex.ofRealCLM.contDiff.comp (hG_sm p₀)).contDiffOn
+    have hsm2 : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum =>
+        W_mod0 p₀ w * (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) Set.univ := (hW_mod_sm p₀).contDiffOn.mul hsmG
+    unfold R_W0
+    rw [dirDeriv'_iterate_sub isOpen_univ v hsm1 hsm2 n (Set.mem_univ u)]
+    have hprod_b : (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+        ‖(dirDeriv' v)^[n] (fun w => W_mod0 p₀ w * (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) u‖ ≤
+        (2 : ℝ) ^ 4 * (CF2 + 3 * Cβ) * CG := by
+      rw [dirDeriv'_iterate_mul isOpen_univ v (hW_mod_sm p₀).contDiffOn hsmG n (Set.mem_univ u)]
+      have hsum_c : ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) = (2 : ℝ) ^ n := by
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun ij => (Nat.choose n ij.1 : ℝ)) n]
+        simpa only [Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat] using
+          congrArg (Nat.cast : ℕ → ℝ) (Nat.sum_range_choose n)
+      calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, _‖
+          ≤ ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, (Nat.choose n ij.1 : ℝ) * ((CF2 + 3 * Cβ) * CG) := by
+            refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_le_sum fun ij hij => ?_
+            have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _), norm_mul,
+              dirDeriv'_iterate_ofReal isOpen_univ v (hG_sm p₀).contDiffOn ij.2 (Set.mem_univ u),
+              Complex.norm_real, Real.norm_eq_abs]
+            have hmb := hmod_b ij.1 (by omega) v hv p₀ u
+            have hgb := hBG ij.2 (by omega) v hv p₀ u
+            have h1 : (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+                (‖(dirDeriv' v)^[ij.1] (W_mod0 p₀) u‖ * |(dirDeriv' v)^[ij.2] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|) *
+                ((1 + ‖p₀‖) ^ (M + 1) * (1 + ‖u‖)) =
+                ((1 + ‖p₀‖) ^ (2 * M + 1) * ‖(dirDeriv' v)^[ij.1] (W_mod0 p₀) u‖) *
+                ((1 + ‖u‖) ^ (M + 1) * |(dirDeriv' v)^[ij.2] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|) := by
+              rw [show 2 * M + 1 = M + (M + 1) by omega, pow_add, pow_succ]; ring
+            have h2 : (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+                (‖(dirDeriv' v)^[ij.1] (W_mod0 p₀) u‖ * |(dirDeriv' v)^[ij.2] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|) ≤
+                (CF2 + 3 * Cβ) * CG := by
+              have hpos : 0 < (1 + ‖p₀‖) ^ (M + 1) * (1 + ‖u‖) := by positivity
+              have hle : ((1 + ‖p₀‖) ^ (2 * M + 1) * ‖(dirDeriv' v)^[ij.1] (W_mod0 p₀) u‖) *
+                  ((1 + ‖u‖) ^ (M + 1) * |(dirDeriv' v)^[ij.2] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|) ≤
+                  ((CF2 + 3 * Cβ) * (1 + ‖u‖)) * (CG * (1 + ‖p₀‖) ^ (M + 1)) :=
+                mul_le_mul hmb hgb (by positivity) (by positivity)
+              rw [← h1] at hle
+              nlinarith
+            calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ((Nat.choose n ij.1 : ℝ) * _)
+                = (Nat.choose n ij.1 : ℝ) * ((1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * _) := by ring
+              _ ≤ (Nat.choose n ij.1 : ℝ) * ((CF2 + 3 * Cβ) * CG) :=
+                  mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
+        _ = (2 : ℝ) ^ n * (CF2 + 3 * Cβ) * CG := by rw [← Finset.sum_mul, hsum_c]; ring
+        _ ≤ (2 : ℝ) ^ 4 * (CF2 + 3 * Cβ) * CG := by
+            have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ 4 := pow_le_pow_right₀ (by norm_num) hn; gcongr
+    calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖_ - _‖
+        ≤ (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W_mid0 p₀) u‖ +
+          (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (fun w => W_mod0 p₀ w * (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) u‖ := by
+          rw [← mul_add]; exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)
+      _ ≤ C1 + (2 : ℝ) ^ 4 * (CF2 + 3 * Cβ) * CG := add_le_add (hB1 0 (by norm_num) n hn v hv p₀ u) hprod_b
+  have hRW0_van := rapid_vanishing2_of_zero hRW0_sm hRW0_zero hRW0_dzero
+    (fun M => let ⟨C, hC0, hC⟩ := hRW0_rapid M; ⟨C, hC0, fun n hn => hC n (by omega)⟩)
+  exact ⟨hRW0_sm, hRW0_rapid, hRW0_van⟩
+
+private theorem traceReversedMinus_sub_M0_far (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4) :
+    ∃ C_m : ℝ, 0 ≤ C_m ∧ ∀ (y : Fin 2 → ℝ), 2 < ‖y‖ → ∀ (a b : Fin 4),
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      let M0 : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun i j =>
+        ∫ p₀ : PauliJordan.Momentum,
+          (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+            ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+              (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+          (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+          (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)
+          ∂(massShellMeasure m hm)
+      |LinearizedEinsteinExistence.traceReversedMinus m hm G f x₀ a b - M0 a b| ≤
+        C_m / (1 + ‖y‖) ^ 3 := by
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+      funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    let β : Fin 3 → PauliJordan.Momentum → ℝ := fun j p₀ =>
+      ((starRingEnd ℂ) (massShellRestrictionFn m hm f p₀) *
+        fderiv ℝ (massShellRestrictionFn m hm f) p₀ (EuclideanSpace.single j (1 : ℝ))).im
+    let W_mid0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f 0 (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f 0 (p₀ - (1 / 2 : ℝ) • u)
+    let W_mod0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) +
+        ∑ j : Fin 3, ((-(β j p₀ / (2 * Real.pi)) : ℝ) : ℂ) *
+          (((2 * Real.pi * u j : ℝ) : ℂ) * Complex.I)
+    let R_W0 : PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun p₀ u =>
+      W_mid0 p₀ u - W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)
+    have hβ_dec : ∀ (j : Fin 3) (M : ℕ), ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * |β j p₀| ≤ C := fun j M => by
+      obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+      refine ⟨C / m, by positivity, fun p₀ => ?_⟩
+      have h := (hC p₀).2 j
+      unfold dipoleWeight at h
+      rw [one_mul, abs_mul, abs_neg, abs_of_pos hm] at h
+      rw [le_div_iff₀ hm]; dsimp only [β]; linarith
+    have hF2_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 ≤ C := fun M => by
+      obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+      refine ⟨C / (2 * Real.pi * m), by positivity, fun p₀ => ?_⟩
+      have h := (hC p₀).1
+      unfold monopoleWeight at h
+      rw [mul_one, abs_of_nonneg (by positivity)] at h
+      rw [le_div_iff₀ (by positivity)]; linarith
+    obtain ⟨hRW0_sm, hRW0_rapid, hRW0_van⟩ := gravitySolution_sub_approx_RW0_vanishing m hm f
+    have hper (a b : Fin 4) : ∃ Cab : ℝ, 0 ≤ Cab ∧ ∀ (y : Fin 2 → ℝ), 2 < ‖y‖ →
+        let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+        let M0_ab : ℝ := ∫ p₀ : PauliJordan.Momentum,
+          (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+            ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+              (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+          (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+          (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+          ∂(massShellMeasure m hm)
+        |LinearizedEinsteinExistence.traceReversedMinus m hm G f x₀ a b - M0_ab| ≤
+          Cab / (1 + ‖y‖) ^ 3 := by
+      let A_exact : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+        (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+        (minusDenomMid m hm p₀ u)⁻¹
+      let A_model : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+        (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+        ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹
+      have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+        (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+      have hp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 + (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.add (continuous_const.smul continuous_snd)).measurable
+      have hm_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 - (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.sub (continuous_const.smul continuous_snd)).measurable
+      have hQ_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => anisoQuad m hm pu.1 pu.2) := by
+        unfold anisoQuad
+        have hin_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => inner ℝ pu.1 pu.2) :=
+          continuous_inner.measurable
+        exact (measurable_snd.norm.pow_const 2).sub
+          ((hin_m.div ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).pow_const 2)
+      have hA_model_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => (A_model pu.1 pu.2 : ℂ)) :=
+        Complex.continuous_ofReal.measurable.comp (((measurable_const.div (measurable_const.mul
+          (((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst).pow_const 2))).mul
+          (((hk_m a).comp measurable_fst).mul ((hk_m b).comp measurable_fst))).mul
+          ((measurable_const.mul hQ_m).inv))
+      have hA_exact_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => (A_exact pu.1 pu.2 : ℂ)) := by
+        have hlin_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 + (1 / 2 : ℝ) • pu.2))
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) := by
+          unfold lorentzInner dotProduct Matrix.mulVec
+          exact Finset.measurable_sum Finset.univ fun μ _ =>
+            (Finset.measurable_sum Finset.univ fun ν _ =>
+              measurable_const.mul ((hk_m ν).comp hp_m)).mul ((hk_m μ).comp hm_m)
+        have hK_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            LinearizedEinsteinExistence.kernelMinus m hm (pu.1 + (1 / 2 : ℝ) • pu.2)
+              (pu.1 - (1 / 2 : ℝ) • pu.2) a b) := by
+          unfold LinearizedEinsteinExistence.kernelMinus
+          exact (measurable_const.mul ((((hk_m a).comp hp_m).mul ((hk_m b).comp hm_m)).add
+            (((hk_m b).comp hp_m).mul ((hk_m a).comp hm_m)))).sub
+            (measurable_const.mul (hlin_m.add measurable_const))
+        have hD_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => minusDenomMid m hm pu.1 pu.2) := by
+          have heq : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => minusDenomMid m hm pu.1 pu.2) =
+              fun pu => (2 * Real.pi) ^ 2 * (‖pu.2‖ ^ 2 -
+                (onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) -
+                  onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) ^ 2) :=
+            funext fun pu => minusDenomMid_eq m hm pu.1 pu.2
+          rw [heq]
+          exact measurable_const.mul ((measurable_snd.norm.pow_const 2).sub
+            ((((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m).sub
+              ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m)).pow_const 2))
+        have hρ_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) *
+              onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) :=
+          measurable_const.div ((measurable_const.mul
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m)).mul
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m))
+        exact Complex.continuous_ofReal.measurable.comp ((hρ_m.mul hK_m).mul hD_m.inv)
+      have hWmid0_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => W_mid0 pu.1 pu.2) := by
+        have ht_c := ((phaseTwist_uniform_schwartz_decay m hm f 0 0).1 0).continuous
+        exact (Complex.continuous_conj.measurable.comp (ht_c.measurable.comp hp_m)).mul (ht_c.measurable.comp hm_m)
+      have hRW0_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => R_W0 pu.1 pu.2) := by
+        have hcf := massShellRestrictionFn_continuous m hm f
+        have hβ_c (j : Fin 3) : Continuous (β j) := by
+          unfold β; rw [hfg]
+          exact Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+            ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const))
+        have hWmod_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => W_mod0 pu.1 pu.2) :=
+          (Complex.continuous_ofReal.measurable.comp ((hcf.comp continuous_fst).norm.pow 2).measurable).add
+            (Finset.measurable_sum Finset.univ fun j _ =>
+              (Complex.continuous_ofReal.measurable.comp (((hβ_c j).comp continuous_fst).div_const _).neg.measurable).mul
+              ((Complex.continuous_ofReal.measurable.comp (measurable_const.mul
+                ((EuclideanSpace.proj j).continuous.measurable.comp measurable_snd))).mul measurable_const))
+        exact hWmid0_m.sub (hWmod_m.mul (Complex.continuous_ofReal.measurable.comp (Real.continuous_exp.measurable.comp hQ_m.neg)))
+      obtain ⟨C1, hC10, hB1⟩ := midpoint_osc_decay_of_sing0
+        (A := fun p₀ u => ((A_exact p₀ u - A_model p₀ u : ℝ) : ℂ))
+        (W := fun _ p₀ u => W_mid0 p₀ u)
+        (singDerivBound'_ofReal (kernelDiff_singDerivBound m hm a b))
+        (fun _ p₀ => (phaseTwist_mid_rapid_decay m hm f 4 0).1 0 p₀)
+        (fun M => let ⟨C, hC0, hC⟩ := (phaseTwist_mid_rapid_decay m hm f 4 M).2; ⟨C, hC0, fun _ _ => hC 0 (by norm_num)⟩)
+        (fun _ => (by
+          have hsub : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+              ((A_exact pu.1 pu.2 - A_model pu.1 pu.2 : ℝ) : ℂ)) =
+              fun pu => (A_exact pu.1 pu.2 : ℂ) - (A_model pu.1 pu.2 : ℂ) :=
+            funext fun pu => Complex.ofReal_sub _ _
+          rw [hsub]; exact (hA_exact_m.sub hA_model_m).mul hWmid0_m))
+      have hA_model_sing : SingDerivBound' 4 2 (fun p₀ u => (A_model p₀ u : ℂ)) := by
+        have hpre0 : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum =>
+            (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+              LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * ((2 * Real.pi) ^ 2)⁻¹) := by
+          refine polyDerivBound'_of_q_only 4 ⟨2, (1 / (4 * m ^ 2)) * (4 * (Real.pi * (m + 1)) ^ 2) * ((2 * Real.pi) ^ 2)⁻¹,
+            by positivity, fun p₀ => ?_⟩
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
+            abs_of_pos (div_pos one_pos (mul_pos (by norm_num) (pow_pos (onShellEnergy_pos m hm p₀) 2))),
+            abs_of_pos (show 0 < ((2 * Real.pi) ^ 2)⁻¹ by positivity)]
+          have hω : 1 / (4 * onShellEnergy m hm p₀ ^ 2) ≤ 1 / (4 * m ^ 2) :=
+            one_div_le_one_div_of_le (by positivity) (by nlinarith [onShellEnergy_ge_mass m hm p₀])
+          have hkk : |LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a| *
+              |LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b| ≤
+              4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 := by
+            calc _ ≤ (2 * Real.pi * (m + 1) * (1 + ‖p₀‖)) * (2 * Real.pi * (m + 1) * (1 + ‖p₀‖)) :=
+                  mul_le_mul (waveMomentum4_abs_le' m hm p₀ a) (waveMomentum4_abs_le' m hm p₀ b)
+                    (abs_nonneg _) (by positivity)
+              _ = 4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 := by ring
+          calc _ ≤ (1 / (4 * m ^ 2)) * (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2) * ((2 * Real.pi) ^ 2)⁻¹ := by gcongr
+            _ = _ := by ring
+        have hAm_eq : (fun p₀ u => A_model p₀ u) = fun p₀ u =>
+            ((1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+              LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * ((2 * Real.pi) ^ 2)⁻¹) *
+            (anisoQuad m hm p₀ u)⁻¹ := funext fun p₀ => funext fun u => by
+          dsimp only [A_model]; rw [mul_inv]; ring
+        have hreal : SingDerivBound' 4 2 A_model := by
+          rw [hAm_eq]
+          simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hpre0)
+            (anisoQuadInv_singDerivBound m hm 4)
+        exact singDerivBound'_ofReal hreal
+      obtain ⟨C2, hC20, hB2⟩ := midpoint_osc_decay_of_sing_vanish (k := 2)
+        (A := fun p₀ u => (A_model p₀ u : ℂ)) (W := fun _ p₀ u => R_W0 p₀ u)
+        hA_model_sing (fun _ => hRW0_sm)
+        (fun M => let ⟨C, hC0, hC⟩ := hRW0_rapid M; ⟨C, hC0, fun _ _ => hC⟩)
+        (fun j hj M => let ⟨C, hC0, hC⟩ := hRW0_van j hj M; ⟨C, hC0, fun _ _ => hC⟩)
+        (fun _ => hA_model_m.mul hRW0_m)
+      have htail : ∃ C3 : ℝ, 0 ≤ C3 ∧ ∀ y : Fin 2 → ℝ, 2 < ‖y‖ →
+          let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+          |∫ p₀ : PauliJordan.Momentum,
+              (1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)| ≤
+            C3 / (1 + ‖y‖) ^ 3 := by
+        obtain ⟨CW, hCW0, hBW⟩ := weights_schwartz_decay m hm G f 8
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        set A_u : ℝ := 1 + (1 + 1 / m)
+        set B_t : ℝ := (1 / (2 * m)) * (32 / Real.pi + 3 * (96 / Real.pi) * (1 + 1 / m)) * A_u ^ 2 * CW
+        refine ⟨B_t * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀,
+          mul_nonneg (by positivity) (integral_nonneg fun p₀ => by unfold radialSingWeight'; positivity),
+          fun y hy => ?_⟩
+        dsimp only
+        let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+        have hx0 : x₀ 0 = 0 := rfl
+        have hnx0 : ‖x₀‖ = ‖y‖ := by
+          apply le_antisymm
+          · refine (pi_norm_le_iff_of_nonneg (norm_nonneg y)).mpr fun i => ?_
+            fin_cases i
+            · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+            · simp [x₀, LinearizedAreaIdentity.stdEdgeParam]
+            · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 0
+            · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm y 1
+          · refine (pi_norm_le_iff_of_nonneg (norm_nonneg x₀)).mpr fun i => ?_
+            fin_cases i
+            · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 2
+            · simpa [x₀, LinearizedAreaIdentity.stdEdgeParam, Real.norm_eq_abs] using norm_le_pi_norm x₀ 3
+        have hr_ge : ∀ p₀ : PauliJordan.Momentum, ‖y‖ ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ :=
+          fun p₀ => anisoLinearMap_stdEdge_norm_ge m hm p₀ y
+        have hpt : ∀ p₀ : PauliJordan.Momentum,
+            |(1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)| ≤
+            (B_t / (1 + ‖y‖) ^ 3) * radialSingWeight' 0 p₀ := fun p₀ => by
+          have hr1 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith [hr_ge p₀]
+          have htb := schwingerTail_bounds hr1
+          have hr_inv : 1 / (1 + ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) ^ 3 ≤ 1 / (1 + ‖y‖) ^ 3 :=
+            one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ (by positivity) (by linarith [hr_ge p₀]) 3)
+          have hts1 : |schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ 8 / (1 + ‖y‖) ^ 3 :=
+            htb.1.trans (div_le_div_of_nonneg_left (by norm_num) (by positivity)
+              (pow_le_pow_left₀ (by positivity) (by linarith [hr_ge p₀]) 3))
+          have hts2 : |schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ 24 / (1 + ‖y‖) ^ 3 :=
+            htb.2.trans (div_le_div_of_nonneg_left (by norm_num) (by positivity)
+              (pow_le_pow_left₀ (by positivity) (by linarith [hr_ge p₀]) 3))
+          have hr'_le : ∀ l : Fin 3,
+              |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ (1 + 1 / m) * (1 + ‖p₀‖) := fun l =>
+            anisoLinearMap_single_inner_div_le m hm p₀ (xSp' x₀) (by linarith) l
+          have hu_le : ∀ μ : Fin 4, |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ A_u * (1 + ‖p₀‖) := fun μ => by
+            rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag],
+              one_mul]
+            have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+              simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+            have h2 := modeVelocity4_norm_le m hm p₀
+            dsimp only [A_u]; nlinarith [norm_nonneg p₀]
+          have hρ : 1 / (2 * onShellEnergy m hm p₀) ≤ 1 / (2 * m) :=
+            one_div_le_one_div_of_le (by positivity) (by linarith [onShellEnergy_ge_mass m hm p₀])
+          have hw_m : |monopoleWeight m hm G f p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+            rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).1
+          have hw_d (l : Fin 3) : |dipoleWeight m hm G f l p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+            rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).2 l
+          have hmid_le : |monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))| ≤
+              (32 / Real.pi + 3 * (96 / Real.pi) * (1 + 1 / m)) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3 := by
+            have h1p : 1 ≤ 1 + ‖p₀‖ := by linarith [norm_nonneg p₀]
+            have h1 : |monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)| ≤
+                (32 / Real.pi) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3 := by
+              rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 4 / Real.pi)]
+              have h87 : CW / (1 + ‖p₀‖) ^ 8 ≤ CW / (1 + ‖p₀‖) ^ 7 :=
+                div_le_div_of_nonneg_left hCW0 (by positivity) (pow_le_pow_right₀ h1p (by omega))
+              calc _ ≤ (CW / (1 + ‖p₀‖) ^ 7) * ((4 / Real.pi) * (8 / (1 + ‖y‖) ^ 3)) := by
+                    gcongr; exact hw_m.trans h87
+                _ = _ := by ring
+            have h2 (l : Fin 3) : |dipoleWeight m hm G f l p₀ *
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))| ≤
+                (96 / Real.pi) * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3 := by
+              rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 4 / Real.pi)]
+              calc _ ≤ (CW / (1 + ‖p₀‖) ^ 8) * ((4 / Real.pi) * (24 / (1 + ‖y‖) ^ 3) * ((1 + 1 / m) * (1 + ‖p₀‖))) := by
+                    gcongr; exact hw_d l; exact hr'_le l
+                _ = (96 / Real.pi) * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3 := by
+                    field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne', (by positivity : (0 : ℝ) < 1 + ‖y‖).ne', Real.pi_pos.ne']
+                    ring
+            calc _ ≤ |_| + ∑ l : Fin 3, |_| := (abs_add_le _ _).trans (add_le_add le_rfl (Finset.abs_sum_le_sum_abs _ _))
+              _ ≤ (32 / Real.pi) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3 +
+                  ∑ _l : Fin 3, ((96 / Real.pi) * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3) :=
+                add_le_add h1 (Finset.sum_le_sum fun l _ => h2 l)
+              _ = _ := by simp; ring
+          rw [abs_mul, abs_mul, abs_mul, abs_of_pos (div_pos one_pos (mul_pos two_pos (onShellEnergy_pos m hm p₀)))]
+          simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+          have h1p : 1 ≤ 1 + ‖p₀‖ := by linarith [norm_nonneg p₀]
+          have hpow54 : (1 + ‖p₀‖) ^ 4 ≤ (1 + ‖p₀‖) ^ 5 := pow_le_pow_right₀ h1p (by omega)
+          calc _ ≤ (1 / (2 * m)) * ((32 / Real.pi + 3 * (96 / Real.pi) * (1 + 1 / m)) * (CW / (1 + ‖p₀‖) ^ 7) / (1 + ‖y‖) ^ 3) *
+                (A_u * (1 + ‖p₀‖)) * (A_u * (1 + ‖p₀‖)) := by
+                have hua := hu_le a; have hub := hu_le b; gcongr
+            _ = (B_t / (1 + ‖y‖) ^ 3) * ((1 + ‖p₀‖) ^ 5)⁻¹ := by
+                dsimp only [B_t]
+                field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne', (by positivity : (0 : ℝ) < 1 + ‖y‖).ne',
+                  hm.ne', Real.pi_pos.ne']
+                ring
+            _ ≤ (B_t / (1 + ‖y‖) ^ 3) * ((1 + ‖p₀‖) ^ 4)⁻¹ :=
+                mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) hpow54) (by positivity)
+        have hdom_int : Integrable (fun p₀ : PauliJordan.Momentum => (B_t / (1 + ‖y‖) ^ 3) * radialSingWeight' 0 p₀) volume :=
+          hrad.const_mul _
+        have hmeas_t : AEStronglyMeasurable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          have hL_c := continuous_anisoLinearMap m hm
+          have hr_c : Continuous (fun p₀ : PauliJordan.Momentum => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) :=
+            (hL_c (xSp' x₀)).norm
+          have hst_c : Continuous (fun p₀ : PauliJordan.Momentum => schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) :=
+            (fun r hr => (hasDerivAt_schwingerTail hr).continuousAt.continuousWithinAt).comp_continuous
+              hr_c fun p₀ => lt_of_lt_of_le (by linarith) (hr_ge p₀)
+          have hstd_c : Continuous (fun p₀ : PauliJordan.Momentum => schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) :=
+            continuousOn_schwingerTailDeriv.comp_continuous hr_c fun p₀ => lt_of_lt_of_le (by linarith) (hr_ge p₀)
+          have hm_c : Continuous (monopoleWeight m hm G f) := by
+            unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+          have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+            unfold dipoleWeight; rw [hfg]
+            exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+              ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+          have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+            fin_cases μ
+            · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+          refine ((((continuous_const.div (continuous_const.mul (onShellEnergy_contDiff m hm).continuous)
+            fun p₀ => (mul_pos two_pos (onShellEnergy_pos m hm p₀)).ne').mul
+            ((hm_c.mul (continuous_const.mul hst_c)).add (continuous_finsetSum Finset.univ fun l _ =>
+              (hd_c l).mul ((continuous_const.mul hstd_c).mul
+                ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c
+                  fun p₀ => (lt_of_lt_of_le (by linarith) (hr_ge p₀)).ne'))))).mul
+            (continuous_const.mul (hu_c a))).mul (continuous_const.mul (hu_c b))).aestronglyMeasurable
+        have hint_t : Integrable _ volume := hdom_int.mono' hmeas_t (Filter.Eventually.of_forall hpt)
+        calc |∫ p₀, _| ≤ ∫ p₀, |_| := abs_integral_le_integral_abs
+          _ ≤ ∫ p₀, (B_t / (1 + ‖y‖) ^ 3) * radialSingWeight' 0 p₀ := integral_mono hint_t.abs hdom_int hpt
+          _ = B_t * (∫ p₀, radialSingWeight' 0 p₀) / (1 + ‖y‖) ^ 3 := by rw [integral_const_mul]; ring
+      obtain ⟨C3, hC30, hB3⟩ := htail
+      refine ⟨16 * |G| * (C1 + C2) + C3, by positivity, fun y hy => ?_⟩
+      dsimp only
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      have hX_ne : xSp' x₀ ≠ 0 := by
+        intro h0
+        have hy0 : y = 0 := by
+          ext i; fin_cases i
+          · have := congrArg (fun v : PauliJordan.Momentum => v 1) h0; simpa [xSp', x₀, LinearizedAreaIdentity.stdEdgeParam] using this
+          · have := congrArg (fun v : PauliJordan.Momentum => v 2) h0; simpa [xSp', x₀, LinearizedAreaIdentity.stdEdgeParam] using this
+        rw [hy0, norm_zero] at hy; norm_num at hy
+      have hmodel_eval : ∀ p₀ : PauliJordan.Momentum,
+          16 * G * (∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+          (1 / (2 * onShellEnergy m hm p₀)) *
+            ((monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) -
+            (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)))) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := fun p₀ => by
+        let c0 : ℝ := 16 * G * (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+          (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) / (2 * Real.pi) ^ 2
+        have hbase_int : Integrable (fun u : PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) volume := by
+          have hint_n := schwinger_aniso_integrable_mul_norm m hm p₀
+          have hcont_exp : Continuous (fun u : PauliJordan.Momentum =>
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I)) :=
+            Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+              (continuous_const.mul (innerSL ℝ (xSp' x₀)).continuous)).mul continuous_const)
+          have hmeas_q : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+              ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) volume := by
+            have h1 : AEStronglyMeasurable (fun u => ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))
+                (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) :=
+              (Complex.continuous_ofReal.comp_continuousOn (((anisoGauss_rapid_decay m hm 0).1 p₀).continuous.continuousOn.div
+                (by unfold anisoQuad; exact ((continuous_norm.pow 2).sub
+                  (((innerSL ℝ p₀).continuous.div_const _).pow 2)).continuousOn)
+                fun u hu => (anisoQuad_pos m hm p₀ u hu).ne')).aestronglyMeasurable isOpen_compl_singleton.measurableSet
+            rwa [restrict_compl_singleton] at h1
+          refine hint_n.mono' (hcont_exp.aestronglyMeasurable.mul hmeas_q) (Filter.Eventually.of_forall fun u => ?_)
+          rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+          by_cases hu : u = 0
+          · subst hu; simp [anisoQuad]
+          · rw [abs_of_pos (div_pos (Real.exp_pos _) (anisoQuad_pos m hm p₀ u hu))]
+            exact le_mul_of_one_le_left (div_nonneg (Real.exp_pos _).le (anisoQuad_pos m hm p₀ u hu).le)
+              (by linarith [norm_nonneg u])
+        have hderiv_int (l : Fin 3) : Integrable (fun u : PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))) volume := by
+          have hint_n := schwinger_aniso_integrable_mul_norm m hm p₀
+          have hmeas : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                  ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))) volume := by
+            have h1 : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+                Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                  (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)))
+                (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) := by
+              refine (((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+                (continuous_const.mul (innerSL ℝ (xSp' x₀)).continuous)).mul continuous_const)).continuousOn.mul
+                (((Complex.continuous_ofReal.comp (continuous_const.mul (EuclideanSpace.proj l).continuous)).mul
+                  continuous_const).continuousOn.mul (Complex.continuous_ofReal.comp_continuousOn
+                    (((anisoGauss_rapid_decay m hm 0).1 p₀).continuous.continuousOn.div
+                      (by unfold anisoQuad; exact ((continuous_norm.pow 2).sub
+                        (((innerSL ℝ p₀).continuous.div_const _).pow 2)).continuousOn)
+                      fun u hu => (anisoQuad_pos m hm p₀ u hu).ne'))))).aestronglyMeasurable
+                isOpen_compl_singleton.measurableSet
+            rwa [restrict_compl_singleton] at h1
+          refine (hint_n.const_mul (2 * Real.pi)).mono' hmeas (Filter.Eventually.of_forall fun u => ?_)
+          rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul, Complex.norm_real,
+            Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, Real.norm_eq_abs,
+            abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+          by_cases hu : u = 0
+          · subst hu; simp [anisoQuad]
+          · rw [abs_of_pos (div_pos (Real.exp_pos _) (anisoQuad_pos m hm p₀ u hu))]
+            have hul : |u l| ≤ 1 + ‖u‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u l) (by linarith)
+            calc 2 * Real.pi * |u l| * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)
+                ≤ 2 * Real.pi * (1 + ‖u‖) * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u) := by gcongr
+              _ = _ := by ring
+        have hsplit_clean : 16 * G * (∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+            c0 * (‖massShellRestrictionFn m hm f p₀‖ ^ 2 *
+              ((onShellEnergy m hm p₀ / m) * (Real.pi / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ -
+                schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) +
+              ∑ l : Fin 3, (-(β l p₀ / (2 * Real.pi))) *
+                ((onShellEnergy m hm p₀ / m) * (-(Real.pi * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2) -
+                  schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)))) := by
+          let c1 : ℝ := (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+              LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) / (2 * Real.pi) ^ 2
+          have hI : (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) =
+              (c1 : ℂ) *
+                (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) *
+                  (∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) +
+                ∑ l : Fin 3, ((-(β l p₀ / (2 * Real.pi)) : ℝ) : ℂ) *
+                  (∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                      ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)))) := by
+            simp_rw [← integral_const_mul]
+            rw [← integral_finsetSum Finset.univ fun l _ => (hderiv_int l).const_mul _,
+              ← integral_add (hbase_int.const_mul _) (integrable_finsetSum Finset.univ fun l _ => (hderiv_int l).const_mul _),
+              ← integral_const_mul]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+            dsimp only [A_model, W_mod0, c1]
+            rw [mul_add, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+            congr 1
+            · simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+            · refine Finset.sum_congr rfl fun l _ => ?_
+              simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+          rw [hI, schwinger_aniso_ft m hm p₀ (xSp' x₀) hX_ne]
+          have hsd : ∀ l : Fin 3,
+              ∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                  ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) =
+              (((onShellEnergy m hm p₀ / m) * (-(Real.pi * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2) -
+                schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) : ℝ) : ℂ) := fun l =>
+            schwinger_aniso_ft_deriv m hm p₀ (xSp' x₀) hX_ne l
+          simp_rw [hsd]
+          rw [← Complex.ofReal_mul, ← Finset.sum_congr rfl (fun l _ => Complex.ofReal_mul _ _),
+            ← Complex.ofReal_sum, ← Complex.ofReal_add, ← Complex.ofReal_mul, Complex.ofReal_re]
+          dsimp only [c0, c1]; ring
+        rw [hsplit_clean]
+        have hc0_eq : c0 = (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          dsimp only [c0]
+          rw [waveMomentum4_eq_neg_modeVelocity4 m hm p₀ a, waveMomentum4_eq_neg_modeVelocity4 m hm p₀ b]
+          field_simp [Real.pi_pos.ne', (onShellEnergy_pos m hm p₀).ne']
+          ring
+        rw [hc0_eq]
+        unfold monopoleWeight dipoleWeight
+        dsimp only [β]
+        have hωne := (onShellEnergy_pos m hm p₀).ne'
+        simp only [mul_add, Finset.mul_sum, Finset.sum_mul, Finset.sum_sub_distrib, sub_mul, mul_sub]
+        have h1 : (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (‖massShellRestrictionFn m hm f p₀‖ ^ 2 *
+                (onShellEnergy m hm p₀ / m * (Real.pi / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) =
+            1 / (2 * onShellEnergy m hm p₀) *
+              (2 * Real.pi * G * m * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 *
+                (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          field_simp [hm.ne', hωne]; ring
+        have h2 : (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (‖massShellRestrictionFn m hm f p₀‖ ^ 2 *
+                (onShellEnergy m hm p₀ / m * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) =
+            1 / (2 * onShellEnergy m hm p₀) *
+              (2 * Real.pi * G * m * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 *
+                (4 / Real.pi * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          field_simp [hm.ne', hωne, Real.pi_pos.ne']; ring
+        have h3 (l : Fin 3) : (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (-(β l p₀ / (2 * Real.pi)) *
+                (onShellEnergy m hm p₀ / m * (-(Real.pi * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)))) =
+            1 / (2 * onShellEnergy m hm p₀) *
+              (-(G * m) * β l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          field_simp [hm.ne', hωne, Real.pi_pos.ne']; ring
+        have h4 (l : Fin 3) : (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (-(β l p₀ / (2 * Real.pi)) *
+                (onShellEnergy m hm p₀ / m * (schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)))) =
+            1 / (2 * onShellEnergy m hm p₀) *
+              (-(G * m) * β l p₀ *
+                (4 / Real.pi * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          field_simp [hm.ne', hωne, Real.pi_pos.ne']; ring
+        rw [h1, h2]
+        have hsum3 : ∑ l : Fin 3, (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (-(β l p₀ / (2 * Real.pi)) *
+                (onShellEnergy m hm p₀ / m * (-(Real.pi * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)))) =
+            ∑ l : Fin 3, 1 / (2 * onShellEnergy m hm p₀) *
+              (-(G * m) * β l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) :=
+          Finset.sum_congr rfl fun l _ => h3 l
+        have hsum4 : ∑ l : Fin 3, (4 * G * m ^ 2 / onShellEnergy m hm p₀ ^ 2) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) *
+              (-(β l p₀ / (2 * Real.pi)) *
+                (onShellEnergy m hm p₀ / m * (schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)))) =
+            ∑ l : Fin 3, 1 / (2 * onShellEnergy m hm p₀) *
+              (-(G * m) * β l p₀ *
+                (4 / Real.pi * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) :=
+          Finset.sum_congr rfl fun l _ => h4 l
+        dsimp only [β] at hsum3 hsum4
+        rw [hsum3, hsum4]; ring
+      have hT1_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            (((A_exact pu.1 pu.2 - A_model pu.1 pu.2 : ℝ) : ℂ) * W_mid0 pu.1 pu.2))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases kernelDiff_singDerivBound m hm a b with ⟨_, dK, CK, hCK0, hbK⟩
+        obtain ⟨_, CW, hCW0, hbW⟩ := phaseTwist_mid_rapid_decay m hm f 0 (dK + 4)
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        have hsub_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            ((A_exact pu.1 pu.2 - A_model pu.1 pu.2 : ℝ) : ℂ)) := by
+          have heq : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+              ((A_exact pu.1 pu.2 - A_model pu.1 pu.2 : ℝ) : ℂ)) =
+              fun pu => (A_exact pu.1 pu.2 : ℂ) - (A_model pu.1 pu.2 : ℂ) :=
+            funext fun pu => Complex.ofReal_sub _ _
+          rw [heq]; exact hA_exact_m.sub hA_model_m
+        refine ((hrad.mul_prod hrad).const_mul (CK * CW)).mono'
+          (hexp_m.mul (hsub_m.mul hWmid0_m)).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+        rw [show CK * CW * (((1 + ‖pu.1‖) ^ 4)⁻¹ * ((1 + ‖pu.2‖) ^ 4)⁻¹) =
+            CK * CW * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)⁻¹ by rw [mul_inv],
+          le_mul_inv_iff₀ (by positivity)]
+        have hK0 := hbK 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add, pow_zero, one_mul, Real.norm_eq_abs] at hK0
+        have hW0 := hbW 0 (by norm_num) 0 le_rfl 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq] at hW0
+        calc |A_exact pu.1 pu.2 - A_model pu.1 pu.2| * ‖W_mid0 pu.1 pu.2‖ * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)
+            ≤ (CK * (1 + ‖pu.1‖) ^ dK * (1 + ‖pu.2‖) ^ dK) * ‖W_mid0 pu.1 pu.2‖ *
+                ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CK * ((1 + ‖pu.1‖) ^ (dK + 4) * (1 + ‖pu.2‖) ^ (dK + 4) * ‖W_mid0 pu.1 pu.2‖) := by
+              rw [pow_add, pow_add]; ring
+          _ ≤ CK * CW := by gcongr
+      have hT2_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            ((A_model pu.1 pu.2 : ℂ) * R_W0 pu.1 pu.2))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases hA_model_sing with ⟨_, dA, CA, hCA0, hbA⟩
+        obtain ⟨CV, hCV0, hbV⟩ := hRW0_van 0 (by omega) (dA + 4)
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        refine ((hrad.mul_prod hrad).const_mul (CA * CV)).mono'
+          (hexp_m.mul (hA_model_m.mul hRW0_m)).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul]
+        simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+        rw [show CA * CV * (((1 + ‖pu.1‖) ^ 4)⁻¹ * ((1 + ‖pu.2‖) ^ 4)⁻¹) =
+            CA * CV * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)⁻¹ by rw [mul_inv],
+          le_mul_inv_iff₀ (by positivity)]
+        have hA0 := hbA 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add] at hA0
+        have hV0 := hbV 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq, Nat.sub_zero] at hV0
+        have hu2 : 0 < ‖pu.2‖ ^ 2 := pow_pos (norm_pos_iff.mpr hpu) 2
+        have hV_le : ‖R_W0 pu.1 pu.2‖ ≤ CV * ‖pu.2‖ ^ 2 * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith
+        calc ‖(A_model pu.1 pu.2 : ℂ)‖ * ‖R_W0 pu.1 pu.2‖ * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)
+            ≤ ‖(A_model pu.1 pu.2 : ℂ)‖ * (CV * ‖pu.2‖ ^ 2 * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹) *
+                ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CV * (‖pu.2‖ ^ 2 * ‖(A_model pu.1 pu.2 : ℂ)‖) *
+                ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by ring
+          _ ≤ CV * (CA * (1 + ‖pu.1‖) ^ dA * (1 + ‖pu.2‖) ^ dA) *
+                ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by gcongr
+          _ = CA * CV := by
+              rw [pow_add, pow_add]
+              field_simp [(by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ 4).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ 4).ne']
+      have hT3_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            ((A_model pu.1 pu.2 : ℂ) * (W_mod0 pu.1 pu.2 * (Real.exp (-(anisoQuad m hm pu.1 pu.2)) : ℂ))))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases hA_model_sing with ⟨_, dA, CA, hCA0, hbA⟩
+        obtain ⟨_, CG, hCG0, hBG⟩ := anisoGauss_rapid_decay m hm (dA + 5)
+        obtain ⟨CF2, hCF20, hBF2⟩ := hF2_dec (2 * dA + 10)
+        have hβ_sum : ∃ Cβ : ℝ, 0 ≤ Cβ ∧ ∀ j : Fin 3, ∀ p₀, (1 + ‖p₀‖) ^ (2 * dA + 10) * |β j p₀| ≤ Cβ := by
+          choose Cj hCj0 hCj using fun j => hβ_dec j (2 * dA + 10)
+          exact ⟨∑ j : Fin 3, Cj j, Finset.sum_nonneg fun j _ => hCj0 j, fun j p₀ =>
+            (hCj j p₀).trans (Finset.single_le_sum (fun i _ => hCj0 i) (Finset.mem_univ j))⟩
+        obtain ⟨Cβ, hCβ0, hBβ⟩ := hβ_sum
+        have hrad0 := integrable_radialSingWeight' 0 (by omega)
+        have hrad2 := integrable_radialSingWeight' 2 le_rfl
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        have hWmodG_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            W_mod0 pu.1 pu.2 * (Real.exp (-(anisoQuad m hm pu.1 pu.2)) : ℂ)) := by
+          have heq : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+              W_mod0 pu.1 pu.2 * (Real.exp (-(anisoQuad m hm pu.1 pu.2)) : ℂ)) =
+              fun pu => W_mid0 pu.1 pu.2 - R_W0 pu.1 pu.2 := funext fun pu => by dsimp only [R_W0]; ring
+          rw [heq]; exact hWmid0_m.sub hRW0_m
+        refine ((hrad0.mul_prod hrad2).const_mul (CA * (CF2 + 3 * Cβ) * CG)).mono'
+          (hexp_m.mul (hA_model_m.mul hWmodG_m)).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul, Complex.norm_real,
+          Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+        have hu_pos : 0 < ‖pu.2‖ := norm_pos_iff.mpr hpu
+        rw [show CA * (CF2 + 3 * Cβ) * CG * (radialSingWeight' 0 pu.1 * radialSingWeight' 2 pu.2) =
+            CA * (CF2 + 3 * Cβ) * CG * ((1 + ‖pu.1‖) ^ 4 * (‖pu.2‖ ^ 2 * (1 + ‖pu.2‖) ^ 4))⁻¹ by
+              unfold radialSingWeight'; simp only [pow_zero, inv_one, mul_one, mul_inv]; ring,
+          le_mul_inv_iff₀ (by positivity)]
+        have hA0 := hbA 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add] at hA0
+        have hG0 := hBG 0 (Nat.zero_le _) 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq, abs_of_pos (Real.exp_pos _)] at hG0
+        have hWm : (1 + ‖pu.1‖) ^ (2 * dA + 10) * ‖W_mod0 pu.1 pu.2‖ ≤ (CF2 + 3 * Cβ) * (1 + ‖pu.2‖) := by
+          unfold W_mod0
+          have h1 : (1 + ‖pu.1‖) ^ (2 * dA + 10) * ‖((‖massShellRestrictionFn m hm f pu.1‖ ^ 2 : ℝ) : ℂ)‖ ≤
+              CF2 * (1 + ‖pu.2‖) := by
+            rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+            exact (hBF2 pu.1).trans (le_mul_of_one_le_right hCF20 (by linarith [norm_nonneg pu.2]))
+          have h2 (j : Fin 3) : (1 + ‖pu.1‖) ^ (2 * dA + 10) *
+              ‖((-(β j pu.1 / (2 * Real.pi)) : ℝ) : ℂ) * (((2 * Real.pi * pu.2 j : ℝ) : ℂ) * Complex.I)‖ ≤
+              Cβ * (1 + ‖pu.2‖) := by
+            rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Complex.norm_I, mul_one,
+              Real.norm_eq_abs, Real.norm_eq_abs, abs_neg, abs_div, abs_mul,
+              abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+            have hcancel : |β j pu.1| / (2 * Real.pi) * (2 * Real.pi * |pu.2 j|) = |β j pu.1| * |pu.2 j| := by
+              field_simp [Real.pi_pos.ne']
+            rw [hcancel]
+            have huj : |pu.2 j| ≤ 1 + ‖pu.2‖ :=
+              le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le pu.2 j) (by linarith)
+            calc (1 + ‖pu.1‖) ^ (2 * dA + 10) * (|β j pu.1| * |pu.2 j|)
+                = ((1 + ‖pu.1‖) ^ (2 * dA + 10) * |β j pu.1|) * |pu.2 j| := by ring
+              _ ≤ Cβ * (1 + ‖pu.2‖) := mul_le_mul (hBβ j pu.1) huj (abs_nonneg _) hCβ0
+          calc (1 + ‖pu.1‖) ^ (2 * dA + 10) * ‖_ + _‖
+              ≤ (1 + ‖pu.1‖) ^ (2 * dA + 10) * ‖((‖massShellRestrictionFn m hm f pu.1‖ ^ 2 : ℝ) : ℂ)‖ +
+                ∑ j : Fin 3, (1 + ‖pu.1‖) ^ (2 * dA + 10) * ‖_‖ := by
+                rw [← Finset.mul_sum, ← mul_add]
+                exact mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))) (by positivity)
+            _ ≤ CF2 * (1 + ‖pu.2‖) + ∑ _j : Fin 3, (Cβ * (1 + ‖pu.2‖)) :=
+                add_le_add h1 (Finset.sum_le_sum fun j _ => h2 j)
+            _ = (CF2 + 3 * Cβ) * (1 + ‖pu.2‖) := by simp; ring
+        have hq_pow : (1 + ‖pu.1‖) ^ (2 * dA + 9) ≤ (1 + ‖pu.1‖) ^ (2 * dA + 10) :=
+          pow_le_pow_right₀ (by linarith [norm_nonneg pu.1]) (by omega)
+        have hG_le : Real.exp (-(anisoQuad m hm pu.1 pu.2)) ≤ CG * (1 + ‖pu.1‖) ^ (dA + 5) * ((1 + ‖pu.2‖) ^ (dA + 5))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith
+        have hWm_le : ‖W_mod0 pu.1 pu.2‖ ≤ (CF2 + 3 * Cβ) * (1 + ‖pu.2‖) * ((1 + ‖pu.1‖) ^ (2 * dA + 10))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith
+        calc ‖(A_model pu.1 pu.2 : ℂ)‖ * (‖W_mod0 pu.1 pu.2‖ * Real.exp (-(anisoQuad m hm pu.1 pu.2))) *
+              ((1 + ‖pu.1‖) ^ 4 * (‖pu.2‖ ^ 2 * (1 + ‖pu.2‖) ^ 4))
+            = (‖pu.2‖ ^ 2 * ‖(A_model pu.1 pu.2 : ℂ)‖) * ‖W_mod0 pu.1 pu.2‖ * Real.exp (-(anisoQuad m hm pu.1 pu.2)) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by ring
+          _ ≤ (CA * (1 + ‖pu.1‖) ^ dA * (1 + ‖pu.2‖) ^ dA) *
+              ((CF2 + 3 * Cβ) * (1 + ‖pu.2‖) * ((1 + ‖pu.1‖) ^ (2 * dA + 10))⁻¹) *
+              (CG * (1 + ‖pu.1‖) ^ (dA + 5) * ((1 + ‖pu.2‖) ^ (dA + 5))⁻¹) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CA * (CF2 + 3 * Cβ) * CG *
+              ((1 + ‖pu.1‖) ^ (2 * dA + 9) * ((1 + ‖pu.1‖) ^ (2 * dA + 10))⁻¹) := by
+              rw [show 2 * dA + 9 = dA + (dA + 5) + 4 by omega, show dA + 5 = dA + 1 + 4 by omega]
+              simp only [pow_add, pow_one]
+              field_simp [(by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < 1 + ‖pu.2‖).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ 4).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ (2 * dA + 10)).ne']
+              ring
+          _ ≤ CA * (CF2 + 3 * Cβ) * CG * 1 := by
+              gcongr; rw [← div_eq_mul_inv, div_le_one (by positivity)]; exact hq_pow
+          _ = CA * (CF2 + 3 * Cβ) * CG := mul_one _
+      have hsplit_int : LinearizedEinsteinExistence.traceReversedMinus m hm G f x₀ a b =
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((A_exact p₀ u - A_model p₀ u : ℝ) : ℂ) * W_mid0 p₀ u)).re +
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_model p₀ u : ℂ) * R_W0 p₀ u)).re +
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re := by
+        rw [(traceReversedMinus_midpoint_formulas m hm G f a b).1 0 y]
+        have hsum_int : (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_exact p₀ u : ℂ) * W_mid0 p₀ u)) =
+            (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((A_exact p₀ u - A_model p₀ u : ℝ) : ℂ) * W_mid0 p₀ u)) +
+            (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                ((A_model p₀ u : ℂ) * R_W0 p₀ u)) +
+            (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) := by
+          rw [← integral_prod _ hT1_prod, ← integral_prod _ hT2_prod, ← integral_prod _ hT3_prod,
+            ← integral_add hT1_prod hT2_prod, ← integral_add (hT1_prod.add hT2_prod) hT3_prod,
+            integral_prod _ ((hT1_prod.add hT2_prod).add hT3_prod)]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ =>
+            integral_congr_ae (Filter.Eventually.of_forall fun u => ?_))
+          dsimp only [R_W0]; push_cast; ring
+        rw [hsum_int, Complex.add_re, Complex.add_re]; ring
+      have hT3_eq : 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+            ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+          (∫ p₀ : PauliJordan.Momentum,
+            (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+            ∂(massShellMeasure m hm)) -
+          (∫ p₀ : PauliJordan.Momentum,
+            (1 / (2 * onShellEnergy m hm p₀)) *
+            (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := by
+        have hre_pull : 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+            ∫ p₀ : PauliJordan.Momentum, 16 * G * (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re := by
+          rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hT3_prod.integral_prod_left,
+            ← integral_const_mul]
+          rfl
+        rw [hre_pull]
+        simp_rw [hmodel_eval]
+        have hρ_meas : Measurable (fun p₀ : PauliJordan.Momentum => ENNReal.ofReal (1 / (2 * onShellEnergy m hm p₀))) :=
+          Measurable.ennreal_ofReal (measurable_const.div (measurable_const.mul (onShellEnergy_contDiff m hm).continuous.measurable))
+        have hM0_vol : (∫ p₀ : PauliJordan.Momentum,
+            (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+            ∂(massShellMeasure m hm)) =
+            ∫ p₀ : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          unfold massShellMeasure
+          rw [integral_withDensity_eq_integral_toReal_smul hρ_meas (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ => ?_)
+          rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p₀).le, smul_eq_mul]; ring
+        rw [hM0_vol]
+        have htot_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            16 * G * (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re) volume :=
+          (Complex.reCLM.integrable_comp hT3_prod.integral_prod_left).const_mul _
+        have htail_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          have hL_c := continuous_anisoLinearMap m hm
+          have hr_ge : ∀ p₀ : PauliJordan.Momentum, ‖y‖ ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ :=
+            fun p₀ => anisoLinearMap_stdEdge_norm_ge m hm p₀ y
+          have hmain_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+              (1 / (2 * onShellEnergy m hm p₀)) *
+                (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                  ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                    (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+                (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+            obtain ⟨CW, hCW0, hBW⟩ := weights_schwartz_decay m hm G f 8
+            have hrad := integrable_radialSingWeight' 0 (by omega)
+            have hr_c : Continuous (fun p₀ => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) := (hL_c (xSp' x₀)).norm
+            have hm_c : Continuous (monopoleWeight m hm G f) := by
+              unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+            have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+              unfold dipoleWeight; rw [hfg]
+              exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+                ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+            have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+              fin_cases μ
+              · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+              · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+              · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+              · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+            have hcont : Continuous (fun p₀ : PauliJordan.Momentum =>
+                (1 / (2 * onShellEnergy m hm p₀)) *
+                  (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                    ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                      (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+                  (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) :=
+              (((continuous_const.div (continuous_const.mul (onShellEnergy_contDiff m hm).continuous)
+                fun p₀ => (mul_pos two_pos (onShellEnergy_pos m hm p₀)).ne').mul
+                ((hm_c.mul (continuous_const.div hr_c fun p₀ => (lt_of_lt_of_le (by linarith) (hr_ge p₀)).ne')).add
+                  (continuous_finsetSum Finset.univ fun l _ =>
+                    (hd_c l).mul (((continuous_const.mul
+                      ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c
+                        fun p₀ => (lt_of_lt_of_le (by linarith) (hr_ge p₀)).ne')).div (hr_c.pow 2)
+                      fun p₀ => pow_ne_zero 2 (lt_of_lt_of_le (by linarith) (hr_ge p₀)).ne').neg)))).mul
+                (continuous_const.mul (hu_c a))).mul (continuous_const.mul (hu_c b))
+            set Au : ℝ := 1 + (1 + 1 / m)
+            refine (hrad.const_mul ((1 / (2 * m)) * (4 + 12 * (1 + 1 / m)) * Au ^ 2 * CW)).mono'
+              hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun p₀ => ?_)
+            have hr1 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith [hr_ge p₀]
+            have hrpos : 0 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith
+            have h1p : 1 ≤ 1 + ‖p₀‖ := by linarith [norm_nonneg p₀]
+            have hw_m : |monopoleWeight m hm G f p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+              rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).1
+            have hw_d (l : Fin 3) : |dipoleWeight m hm G f l p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+              rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).2 l
+            have hr'_le (l : Fin 3) :
+                |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ (1 + 1 / m) * (1 + ‖p₀‖) :=
+              anisoLinearMap_single_inner_div_le m hm p₀ (xSp' x₀) hrpos l
+            have hu_le (μ : Fin 4) : |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ Au * (1 + ‖p₀‖) := by
+              rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag],
+                one_mul]
+              have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+                simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+              have h2 := modeVelocity4_norm_le m hm p₀; dsimp only [Au]; nlinarith [norm_nonneg p₀]
+            have hmid : |monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+                (4 + 12 * (1 + 1 / m)) * (CW / (1 + ‖p₀‖) ^ 7) := by
+              have h1 : |monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)| ≤
+                  4 * (CW / (1 + ‖p₀‖) ^ 7) := by
+                rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hrpos]
+                have h4r : 4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ≤ 4 := by
+                  rw [div_le_iff₀ hrpos]; linarith
+                have h87 : CW / (1 + ‖p₀‖) ^ 8 ≤ CW / (1 + ‖p₀‖) ^ 7 :=
+                  div_le_div_of_nonneg_left hCW0 (by positivity) (pow_le_pow_right₀ h1p (by omega))
+                calc _ ≤ (CW / (1 + ‖p₀‖) ^ 7) * 4 := mul_le_mul (hw_m.trans h87) h4r (by positivity) (by positivity)
+                  _ = _ := by ring
+              have h2 (l : Fin 3) : |dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+                  4 * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7) := by
+                rw [abs_mul, abs_neg, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+                  abs_of_pos (pow_pos hrpos 2)]
+                have hr2 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by nlinarith
+                have hdiv : 4 * |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀)) _ / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) := by
+                  calc _ ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) / 1 :=
+                        div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (hr'_le l) (by norm_num)) zero_lt_one hr2
+                    _ = _ := div_one _
+                calc _ ≤ (CW / (1 + ‖p₀‖) ^ 8) * (4 * ((1 + 1 / m) * (1 + ‖p₀‖))) :=
+                      mul_le_mul (hw_d l) hdiv (by positivity) (by positivity)
+                  _ = 4 * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7) := by
+                      field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne']; ring
+              calc _ ≤ |_| + ∑ l : Fin 3, |_| := (abs_add_le _ _).trans (add_le_add le_rfl (Finset.abs_sum_le_sum_abs _ _))
+                _ ≤ 4 * (CW / (1 + ‖p₀‖) ^ 7) + ∑ _l : Fin 3, (4 * (1 + 1 / m) * (CW / (1 + ‖p₀‖) ^ 7)) :=
+                    add_le_add h1 (Finset.sum_le_sum fun l _ => h2 l)
+                _ = _ := by simp; ring
+            rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
+              abs_of_pos (div_pos one_pos (mul_pos two_pos (onShellEnergy_pos m hm p₀)))]
+            simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+            have hρ : 1 / (2 * onShellEnergy m hm p₀) ≤ 1 / (2 * m) :=
+              one_div_le_one_div_of_le (by positivity) (by linarith [onShellEnergy_ge_mass m hm p₀])
+            have h54 : (1 + ‖p₀‖) ^ 4 ≤ (1 + ‖p₀‖) ^ 5 := pow_le_pow_right₀ h1p (by omega)
+            calc _ ≤ (1 / (2 * m)) * ((4 + 12 * (1 + 1 / m)) * (CW / (1 + ‖p₀‖) ^ 7)) *
+                  (Au * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) := by
+                  have hua := hu_le a; have hub := hu_le b; gcongr
+              _ = (1 / (2 * m)) * (4 + 12 * (1 + 1 / m)) * Au ^ 2 * CW * ((1 + ‖p₀‖) ^ 5)⁻¹ := by
+                  field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne', hm.ne']; ring
+              _ ≤ (1 / (2 * m)) * (4 + 12 * (1 + 1 / m)) * Au ^ 2 * CW * ((1 + ‖p₀‖) ^ 4)⁻¹ :=
+                  mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) h54) (by positivity)
+          have hsub_eq : (fun p₀ : PauliJordan.Momentum =>
+              (1 / (2 * onShellEnergy m hm p₀)) *
+                (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                  ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                    ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+                (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) =
+              fun p₀ =>
+                (1 / (2 * onShellEnergy m hm p₀)) *
+                  (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                    ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                      (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+                  (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) -
+                16 * G * (∫ u : PauliJordan.Momentum,
+                  Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re :=
+            funext fun p₀ => by rw [hmodel_eval p₀]; ring
+          rw [hsub_eq]; exact hmain_int.sub htot_int
+        have hmain_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) *
+              (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          have heq : (fun p₀ : PauliJordan.Momentum =>
+              (1 / (2 * onShellEnergy m hm p₀)) *
+                (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                  ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                    (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+                (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) =
+              fun p₀ =>
+                16 * G * (∫ u : PauliJordan.Momentum,
+                  Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    ((A_model p₀ u : ℂ) * (W_mod0 p₀ u * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re +
+                (1 / (2 * onShellEnergy m hm p₀)) *
+                  (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                    ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                      ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                        (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+                  (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) :=
+            funext fun p₀ => by rw [hmodel_eval p₀]; ring
+          rw [heq]; exact htot_int.add htail_int
+        rw [← integral_sub hmain_int htail_int]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ => by ring)
+      rw [hsplit_int, hT3_eq]
+      set t1 := 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (((A_exact p₀ u - A_model p₀ u : ℝ) : ℂ) * W_mid0 p₀ u)).re
+      set t2 := 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          ((A_model p₀ u : ℂ) * R_W0 p₀ u)).re
+      set t3 := ∫ p₀ : PauliJordan.Momentum,
+        (1 / (2 * onShellEnergy m hm p₀)) *
+          (monopoleWeight m hm G f p₀ * ((4 / Real.pi) * schwingerTail ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+            ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+              ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+          (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+          (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+      have hsub : t1 + t2 + ((∫ p₀, _ ∂(massShellMeasure m hm)) - t3) -
+          (∫ p₀, _ ∂(massShellMeasure m hm)) = t1 + t2 - t3 := by ring
+      rw [hsub]
+      have ht1 : |t1| ≤ 16 * |G| * C1 / (1 + ‖y‖) ^ 3 := by
+        dsimp only [t1]; rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+        calc 16 * |G| * |_.re| ≤ 16 * |G| * ‖_‖ := mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+          _ ≤ 16 * |G| * (C1 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB1 0 (by norm_num) y) (by positivity)
+          _ = _ := by ring
+      have ht2 : |t2| ≤ 16 * |G| * C2 / (1 + ‖y‖) ^ 3 := by
+        dsimp only [t2]; rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+        calc 16 * |G| * |_.re| ≤ 16 * |G| * ‖_‖ := mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+          _ ≤ 16 * |G| * (C2 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB2 0 (by norm_num) y) (by positivity)
+          _ = _ := by ring
+      have ht3 : |t3| ≤ C3 / (1 + ‖y‖) ^ 3 := hB3 y hy
+      calc |t1 + t2 - t3| ≤ |t1 + t2| + |t3| := abs_sub _ _
+        _ ≤ |t1| + |t2| + |t3| := by gcongr; exact abs_add_le _ _
+        _ ≤ 16 * |G| * C1 / (1 + ‖y‖) ^ 3 + 16 * |G| * C2 / (1 + ‖y‖) ^ 3 + C3 / (1 + ‖y‖) ^ 3 := by gcongr
+        _ = (16 * |G| * (C1 + C2) + C3) / (1 + ‖y‖) ^ 3 := by ring
+    choose Cab hCab0 hCab using hper
+    refine ⟨∑ a : Fin 4, ∑ b : Fin 4, Cab a b,
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _, fun y hy a b => ?_⟩
+    have hle : Cab a b ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, Cab a' b' :=
+      le_trans (Finset.single_le_sum (f := fun b' => Cab a b') (fun _ _ => hCab0 _ _) (Finset.mem_univ b))
+        (Finset.single_le_sum (f := fun a' => ∑ b', Cab a' b')
+          (fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _) (Finset.mem_univ a))
+    exact (hCab a b y hy).trans (div_le_div_of_nonneg_right hle (by positivity))
+
+private theorem gravitySolution_sub_approx_decay (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (y : Fin 2 → ℝ) (a b : Fin 4),
+      |LinearizedEinsteinExistence.gravitySolution m hm G f
+          (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+        approxPerturbation m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b| ≤
+        C / (1 + ‖y‖) ^ 3 := by
+  let gs := massShellRestrictionSchwartz m hm f
+  have hfg : massShellRestrictionFn m hm f = ⇑gs :=
+    funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+  obtain ⟨C_m, hCm0, hBm⟩ := traceReversedMinus_sub_M0_far m hm G f
+  obtain ⟨C_p, hCp0, hBp⟩ := traceReversedPlus_uniform_decay m hm G f
+  have hdiff_cont : ∀ a b : Fin 4, Continuous (fun y : Fin 2 → ℝ =>
+      |LinearizedEinsteinExistence.gravitySolution m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+        approxPerturbation m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b|) := fun a b => by
+    have hstd_c : Continuous (LinearizedAreaIdentity.stdEdgeParam 0) :=
+      continuous_pi fun i => by
+        fin_cases i
+        · exact continuous_const
+        · exact continuous_const
+        · exact continuous_apply 0
+        · exact continuous_apply 1
+    have hg_c : Continuous (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f z a b) :=
+      (contDiffOn_univ.mp ((LinearizedEinsteinExistence.gravitySolution_smooth_and_symm m hm G f).1 a b)).continuous
+    have hm_c : Continuous (monopoleWeight m hm G f) := by
+      unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+    have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+      let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+    have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+      unfold dipoleWeight; rw [hfg]
+      exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+        ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+    have hd_d (l : Fin 3) : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun M =>
+      let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+    have ha_c : Continuous (fun z => approxPerturbation m hm G f z a b) := by
+      have heq : (fun z => approxPerturbation m hm G f z a b) =
+          fun z => (∫ p, monopoleWeight m hm G f p * smoothH0 (modeVelocity4 m hm p) z a b ∂(massShellMeasure m hm)) +
+            ∑ l : Fin 3, ∫ p, dipoleWeight m hm G f l p *
+              pd l.succ (fun w => smoothH0 (modeVelocity4 m hm p) w a b) z ∂(massShellMeasure m hm) := rfl
+      rw [heq]
+      exact ((contDiff_and_pd_parametric_integral m hm hm_c hm_d (smoothH0_pair_hasTemperateGrowth a b)).1.add
+        (ContDiff.sum fun l _ => (contDiff_and_pd_parametric_integral m hm (hd_c l) (hd_d l)
+          (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b) l.succ)).1)).continuous
+    exact ((hg_c.comp hstd_c).sub (ha_c.comp hstd_c)).abs
+  have hnear : ∀ a b : Fin 4, ∃ B0 : ℝ, 0 ≤ B0 ∧ ∀ y : Fin 2 → ℝ, ‖y‖ ≤ 2 →
+      |LinearizedEinsteinExistence.gravitySolution m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+        approxPerturbation m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b| ≤ B0 := fun a b => by
+    obtain ⟨B0, hB0⟩ := (isCompact_closedBall (0 : Fin 2 → ℝ) 2).exists_bound_of_continuousOn
+      (hdiff_cont a b).continuousOn
+    refine ⟨max B0 0, le_max_right _ _, fun y hy => ?_⟩
+    have hmem : y ∈ Metric.closedBall (0 : Fin 2 → ℝ) 2 := by simpa [Metric.mem_closedBall, dist_zero_right] using hy
+    have hbd := hB0 y hmem
+    rw [Real.norm_eq_abs, abs_abs] at hbd
+    exact hbd.trans (le_max_left _ _)
+  choose B0 hB00 hB0 using hnear
+  set C_near : ℝ := (∑ a : Fin 4, ∑ b : Fin 4, B0 a b) * (3 : ℝ) ^ 3
+  refine ⟨max (3 * (C_m + C_p)) C_near, le_trans (by positivity) (le_max_left _ _), fun y a b => ?_⟩
+  by_cases hy2 : ‖y‖ ≤ 2
+  · have hle : B0 a b ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, B0 a' b' :=
+      le_trans (Finset.single_le_sum (f := fun b' => B0 a b') (fun _ _ => hB00 _ _) (Finset.mem_univ b))
+        (Finset.single_le_sum (f := fun a' => ∑ b', B0 a' b')
+          (fun _ _ => Finset.sum_nonneg fun _ _ => hB00 _ _) (Finset.mem_univ a))
+    have h1y3 : (1 + ‖y‖) ^ 3 ≤ (3 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) (by linarith) 3
+    rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3)]
+    calc |LinearizedEinsteinExistence.gravitySolution m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+            approxPerturbation m hm G f (LinearizedAreaIdentity.stdEdgeParam 0 y) a b| * (1 + ‖y‖) ^ 3
+        ≤ B0 a b * (3 : ℝ) ^ 3 := mul_le_mul (hB0 a b y hy2) h1y3 (by positivity) (hB00 a b)
+      _ ≤ C_near := mul_le_mul_of_nonneg_right hle (by positivity)
+      _ ≤ max (3 * (C_m + C_p)) C_near := le_max_right _ _
+  · push Not at hy2
+    let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+    have hx_gt : 2 < lorentzInner x₀ x₀ := by
+      have hli : lorentzInner x₀ x₀ = y 0 ^ 2 + y 1 ^ 2 := by
+        simp only [x₀, lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec,
+          Matrix.diagonal_apply, Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num; ring
+      have hmax : ‖y‖ ≤ max |y 0| |y 1| :=
+        (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg _))).mpr fun i => by
+          fin_cases i
+          · simpa [Real.norm_eq_abs] using le_max_left |y 0| |y 1|
+          · simpa [Real.norm_eq_abs] using le_max_right |y 0| |y 1|
+      have hsq : ‖y‖ ^ 2 ≤ (max |y 0| |y 1|) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hmax 2
+      rw [hli]
+      rcases max_cases |y 0| |y 1| with ⟨hm', _⟩ | ⟨hm', _⟩
+      · rw [hm', sq_abs] at hsq; nlinarith [sq_nonneg (y 1)]
+      · rw [hm', sq_abs] at hsq; nlinarith [sq_nonneg (y 0)]
+    let M0 : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun i j =>
+      ∫ p₀ : PauliJordan.Momentum,
+        (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+          ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+            (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+              (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+        (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+        (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)
+        ∂(massShellMeasure m hm)
+    have htr_M0 : traceReversed (fun _ => M0) 0 a b = approxPerturbation m hm G f x₀ a b := by
+      have hint_term : ∀ i j : Fin 4, Integrable (fun p₀ : PauliJordan.Momentum =>
+          (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+            ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+              (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+          (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+          (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) (massShellMeasure m hm) := fun i j => by
+        have hm_c : Continuous (monopoleWeight m hm G f) := by
+          unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+        have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+          let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+        have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+          unfold dipoleWeight; rw [hfg]
+          exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+            ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+        have hd_d (l : Fin 3) : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun M =>
+          let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+        have hdom_m := integrable_poly_weight_massShell m hm hm_c hm_d 3
+        have hdom_d (l : Fin 3) := integrable_poly_weight_massShell m hm (hd_c l) (hd_d l) 3
+        have hL_c : ∀ w : PauliJordan.Momentum, Continuous (fun p₀ => anisoLinearMap m hm p₀ w) := fun w => by
+          have heq : (fun p₀ => anisoLinearMap m hm p₀ w) = fun p₀ => w + (inner ℝ p₀ w / (m * (onShellEnergy m hm p₀ + m))) • p₀ :=
+            funext fun p₀ => anisoLinearMap_apply m hm p₀ w
+          rw [heq]; exact continuous_const.add (((continuous_inner.comp (continuous_id.prodMk continuous_const)).div
+            (continuous_const.mul ((onShellEnergy_contDiff m hm).continuous.add continuous_const))
+            fun p₀ => (mul_pos hm (add_pos (onShellEnergy_pos m hm p₀) hm)).ne').smul continuous_id)
+        have hr_ge : ∀ p₀, 1 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := fun p₀ => by
+          have hsq : 2 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by
+            rw [anisoLinearMap_xSp_norm_sq m hm p₀ x₀ rfl]
+            nlinarith [sq_nonneg (lorentzInner x₀ (modeVelocity4 m hm p₀))]
+          nlinarith [norm_nonneg (anisoLinearMap m hm p₀ (xSp' x₀))]
+        have hr_c : Continuous (fun p₀ => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) := (hL_c (xSp' x₀)).norm
+        have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+          fin_cases μ
+          · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+        have hcont : Continuous (fun p₀ =>
+            (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+            (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+            (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) :=
+          (((hm_c.mul (continuous_const.div hr_c fun p₀ => (by linarith [hr_ge p₀] : 0 < _).ne')).add
+            (continuous_finsetSum Finset.univ fun l _ =>
+              (hd_c l).mul (((continuous_const.mul ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk
+                (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c fun p₀ => (by linarith [hr_ge p₀] : 0 < _).ne')).div
+                (hr_c.pow 2) fun p₀ => pow_ne_zero 2 (by linarith [hr_ge p₀] : 0 < _).ne').neg))).mul
+            (continuous_const.mul (hu_c i))).mul (continuous_const.mul (hu_c j))
+        set Au : ℝ := 1 + (1 + 1 / m)
+        refine ((hdom_m.const_mul (4 * Au ^ 2)).add (integrable_finsetSum Finset.univ fun l _ =>
+          (hdom_d l).const_mul (4 * (1 + 1 / m) * Au ^ 2))).mono' hcont.aestronglyMeasurable
+          (Filter.Eventually.of_forall fun p₀ => ?_)
+        have hr1 : 1 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := hr_ge p₀
+        have hrpos : 0 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith
+        have hu_le (μ : Fin 4) : |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ Au * (1 + ‖p₀‖) := by
+          rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag], one_mul]
+          have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+            simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+          have h2 := modeVelocity4_norm_le m hm p₀; dsimp only [Au]; nlinarith [norm_nonneg p₀]
+        have hr'_le (l : Fin 3) :
+            |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+          rw [abs_div, abs_of_pos hrpos, div_le_iff₀ hrpos]
+          have hLe : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+            have hsq : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ^ 2 ≤ ((1 + 1 / m) * (1 + ‖p₀‖)) ^ 2 := by
+              rw [anisoLinearMap_norm_sq, EuclideanSpace.norm_single, Real.norm_eq_abs, abs_one, one_pow]
+              have hin : |inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ))| ≤ ‖p₀‖ := by
+                calc _ ≤ ‖p₀‖ * ‖(EuclideanSpace.single l (1 : ℝ) : PauliJordan.Momentum)‖ := abs_real_inner_le_norm _ _
+                  _ = ‖p₀‖ := by simp
+              have hdiv : (inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ)) / m) ^ 2 ≤ (‖p₀‖ / m) ^ 2 := by
+                rw [div_pow, div_pow, ← sq_abs (inner ℝ p₀ _)]
+                exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hin 2) (sq_nonneg m)
+              nlinarith [norm_nonneg p₀, sq_nonneg (‖p₀‖ / m), show (‖p₀‖ / m) ^ 2 = (1 / m) ^ 2 * ‖p₀‖ ^ 2 by ring,
+                show (0 : ℝ) < 1 / m by positivity]
+            nlinarith [norm_nonneg (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))),
+              show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity]
+          calc |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀)) _|
+              ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ * ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ :=
+                abs_real_inner_le_norm _ _
+            _ ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ * ((1 + 1 / m) * (1 + ‖p₀‖)) := by gcongr
+            _ = (1 + 1 / m) * (1 + ‖p₀‖) * ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by ring
+        rw [Real.norm_eq_abs, abs_mul, abs_mul]
+        have hmid_le : |monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+            ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+              (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+            4 * |monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) +
+            ∑ l : Fin 3, 4 * (1 + 1 / m) * (|dipoleWeight m hm G f l p₀| * (1 + ‖p₀‖)) := by
+          have h1 : |monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)| ≤
+              4 * |monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) := by
+            rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hrpos]
+            have h4r : 4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ≤ 4 := by rw [div_le_iff₀ hrpos]; linarith
+            calc _ ≤ |monopoleWeight m hm G f p₀| * 4 := mul_le_mul_of_nonneg_left h4r (abs_nonneg _)
+              _ = 4 * |monopoleWeight m hm G f p₀| * 1 := by ring
+              _ ≤ 4 * |monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) := by gcongr; linarith [norm_nonneg p₀]
+          have h2 (l : Fin 3) : |dipoleWeight m hm G f l p₀ *
+              (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+              4 * (1 + 1 / m) * (|dipoleWeight m hm G f l p₀| * (1 + ‖p₀‖)) := by
+            rw [abs_mul, abs_neg, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+              abs_of_pos (pow_pos hrpos 2)]
+            have hr2 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by nlinarith
+            have hdiv : 4 * |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀)) _ / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) := by
+              calc _ ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) / 1 :=
+                    div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (hr'_le l) (by norm_num)) zero_lt_one hr2
+                _ = _ := div_one _
+            calc _ ≤ |dipoleWeight m hm G f l p₀| * (4 * ((1 + 1 / m) * (1 + ‖p₀‖))) :=
+                  mul_le_mul_of_nonneg_left hdiv (abs_nonneg _)
+              _ = _ := by ring
+          calc _ ≤ |_| + ∑ l : Fin 3, |_| := (abs_add_le _ _).trans (add_le_add le_rfl (Finset.abs_sum_le_sum_abs _ _))
+            _ ≤ _ := add_le_add h1 (Finset.sum_le_sum fun l _ => h2 l)
+        calc |_| * |_| * |_|
+            ≤ (4 * |monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) +
+                ∑ l : Fin 3, 4 * (1 + 1 / m) * (|dipoleWeight m hm G f l p₀| * (1 + ‖p₀‖))) *
+              (Au * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) := by
+              have hui := hu_le i; have huj := hu_le j; gcongr
+          _ = 4 * Au ^ 2 * (|monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) ^ 3) +
+              ∑ l : Fin 3, 4 * (1 + 1 / m) * Au ^ 2 * (|dipoleWeight m hm G f l p₀| * (1 + ‖p₀‖) ^ 3) := by
+              rw [add_mul, add_mul, Finset.sum_mul, Finset.sum_mul]
+              congr 1; · ring
+              · exact Finset.sum_congr rfl fun l _ => by ring
+      have htr_pull : traceReversed (fun _ => M0) 0 a b =
+          ∫ p₀ : PauliJordan.Momentum,
+            traceReversed (fun _ => Matrix.of fun i j =>
+              (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+              (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) 0 a b
+            ∂(massShellMeasure m hm) := by
+        unfold traceReversed metricTraceFlat
+        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, M0, Matrix.of_apply]
+        have hsum_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            1 / 2 * (∑ i : Fin 4, ∑ j : Fin 4, minkowskiMat (d := 4) i j *
+              ((monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+                ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+              (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+              (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j))) * minkowskiMat (d := 4) a b)
+            (massShellMeasure m hm) :=
+          ((integrable_finsetSum Finset.univ fun i _ => integrable_finsetSum Finset.univ fun j _ =>
+            (hint_term i j).const_mul _).const_mul _).mul_const _
+        rw [integral_sub (hint_term a b) hsum_int, integral_mul_const, integral_const_mul,
+          integral_finsetSum Finset.univ fun i _ => integrable_finsetSum Finset.univ fun j _ => (hint_term i j).const_mul _]
+        congr 2; congr 1
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [integral_finsetSum Finset.univ fun j _ => (hint_term i j).const_mul _]
+        exact Finset.sum_congr rfl fun j _ => integral_const_mul _ _
+      rw [htr_pull]
+      have hpt_eq : ∀ p₀ : PauliJordan.Momentum,
+          traceReversed (fun _ => Matrix.of fun i j =>
+            (monopoleWeight m hm G f p₀ * (4 / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) +
+              ∑ l : Fin 3, dipoleWeight m hm G f l p₀ *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))) *
+            (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+            (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) 0 a b =
+          monopoleWeight m hm G f p₀ * smoothH0 (modeVelocity4 m hm p₀) x₀ a b +
+          ∑ l : Fin 3, dipoleWeight m hm G f l p₀ * smoothDipoleH0 (modeVelocity4 m hm p₀) l.succ x₀ a b := fun p₀ => by
+        rw [traceReversed_mat_outer_u4 m hm p₀ _ a b, smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt a b]
+        have hd_eq : ∀ l : Fin 3, smoothDipoleH0 (modeVelocity4 m hm p₀) l.succ x₀ a b =
+            (-(2 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+              (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+            (minkowskiMat (d := 4) a b +
+              2 * (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := fun l =>
+          pd_succ_smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt l a b
+        simp_rw [hd_eq]
+        rw [add_div, add_mul, Finset.sum_div, Finset.sum_mul]
+        congr 1
+        · ring
+        · exact Finset.sum_congr rfl fun l _ => by ring
+      simp_rw [hpt_eq]
+      have hm_c : Continuous (monopoleWeight m hm G f) := by
+        unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+      have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+        let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+      have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+        unfold dipoleWeight; rw [hfg]
+        exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+          ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+      have hd_d (l : Fin 3) : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun M =>
+        let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+      have him := integrable_weight_mul_temperate m hm hm_c hm_d (smoothH0_pair_hasTemperateGrowth a b) x₀
+      have hid (l : Fin 3) := integrable_weight_mul_temperate m hm (hd_c l) (hd_d l)
+        (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b) l.succ) x₀
+      rw [integral_add him (integrable_finsetSum Finset.univ fun l _ => hid l),
+        integral_finsetSum Finset.univ fun l _ => hid l]
+      rfl
+    have hgrav_eq : LinearizedEinsteinExistence.gravitySolution m hm G f x₀ a b =
+        traceReversed (fun _ => LinearizedEinsteinExistence.traceReversedSolution m hm G f x₀) 0 a b := rfl
+    rw [hgrav_eq, ← htr_M0]
+    have hmat_b : ∀ i j : Fin 4,
+        |LinearizedEinsteinExistence.traceReversedSolution m hm G f x₀ i j - M0 i j| ≤
+          (C_m + C_p) / (1 + ‖y‖) ^ 3 := fun i j => by
+      have hsol : LinearizedEinsteinExistence.traceReversedSolution m hm G f x₀ i j - M0 i j =
+          (LinearizedEinsteinExistence.traceReversedMinus m hm G f x₀ i j - M0 i j) +
+          LinearizedEinsteinExistence.traceReversedPlus m hm G f x₀ i j := by
+        simp [LinearizedEinsteinExistence.traceReversedSolution]; ring
+      rw [hsol]
+      calc _ ≤ |_| + |_| := abs_add_le _ _
+        _ ≤ C_m / (1 + ‖y‖) ^ 3 + C_p / (1 + ‖y‖) ^ 3 :=
+            add_le_add (hBm y hy2 i j) (hBp 0 (by norm_num) y i j 0 0).1
+        _ = (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+    calc |traceReversed (fun _ => LinearizedEinsteinExistence.traceReversedSolution m hm G f x₀) 0 a b -
+            traceReversed (fun _ => M0) 0 a b|
+        ≤ 3 * ((C_m + C_p) / (1 + ‖y‖) ^ 3) := traceReversed_entry_bound hmat_b a b
+      _ = 3 * (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+      _ ≤ max (3 * (C_m + C_p)) C_near / (1 + ‖y‖) ^ 3 :=
+          div_le_div_of_nonneg_right (le_max_left _ _) (by positivity)
+
+private theorem pd_gravitySolution_RW1_vanishing (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    let W_mid : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • u)
+    let R_W1 : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      W_mid τ p₀ u - ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) *
+        (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)
+    (∀ τ p₀, ContDiff ℝ ∞ (R_W1 τ p₀)) ∧
+    (∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ 4,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (R_W1 τ p₀) u‖ ≤ CW) ∧
+    (∀ j < 1, ∀ M : ℕ, ∃ CV : ℝ, 0 ≤ CV ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (R_W1 τ p₀) u‖ ≤ CV * ‖u‖ ^ (1 - j)) := by
+  intro W_mid R_W1
+  have hF2_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+      (1 + ‖p₀‖) ^ M * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 ≤ C := fun M => by
+    obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+    refine ⟨C / (2 * Real.pi * m), by positivity, fun p₀ => ?_⟩
+    have h := (hC p₀).1; unfold monopoleWeight at h
+    rw [mul_one, abs_of_nonneg (by positivity)] at h
+    rw [le_div_iff₀ (by positivity)]; linarith
+  have hRW1_sm : ∀ τ p₀, ContDiff ℝ ∞ (R_W1 τ p₀) := fun τ p₀ =>
+    ((phaseTwist_mid_rapid_decay m hm f 4 0).1 τ p₀).sub
+      (contDiff_const.mul (Complex.ofRealCLM.contDiff.comp ((anisoGauss_rapid_decay m hm 0).1 p₀)))
+  have hRW1_zero : ∀ τ p₀, R_W1 τ p₀ 0 = 0 := fun τ p₀ => by
+    simp only [R_W1, W_mid, smul_zero, add_zero, sub_zero, anisoQuad, norm_zero, inner_zero_right,
+      zero_div, sq, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one, mul_one,
+      RCLike.conj_mul, phaseTwist, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+    push_cast; ring
+  have hRW1_rapid : ∀ M : ℕ, ∃ CW : ℝ, 0 ≤ CW ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ n ≤ 4,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (R_W1 τ p₀) u‖ ≤ CW := fun M => by
+    obtain ⟨_, C1, hC10, hB1⟩ := phaseTwist_mid_rapid_decay m hm f 4 M
+    obtain ⟨hG_sm, CG, hCG0, hBG⟩ := anisoGauss_rapid_decay m hm M
+    obtain ⟨CF2, hCF20, hBF2⟩ := hF2_dec (2 * M)
+    refine ⟨C1 + CF2 * CG, by positivity, fun τ hτ n hn v hv p₀ u => ?_⟩
+    have hsm1 : ContDiffOn ℝ ∞ (W_mid τ p₀) Set.univ := ((phaseTwist_mid_rapid_decay m hm f 4 0).1 τ p₀).contDiffOn
+    have hsmG : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum => (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) Set.univ :=
+      (Complex.ofRealCLM.contDiff.comp (hG_sm p₀)).contDiffOn
+    have hsm2 : ContDiffOn ℝ ∞ (fun w : PauliJordan.Momentum =>
+        ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) Set.univ :=
+      contDiffOn_const.mul hsmG
+    unfold R_W1
+    rw [dirDeriv'_iterate_sub isOpen_univ v hsm1 hsm2 n (Set.mem_univ u)]
+    have h2 : (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+        ‖(dirDeriv' v)^[n] (fun w => ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) *
+          (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) u‖ ≤ CF2 * CG := by
+      rw [dirDeriv'_iterate_mul isOpen_univ v contDiff_const.contDiffOn hsmG n (Set.mem_univ u),
+        Finset.sum_eq_single (0, n)]
+      · simp only [Nat.choose_zero_right, Nat.cast_one, one_smul, Function.iterate_zero, id_eq]
+        rw [dirDeriv'_iterate_ofReal isOpen_univ v (hG_sm p₀).contDiffOn n (Set.mem_univ u),
+          norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+          abs_of_nonneg (sq_nonneg _)]
+        have hG' := hBG n hn v hv p₀ u
+        have hF' := hBF2 p₀
+        have hpos : 0 < (1 + ‖p₀‖) ^ M := by positivity
+        have hmul := mul_le_mul hF' hG' (by positivity) hCF20
+        have heq : ((1 + ‖p₀‖) ^ (2 * M) * ‖massShellRestrictionFn m hm f p₀‖ ^ 2) *
+            ((1 + ‖u‖) ^ M * |(dirDeriv' v)^[n] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|) =
+            ((1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M *
+              (‖massShellRestrictionFn m hm f p₀‖ ^ 2 * |(dirDeriv' v)^[n] (fun w => Real.exp (-(anisoQuad m hm p₀ w))) u|)) *
+            (1 + ‖p₀‖) ^ M := by
+          rw [show 2 * M = M + M by omega, pow_add]; ring
+        rw [heq] at hmul; nlinarith
+      · intro ij hij hne
+        have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
+        have h1 : 1 ≤ ij.1 := by by_contra h0; exact hne (Prod.ext (by omega) (by omega))
+        rw [dirDeriv'_iterate_const v _ h1 u, zero_mul, smul_zero]
+      · intro hmem; exact (hmem (by simp)).elim
+    calc (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖_ - _‖
+        ≤ (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (W_mid τ p₀) u‖ +
+          (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[n] (fun w => ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) *
+            (Real.exp (-(anisoQuad m hm p₀ w)) : ℂ)) u‖ := by
+          rw [← mul_add]; exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)
+      _ ≤ C1 + CF2 * CG := add_le_add (hB1 τ hτ n hn v hv p₀ u) h2
+  have hRW1_van : ∀ j < 1, ∀ M : ℕ, ∃ CV : ℝ, 0 ≤ CV ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+      ∀ v : PauliJordan.Momentum, ‖v‖ ≤ 1 → ∀ p₀ u : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * (1 + ‖u‖) ^ M * ‖(dirDeriv' v)^[j] (R_W1 τ p₀) u‖ ≤ CV * ‖u‖ ^ (1 - j) := by
+    intro j hj M
+    have hj0 : j = 0 := by omega
+    subst hj0
+    obtain ⟨CV, hCV0, hCV⟩ := rapid_vanishing_of_zero (ι := {τ : ℝ // τ ∈ Set.Icc (-1 : ℝ) 1})
+      (H := fun τ p₀ u => R_W1 τ.val p₀ u) (fun τ => hRW1_sm τ.val) (fun τ => hRW1_zero τ.val)
+      (fun M' => let ⟨C, hC0, hC⟩ := hRW1_rapid M'; ⟨C, hC0, fun n hn v hv τ p₀ u => hC τ.val τ.property n (by omega) v hv p₀ u⟩) M
+    refine ⟨CV, hCV0, fun τ hτ _ _ p₀ u => ?_⟩
+    simpa only [Function.iterate_zero, id_eq, Nat.sub_zero, pow_one] using hCV ⟨τ, hτ⟩ p₀ u
+  exact ⟨hRW1_sm, hRW1_rapid, hRW1_van⟩
+
+private theorem pd_traceReversedMinus_sub_M1_far (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) :
+    ∃ C_m : ℝ, 0 ≤ C_m ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ), 2 < ‖y‖ →
+      ∀ (a b c : Fin 4),
+        let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+        let M1 : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun i j =>
+          ∫ p₀ : PauliJordan.Momentum,
+            monopoleWeight m hm G f p₀ *
+              (match c with
+                | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                    (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+                | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+            (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+            (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)
+            ∂(massShellMeasure m hm)
+        |pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w a b)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) - M1 a b| ≤ C_m / (1 + ‖y‖) ^ 3 := by
+    let W_mid : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      (starRingEnd ℂ) (phaseTwist m hm f τ (p₀ + (1 / 2 : ℝ) • u)) *
+        phaseTwist m hm f τ (p₀ - (1 / 2 : ℝ) • u)
+    let R_W1 : ℝ → PauliJordan.Momentum → PauliJordan.Momentum → ℂ := fun τ p₀ u =>
+      W_mid τ p₀ u - ((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) *
+        (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)
+    have hF2_dec : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p₀ : PauliJordan.Momentum,
+        (1 + ‖p₀‖) ^ M * ‖massShellRestrictionFn m hm f p₀‖ ^ 2 ≤ C := fun M => by
+      obtain ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm 1 f M
+      refine ⟨C / (2 * Real.pi * m), by positivity, fun p₀ => ?_⟩
+      have h := (hC p₀).1; unfold monopoleWeight at h
+      rw [mul_one, abs_of_nonneg (by positivity)] at h
+      rw [le_div_iff₀ (by positivity)]; linarith
+    obtain ⟨hRW1_sm, hRW1_rapid, hRW1_van⟩ := pd_gravitySolution_RW1_vanishing m hm f
+    have hper (a b c : Fin 4) : ∃ Cab : ℝ, 0 ≤ Cab ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1,
+        ∀ (y : Fin 2 → ℝ), 2 < ‖y‖ →
+          let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+          let coeff (p₀ : PauliJordan.Momentum) : ℝ :=
+            match c with
+            | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+            | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+          |pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w a b)
+              (LinearizedAreaIdentity.stdEdgeParam τ y) -
+            ∫ p₀ : PauliJordan.Momentum,
+              monopoleWeight m hm G f p₀ * coeff p₀ *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+              ∂(massShellMeasure m hm)| ≤ Cab / (1 + ‖y‖) ^ 3 := by
+      let A_exact : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+        (1 / (4 * onShellEnergy m hm (p₀ + (1 / 2 : ℝ) • u) *
+          onShellEnergy m hm (p₀ - (1 / 2 : ℝ) • u))) *
+        LinearizedEinsteinExistence.kernelMinus m hm
+          (p₀ + (1 / 2 : ℝ) • u) (p₀ - (1 / 2 : ℝ) • u) a b *
+        (minusDenomMid m hm p₀ u)⁻¹
+      let A_model : PauliJordan.Momentum → PauliJordan.Momentum → ℝ := fun p₀ u =>
+        (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+        (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+          LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) *
+        ((2 * Real.pi) ^ 2 * anisoQuad m hm p₀ u)⁻¹
+      have hk_m : ∀ μ : Fin 4, Measurable (fun p : PauliJordan.Momentum =>
+          LinearizedEinsteinExistence.waveMomentum4 m hm p μ) := fun μ =>
+        (waveMomentum4_hasTemperateGrowth' m hm μ).1.continuous.measurable
+      have hp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 + (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.add (continuous_const.smul continuous_snd)).measurable
+      have hm_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => pu.1 - (1 / 2 : ℝ) • pu.2) :=
+        (continuous_fst.sub (continuous_const.smul continuous_snd)).measurable
+      have hQ_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => anisoQuad m hm pu.1 pu.2) := by
+        unfold anisoQuad
+        exact (measurable_snd.norm.pow_const 2).sub
+          ((continuous_inner.measurable.div ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst)).pow_const 2)
+      have hlin_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => linWaveDiff m hm c pu.1 pu.2) := by
+        fin_cases c
+        · exact measurable_const.mul (continuous_inner.measurable.div
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst))
+        · exact measurable_const.mul ((EuclideanSpace.proj (0 : Fin 3)).continuous.measurable.comp measurable_snd)
+        · exact measurable_const.mul ((EuclideanSpace.proj (1 : Fin 3)).continuous.measurable.comp measurable_snd)
+        · exact measurable_const.mul ((EuclideanSpace.proj (2 : Fin 3)).continuous.measurable.comp measurable_snd)
+      have hA_model_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => A_model pu.1 pu.2) :=
+        ((measurable_const.div (measurable_const.mul (((onShellEnergy_contDiff m hm).continuous.measurable.comp measurable_fst).pow_const 2))).mul
+          (((hk_m a).comp measurable_fst).mul ((hk_m b).comp measurable_fst))).mul ((measurable_const.mul hQ_m).inv)
+      have hA_exact_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => A_exact pu.1 pu.2) := by
+        have hli_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            lorentzInner (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 + (1 / 2 : ℝ) • pu.2))
+              (LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) := by
+          unfold lorentzInner dotProduct Matrix.mulVec
+          exact Finset.measurable_sum Finset.univ fun μ _ =>
+            (Finset.measurable_sum Finset.univ fun ν _ => measurable_const.mul ((hk_m ν).comp hp_m)).mul ((hk_m μ).comp hm_m)
+        have hK_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            LinearizedEinsteinExistence.kernelMinus m hm (pu.1 + (1 / 2 : ℝ) • pu.2) (pu.1 - (1 / 2 : ℝ) • pu.2) a b) := by
+          unfold LinearizedEinsteinExistence.kernelMinus
+          exact (measurable_const.mul ((((hk_m a).comp hp_m).mul ((hk_m b).comp hm_m)).add
+            (((hk_m b).comp hp_m).mul ((hk_m a).comp hm_m)))).sub (measurable_const.mul (hli_m.add measurable_const))
+        have hD_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => minusDenomMid m hm pu.1 pu.2) := by
+          have heq : (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => minusDenomMid m hm pu.1 pu.2) =
+              fun pu => (2 * Real.pi) ^ 2 * (‖pu.2‖ ^ 2 -
+                (onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) - onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2)) ^ 2) :=
+            funext fun pu => minusDenomMid_eq m hm pu.1 pu.2
+          rw [heq]
+          exact measurable_const.mul ((measurable_snd.norm.pow_const 2).sub
+            ((((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m).sub
+              ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m)).pow_const 2))
+        have hρ_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            1 / (4 * onShellEnergy m hm (pu.1 + (1 / 2 : ℝ) • pu.2) * onShellEnergy m hm (pu.1 - (1 / 2 : ℝ) • pu.2))) :=
+          measurable_const.div ((measurable_const.mul ((onShellEnergy_contDiff m hm).continuous.measurable.comp hp_m)).mul
+            ((onShellEnergy_contDiff m hm).continuous.measurable.comp hm_m))
+        exact (hρ_m.mul hK_m).mul hD_m.inv
+      have hWmid_m (τ : ℝ) : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => W_mid τ pu.1 pu.2) := by
+        have ht_c := ((phaseTwist_uniform_schwartz_decay m hm f 0 0).1 τ).continuous
+        exact (Complex.continuous_conj.measurable.comp (ht_c.measurable.comp hp_m)).mul (ht_c.measurable.comp hm_m)
+      have hRW1_m (τ : ℝ) : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum => R_W1 τ pu.1 pu.2) :=
+        (hWmid_m τ).sub ((Complex.continuous_ofReal.measurable.comp
+          (((massShellRestrictionFn_continuous m hm f).comp continuous_fst).norm.pow 2).measurable).mul
+          (Complex.continuous_ofReal.measurable.comp (Real.continuous_exp.measurable.comp hQ_m.neg)))
+      have hD1_sing : SingDerivBound' 4 0 (fun p₀ u =>
+          (((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+            linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I) := by
+        simpa only [zero_add] using singDerivBound'_mul
+          (singDerivBound'_ofReal (kernelDiff1_singDerivBound m hm a b c))
+          (singDerivBound'_of_poly (polyDerivBound'_const 4 Complex.I))
+      obtain ⟨C1, hC10, hB1⟩ := midpoint_osc_decay_of_sing0 hD1_sing
+        (phaseTwist_mid_rapid_decay m hm f 4 0).1
+        (fun M => (phaseTwist_mid_rapid_decay m hm f 4 M).2)
+        (fun τ => (((Complex.continuous_ofReal.measurable.comp
+          (((((hk_m c).comp hp_m).sub ((hk_m c).comp hm_m)).mul hA_exact_m).sub (hlin_m.mul hA_model_m))).mul
+          measurable_const)).mul (hWmid_m τ))
+      have hLA_sing : SingDerivBound' 4 1 (fun p₀ u =>
+          ((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I) := by
+        have hpre0 : PolyDerivBound' 4 (fun p₀ _ : PauliJordan.Momentum =>
+            (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+            (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+              LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * ((2 * Real.pi) ^ 2)⁻¹) := by
+          refine polyDerivBound'_of_q_only 4 ⟨2, (1 / (4 * m ^ 2)) * (4 * (Real.pi * (m + 1)) ^ 2) * ((2 * Real.pi) ^ 2)⁻¹,
+            by positivity, fun p₀ => ?_⟩
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul,
+            abs_of_pos (div_pos one_pos (mul_pos (by norm_num) (pow_pos (onShellEnergy_pos m hm p₀) 2))),
+            abs_of_pos (show 0 < ((2 * Real.pi) ^ 2)⁻¹ by positivity)]
+          have hω : 1 / (4 * onShellEnergy m hm p₀ ^ 2) ≤ 1 / (4 * m ^ 2) :=
+            one_div_le_one_div_of_le (by positivity) (by nlinarith [onShellEnergy_ge_mass m hm p₀])
+          have hkk : |LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a| *
+              |LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b| ≤ 4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2 := by
+            calc _ ≤ (2 * Real.pi * (m + 1) * (1 + ‖p₀‖)) * (2 * Real.pi * (m + 1) * (1 + ‖p₀‖)) :=
+                  mul_le_mul (waveMomentum4_abs_le' m hm p₀ a) (waveMomentum4_abs_le' m hm p₀ b)
+                    (abs_nonneg _) (by positivity)
+              _ = _ := by ring
+          calc _ ≤ (1 / (4 * m ^ 2)) * (4 * (Real.pi * (m + 1)) ^ 2 * (1 + ‖p₀‖) ^ 2) * ((2 * Real.pi) ^ 2)⁻¹ := by gcongr
+            _ = _ := by ring
+        have hAm_sing : SingDerivBound' 4 2 A_model := by
+          have heq : A_model = fun p₀ u => ((1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+              (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+                LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) * ((2 * Real.pi) ^ 2)⁻¹) *
+              (anisoQuad m hm p₀ u)⁻¹ := funext fun p₀ => funext fun u => by dsimp only [A_model]; rw [mul_inv]; ring
+          rw [heq]; simpa only [zero_add] using singDerivBound'_mul (singDerivBound'_of_poly hpre0)
+            (anisoQuadInv_singDerivBound m hm 4)
+        have hreal : SingDerivBound' 4 1 (fun p₀ u => linWaveDiff m hm c p₀ u * A_model p₀ u) :=
+          singDerivBound'_mul_vanishing hAm_sing (linWaveDiff_polyDerivBound m hm c)
+            ⟨0, 2 * Real.pi, by positivity, fun p₀ u => by
+              simp only [pow_zero, mul_one, Real.norm_eq_abs]; exact linWaveDiff_abs_le m hm c p₀ u⟩
+        simpa only [add_zero] using singDerivBound'_mul (singDerivBound'_ofReal hreal)
+          (singDerivBound'_of_poly (polyDerivBound'_const 4 Complex.I))
+      obtain ⟨C2, hC20, hB2⟩ := midpoint_osc_decay_of_sing_vanish (k := 1) hLA_sing hRW1_sm
+        hRW1_rapid hRW1_van (fun τ => ((Complex.continuous_ofReal.measurable.comp (hlin_m.mul hA_model_m)).mul measurable_const).mul (hRW1_m τ))
+      have htail : ∃ C3 : ℝ, 0 ≤ C3 ∧ ∀ y : Fin 2 → ℝ, 2 < ‖y‖ →
+          let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+          let tcoeff (p₀ : PauliJordan.Momentum) : ℝ :=
+            match c with
+            | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+            | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+            | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+            | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+          |∫ p₀ : PauliJordan.Momentum,
+              (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ * tcoeff p₀ *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)| ≤ C3 / (1 + ‖y‖) ^ 3 := by
+        obtain ⟨CW, hCW0, hBW⟩ := weights_schwartz_decay m hm G f 8
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        set Au : ℝ := 1 + (1 + 1 / m)
+        set Bt : ℝ := (1 / (2 * m)) * (3 * (96 / Real.pi) * (1 + 1 / m)) * Au ^ 2 * CW
+        refine ⟨Bt * ∫ p₀ : PauliJordan.Momentum, radialSingWeight' 0 p₀,
+          mul_nonneg (by positivity) (integral_nonneg fun p₀ => by unfold radialSingWeight'; positivity),
+          fun y hy => ?_⟩
+        dsimp only
+        let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+        have hr_ge : ∀ p₀, ‖y‖ ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ :=
+          fun p₀ => anisoLinearMap_stdEdge_norm_ge m hm p₀ y
+        have hpt : ∀ p₀ : PauliJordan.Momentum,
+            |(1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+              (match c with
+                | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                    ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+                | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)| ≤
+            (Bt / (1 + ‖y‖) ^ 3) * radialSingWeight' 0 p₀ := fun p₀ => by
+          have hr1 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith [hr_ge p₀]
+          have hrpos : 0 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith
+          have hts2 : |schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ 24 / (1 + ‖y‖) ^ 3 :=
+            (schwingerTail_bounds hr1).2.trans (div_le_div_of_nonneg_left (by norm_num) (by positivity)
+              (pow_le_pow_left₀ (by positivity) (by linarith [hr_ge p₀]) 3))
+          have hsingle (l : Fin 3) :
+              |(4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)| ≤
+              (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3 := by
+            have hr'_le := anisoLinearMap_single_inner_div_le m hm p₀ (xSp' x₀) hrpos l
+            rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 4 / Real.pi)]
+            calc _ ≤ (4 / Real.pi) * (24 / (1 + ‖y‖) ^ 3) * ((1 + 1 / m) * (1 + ‖p₀‖)) := by gcongr
+              _ = _ := by ring
+          have htc : |(match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+              | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))| ≤
+              3 * (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3 := by
+            fin_cases c
+            · dsimp only
+              calc |∑ l : Fin 3, _| ≤ ∑ l : Fin 3, |(p₀ l / onShellEnergy m hm p₀) * _| := Finset.abs_sum_le_sum_abs _ _
+                _ ≤ ∑ _l : Fin 3, ((96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3) := by
+                    refine Finset.sum_le_sum fun l _ => ?_
+                    rw [abs_mul]
+                    have hrat : |p₀ l / onShellEnergy m hm p₀| ≤ 1 := by
+                      rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_one (onShellEnergy_pos m hm p₀)]
+                      have h1 : |p₀ l| ≤ ‖p₀‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ l
+                      have h2 : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+                        have := onShellEnergy_sq m hm p₀; nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+                      linarith
+                    calc |p₀ l / onShellEnergy m hm p₀| * |_| ≤ 1 * ((96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3) :=
+                          mul_le_mul hrat (hsingle l) (abs_nonneg _) zero_le_one
+                      _ = _ := one_mul _
+                _ = _ := by simp; ring
+            · dsimp only; exact (hsingle 0).trans (by
+                have hnn : 0 ≤ (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3 := by positivity
+                linarith)
+            · dsimp only; exact (hsingle 1).trans (by
+                have hnn : 0 ≤ (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3 := by positivity
+                linarith)
+            · dsimp only; exact (hsingle 2).trans (by
+                have hnn : 0 ≤ (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3 := by positivity
+                linarith)
+          have hu_le (μ : Fin 4) : |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ Au * (1 + ‖p₀‖) := by
+            rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag], one_mul]
+            have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+              simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+            have h2 := modeVelocity4_norm_le m hm p₀; dsimp only [Au]; nlinarith [norm_nonneg p₀]
+          have hw_m : |monopoleWeight m hm G f p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+            rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).1
+          have hρ : 1 / (2 * onShellEnergy m hm p₀) ≤ 1 / (2 * m) :=
+            one_div_le_one_div_of_le (by positivity) (by linarith [onShellEnergy_ge_mass m hm p₀])
+          rw [abs_mul, abs_mul, abs_mul, abs_mul,
+            abs_of_pos (div_pos one_pos (mul_pos two_pos (onShellEnergy_pos m hm p₀)))]
+          simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+          have h54 : (1 + ‖p₀‖) ^ 4 ≤ (1 + ‖p₀‖) ^ 5 := pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+          calc _ ≤ (1 / (2 * m)) * (CW / (1 + ‖p₀‖) ^ 8) *
+                (3 * (96 / Real.pi) * (1 + 1 / m) * (1 + ‖p₀‖) / (1 + ‖y‖) ^ 3) *
+                (Au * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) := by
+                have hua := hu_le a; have hub := hu_le b; gcongr
+            _ = (Bt / (1 + ‖y‖) ^ 3) * ((1 + ‖p₀‖) ^ 5)⁻¹ := by
+                dsimp only [Bt]
+                field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne', (by positivity : (0 : ℝ) < 1 + ‖y‖).ne',
+                  hm.ne', Real.pi_pos.ne']; ring
+            _ ≤ (Bt / (1 + ‖y‖) ^ 3) * ((1 + ‖p₀‖) ^ 4)⁻¹ :=
+                mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) h54) (by positivity)
+        have hdom_int := hrad.const_mul (Bt / (1 + ‖y‖) ^ 3)
+        have hmeas_t : AEStronglyMeasurable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+              (match c with
+                | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                    ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+                | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          have hL_c := continuous_anisoLinearMap m hm
+          have hr_c : Continuous (fun p₀ => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) := (hL_c (xSp' x₀)).norm
+          have hstd_c : Continuous (fun p₀ => schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) :=
+            continuousOn_schwingerTailDeriv.comp_continuous hr_c fun p₀ => lt_of_lt_of_le (by linarith) (hr_ge p₀)
+          have hterm_c (l : Fin 3) : Continuous (fun p₀ =>
+              (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) :=
+            (continuous_const.mul hstd_c).mul
+              ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c
+                fun p₀ => (lt_of_lt_of_le (by linarith) (hr_ge p₀)).ne')
+          have htc_c : Continuous (fun p₀ : PauliJordan.Momentum =>
+              match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+              | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) := by
+            fin_cases c
+            · exact continuous_finsetSum Finset.univ fun l _ =>
+                (((EuclideanSpace.proj l).continuous.div (onShellEnergy_contDiff m hm).continuous
+                  fun p₀ => (onShellEnergy_pos m hm p₀).ne').mul (hterm_c l))
+            · exact hterm_c 0
+            · exact hterm_c 1
+            · exact hterm_c 2
+          have hm_c : Continuous (monopoleWeight m hm G f) := by
+            unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+          have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+            fin_cases μ
+            · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+          exact (((((continuous_const.div (continuous_const.mul (onShellEnergy_contDiff m hm).continuous)
+            fun p₀ => (mul_pos two_pos (onShellEnergy_pos m hm p₀)).ne').mul hm_c).mul htc_c).mul
+            (continuous_const.mul (hu_c a))).mul (continuous_const.mul (hu_c b))).aestronglyMeasurable
+        have hint_t := hdom_int.mono' hmeas_t (Filter.Eventually.of_forall hpt)
+        calc |∫ p₀, _| ≤ ∫ p₀, |_| := abs_integral_le_integral_abs
+          _ ≤ ∫ p₀, (Bt / (1 + ‖y‖) ^ 3) * radialSingWeight' 0 p₀ := integral_mono hint_t.abs hdom_int hpt
+          _ = Bt * (∫ p₀, radialSingWeight' 0 p₀) / (1 + ‖y‖) ^ 3 := by rw [integral_const_mul]; ring
+      obtain ⟨C3, hC30, hB3⟩ := htail
+      refine ⟨16 * |G| * (C1 + C2) + C3, by positivity, fun τ hτ y hy => ?_⟩
+      dsimp only
+      let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+      have hX_ne : xSp' x₀ ≠ 0 := by
+        intro h0
+        have hy0 : y = 0 := by
+          ext i; fin_cases i
+          · have := congrArg (fun v : PauliJordan.Momentum => v 1) h0; simpa [xSp', x₀, LinearizedAreaIdentity.stdEdgeParam] using this
+          · have := congrArg (fun v : PauliJordan.Momentum => v 2) h0; simpa [xSp', x₀, LinearizedAreaIdentity.stdEdgeParam] using this
+        rw [hy0, norm_zero] at hy; norm_num at hy
+      have hmodel_eval : ∀ p₀ : PauliJordan.Momentum,
+          16 * G * (∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+          (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+            ((match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) -
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+              | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := fun p₀ => by
+        let c1 : ℝ := (1 / (4 * onShellEnergy m hm p₀ ^ 2)) *
+          (LinearizedEinsteinExistence.waveMomentum4 m hm p₀ a *
+            LinearizedEinsteinExistence.waveMomentum4 m hm p₀ b) / (2 * Real.pi) ^ 2 *
+          ‖massShellRestrictionFn m hm f p₀‖ ^ 2
+        have hc1_eq : 16 * G * c1 * (onShellEnergy m hm p₀ / m) =
+            (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ * (4 / Real.pi) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          dsimp only [c1]; unfold monopoleWeight
+          rw [waveMomentum4_eq_neg_modeVelocity4 m hm p₀ a, waveMomentum4_eq_neg_modeVelocity4 m hm p₀ b]
+          field_simp [hm.ne', (onShellEnergy_pos m hm p₀).ne', Real.pi_pos.ne']; ring
+        have hderiv_int (l : Fin 3) : Integrable (fun u : PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))) volume := by
+          have hint_n := schwinger_aniso_integrable_mul_norm m hm p₀
+          have hmeas : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                  ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))) volume := by
+            have h1 : AEStronglyMeasurable (fun u : PauliJordan.Momentum =>
+                Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                  (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)))
+                (volume.restrict ({0}ᶜ : Set PauliJordan.Momentum)) := by
+              refine (((Complex.continuous_exp.comp ((Complex.continuous_ofReal.comp
+                (continuous_const.mul (innerSL ℝ (xSp' x₀)).continuous)).mul continuous_const)).continuousOn.mul
+                (((Complex.continuous_ofReal.comp (continuous_const.mul (EuclideanSpace.proj l).continuous)).mul
+                  continuous_const).continuousOn.mul (Complex.continuous_ofReal.comp_continuousOn
+                    (((anisoGauss_rapid_decay m hm 0).1 p₀).continuous.continuousOn.div
+                      (by unfold anisoQuad; exact ((continuous_norm.pow 2).sub
+                        (((innerSL ℝ p₀).continuous.div_const _).pow 2)).continuousOn)
+                      fun u hu => (anisoQuad_pos m hm p₀ u hu).ne'))))).aestronglyMeasurable
+                isOpen_compl_singleton.measurableSet
+            rwa [restrict_compl_singleton] at h1
+          refine (hint_n.const_mul (2 * Real.pi)).mono' hmeas (Filter.Eventually.of_forall fun u => ?_)
+          rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul, Complex.norm_real,
+            Complex.norm_real, Complex.norm_I, mul_one, Real.norm_eq_abs, Real.norm_eq_abs,
+            abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+          by_cases hu : u = 0
+          · subst hu; simp [anisoQuad]
+          · rw [abs_of_pos (div_pos (Real.exp_pos _) (anisoQuad_pos m hm p₀ u hu))]
+            have hul : |u l| ≤ 1 + ‖u‖ := le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u l) (by linarith)
+            calc 2 * Real.pi * |u l| * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u)
+                ≤ 2 * Real.pi * (1 + ‖u‖) * (Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u) := by gcongr
+              _ = _ := by ring
+        have heval_l (l : Fin 3) : 16 * G * ((c1 : ℂ) * ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))).re =
+            (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+              ((-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) -
+                ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          rw [schwinger_aniso_ft_deriv m hm p₀ (xSp' x₀) hX_ne l, ← Complex.ofReal_mul, Complex.ofReal_re]
+          calc 16 * G * (c1 * (onShellEnergy m hm p₀ / m * _))
+              = (16 * G * c1 * (onShellEnergy m hm p₀ / m)) * _ := by ring
+            _ = _ := by rw [hc1_eq]; field_simp [Real.pi_pos.ne']; ring
+        fin_cases c
+        · dsimp only
+          have hI : (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm 0 p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) =
+              ∑ l : Fin 3, ((p₀ l / onShellEnergy m hm p₀ : ℝ) : ℂ) *
+                ((c1 : ℂ) * ∫ u : PauliJordan.Momentum,
+                  Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    (((2 * Real.pi * u l : ℝ) : ℂ) * Complex.I *
+                      ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ))) := by
+            simp_rw [← integral_const_mul]
+            rw [← integral_finsetSum Finset.univ fun l _ => ((hderiv_int l).const_mul _).const_mul _]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+            have hin_eq : inner ℝ p₀ u = ∑ l : Fin 3, p₀ l * u l := by
+              rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun l _ => by simp [RCLike.inner_apply, mul_comm]
+            dsimp only [linWaveDiff, A_model, c1]
+            rw [hin_eq, Finset.sum_div, Finset.mul_sum, Finset.sum_mul, Complex.ofReal_sum,
+              Finset.sum_mul, Finset.sum_mul, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun l _ => ?_
+            simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+          rw [hI, Complex.re_sum, Finset.mul_sum]
+          have hterm : ∀ l : Fin 3,
+              16 * G * (((p₀ l / onShellEnergy m hm p₀ : ℝ) : ℂ) * ((c1 : ℂ) * ∫ u, _)).re =
+              (p₀ l / onShellEnergy m hm p₀) *
+                ((1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+                  ((-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) -
+                    ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))) *
+                  (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := fun l => by
+            rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, ← heval_l l]; ring
+          simp_rw [hterm]
+          rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul]
+          exact Finset.sum_congr rfl fun l _ => by ring
+        · dsimp only
+          have hI : (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm 1 p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) =
+              (c1 : ℂ) * ∫ u : PauliJordan.Momentum,
+                Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                  (((2 * Real.pi * u 0 : ℝ) : ℂ) * Complex.I *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) := by
+            rw [← integral_const_mul]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+            dsimp only [linWaveDiff, A_model, c1]; simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+          rw [hI]; exact heval_l 0
+        · dsimp only
+          have hI : (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm 2 p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) =
+              (c1 : ℂ) * ∫ u : PauliJordan.Momentum,
+                Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                  (((2 * Real.pi * u 1 : ℝ) : ℂ) * Complex.I *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) := by
+            rw [← integral_const_mul]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+            dsimp only [linWaveDiff, A_model, c1]; simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+          rw [hI]; exact heval_l 1
+        · dsimp only
+          have hI : (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm 3 p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) =
+              (c1 : ℂ) * ∫ u : PauliJordan.Momentum,
+                Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                  (((2 * Real.pi * u 2 : ℝ) : ℂ) * Complex.I *
+                    ((Real.exp (-(anisoQuad m hm p₀ u)) / anisoQuad m hm p₀ u : ℝ) : ℂ)) := by
+            rw [← integral_const_mul]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+            dsimp only [linWaveDiff, A_model, c1]; simp only [div_eq_mul_inv, mul_inv]; push_cast; ring
+          rw [hI]; exact heval_l 2
+      have hT1_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            ((((LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 + (1 / 2 : ℝ) • pu.2) c -
+              LinearizedEinsteinExistence.waveMomentum4 m hm (pu.1 - (1 / 2 : ℝ) • pu.2) c) * A_exact pu.1 pu.2 -
+              linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I * W_mid τ pu.1 pu.2))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases hD1_sing with ⟨_, dK, CK, hCK0, hbK⟩
+        obtain ⟨_, CW, hCW0, hbW⟩ := phaseTwist_mid_rapid_decay m hm f 0 (dK + 4)
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        refine ((hrad.mul_prod hrad).const_mul (CK * CW)).mono'
+          (hexp_m.mul (((Complex.continuous_ofReal.measurable.comp
+            (((((hk_m c).comp hp_m).sub ((hk_m c).comp hm_m)).mul hA_exact_m).sub (hlin_m.mul hA_model_m))).mul
+            measurable_const).mul (hWmid_m τ))).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul]
+        simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+        rw [show CK * CW * (((1 + ‖pu.1‖) ^ 4)⁻¹ * ((1 + ‖pu.2‖) ^ 4)⁻¹) =
+            CK * CW * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)⁻¹ by rw [mul_inv],
+          le_mul_inv_iff₀ (by positivity)]
+        have hK0 := hbK 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add, pow_zero, one_mul] at hK0
+        have hW0 := hbW τ hτ 0 le_rfl 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq] at hW0
+        calc _ ≤ (CK * (1 + ‖pu.1‖) ^ dK * (1 + ‖pu.2‖) ^ dK) * ‖W_mid τ pu.1 pu.2‖ *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CK * ((1 + ‖pu.1‖) ^ (dK + 4) * (1 + ‖pu.2‖) ^ (dK + 4) * ‖W_mid τ pu.1 pu.2‖) := by
+              rw [pow_add, pow_add]; ring
+          _ ≤ CK * CW := by gcongr
+      have hT2_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            (((linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I * R_W1 τ pu.1 pu.2))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases hLA_sing with ⟨_, dA, CA, hCA0, hbA⟩
+        obtain ⟨CV, hCV0, hbV⟩ := hRW1_van 0 (by omega) (dA + 4)
+        have hrad := integrable_radialSingWeight' 0 (by omega)
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        refine ((hrad.mul_prod hrad).const_mul (CA * CV)).mono'
+          (hexp_m.mul (((Complex.continuous_ofReal.measurable.comp (hlin_m.mul hA_model_m)).mul measurable_const).mul
+            (hRW1_m τ))).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul]
+        simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+        rw [show CA * CV * (((1 + ‖pu.1‖) ^ 4)⁻¹ * ((1 + ‖pu.2‖) ^ 4)⁻¹) =
+            CA * CV * ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4)⁻¹ by rw [mul_inv],
+          le_mul_inv_iff₀ (by positivity)]
+        have hA0 := hbA 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add, pow_one] at hA0
+        have hV0 := hbV τ hτ 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq, Nat.sub_zero, pow_one] at hV0
+        have hV_le : ‖R_W1 τ pu.1 pu.2‖ ≤ CV * ‖pu.2‖ * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith
+        calc _ ≤ ‖(((linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I)‖ *
+              (CV * ‖pu.2‖ * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CV * (‖pu.2‖ * ‖(((linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I)‖) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by ring
+          _ ≤ CV * (CA * (1 + ‖pu.1‖) ^ dA * (1 + ‖pu.2‖) ^ dA) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) * ((1 + ‖pu.1‖) ^ (dA + 4) * (1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by gcongr
+          _ = CA * CV := by
+              rw [pow_add, pow_add]
+              field_simp [(by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ 4).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ 4).ne']
+      have hT3_prod : Integrable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I) *
+            (((linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I *
+              (((‖massShellRestrictionFn m hm f pu.1‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm pu.1 pu.2)) : ℂ))))
+          ((volume : Measure PauliJordan.Momentum).prod volume) := by
+        rcases hLA_sing with ⟨_, dA, CA, hCA0, hbA⟩
+        obtain ⟨_, CG, hCG0, hBG⟩ := anisoGauss_rapid_decay m hm (dA + 4)
+        obtain ⟨CF2, hCF20, hBF2⟩ := hF2_dec (2 * dA + 8)
+        have hrad0 := integrable_radialSingWeight' 0 (by omega)
+        have hrad1 := integrable_radialSingWeight' 1 (by omega)
+        have hexp_m : Measurable (fun pu : PauliJordan.Momentum × PauliJordan.Momentum =>
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) pu.2 : ℝ) * Complex.I)) :=
+          Complex.continuous_exp.measurable.comp ((Complex.continuous_ofReal.measurable.comp
+            (continuous_const.mul ((innerSL ℝ (xSp' x₀)).continuous.comp continuous_snd)).measurable).mul measurable_const)
+        refine ((hrad0.mul_prod hrad1).const_mul (CA * CF2 * CG)).mono'
+          (hexp_m.mul (((Complex.continuous_ofReal.measurable.comp (hlin_m.mul hA_model_m)).mul measurable_const).mul
+            ((Complex.continuous_ofReal.measurable.comp
+              (((massShellRestrictionFn_continuous m hm f).comp continuous_fst).norm.pow 2).measurable).mul
+              (Complex.continuous_ofReal.measurable.comp (Real.continuous_exp.measurable.comp hQ_m.neg))))).aestronglyMeasurable ?_
+        filter_upwards [ae_snd_ne_zero] with pu hpu
+        rw [norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
+          Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), abs_of_pos (Real.exp_pos _)]
+        have hu_pos : 0 < ‖pu.2‖ := norm_pos_iff.mpr hpu
+        rw [show CA * CF2 * CG * (radialSingWeight' 0 pu.1 * radialSingWeight' 1 pu.2) =
+            CA * CF2 * CG * ((1 + ‖pu.1‖) ^ 4 * (‖pu.2‖ * (1 + ‖pu.2‖) ^ 4))⁻¹ by
+              unfold radialSingWeight'; simp only [pow_zero, pow_one, inv_one, mul_one, mul_inv]; ring,
+          le_mul_inv_iff₀ (by positivity)]
+        have hA0 := hbA 0 le_rfl 0 (by simp) pu.1 pu.2 hpu
+        simp only [Function.iterate_zero, id_eq, zero_add, pow_one] at hA0
+        have hG0 := hBG 0 (Nat.zero_le _) 0 (by simp) pu.1 pu.2
+        simp only [Function.iterate_zero, id_eq, abs_of_pos (Real.exp_pos _)] at hG0
+        have hG_le : Real.exp (-(anisoQuad m hm pu.1 pu.2)) ≤ CG * (1 + ‖pu.1‖) ^ (dA + 4) * ((1 + ‖pu.2‖) ^ (dA + 4))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith
+        have hF_le : ‖massShellRestrictionFn m hm f pu.1‖ ^ 2 ≤ CF2 * ((1 + ‖pu.1‖) ^ (2 * dA + 8))⁻¹ := by
+          rw [le_mul_inv_iff₀ (by positivity)]; linarith [hBF2 pu.1]
+        calc _ = (‖pu.2‖ * ‖(((linWaveDiff m hm c pu.1 pu.2 * A_model pu.1 pu.2 : ℝ) : ℂ) * Complex.I)‖) *
+              ‖massShellRestrictionFn m hm f pu.1‖ ^ 2 * Real.exp (-(anisoQuad m hm pu.1 pu.2)) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by ring
+          _ ≤ (CA * (1 + ‖pu.1‖) ^ dA * (1 + ‖pu.2‖) ^ dA) *
+              (CF2 * ((1 + ‖pu.1‖) ^ (2 * dA + 8))⁻¹) *
+              (CG * (1 + ‖pu.1‖) ^ (dA + 4) * ((1 + ‖pu.2‖) ^ (dA + 4))⁻¹) *
+              ((1 + ‖pu.1‖) ^ 4 * (1 + ‖pu.2‖) ^ 4) := by gcongr
+          _ = CA * CF2 * CG := by
+              rw [show 2 * dA + 8 = dA + (dA + 4) + 4 by omega]
+              simp only [pow_add]
+              field_simp [(by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.1‖) ^ 4).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ dA).ne',
+                (by positivity : (0 : ℝ) < (1 + ‖pu.2‖) ^ 4).ne']
+      have hsplit_int : pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w a b)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) =
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+                linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * W_mid τ p₀ u)).re +
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * R_W1 τ p₀ u)).re +
+          16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re := by
+        rw [(traceReversedMinus_midpoint_formulas m hm G f a b).2.1 c τ y]
+        have hsum_int : (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c : ℝ) : ℂ) *
+                Complex.I * (A_exact p₀ u : ℂ)) * W_mid τ p₀ u)) =
+            (∫ p₀, ∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+                LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+                linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * W_mid τ p₀ u)) +
+            (∫ p₀, ∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * R_W1 τ p₀ u)) +
+            (∫ p₀, ∫ u, Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))) := by
+          rw [← integral_prod _ hT1_prod, ← integral_prod _ hT2_prod, ← integral_prod _ hT3_prod,
+            ← integral_add hT1_prod hT2_prod, ← integral_add (hT1_prod.add hT2_prod) hT3_prod,
+            integral_prod _ ((hT1_prod.add hT2_prod).add hT3_prod)]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ =>
+            integral_congr_ae (Filter.Eventually.of_forall fun u => ?_))
+          dsimp only [R_W1]; push_cast; ring
+        rw [hsum_int, Complex.add_re, Complex.add_re]; ring
+      have hT3_eq : 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+          Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+            (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+              (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+          (∫ p₀ : PauliJordan.Momentum, monopoleWeight m hm G f p₀ *
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+            ∂(massShellMeasure m hm)) -
+          (∫ p₀ : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+              | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+              | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                  (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) := by
+        have hre_pull : 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+            Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+              (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re =
+            ∫ p₀ : PauliJordan.Momentum, 16 * G * (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re := by
+          rw [← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hT3_prod.integral_prod_left, ← integral_const_mul]; rfl
+        rw [hre_pull]
+        simp_rw [hmodel_eval]
+        have hρ_meas : Measurable (fun p₀ : PauliJordan.Momentum => ENNReal.ofReal (1 / (2 * onShellEnergy m hm p₀))) :=
+          Measurable.ennreal_ofReal (measurable_const.div (measurable_const.mul (onShellEnergy_contDiff m hm).continuous.measurable))
+        have hM1_vol : (∫ p₀ : PauliJordan.Momentum, monopoleWeight m hm G f p₀ *
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) ∂(massShellMeasure m hm)) =
+            ∫ p₀ : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+            (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+            (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) := by
+          unfold massShellMeasure
+          rw [integral_withDensity_eq_integral_toReal_smul hρ_meas (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ => ?_)
+          rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p₀).le, smul_eq_mul]; ring
+        rw [hM1_vol]
+        have htot_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            16 * G * (∫ u : PauliJordan.Momentum,
+              Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                  (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re) volume :=
+          (Complex.reCLM.integrable_comp hT3_prod.integral_prod_left).const_mul _
+        have hmain_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+              (match c with
+                | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                    (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+                | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          obtain ⟨CW, hCW0, hBW⟩ := weights_schwartz_decay m hm G f 8
+          have hrad := integrable_radialSingWeight' 0 (by omega)
+          have hL_c := continuous_anisoLinearMap m hm
+          have hr_ge : ∀ p₀, 1 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := fun p₀ =>
+            lt_of_lt_of_le (by linarith) (anisoLinearMap_stdEdge_norm_ge m hm p₀ y)
+          have hr_c : Continuous (fun p₀ => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) := (hL_c (xSp' x₀)).norm
+          have hm_c : Continuous (monopoleWeight m hm G f) := by
+            unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+          have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+            fin_cases μ
+            · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+            · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+          have hterm_c (l : Fin 3) : Continuous (fun p₀ =>
+              -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) :=
+            ((continuous_const.mul ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk
+              (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c fun p₀ => (by linarith [hr_ge p₀] : 0 < _).ne')).div
+              (hr_c.pow 2) fun p₀ => pow_ne_zero 2 (by linarith [hr_ge p₀] : 0 < _).ne').neg
+          have hcoeff_c : Continuous (fun p₀ : PauliJordan.Momentum =>
+              match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) := by
+            fin_cases c
+            · exact continuous_finsetSum Finset.univ fun l _ =>
+                (((EuclideanSpace.proj l).continuous.div (onShellEnergy_contDiff m hm).continuous
+                  fun p₀ => (onShellEnergy_pos m hm p₀).ne').mul (hterm_c l))
+            · exact hterm_c 0
+            · exact hterm_c 1
+            · exact hterm_c 2
+          set Au : ℝ := 1 + (1 + 1 / m)
+          refine (hrad.const_mul ((1 / (2 * m)) * (12 * (1 + 1 / m)) * Au ^ 2 * CW)).mono'
+            (((((continuous_const.div (continuous_const.mul (onShellEnergy_contDiff m hm).continuous)
+              fun p₀ => (mul_pos two_pos (onShellEnergy_pos m hm p₀)).ne').mul hm_c).mul hcoeff_c).mul
+              (continuous_const.mul (hu_c a))).mul (continuous_const.mul (hu_c b))).aestronglyMeasurable
+            (Filter.Eventually.of_forall fun p₀ => ?_)
+          have hr1 := hr_ge p₀; have hrpos : 0 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith
+          have hr2 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by nlinarith
+          have hs (l : Fin 3) : |-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+              (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)| ≤
+              4 * (1 + 1 / m) * (1 + ‖p₀‖) := by
+            rw [abs_neg, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos (pow_pos hrpos 2)]
+            have hr'_le := anisoLinearMap_single_inner_div_le m hm p₀ (xSp' x₀) hrpos l
+            calc _ ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) / 1 :=
+                  div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left hr'_le (by norm_num)) zero_lt_one hr2
+              _ = _ := by rw [div_one]; ring
+          have hc_le : |(match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+              12 * (1 + 1 / m) * (1 + ‖p₀‖) := by
+            fin_cases c
+            · dsimp only
+              calc _ ≤ ∑ l : Fin 3, |(p₀ l / onShellEnergy m hm p₀) * _| := Finset.abs_sum_le_sum_abs _ _
+                _ ≤ ∑ _l : Fin 3, (4 * (1 + 1 / m) * (1 + ‖p₀‖)) := by
+                    refine Finset.sum_le_sum fun l _ => ?_
+                    rw [abs_mul]
+                    have hrat : |p₀ l / onShellEnergy m hm p₀| ≤ 1 := by
+                      rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_one (onShellEnergy_pos m hm p₀)]
+                      have h1 : |p₀ l| ≤ ‖p₀‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ l
+                      have h2 : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+                        have := onShellEnergy_sq m hm p₀; nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+                      linarith
+                    exact (mul_le_mul hrat (hs l) (abs_nonneg _) zero_le_one).trans (by rw [one_mul])
+                _ = _ := by simp; ring
+            · dsimp only; exact (hs 0).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+            · dsimp only; exact (hs 1).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+            · dsimp only; exact (hs 2).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+          have hu_le (μ : Fin 4) : |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ Au * (1 + ‖p₀‖) := by
+            rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag], one_mul]
+            have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+              simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+            have h2 := modeVelocity4_norm_le m hm p₀; dsimp only [Au]; nlinarith [norm_nonneg p₀]
+          have hw_m : |monopoleWeight m hm G f p₀| ≤ CW / (1 + ‖p₀‖) ^ 8 := by
+            rw [le_div_iff₀ (by positivity), mul_comm]; exact (hBW p₀).1
+          have hρ : 1 / (2 * onShellEnergy m hm p₀) ≤ 1 / (2 * m) :=
+            one_div_le_one_div_of_le (by positivity) (by linarith [onShellEnergy_ge_mass m hm p₀])
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_mul,
+            abs_of_pos (div_pos one_pos (mul_pos two_pos (onShellEnergy_pos m hm p₀)))]
+          simp only [radialSingWeight', pow_zero, inv_one, mul_one]
+          have h54 : (1 + ‖p₀‖) ^ 4 ≤ (1 + ‖p₀‖) ^ 5 := pow_le_pow_right₀ (by linarith [norm_nonneg p₀]) (by omega)
+          calc _ ≤ (1 / (2 * m)) * (CW / (1 + ‖p₀‖) ^ 8) * (12 * (1 + 1 / m) * (1 + ‖p₀‖)) *
+                (Au * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) := by
+                have hua := hu_le a; have hub := hu_le b; gcongr
+            _ = (1 / (2 * m)) * (12 * (1 + 1 / m)) * Au ^ 2 * CW * ((1 + ‖p₀‖) ^ 5)⁻¹ := by
+                field_simp [(by positivity : (0 : ℝ) < 1 + ‖p₀‖).ne', hm.ne']; ring
+            _ ≤ (1 / (2 * m)) * (12 * (1 + 1 / m)) * Au ^ 2 * CW * ((1 + ‖p₀‖) ^ 4)⁻¹ :=
+                mul_le_mul_of_nonneg_left (inv_anti₀ (by positivity) h54) (by positivity)
+        have htail_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+              (match c with
+                | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                    ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+                | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                    (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                      (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                      ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+              (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+              (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) volume := by
+          have hsub_eq : (fun p₀ : PauliJordan.Momentum =>
+              (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+                (match c with
+                  | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                      ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                        (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+                  | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                  | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+                  | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                      (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+                (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)) =
+              fun p₀ =>
+                (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+                  (match c with
+                    | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                        (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+                    | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                    | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                    | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                          (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                          ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+                  (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+                  (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b) -
+                16 * G * (∫ u : PauliJordan.Momentum,
+                  Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+                    (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I *
+                      (((‖massShellRestrictionFn m hm f p₀‖ ^ 2 : ℝ) : ℂ) * (Real.exp (-(anisoQuad m hm p₀ u)) : ℂ)))).re :=
+            funext fun p₀ => by rw [hmodel_eval p₀]; ring
+          rw [hsub_eq]; exact hmain_int.sub htot_int
+        rw [← integral_sub hmain_int htail_int]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ => by ring)
+      rw [hsplit_int, hT3_eq]
+      set t1 := 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          ((((LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ + (1 / 2 : ℝ) • u) c -
+            LinearizedEinsteinExistence.waveMomentum4 m hm (p₀ - (1 / 2 : ℝ) • u) c) * A_exact p₀ u -
+            linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * W_mid τ p₀ u)).re
+      set t2 := 16 * G * (∫ p₀ : PauliJordan.Momentum, ∫ u : PauliJordan.Momentum,
+        Complex.exp ((2 * Real.pi * inner ℝ (xSp' x₀) u : ℝ) * Complex.I) *
+          (((linWaveDiff m hm c p₀ u * A_model p₀ u : ℝ) : ℂ) * Complex.I * R_W1 τ p₀ u)).re
+      set t3 := ∫ p₀ : PauliJordan.Momentum, (1 / (2 * onShellEnergy m hm p₀)) * monopoleWeight m hm G f p₀ *
+        (match c with
+          | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+              ((4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+                (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖))
+          | ⟨1, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+              (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+          | ⟨2, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+              (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)
+          | ⟨3, _⟩ => (4 / Real.pi) * schwingerTailDeriv ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ *
+              (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                ‖anisoLinearMap m hm p₀ (xSp' x₀)‖)) *
+        (minkowskiMat (d := 4) a a * modeVelocity4 m hm p₀ a) *
+        (minkowskiMat (d := 4) b b * modeVelocity4 m hm p₀ b)
+      have hsub : t1 + t2 + ((∫ p₀, _ ∂(massShellMeasure m hm)) - t3) -
+          (∫ p₀, _ ∂(massShellMeasure m hm)) = t1 + t2 - t3 := by ring
+      rw [hsub]
+      have ht1 : |t1| ≤ 16 * |G| * C1 / (1 + ‖y‖) ^ 3 := by
+        dsimp only [t1]; rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+        calc 16 * |G| * |_.re| ≤ 16 * |G| * ‖_‖ := mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+          _ ≤ 16 * |G| * (C1 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB1 τ hτ y) (by positivity)
+          _ = _ := by ring
+      have ht2 : |t2| ≤ 16 * |G| * C2 / (1 + ‖y‖) ^ 3 := by
+        dsimp only [t2]; rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16)]
+        calc 16 * |G| * |_.re| ≤ 16 * |G| * ‖_‖ := mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by positivity)
+          _ ≤ 16 * |G| * (C2 / (1 + ‖y‖) ^ 3) := mul_le_mul_of_nonneg_left (hB2 τ hτ y) (by positivity)
+          _ = _ := by ring
+      have ht3 : |t3| ≤ C3 / (1 + ‖y‖) ^ 3 := hB3 y hy
+      calc |t1 + t2 - t3| ≤ |t1 + t2| + |t3| := abs_sub _ _
+        _ ≤ |t1| + |t2| + |t3| := by gcongr; exact abs_add_le _ _
+        _ ≤ 16 * |G| * C1 / (1 + ‖y‖) ^ 3 + 16 * |G| * C2 / (1 + ‖y‖) ^ 3 + C3 / (1 + ‖y‖) ^ 3 := by gcongr
+        _ = (16 * |G| * (C1 + C2) + C3) / (1 + ‖y‖) ^ 3 := by ring
+    choose Cab hCab0 hCab using hper
+    refine ⟨∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, Cab a b c,
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _,
+      fun τ hτ y hy a b c => ?_⟩
+    have hle : Cab a b c ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, ∑ c' : Fin 4, Cab a' b' c' :=
+      le_trans (Finset.single_le_sum (f := fun c' => Cab a b c') (fun _ _ => hCab0 _ _ _) (Finset.mem_univ c))
+        (le_trans (Finset.single_le_sum (f := fun b' => ∑ c', Cab a b' c')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _) (Finset.mem_univ b))
+          (Finset.single_le_sum (f := fun a' => ∑ b', ∑ c', Cab a' b' c')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hCab0 _ _ _) (Finset.mem_univ a)))
+    exact (hCab a b c τ hτ y hy).trans (div_le_div_of_nonneg_right hle (by positivity))
+
+private theorem pd_gravitySolution_sub_monopole_uniform_decay (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ) (a b c : Fin 4),
+      |pd c (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) -
+        pd c (fun w => monopoleApprox m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  obtain ⟨C_m, hCm0, hBm⟩ := pd_traceReversedMinus_sub_M1_far m hm G f
+  obtain ⟨C_p, hCp0, hBp⟩ := traceReversedPlus_uniform_decay m hm G f
+  have hdiff_cont : ∀ a b c : Fin 4, Continuous (fun p : ℝ × (Fin 2 → ℝ) =>
+      |pd c (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam p.1 p.2) -
+        pd c (fun w => monopoleApprox m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam 0 p.2)|) := fun a b c => by
+    have hstd_p : Continuous (fun p : ℝ × (Fin 2 → ℝ) => LinearizedAreaIdentity.stdEdgeParam p.1 p.2) :=
+      continuous_pi fun i => by
+        fin_cases i
+        · exact continuous_fst
+        · exact continuous_fst
+        · exact (continuous_apply 0).comp continuous_snd
+        · exact (continuous_apply 1).comp continuous_snd
+    have hstd_0 : Continuous (fun p : ℝ × (Fin 2 → ℝ) => LinearizedAreaIdentity.stdEdgeParam 0 p.2) :=
+      continuous_pi fun i => by
+        fin_cases i
+        · exact continuous_const
+        · exact continuous_const
+        · exact (continuous_apply 0).comp continuous_snd
+        · exact (continuous_apply 1).comp continuous_snd
+    have hg_pd_c : Continuous (pd c (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b)) := by
+      have hsm := contDiffOn_univ.mp ((LinearizedEinsteinExistence.gravitySolution_smooth_and_symm m hm G f).1 a b)
+      exact (hsm.continuous_fderiv (by simp)).clm_apply continuous_const
+    have hm_c : Continuous (monopoleWeight m hm G f) := by
+      unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+    have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+      let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+    have hm_sm : ContDiff ℝ ∞ (fun w => monopoleApprox m hm G f w a b) :=
+      (contDiff_and_pd_parametric_integral m hm hm_c hm_d (smoothH0_pair_hasTemperateGrowth a b)).1
+    have hm_pd_c : Continuous (pd c (fun w => monopoleApprox m hm G f w a b)) :=
+      (hm_sm.continuous_fderiv (by simp)).clm_apply continuous_const
+    exact ((hg_pd_c.comp hstd_p).sub (hm_pd_c.comp hstd_0)).abs
+  have hnear : ∀ a b c : Fin 4, ∃ B0 : ℝ, 0 ≤ B0 ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ y : Fin 2 → ℝ, ‖y‖ ≤ 2 →
+      |pd c (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) -
+        pd c (fun w => monopoleApprox m hm G f w a b)
+          (LinearizedAreaIdentity.stdEdgeParam 0 y)| ≤ B0 := fun a b c => by
+    obtain ⟨B0, hB0⟩ := (isCompact_Icc.prod (isCompact_closedBall (0 : Fin 2 → ℝ) 2)).exists_bound_of_continuousOn
+      (hdiff_cont a b c).continuousOn
+    refine ⟨max B0 0, le_max_right _ _, fun τ hτ y hy => ?_⟩
+    have hmem : (τ, y) ∈ Set.Icc (-1 : ℝ) 1 ×ˢ Metric.closedBall (0 : Fin 2 → ℝ) 2 :=
+      ⟨hτ, by simpa [Metric.mem_closedBall, dist_zero_right] using hy⟩
+    have hbd := hB0 (τ, y) hmem
+    rw [Real.norm_eq_abs, abs_abs] at hbd
+    exact hbd.trans (le_max_left _ _)
+  choose B0 hB00 hB0 using hnear
+  set C_near : ℝ := (∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, B0 a b c) * (3 : ℝ) ^ 3
+  refine ⟨max (3 * (C_m + C_p)) C_near, le_trans (by positivity) (le_max_left _ _), fun τ hτ y a b c => ?_⟩
+  by_cases hy2 : ‖y‖ ≤ 2
+  · have hle : B0 a b c ≤ ∑ a' : Fin 4, ∑ b' : Fin 4, ∑ c' : Fin 4, B0 a' b' c' :=
+      le_trans (Finset.single_le_sum (f := fun c' => B0 a b c') (fun _ _ => hB00 _ _ _) (Finset.mem_univ c))
+        (le_trans (Finset.single_le_sum (f := fun b' => ∑ c', B0 a b' c')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => hB00 _ _ _) (Finset.mem_univ b))
+          (Finset.single_le_sum (f := fun a' => ∑ b', ∑ c', B0 a' b' c')
+            (fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => hB00 _ _ _) (Finset.mem_univ a)))
+    have h1y3 : (1 + ‖y‖) ^ 3 ≤ (3 : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) (by linarith) 3
+    rw [le_div_iff₀ (by positivity : 0 < (1 + ‖y‖) ^ 3)]
+    calc _ ≤ B0 a b c * (3 : ℝ) ^ 3 := mul_le_mul (hB0 a b c τ hτ y hy2) h1y3 (by positivity) (hB00 a b c)
+      _ ≤ C_near := mul_le_mul_of_nonneg_right hle (by positivity)
+      _ ≤ max (3 * (C_m + C_p)) C_near := le_max_right _ _
+  · push Not at hy2
+    let x₀ := LinearizedAreaIdentity.stdEdgeParam 0 y
+    have hx_gt : 2 < lorentzInner x₀ x₀ := by
+      have hli : lorentzInner x₀ x₀ = y 0 ^ 2 + y 1 ^ 2 := by
+        simp only [x₀, lorentzInner, minkowskiMetric, dotProduct, Matrix.mulVec,
+          Matrix.diagonal_apply, Fin.sum_univ_four, LinearizedAreaIdentity.stdEdgeParam,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        norm_num; ring
+      have hmax : ‖y‖ ≤ max |y 0| |y 1| :=
+        (pi_norm_le_iff_of_nonneg (le_max_of_le_left (abs_nonneg _))).mpr fun i => by
+          fin_cases i
+          · simpa [Real.norm_eq_abs] using le_max_left |y 0| |y 1|
+          · simpa [Real.norm_eq_abs] using le_max_right |y 0| |y 1|
+      have hsq : ‖y‖ ^ 2 ≤ (max |y 0| |y 1|) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hmax 2
+      rw [hli]
+      rcases max_cases |y 0| |y 1| with ⟨hm', _⟩ | ⟨hm', _⟩
+      · rw [hm', sq_abs] at hsq; nlinarith [sq_nonneg (y 1)]
+      · rw [hm', sq_abs] at hsq; nlinarith [sq_nonneg (y 0)]
+    let M1 : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun i j =>
+      ∫ p₀ : PauliJordan.Momentum,
+        monopoleWeight m hm G f p₀ *
+          (match c with
+            | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+            | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+        (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+        (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)
+        ∂(massShellMeasure m hm)
+    have htr_M1 : traceReversed (fun _ => M1) 0 a b =
+        pd c (fun w => monopoleApprox m hm G f w a b) x₀ := by
+      have hm_c : Continuous (monopoleWeight m hm G f) := by
+        unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+      have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+        let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+      have hpd_mono : pd c (fun w => monopoleApprox m hm G f w a b) x₀ =
+          ∫ p₀ : PauliJordan.Momentum, monopoleWeight m hm G f p₀ *
+            pd c (fun w => smoothH0 (modeVelocity4 m hm p₀) w a b) x₀ ∂(massShellMeasure m hm) :=
+        (contDiff_and_pd_parametric_integral m hm hm_c hm_d (smoothH0_pair_hasTemperateGrowth a b)).2 c x₀
+      have hint_term (i j : Fin 4) : Integrable (fun p₀ : PauliJordan.Momentum =>
+          monopoleWeight m hm G f p₀ *
+            (match c with
+              | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                  (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+              | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+              | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                    (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                    ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+          (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+          (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) (massShellMeasure m hm) := by
+        have hdom_m := integrable_poly_weight_massShell m hm hm_c hm_d 3
+        have hL_c : ∀ w : PauliJordan.Momentum, Continuous (fun p₀ => anisoLinearMap m hm p₀ w) := fun w => by
+          have heq : (fun p₀ => anisoLinearMap m hm p₀ w) = fun p₀ => w + (inner ℝ p₀ w / (m * (onShellEnergy m hm p₀ + m))) • p₀ :=
+            funext fun p₀ => anisoLinearMap_apply m hm p₀ w
+          rw [heq]; exact continuous_const.add (((continuous_inner.comp (continuous_id.prodMk continuous_const)).div
+            (continuous_const.mul ((onShellEnergy_contDiff m hm).continuous.add continuous_const))
+            fun p₀ => (mul_pos hm (add_pos (onShellEnergy_pos m hm p₀) hm)).ne').smul continuous_id)
+        have hr_ge : ∀ p₀, 1 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := fun p₀ => by
+          have hsq : 2 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by
+            rw [anisoLinearMap_xSp_norm_sq m hm p₀ x₀ rfl]; nlinarith [sq_nonneg (lorentzInner x₀ (modeVelocity4 m hm p₀))]
+          nlinarith [norm_nonneg (anisoLinearMap m hm p₀ (xSp' x₀))]
+        have hr_c : Continuous (fun p₀ => ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) := (hL_c (xSp' x₀)).norm
+        have hu_c (μ : Fin 4) : Continuous (fun p₀ => modeVelocity4 m hm p₀ μ) := by
+          fin_cases μ
+          · exact (onShellEnergy_contDiff m hm).continuous.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).neg.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).neg.div_const m
+          · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).neg.div_const m
+        have hterm_c (l : Fin 3) : Continuous (fun p₀ =>
+            -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+              (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+              ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) :=
+          ((continuous_const.mul ((continuous_inner.comp ((hL_c (xSp' x₀)).prodMk
+            (hL_c (EuclideanSpace.single l (1 : ℝ))))).div hr_c fun p₀ => (by linarith [hr_ge p₀] : 0 < _).ne')).div
+            (hr_c.pow 2) fun p₀ => pow_ne_zero 2 (by linarith [hr_ge p₀] : 0 < _).ne').neg
+        have hcoeff_c : Continuous (fun p₀ : PauliJordan.Momentum =>
+            match c with
+            | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+            | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) := by
+          fin_cases c
+          · exact continuous_finsetSum Finset.univ fun l _ =>
+              (((EuclideanSpace.proj l).continuous.div (onShellEnergy_contDiff m hm).continuous
+                fun p₀ => (onShellEnergy_pos m hm p₀).ne').mul (hterm_c l))
+          · exact hterm_c 0
+          · exact hterm_c 1
+          · exact hterm_c 2
+        set Au : ℝ := 1 + (1 + 1 / m)
+        refine (hdom_m.const_mul (12 * (1 + 1 / m) * Au ^ 2)).mono'
+          (((hm_c.mul hcoeff_c).mul (continuous_const.mul (hu_c i))).mul (continuous_const.mul (hu_c j))).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun p₀ => ?_)
+        have hr1 := hr_ge p₀; have hrpos : 0 < ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by linarith
+        have hr2 : 1 ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2 := by nlinarith
+        have hs (l : Fin 3) : |-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+            (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+            ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)| ≤
+            4 * (1 + 1 / m) * (1 + ‖p₀‖) := by
+          rw [abs_neg, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos (pow_pos hrpos 2)]
+          have hr'_le : |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+              (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+            ‖anisoLinearMap m hm p₀ (xSp' x₀)‖| ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+            rw [abs_div, abs_of_pos hrpos, div_le_iff₀ hrpos]
+            have hLe : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ≤ (1 + 1 / m) * (1 + ‖p₀‖) := by
+              have hsq : ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ ^ 2 ≤ ((1 + 1 / m) * (1 + ‖p₀‖)) ^ 2 := by
+                rw [anisoLinearMap_norm_sq, EuclideanSpace.norm_single, Real.norm_eq_abs, abs_one, one_pow]
+                have hin : |inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ))| ≤ ‖p₀‖ := by
+                  calc _ ≤ ‖p₀‖ * ‖(EuclideanSpace.single l (1 : ℝ) : PauliJordan.Momentum)‖ := abs_real_inner_le_norm _ _
+                    _ = ‖p₀‖ := by simp
+                have hdiv : (inner ℝ p₀ (EuclideanSpace.single l (1 : ℝ)) / m) ^ 2 ≤ (‖p₀‖ / m) ^ 2 := by
+                  rw [div_pow, div_pow, ← sq_abs (inner ℝ p₀ _)]
+                  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hin 2) (sq_nonneg m)
+                nlinarith [norm_nonneg p₀, sq_nonneg (‖p₀‖ / m), show (‖p₀‖ / m) ^ 2 = (1 / m) ^ 2 * ‖p₀‖ ^ 2 by ring,
+                  show (0 : ℝ) < 1 / m by positivity]
+              nlinarith [norm_nonneg (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))),
+                show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity]
+            calc |inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀)) _|
+                ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ * ‖anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))‖ :=
+                  abs_real_inner_le_norm _ _
+              _ ≤ ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ * ((1 + 1 / m) * (1 + ‖p₀‖)) := by gcongr
+              _ = (1 + 1 / m) * (1 + ‖p₀‖) * ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ := by ring
+          calc _ ≤ 4 * ((1 + 1 / m) * (1 + ‖p₀‖)) / 1 :=
+                div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left hr'_le (by norm_num)) zero_lt_one hr2
+            _ = _ := by rw [div_one]; ring
+        have hc_le : |(match c with
+            | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+            | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+            | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                  (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                  ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))| ≤
+            12 * (1 + 1 / m) * (1 + ‖p₀‖) := by
+          fin_cases c
+          · dsimp only
+            calc _ ≤ ∑ l : Fin 3, |(p₀ l / onShellEnergy m hm p₀) * _| := Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ _l : Fin 3, (4 * (1 + 1 / m) * (1 + ‖p₀‖)) := by
+                  refine Finset.sum_le_sum fun l _ => ?_
+                  rw [abs_mul]
+                  have hrat : |p₀ l / onShellEnergy m hm p₀| ≤ 1 := by
+                    rw [abs_div, abs_of_pos (onShellEnergy_pos m hm p₀), div_le_one (onShellEnergy_pos m hm p₀)]
+                    have h1 : |p₀ l| ≤ ‖p₀‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le p₀ l
+                    have h2 : ‖p₀‖ ≤ onShellEnergy m hm p₀ := by
+                      have := onShellEnergy_sq m hm p₀; nlinarith [norm_nonneg p₀, onShellEnergy_pos m hm p₀]
+                    linarith
+                  exact (mul_le_mul hrat (hs l) (abs_nonneg _) zero_le_one).trans (by rw [one_mul])
+              _ = _ := by simp; ring
+          · dsimp only; exact (hs 0).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+          · dsimp only; exact (hs 1).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+          · dsimp only; exact (hs 2).trans (by nlinarith [show 0 ≤ (1 + 1 / m) * (1 + ‖p₀‖) by positivity])
+        have hu_le (μ : Fin 4) : |minkowskiMat (d := 4) μ μ * modeVelocity4 m hm p₀ μ| ≤ Au * (1 + ‖p₀‖) := by
+          rw [abs_mul, show |minkowskiMat (d := 4) μ μ| = 1 by fin_cases μ <;> norm_num [minkowskiMat, minkowskiDiag], one_mul]
+          have h1 : |modeVelocity4 m hm p₀ μ| ≤ ‖modeVelocity4 m hm p₀‖ := by
+            simpa [Real.norm_eq_abs] using norm_le_pi_norm (modeVelocity4 m hm p₀) μ
+          have h2 := modeVelocity4_norm_le m hm p₀; dsimp only [Au]; nlinarith [norm_nonneg p₀]
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul]
+        calc _ ≤ |monopoleWeight m hm G f p₀| * (12 * (1 + 1 / m) * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) * (Au * (1 + ‖p₀‖)) := by
+              have hui := hu_le i; have huj := hu_le j; gcongr
+          _ = 12 * (1 + 1 / m) * Au ^ 2 * (|monopoleWeight m hm G f p₀| * (1 + ‖p₀‖) ^ 3) := by ring
+      have htr_pull : traceReversed (fun _ => M1) 0 a b =
+          ∫ p₀ : PauliJordan.Momentum,
+            traceReversed (fun _ => Matrix.of fun i j =>
+              monopoleWeight m hm G f p₀ *
+                (match c with
+                  | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                      (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+                  | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                  | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                  | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+              (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+              (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j)) 0 a b
+            ∂(massShellMeasure m hm) := by
+        unfold traceReversed metricTraceFlat
+        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, M1, Matrix.of_apply]
+        have hsum_int : Integrable (fun p₀ : PauliJordan.Momentum =>
+            1 / 2 * (∑ i : Fin 4, ∑ j : Fin 4, minkowskiMat (d := 4) i j *
+              (monopoleWeight m hm G f p₀ *
+                (match c with
+                  | ⟨0, _⟩ => ∑ l : Fin 3, (p₀ l / onShellEnergy m hm p₀) *
+                      (-(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single l (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2))
+                  | ⟨1, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                  | ⟨2, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (1 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)
+                  | ⟨3, _⟩ => -(4 * (inner ℝ (anisoLinearMap m hm p₀ (xSp' x₀))
+                        (anisoLinearMap m hm p₀ (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))) /
+                        ‖anisoLinearMap m hm p₀ (xSp' x₀)‖) / ‖anisoLinearMap m hm p₀ (xSp' x₀)‖ ^ 2)) *
+              (minkowskiMat (d := 4) i i * modeVelocity4 m hm p₀ i) *
+              (minkowskiMat (d := 4) j j * modeVelocity4 m hm p₀ j))) * minkowskiMat (d := 4) a b)
+            (massShellMeasure m hm) :=
+          ((integrable_finsetSum Finset.univ fun i _ => integrable_finsetSum Finset.univ fun j _ =>
+            (hint_term i j).const_mul _).const_mul _).mul_const _
+        rw [integral_sub (hint_term a b) hsum_int, integral_mul_const, integral_const_mul,
+          integral_finsetSum Finset.univ fun i _ => integrable_finsetSum Finset.univ fun j _ => (hint_term i j).const_mul _]
+        congr 2; congr 1
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [integral_finsetSum Finset.univ fun j _ => (hint_term i j).const_mul _]
+        exact Finset.sum_congr rfl fun j _ => integral_const_mul _ _
+      rw [htr_pull, hpd_mono]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p₀ => ?_)
+      rw [traceReversed_mat_outer_u4 m hm p₀ _ a b]
+      fin_cases c
+      · dsimp only
+        rw [smoothH0_static_along_modeVelocity m hm p₀ x₀ hx_gt a b]
+        have hd_l (l : Fin 3) := pd_succ_smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt l a b
+        simp_rw [hd_l]
+        rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_div, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun l _ => by ring
+      · dsimp only; rw [pd_succ_smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt 0 a b]; ring
+      · dsimp only; rw [pd_succ_smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt 1 a b]; ring
+      · dsimp only; rw [pd_succ_smoothH0_eq_anisoNorm_far m hm p₀ x₀ rfl hx_gt 2 a b]; ring
+    have hgrav_pd : pd c (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b)
+        (LinearizedAreaIdentity.stdEdgeParam τ y) =
+        traceReversed (fun _ => Matrix.of fun i j =>
+          pd c (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j)
+            (LinearizedAreaIdentity.stdEdgeParam τ y)) 0 a b :=
+      pd_traceReversed_entry (fun i j => (traceReversedSolution_contDiff m hm G f i j).differentiable (by simp) _) a b
+    have hpd_sol_split (i j : Fin 4) :
+        pd c (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) =
+          pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) +
+          pd c (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) := by
+      have hsol_eq : (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j) =
+          fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j +
+            LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j := rfl
+      have hpd_plus : DifferentiableAt ℝ (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) :=
+        (traceReversedPlus_contDiff2 m hm G f i j).differentiable (by norm_num) _
+      have hmd : DifferentiableAt ℝ (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j)
+          (LinearizedAreaIdentity.stdEdgeParam τ y) := by
+        have hsub_eq : (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) =
+            fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j -
+              LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j := funext fun w => by
+          simp [LinearizedEinsteinExistence.traceReversedSolution]
+        rw [hsub_eq]
+        exact ((traceReversedSolution_contDiff m hm G f i j).differentiable (by simp) _).sub hpd_plus
+      rw [hsol_eq, pd_add hmd hpd_plus c]
+    rw [hgrav_pd, ← htr_M1]
+    have hmat_b : ∀ i j : Fin 4,
+        |pd c (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j)
+            (LinearizedAreaIdentity.stdEdgeParam τ y) - M1 i j| ≤ (C_m + C_p) / (1 + ‖y‖) ^ 3 := fun i j => by
+      rw [hpd_sol_split i j, show pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) _ +
+          pd c (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j) _ - M1 i j =
+          (pd c (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) _ - M1 i j) +
+          pd c (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j) _ by ring]
+      calc _ ≤ |_| + |_| := abs_add_le _ _
+        _ ≤ C_m / (1 + ‖y‖) ^ 3 + C_p / (1 + ‖y‖) ^ 3 :=
+            add_le_add (hBm τ hτ y hy2 i j c) (hBp τ hτ y i j c 0).2.1
+        _ = (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+    calc |traceReversed (fun _ => Matrix.of fun i j =>
+            pd c (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j)
+              (LinearizedAreaIdentity.stdEdgeParam τ y)) 0 a b -
+            traceReversed (fun _ => M1) 0 a b|
+        ≤ 3 * ((C_m + C_p) / (1 + ‖y‖) ^ 3) := traceReversed_entry_bound hmat_b a b
+      _ = 3 * (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+      _ ≤ max (3 * (C_m + C_p)) C_near / (1 + ‖y‖) ^ 3 :=
+          div_le_div_of_nonneg_right (le_max_left _ _) (by positivity)
+
+private theorem pd2_gravitySolution_uniform_decay (m : ℝ) (hm : 0 < m) (G : ℝ)
+    (f : SchwartzSpace4) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ τ ∈ Set.Icc (-1 : ℝ) 1, ∀ (y : Fin 2 → ℝ) (a b c d : Fin 4),
+      |pd c (pd d (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)| ≤ C / (1 + ‖y‖) ^ 3 := by
+  obtain ⟨C_m, hCm0, hBm⟩ := traceReversedMinus_pd2_uniform_decay m hm G f
+  obtain ⟨C_p, hCp0, hBp⟩ := traceReversedPlus_uniform_decay m hm G f
+  refine ⟨3 * (C_m + C_p), by positivity, fun τ hτ y a b c d => ?_⟩
+  have hsol_sm (i j : Fin 4) := traceReversedSolution_contDiff m hm G f i j
+  have hsol_pd_sm (i j : Fin 4) : ContDiff ℝ ∞ (pd d (fun z => LinearizedEinsteinExistence.traceReversedSolution m hm G f z i j)) :=
+    contDiffOn_univ.mp (smooth_pd isOpen_univ (hsol_sm i j).contDiffOn d)
+  have hpd_d_eq (i j : Fin 4) : pd d (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w i j) =
+      fun w => traceReversed (fun z => Matrix.of fun p q =>
+        pd d (fun u => LinearizedEinsteinExistence.traceReversedSolution m hm G f u p q) z) w i j :=
+    funext fun w => pd_traceReversed_entry (fun p q => (hsol_sm p q).differentiable (by simp) w) i j
+  have hpd2_eq : pd c (pd d (fun w => LinearizedEinsteinExistence.gravitySolution m hm G f w a b))
+      (LinearizedAreaIdentity.stdEdgeParam τ y) =
+      traceReversed (fun _ => Matrix.of fun i j =>
+        pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedSolution m hm G f z i j))
+          (LinearizedAreaIdentity.stdEdgeParam τ y)) 0 a b := by
+    rw [hpd_d_eq a b]
+    exact pd_traceReversed_entry (H := fun z => Matrix.of fun p q =>
+      pd d (fun u => LinearizedEinsteinExistence.traceReversedSolution m hm G f u p q) z)
+      (fun p q => (hsol_pd_sm p q).differentiable (by simp) _) a b
+  have hmat_b (i j : Fin 4) :
+      |pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedSolution m hm G f z i j))
+          (LinearizedAreaIdentity.stdEdgeParam τ y) - 0| ≤ (C_m + C_p) / (1 + ‖y‖) ^ 3 := by
+    rw [sub_zero]
+    have hplus_sm := traceReversedPlus_contDiff2 m hm G f i j
+    have hminus_sm : ContDiff ℝ 2 (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) := by
+      have heq : (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) =
+          fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j -
+            LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j := funext fun w => by
+        simp [LinearizedEinsteinExistence.traceReversedSolution]
+      rw [heq]; exact ((hsol_sm i j).of_le (by simp)).sub hplus_sm
+    have hpd1_eq : pd d (fun z => LinearizedEinsteinExistence.traceReversedSolution m hm G f z i j) =
+        fun z => pd d (fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j) z +
+          pd d (fun w => LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j) z := funext fun z => by
+      have h1 : (fun w => LinearizedEinsteinExistence.traceReversedSolution m hm G f w i j) =
+          fun w => LinearizedEinsteinExistence.traceReversedMinus m hm G f w i j +
+            LinearizedEinsteinExistence.traceReversedPlus m hm G f w i j := rfl
+      rw [h1, pd_add (hminus_sm.differentiable (by norm_num) z) (hplus_sm.differentiable (by norm_num) z) d]
+    have hpd_d_diff (F : (Fin 4 → ℝ) → ℝ) (hF : ContDiff ℝ 2 F) :
+        DifferentiableAt ℝ (pd d F) (LinearizedAreaIdentity.stdEdgeParam τ y) := by
+      have h1 : ContDiff ℝ 1 (pd d F) := (hF.fderiv_right (by norm_num)).clm_apply contDiff_const
+      exact h1.differentiable le_rfl _
+    rw [hpd1_eq, pd_add (hpd_d_diff _ hminus_sm) (hpd_d_diff _ hplus_sm) c]
+    calc _ ≤ |_| + |_| := abs_add_le _ _
+      _ ≤ C_m / (1 + ‖y‖) ^ 3 + C_p / (1 + ‖y‖) ^ 3 :=
+          add_le_add (hBm τ hτ y i j c d) (hBp τ hτ y i j c d).2.2
+      _ = (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+  rw [hpd2_eq]
+  have htr0 : traceReversed (fun _ => (0 : Matrix (Fin 4) (Fin 4) ℝ)) 0 a b = 0 := by
+    simp [traceReversed, metricTraceFlat]
+  have hbd := traceReversed_entry_bound (M := Matrix.of fun i j =>
+      pd c (pd d (fun z => LinearizedEinsteinExistence.traceReversedSolution m hm G f z i j))
+        (LinearizedAreaIdentity.stdEdgeParam τ y))
+    (N := 0) hmat_b a b
+  rw [htr0, sub_zero] at hbd
+  calc _ ≤ 3 * ((C_m + C_p) / (1 + ‖y‖) ^ 3) := hbd
+    _ = 3 * (C_m + C_p) / (1 + ‖y‖) ^ 3 := by ring
+
+end PrivateRemainderAssembly
+
 section MainTheorems
 
 theorem convergentAreaGauge_smooth
@@ -7950,7 +19238,505 @@ theorem convergentAreaSolution_convergentArea
     (m : ℝ) (hm : 0 < m) (G : ℝ) (f : SchwartzSpace4) :
     CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation
       (convergentAreaSolution m hm G f) := by
-  sorry
+  let H_grav := LinearizedEinsteinExistence.gravitySolution m hm G f
+  let H_pg := LinearizedAreaIdentity.pureGauge (convergentAreaGauge m hm G f)
+  let H_mono := monopoleApprox m hm G f
+  let H_dip := dipoleApprox m hm G f
+  let H_app := approxPerturbation m hm G f
+  let E : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ := fun x => H_app x + H_pg x
+  have hsol_sm : Smooth Set.univ (convergentAreaSolution m hm G f) :=
+    (convergentAreaSolution_admissible m hm G f).smooth
+  have hgrav_sm : Smooth Set.univ H_grav :=
+    (LinearizedEinsteinExistence.gravitySolution_smooth_and_symm m hm G f).1
+  have hpg_sm : Smooth Set.univ H_pg := smooth_pureGauge (convergentAreaGauge_smooth m hm G f)
+  have hm_c : Continuous (monopoleWeight m hm G f) := by
+    unfold monopoleWeight; exact continuous_const.mul ((massShellRestrictionFn_continuous m hm f).norm.pow 2)
+  have hm_d : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |monopoleWeight m hm G f p| ≤ C := fun M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).1⟩
+  have hd_c (l : Fin 3) : Continuous (dipoleWeight m hm G f l) := by
+    unfold dipoleWeight
+    let gs := massShellRestrictionSchwartz m hm f
+    have hfg : massShellRestrictionFn m hm f = ⇑gs := funext fun p => (massShellRestrictionSchwartz_eq m hm f p).symm
+    rw [hfg]
+    exact continuous_const.mul (Complex.continuous_im.comp ((Complex.continuous_conj.comp gs.continuous).mul
+      ((gs.smooth'.continuous_fderiv (by simp)).clm_apply continuous_const)))
+  have hd_d (l : Fin 3) : ∀ M : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ p, (1 + ‖p‖) ^ M * |dipoleWeight m hm G f l p| ≤ C := fun M =>
+    let ⟨C, hC0, hC⟩ := weights_schwartz_decay m hm G f M; ⟨C, hC0, fun p => (hC p).2 l⟩
+  have hmono_sm : Smooth Set.univ H_mono := fun a b =>
+    (contDiff_and_pd_parametric_integral m hm hm_c hm_d (smoothH0_pair_hasTemperateGrowth a b)).1.contDiffOn
+  have hdip_sm : Smooth Set.univ H_dip := fun a b =>
+    (ContDiff.sum fun l _ => (contDiff_and_pd_parametric_integral m hm (hd_c l) (hd_d l)
+      (hasTemperateGrowth_pd_pair (smoothH0_pair_hasTemperateGrowth a b) l.succ)).1).contDiffOn
+  have hE_sm : Smooth Set.univ E := fun a b =>
+    (((contDiffOn_univ.mp (hmono_sm a b)).add (contDiffOn_univ.mp (hdip_sm a b))).add
+      (contDiffOn_univ.mp (hpg_sm a b))).contDiffOn
+  have hpb_shift : ∀ (H : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ) (g : PoincareCover)
+      (s₀ τ : ℝ) (y : Fin 2 → ℝ),
+      LinearizedAreaIdentity.pullbackPerturbation g H (LinearizedAreaIdentity.stdEdgeParam (s₀ + τ) y) =
+      LinearizedAreaIdentity.pullbackPerturbation (g * (![s₀, s₀, 0, 0], 1)) H
+        (LinearizedAreaIdentity.stdEdgeParam τ y) := fun H g s₀ τ y => by
+    unfold LinearizedAreaIdentity.pullbackPerturbation
+    have hrot : sl2c_to_lorentz (g * (![s₀, s₀, 0, 0], 1)).2 = sl2c_to_lorentz g.2 := by
+      change sl2c_to_lorentz (g.2 * 1) = sl2c_to_lorentz g.2; rw [mul_one]
+    have harg : lorentzAction (sl2c_to_lorentz (g * (![s₀, s₀, 0, 0], 1)).2)
+        (LinearizedAreaIdentity.stdEdgeParam τ y) + (g * (![s₀, s₀, 0, 0], 1)).1 =
+        lorentzAction (sl2c_to_lorentz g.2) (LinearizedAreaIdentity.stdEdgeParam (s₀ + τ) y) + g.1 := by
+      rw [hrot]
+      change lorentzAction (sl2c_to_lorentz g.2) (LinearizedAreaIdentity.stdEdgeParam τ y) +
+          (g.1 + lorentzAction (sl2c_to_lorentz g.2) ![s₀, s₀, 0, 0]) = _
+      have hlin : lorentzAction (sl2c_to_lorentz g.2) (LinearizedAreaIdentity.stdEdgeParam τ y) +
+          lorentzAction (sl2c_to_lorentz g.2) ![s₀, s₀, 0, 0] =
+          lorentzAction (sl2c_to_lorentz g.2) (LinearizedAreaIdentity.stdEdgeParam (s₀ + τ) y) := by
+        unfold lorentzAction
+        rw [← Matrix.mulVec_add]
+        congr 1; ext i; fin_cases i <;>
+          simp [LinearizedAreaIdentity.stdEdgeParam, add_comm]
+      rw [← hlin]; abel
+    rw [hrot]; simp only [lorentzAction] at harg ⊢; rw [harg]
+  have hpb_grav : ∀ (g : PoincareCover) (z : Fin 4 → ℝ),
+      LinearizedAreaIdentity.pullbackPerturbation g H_grav z =
+        LinearizedEinsteinExistence.gravitySolution m hm G (poincareActTestFn g⁻¹ f) z := fun g z => by
+    unfold LinearizedAreaIdentity.pullbackPerturbation
+    exact LinearizedEinsteinExistence.gravitySolution_poincare_covariant m hm G f g z
+  have hderiv_edge : ∀ {F : (Fin 4 → ℝ) → ℝ}, ContDiff ℝ ∞ F → ∀ (s : ℝ) (y : Fin 2 → ℝ),
+      HasDerivAt (fun τ => F (LinearizedAreaIdentity.stdEdgeParam τ y))
+        (pd 0 F (LinearizedAreaIdentity.stdEdgeParam s y) + pd 1 F (LinearizedAreaIdentity.stdEdgeParam s y)) s := by
+    intro F hF s y
+    have hline : HasDerivAt (fun τ : ℝ => LinearizedAreaIdentity.stdEdgeParam τ y)
+        (Pi.single (0 : Fin 4) (1 : ℝ) + Pi.single (1 : Fin 4) (1 : ℝ)) s := by
+      have heq : (fun τ : ℝ => LinearizedAreaIdentity.stdEdgeParam τ y) =
+          fun τ => LinearizedAreaIdentity.stdEdgeParam 0 y +
+            τ • (Pi.single (0 : Fin 4) (1 : ℝ) + Pi.single (1 : Fin 4) (1 : ℝ)) := funext fun τ => by
+        ext i; fin_cases i <;> simp [LinearizedAreaIdentity.stdEdgeParam, Pi.single_apply]
+      rw [heq]
+      exact ((hasDerivAt_const s _).fun_add ((hasDerivAt_id' s).smul_const _)).congr_deriv (by simp)
+    have hcomp := (hF.differentiable (by simp) (LinearizedAreaIdentity.stdEdgeParam s y)).hasFDerivAt.comp_hasDerivAt s hline
+    change HasDerivAt (fun τ => F (LinearizedAreaIdentity.stdEdgeParam τ y)) _ s at hcomp
+    rw [map_add] at hcomp
+    exact hcomp
+  refine ⟨convergentAreaSolution_admissible m hm G f, ?_, ?_⟩
+  · intro g s
+    let gs : PoincareCover := g * (![s, s, 0, 0], 1)
+    let fs := poincareActTestFn gs⁻¹ f
+    obtain ⟨CE, hCE0, hBE⟩ := tr23_pullback_exactPiece_uniform_bounds m hm G f g s
+    obtain ⟨CA, hCA0, hBA⟩ := approxPerturbation_pullback_diff_zero m hm G f gs
+    obtain ⟨CR, hCR0, hBR⟩ := gravitySolution_sub_approx_decay m hm G fs
+    have hcont : Continuous (fun y : Fin 2 → ℝ =>
+        LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+            (LinearizedAreaIdentity.stdEdgeParam s y) 2 2 +
+          LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+            (LinearizedAreaIdentity.stdEdgeParam s y) 3 3) := by
+      have hstd : Continuous (LinearizedAreaIdentity.stdEdgeParam s) :=
+        continuous_pi fun i => by fin_cases i <;> [exact continuous_const; exact continuous_const;
+          exact continuous_apply 0; exact continuous_apply 1]
+      have hpb_sm := smooth_pullbackPerturbation_univ g hsol_sm
+      exact ((contDiffOn_univ.mp (hpb_sm 2 2)).continuous.comp hstd).add
+        ((contDiffOn_univ.mp (hpb_sm 3 3)).continuous.comp hstd)
+    refine (integrable_inv_one_add_norm_cube_fin2.const_mul (CE + 2 * (CR + CA))).mono'
+      hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun y => ?_)
+    have hsplit_entry (a b : Fin 4) :
+        LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+            (LinearizedAreaIdentity.stdEdgeParam s y) a b =
+          LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) a b +
+          (LinearizedEinsteinExistence.gravitySolution m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) a b) -
+          (LinearizedAreaIdentity.pullbackPerturbation gs H_app (LinearizedAreaIdentity.stdEdgeParam 0 y) a b -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) a b) := by
+      have hsh : LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+            (LinearizedAreaIdentity.stdEdgeParam s y) a b =
+          LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) a b +
+          LinearizedAreaIdentity.pullbackPerturbation g H_grav (LinearizedAreaIdentity.stdEdgeParam s y) a b -
+          LinearizedAreaIdentity.pullbackPerturbation g H_app (LinearizedAreaIdentity.stdEdgeParam s y) a b := by
+        simp only [convergentAreaSolution, LinearizedAreaIdentity.gaugeTransform,
+          LinearizedAreaIdentity.pullbackPerturbation, E, H_grav, H_pg, H_app, Matrix.mul_add, Matrix.add_mul,
+          Matrix.add_apply]; ring
+      rw [hsh]
+      have hs1 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_shift H_grav g s 0 y)
+      have hs2 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_shift H_app g s 0 y)
+      simp only [add_zero] at hs1 hs2
+      rw [hs1, hs2, hpb_grav gs]; ring
+    rw [Real.norm_eq_abs, hsplit_entry 2 2, hsplit_entry 3 3]
+    have hrearr : (LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) 2 2 +
+          (LinearizedEinsteinExistence.gravitySolution m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2 -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2) -
+          (LinearizedAreaIdentity.pullbackPerturbation gs H_app (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2 -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2)) +
+        (LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) 3 3 +
+          (LinearizedEinsteinExistence.gravitySolution m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3 -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3) -
+          (LinearizedAreaIdentity.pullbackPerturbation gs H_app (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3 -
+            approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3)) =
+        (LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) 2 2 +
+          LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam s y) 3 3) +
+        (LinearizedEinsteinExistence.gravitySolution m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2 -
+          approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2) -
+        (LinearizedAreaIdentity.pullbackPerturbation gs H_app (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2 -
+          approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 2 2) +
+        (LinearizedEinsteinExistence.gravitySolution m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3 -
+          approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3) -
+        (LinearizedAreaIdentity.pullbackPerturbation gs H_app (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3 -
+          approxPerturbation m hm G fs (LinearizedAreaIdentity.stdEdgeParam 0 y) 3 3) := by ring
+    rw [hrearr]
+    have hE_s := (hBE s ⟨by linarith, by linarith⟩ y).1
+    have hR22 := hBR y 2 2; have hR33 := hBR y 3 3
+    have hA22 := hBA y 2 2; have hA33 := hBA y 3 3
+    calc |_| ≤ |_| + |_| := abs_sub _ _
+      _ ≤ (|_| + |_|) + |_| := by gcongr; exact abs_add_le _ _
+      _ ≤ ((|_| + |_|) + |_|) + |_| := by gcongr; exact abs_sub _ _
+      _ ≤ (((|_| + |_|) + |_|) + |_|) + |_| := by gcongr; exact abs_add_le _ _
+      _ ≤ (((CE / (1 + ‖y‖) ^ 3 + CR / (1 + ‖y‖) ^ 3) + CA / (1 + ‖y‖) ^ 3) +
+            CR / (1 + ‖y‖) ^ 3) + CA / (1 + ‖y‖) ^ 3 := by gcongr
+      _ = (CE + 2 * (CR + CA)) * (1 / (1 + ‖y‖) ^ 3) := by ring
+  · intro g s₀
+    let g₀ : PoincareCover := g * (![s₀, s₀, 0, 0], 1)
+    let f₀ := poincareActTestFn g₀⁻¹ f
+    obtain ⟨CE, hCE0, hBE⟩ := tr23_pullback_exactPiece_uniform_bounds m hm G f g s₀
+    obtain ⟨Cd, hCd0, hBd⟩ := dipoleApprox_plane_deriv_uniform_decay m hm G f g s₀
+    obtain ⟨Cm, hCm0, hBm⟩ := monopoleApprox_pullback_deriv_diff_uniform m hm G f g₀
+    obtain ⟨CR1, hCR10, hBR1⟩ := pd_gravitySolution_sub_monopole_uniform_decay m hm G f₀
+    obtain ⟨CR2, hCR20, hBR2⟩ := pd2_gravitySolution_uniform_decay m hm G f₀
+    obtain ⟨Cpg, hCpg0, hBpg⟩ := pureGauge_convergentAreaGauge_plane_uniform_decay m hm G f g s₀
+    let Λ := (sl2c_to_lorentz g.2).val
+    let KΛ : ℝ := ∑ μ : Fin 4, ∑ ν : Fin 4, |Λ μ ν|
+    let C1 : ℝ := CE + 4 * Cd + 4 * (CR1 + Cm)
+    let C2 : ℝ := 8 * CR2 + 8 * KΛ ^ 4 * Cpg
+    refine ⟨1, fun y => C1 * (1 / (1 + ‖y‖) ^ 3), fun y => C2 * (1 / (1 + ‖y‖) ^ 3),
+      one_pos, integrable_inv_one_add_norm_cube_fin2.const_mul C1,
+      integrable_inv_one_add_norm_cube_fin2.const_mul C2, ?_, ?_⟩
+    · intro s hs y
+      have hs_Icc : s ∈ Set.Icc (s₀ - 1) (s₀ + 1) := ⟨hs.1.le, hs.2.le⟩
+      have hτ_Icc : s - s₀ ∈ Set.Icc (-1 : ℝ) 1 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      have hpb_tr : (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+              (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+            LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+              (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) =
+          fun τ =>
+            (LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+              LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) -
+            (LinearizedAreaIdentity.pullbackPerturbation g H_dip (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+              LinearizedAreaIdentity.pullbackPerturbation g H_dip (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) +
+            ((LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 2 2 -
+              LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 2 2) +
+             (LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 3 3 -
+              LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 3 3)) := funext fun τ => by
+        have h1 (a b : Fin 4) :
+            LinearizedAreaIdentity.pullbackPerturbation g H_grav (LinearizedAreaIdentity.stdEdgeParam τ y) a b =
+            LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b := by
+          have := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_shift H_grav g s₀ (τ - s₀) y)
+          simpa only [add_sub_cancel] using this
+        have h2 (a b : Fin 4) :
+            LinearizedAreaIdentity.pullbackPerturbation g H_mono (LinearizedAreaIdentity.stdEdgeParam τ y) a b =
+            LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b := by
+          have := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_shift H_mono g s₀ (τ - s₀) y)
+          simpa only [add_sub_cancel] using this
+        rw [← h1 2 2, ← h1 3 3, ← h2 2 2, ← h2 3 3]
+        simp only [convergentAreaSolution, LinearizedAreaIdentity.gaugeTransform,
+          LinearizedAreaIdentity.pullbackPerturbation, E, H_grav, H_pg, H_app, approxPerturbation, H_mono, H_dip,
+          Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]; ring
+      have hdE_sm := smooth_pullbackPerturbation_univ g hE_sm
+      have hdD_sm := smooth_pullbackPerturbation_univ g hdip_sm
+      have hdG_sm := smooth_pullbackPerturbation_univ g₀ hgrav_sm
+      have hdM_sm := smooth_pullbackPerturbation_univ g₀ hmono_sm
+      have hdiff_E : DifferentiableAt ℝ (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+            LinearizedAreaIdentity.pullbackPerturbation g E (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) s :=
+        ((hderiv_edge (contDiffOn_univ.mp (hdE_sm 2 2)) s y).fun_add
+          (hderiv_edge (contDiffOn_univ.mp (hdE_sm 3 3)) s y)).differentiableAt
+      have hd_dip : HasDerivAt (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g H_dip (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+            LinearizedAreaIdentity.pullbackPerturbation g H_dip (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3)
+          ((pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 2 2) (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 2 2) (LinearizedAreaIdentity.stdEdgeParam s y)) +
+           (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 3 3) (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 3 3) (LinearizedAreaIdentity.stdEdgeParam s y))) s :=
+        (hderiv_edge (contDiffOn_univ.mp (hdD_sm 2 2)) s y).fun_add
+          (hderiv_edge (contDiffOn_univ.mp (hdD_sm 3 3)) s y)
+      have hd_shift (a b : Fin 4) : HasDerivAt (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b -
+            LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b)
+          ((pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y)) -
+           (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y))) s := by
+        have hsub_d : HasDerivAt (fun τ : ℝ => τ - s₀) 1 s := (hasDerivAt_id' s).sub_const s₀
+        have hg1 := ((hderiv_edge (contDiffOn_univ.mp (hdG_sm a b)) (s - s₀) y).comp s hsub_d).congr_deriv (mul_one _)
+        have hm1 := ((hderiv_edge (contDiffOn_univ.mp (hdM_sm a b)) (s - s₀) y).comp s hsub_d).congr_deriv (mul_one _)
+        exact hg1.fun_sub hm1
+      rw [hpb_tr, deriv_add (hdiff_E.sub hd_dip.differentiableAt)
+          ((hd_shift 2 2).differentiableAt.add (hd_shift 3 3).differentiableAt),
+        deriv_sub hdiff_E hd_dip.differentiableAt, hd_dip.deriv,
+        deriv_add (hd_shift 2 2).differentiableAt (hd_shift 3 3).differentiableAt,
+        (hd_shift 2 2).deriv, (hd_shift 3 3).deriv]
+      have hgm_b (a b c : Fin 4) :
+          |pd c (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) -
+            pd c (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y)| ≤ (CR1 + Cm) / (1 + ‖y‖) ^ 3 := by
+        have hpb_g : (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) =
+            fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b :=
+          funext fun z => congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_grav g₀ z)
+        rw [hpb_g]
+        have hre : pd c (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) -
+            pd c (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) =
+            (pd c (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) -
+             pd c (fun z => monopoleApprox m hm G f₀ z a b) (LinearizedAreaIdentity.stdEdgeParam 0 y)) -
+            (pd c (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b)
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) -
+             pd c (fun z => monopoleApprox m hm G f₀ z a b) (LinearizedAreaIdentity.stdEdgeParam 0 y)) := by ring
+        rw [hre]
+        calc _ ≤ |_| + |_| := abs_sub _ _
+          _ ≤ CR1 / (1 + ‖y‖) ^ 3 + Cm / (1 + ‖y‖) ^ 3 :=
+              add_le_add (hBR1 (s - s₀) hτ_Icc y a b c) (hBm (s - s₀) hτ_Icc y a b c)
+          _ = (CR1 + Cm) / (1 + ‖y‖) ^ 3 := by ring
+      have hterm_E := (hBE s hs_Icc y).2
+      have hdip_b : |((pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 2 2) (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 2 2) (LinearizedAreaIdentity.stdEdgeParam s y)) +
+           (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 3 3) (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_dip z 3 3) (LinearizedAreaIdentity.stdEdgeParam s y)))| ≤
+          4 * Cd / (1 + ‖y‖) ^ 3 := by
+        calc _ ≤ |_| + |_| := abs_add_le _ _
+          _ ≤ (|_| + |_|) + (|_| + |_|) := add_le_add (abs_add_le _ _) (abs_add_le _ _)
+          _ ≤ (Cd / (1 + ‖y‖) ^ 3 + Cd / (1 + ‖y‖) ^ 3) + (Cd / (1 + ‖y‖) ^ 3 + Cd / (1 + ‖y‖) ^ 3) :=
+              add_le_add (add_le_add (hBd s hs_Icc y 2 2 0) (hBd s hs_Icc y 2 2 1))
+                (add_le_add (hBd s hs_Icc y 3 3 0) (hBd s hs_Icc y 3 3 1))
+          _ = 4 * Cd / (1 + ‖y‖) ^ 3 := by ring
+      have hshift_b (a b : Fin 4) :
+          |(pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y)) -
+           (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y))| ≤
+          2 * (CR1 + Cm) / (1 + ‖y‖) ^ 3 := by
+        rw [show (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) _ +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) _) -
+            (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) _ +
+            pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) _) =
+            (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) _ -
+              pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) _) +
+            (pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_grav z a b) _ -
+              pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g₀ H_mono z a b) _) by ring]
+        calc _ ≤ |_| + |_| := abs_add_le _ _
+          _ ≤ (CR1 + Cm) / (1 + ‖y‖) ^ 3 + (CR1 + Cm) / (1 + ‖y‖) ^ 3 := add_le_add (hgm_b a b 0) (hgm_b a b 1)
+          _ = 2 * (CR1 + Cm) / (1 + ‖y‖) ^ 3 := by ring
+      calc |_| ≤ |_| + |_| := abs_add_le _ _
+        _ ≤ (|_| + |_|) + (|_| + |_|) := add_le_add (abs_sub _ _) (abs_add_le _ _)
+        _ ≤ (CE / (1 + ‖y‖) ^ 3 + 4 * Cd / (1 + ‖y‖) ^ 3) +
+              (2 * (CR1 + Cm) / (1 + ‖y‖) ^ 3 + 2 * (CR1 + Cm) / (1 + ‖y‖) ^ 3) :=
+            add_le_add (add_le_add hterm_E hdip_b) (add_le_add (hshift_b 2 2) (hshift_b 3 3))
+        _ = C1 * (1 / (1 + ‖y‖) ^ 3) := by dsimp only [C1]; ring
+    · intro s hs y
+      have hs_Icc : s ∈ Set.Icc (s₀ - 1) (s₀ + 1) := ⟨hs.1.le, hs.2.le⟩
+      have hτ_Icc : s - s₀ ∈ Set.Icc (-1 : ℝ) 1 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+      have hd2_entry : ∀ {H : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ}, Smooth Set.univ H →
+          ∀ (a b : Fin 4),
+            deriv (deriv (fun τ => H (LinearizedAreaIdentity.stdEdgeParam τ y) a b)) s =
+              pd 0 (pd 0 (fun z => H z a b)) (LinearizedAreaIdentity.stdEdgeParam s y) +
+              pd 1 (pd 0 (fun z => H z a b)) (LinearizedAreaIdentity.stdEdgeParam s y) +
+              pd 0 (pd 1 (fun z => H z a b)) (LinearizedAreaIdentity.stdEdgeParam s y) +
+              pd 1 (pd 1 (fun z => H z a b)) (LinearizedAreaIdentity.stdEdgeParam s y) := fun {H} hH a b => by
+        have hF : ContDiff ℝ ∞ (fun z => H z a b) := contDiffOn_univ.mp (hH a b)
+        have h1 : deriv (fun τ => H (LinearizedAreaIdentity.stdEdgeParam τ y) a b) =
+            fun τ => pd 0 (fun z => H z a b) (LinearizedAreaIdentity.stdEdgeParam τ y) +
+              pd 1 (fun z => H z a b) (LinearizedAreaIdentity.stdEdgeParam τ y) :=
+          funext fun τ => (hderiv_edge hF τ y).deriv
+        have hpd_sm (c : Fin 4) : ContDiff ℝ ∞ (pd c (fun z => H z a b)) :=
+          contDiffOn_univ.mp (smooth_pd isOpen_univ hF.contDiffOn c)
+        rw [h1, ((hderiv_edge (hpd_sm 0) s y).fun_add (hderiv_edge (hpd_sm 1) s y)).deriv]; ring
+      have hpb_split : (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+              (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+            LinearizedAreaIdentity.pullbackPerturbation g (convergentAreaSolution m hm G f)
+              (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) =
+          fun τ =>
+            (LinearizedEinsteinExistence.gravitySolution m hm G f₀ (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 2 2 +
+              LinearizedEinsteinExistence.gravitySolution m hm G f₀ (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) 3 3) +
+            (LinearizedAreaIdentity.pullbackPerturbation g H_pg (LinearizedAreaIdentity.stdEdgeParam τ y) 2 2 +
+              LinearizedAreaIdentity.pullbackPerturbation g H_pg (LinearizedAreaIdentity.stdEdgeParam τ y) 3 3) := funext fun τ => by
+        have h1 (a b : Fin 4) :
+            LinearizedAreaIdentity.pullbackPerturbation g H_grav (LinearizedAreaIdentity.stdEdgeParam τ y) a b =
+            LinearizedEinsteinExistence.gravitySolution m hm G f₀ (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b := by
+          have hs1 := congrArg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M a b) (hpb_shift H_grav g s₀ (τ - s₀) y)
+          simp only [add_sub_cancel] at hs1
+          rw [hs1, hpb_grav g₀]
+        rw [← h1 2 2, ← h1 3 3]
+        simp only [convergentAreaSolution, LinearizedAreaIdentity.gaugeTransform,
+          LinearizedAreaIdentity.pullbackPerturbation, H_grav, H_pg, Matrix.mul_add, Matrix.add_mul, Matrix.add_apply]; ring
+      have hf0_sm := (LinearizedEinsteinExistence.gravitySolution_smooth_and_symm m hm G f₀).1
+      have hpg_pb_sm := smooth_pullbackPerturbation_univ g hpg_sm
+      have hgrav_d2 (a b : Fin 4) :
+          deriv (deriv (fun τ => LinearizedEinsteinExistence.gravitySolution m hm G f₀
+              (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b)) s =
+            pd 0 (pd 0 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (pd 0 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 0 (pd 1 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (pd 1 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) := by
+        have h1 : deriv (fun τ => LinearizedEinsteinExistence.gravitySolution m hm G f₀
+            (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b) =
+            fun τ => deriv (fun u => LinearizedEinsteinExistence.gravitySolution m hm G f₀
+              (LinearizedAreaIdentity.stdEdgeParam u y) a b) (τ - s₀) := funext fun τ => by
+          have hsub_d : HasDerivAt (fun u : ℝ => u - s₀) 1 τ := (hasDerivAt_id' τ).sub_const s₀
+          have hd := ((hderiv_edge (contDiffOn_univ.mp (hf0_sm a b)) (τ - s₀) y).comp τ hsub_d).congr_deriv (mul_one _)
+          rw [hd.deriv, (hderiv_edge (contDiffOn_univ.mp (hf0_sm a b)) (τ - s₀) y).deriv]
+        rw [h1]
+        have hsub_d : HasDerivAt (fun u : ℝ => u - s₀) 1 s := (hasDerivAt_id' s).sub_const s₀
+        have hd_inner : deriv (fun u => LinearizedEinsteinExistence.gravitySolution m hm G f₀
+            (LinearizedAreaIdentity.stdEdgeParam u y) a b) =
+            fun u => pd 0 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b)
+              (LinearizedAreaIdentity.stdEdgeParam u y) +
+              pd 1 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b)
+              (LinearizedAreaIdentity.stdEdgeParam u y) :=
+          funext fun u => (hderiv_edge (contDiffOn_univ.mp (hf0_sm a b)) u y).deriv
+        have hpd_sm (c : Fin 4) : ContDiff ℝ ∞ (pd c (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b)) :=
+          contDiffOn_univ.mp (smooth_pd isOpen_univ (hf0_sm a b) c)
+        have hd2 := (((hderiv_edge (hpd_sm 0) (s - s₀) y).fun_add (hderiv_edge (hpd_sm 1) (s - s₀) y)).comp s hsub_d).congr_deriv (mul_one _)
+        rw [hd_inner, hd2.deriv]; ring
+      have hpg_pb_pd2 (a b c d : Fin 4) :
+          |pd c (pd d (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+              (LinearizedAreaIdentity.stdEdgeParam s y)| ≤ KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 := by
+        have haff : ContDiff ℝ ∞ (fun z : Fin 4 → ℝ => Λ *ᵥ z + g.1) :=
+          (Matrix.mulVecLin Λ).toContinuousLinearMap.contDiff.add contDiff_const
+        have haff_d (z : Fin 4 → ℝ) : HasFDerivAt (fun w : Fin 4 → ℝ => Λ *ᵥ w + g.1)
+            (Matrix.mulVecLin Λ).toContinuousLinearMap z := by
+          have h := (Matrix.mulVecLin Λ).toContinuousLinearMap.hasFDerivAt (x := z) |>.add_const g.1
+          exact h
+        have hcomp_pd : ∀ (F : (Fin 4 → ℝ) → ℝ), ContDiff ℝ ∞ F → ∀ (k : Fin 4) (z : Fin 4 → ℝ),
+            pd k (fun w => F (Λ *ᵥ w + g.1)) z =
+              ∑ μ : Fin 4, Λ μ k * pd μ F (Λ *ᵥ z + g.1) := fun F hF k z => by
+          have hc := (hF.differentiable (by simp) (Λ *ᵥ z + g.1)).hasFDerivAt.comp z (haff_d z)
+          unfold pd; rw [hc.fderiv]
+          simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply]
+          have hvec : Λ *ᵥ Pi.single k (1 : ℝ) = ∑ μ : Fin 4, Λ μ k • Pi.single μ (1 : ℝ) := by
+            ext i; simp [Matrix.mulVec, dotProduct, Pi.single_apply, Finset.sum_apply]
+          rw [hvec, map_sum]; exact Finset.sum_congr rfl fun μ _ => by rw [map_smul, smul_eq_mul]
+        have hpb_exp : (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b) =
+            fun z => ∑ α : Fin 4, ∑ β : Fin 4, Λ α a * Λ β b * H_pg (Λ *ᵥ z + g.1) α β := funext fun z => by
+          simp only [LinearizedAreaIdentity.pullbackPerturbation, Λ, Matrix.mul_apply, Matrix.transpose_apply,
+            Finset.sum_mul]
+          rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+        have hcomp_sm (α β : Fin 4) : ContDiff ℝ ∞ (fun w => H_pg (Λ *ᵥ w + g.1) α β) :=
+          (contDiffOn_univ.mp (hpg_sm α β)).comp haff
+        have hpd1 : pd d (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b) =
+            fun z => ∑ α : Fin 4, ∑ β : Fin 4, ∑ ν : Fin 4,
+              (Λ α a * Λ β b * Λ ν d) * pd ν (fun w => H_pg w α β) (Λ *ᵥ z + g.1) := funext fun z => by
+          rw [hpb_exp, pd_sum Finset.univ (fun α _ => (ContDiff.sum fun β _ => contDiff_const.mul (hcomp_sm α β)).differentiable (by simp) z) d]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          rw [pd_sum Finset.univ (fun β _ => (contDiff_const.mul (hcomp_sm α β)).differentiable (by simp) z) d]
+          refine Finset.sum_congr rfl fun β _ => ?_
+          rw [pd_const_mul (Λ α a * Λ β b) ((hcomp_sm α β).differentiable (by simp) z) d,
+            hcomp_pd (fun w => H_pg w α β) (contDiffOn_univ.mp (hpg_sm α β)) d z, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun ν _ => by ring
+        have hpd_pg_sm (α β ν : Fin 4) : ContDiff ℝ ∞ (pd ν (fun w => H_pg w α β)) :=
+          contDiffOn_univ.mp (smooth_pd isOpen_univ (hpg_sm α β) ν)
+        have hpd2 : pd c (pd d (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+            (LinearizedAreaIdentity.stdEdgeParam s y) =
+            ∑ α : Fin 4, ∑ β : Fin 4, ∑ ν : Fin 4, ∑ μ : Fin 4,
+              (Λ α a * Λ β b * Λ ν d * Λ μ c) *
+                pd μ (pd ν (fun w => H_pg w α β)) (LinearizedAreaIdentity.poincareEdgeParam g s y) := by
+          rw [hpd1, pd_sum Finset.univ (fun α _ => (ContDiff.sum fun β _ => ContDiff.sum fun ν _ =>
+            contDiff_const.mul ((hpd_pg_sm α β ν).comp haff)).differentiable (by simp) _) c]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          rw [pd_sum Finset.univ (fun β _ => (ContDiff.sum fun ν _ => contDiff_const.mul ((hpd_pg_sm α β ν).comp haff)).differentiable (by simp) _) c]
+          refine Finset.sum_congr rfl fun β _ => ?_
+          rw [pd_sum Finset.univ (fun ν _ => (contDiff_const.mul ((hpd_pg_sm α β ν).comp haff)).differentiable (by simp) _) c]
+          refine Finset.sum_congr rfl fun ν _ => ?_
+          rw [pd_const_mul (Λ α a * Λ β b * Λ ν d) (((hpd_pg_sm α β ν).comp haff).differentiable (by simp) _) c,
+            hcomp_pd (pd ν (fun w => H_pg w α β)) (hpd_pg_sm α β ν) c _, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun μ _ => ?_
+          have hedge : Λ *ᵥ LinearizedAreaIdentity.stdEdgeParam s y + g.1 =
+              LinearizedAreaIdentity.poincareEdgeParam g s y := rfl
+          rw [hedge]; ring
+        rw [hpd2]
+        have hcol (k : Fin 4) : ∑ i : Fin 4, |Λ i k| ≤ KΛ :=
+          Finset.sum_le_sum fun i _ => Finset.single_le_sum (f := fun j => |Λ i j|) (fun _ _ => abs_nonneg _) (Finset.mem_univ k)
+        have hKΛ0 : 0 ≤ KΛ := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+        calc |∑ α, ∑ β, ∑ ν, ∑ μ, _|
+            ≤ ∑ α : Fin 4, ∑ β : Fin 4, ∑ ν : Fin 4, ∑ μ : Fin 4,
+                |Λ α a| * |Λ β b| * |Λ ν d| * |Λ μ c| * (Cpg / (1 + ‖y‖) ^ 3) := by
+              refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _ =>
+                (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun β _ =>
+                  (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun ν _ =>
+                    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun μ _ => ?_))))
+              rw [abs_mul, abs_mul, abs_mul, abs_mul]
+              exact mul_le_mul_of_nonneg_left (hBpg s hs_Icc y α β μ ν).2 (by positivity)
+          _ = (∑ α : Fin 4, |Λ α a|) * (∑ β : Fin 4, |Λ β b|) * (∑ ν : Fin 4, |Λ ν d|) *
+              (∑ μ : Fin 4, |Λ μ c|) * (Cpg / (1 + ‖y‖) ^ 3) := by
+              simp_rw [← Finset.sum_mul, ← Finset.mul_sum]; ring
+          _ ≤ KΛ * KΛ * KΛ * KΛ * (Cpg / (1 + ‖y‖) ^ 3) := by
+              have h1 := hcol a; have h2 := hcol b; have h3 := hcol d; have h4 := hcol c; gcongr
+          _ = KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 := by ring
+      have hcd_smooth_d2 (F G1 : ℝ → ℝ) (hF : ContDiff ℝ ∞ F) (hG1 : ContDiff ℝ ∞ G1) :
+          deriv (deriv (fun τ => F τ + G1 τ)) s = deriv (deriv F) s + deriv (deriv G1) s := by
+        have h1 : deriv (fun τ => F τ + G1 τ) = fun τ => deriv F τ + deriv G1 τ :=
+          funext fun τ => deriv_add (hF.differentiable (by simp) τ) (hG1.differentiable (by simp) τ)
+        have hd_sm : ∀ {H : ℝ → ℝ}, ContDiff ℝ ∞ H → DifferentiableAt ℝ (deriv H) s := fun {H} hH => by
+          have heq : deriv H = fun τ => fderiv ℝ H τ (1 : ℝ) := funext fun τ => (fderiv_deriv (f := H) (x := τ)).symm
+          rw [heq]
+          exact ((hH.fderiv_right (by simp)).clm_apply contDiff_const).differentiable (by simp) s
+        rw [h1, deriv_add (hd_sm hF) (hd_sm hG1)]
+      have hstd_sm : ContDiff ℝ ∞ (fun τ : ℝ => LinearizedAreaIdentity.stdEdgeParam τ y) :=
+        contDiff_pi.mpr fun i => by
+          fin_cases i
+          · exact contDiff_id
+          · exact contDiff_id
+          · exact contDiff_const
+          · exact contDiff_const
+      have hg_cd (a b : Fin 4) : ContDiff ℝ ∞ (fun τ =>
+          LinearizedEinsteinExistence.gravitySolution m hm G f₀ (LinearizedAreaIdentity.stdEdgeParam (τ - s₀) y) a b) :=
+        (contDiffOn_univ.mp (hf0_sm a b)).comp (hstd_sm.comp (contDiff_id.sub contDiff_const))
+      have hp_cd (a b : Fin 4) : ContDiff ℝ ∞ (fun τ =>
+          LinearizedAreaIdentity.pullbackPerturbation g H_pg (LinearizedAreaIdentity.stdEdgeParam τ y) a b) :=
+        (contDiffOn_univ.mp (hpg_pb_sm a b)).comp hstd_sm
+      rw [hpb_split, hcd_smooth_d2 _ _ ((hg_cd 2 2).add (hg_cd 3 3)) ((hp_cd 2 2).add (hp_cd 3 3)),
+        hcd_smooth_d2 _ _ (hg_cd 2 2) (hg_cd 3 3), hcd_smooth_d2 _ _ (hp_cd 2 2) (hp_cd 3 3),
+        hgrav_d2 2 2, hgrav_d2 3 3, hd2_entry hpg_pb_sm 2 2, hd2_entry hpg_pb_sm 3 3]
+      have h4g (a b : Fin 4) :
+          |pd 0 (pd 0 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (pd 0 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 0 (pd 1 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y) +
+            pd 1 (pd 1 (fun z => LinearizedEinsteinExistence.gravitySolution m hm G f₀ z a b))
+              (LinearizedAreaIdentity.stdEdgeParam (s - s₀) y)| ≤ 4 * CR2 / (1 + ‖y‖) ^ 3 := by
+        calc _ ≤ |_| + |_| := abs_add_le _ _
+          _ ≤ (|_| + |_|) + |_| := by gcongr; exact abs_add_le _ _
+          _ ≤ ((|_| + |_|) + |_|) + |_| := by gcongr; exact abs_add_le _ _
+          _ ≤ ((CR2 / (1 + ‖y‖) ^ 3 + CR2 / (1 + ‖y‖) ^ 3) + CR2 / (1 + ‖y‖) ^ 3) + CR2 / (1 + ‖y‖) ^ 3 := by
+              have h1 := hBR2 (s - s₀) hτ_Icc y a b 0 0; have h2 := hBR2 (s - s₀) hτ_Icc y a b 1 0
+              have h3 := hBR2 (s - s₀) hτ_Icc y a b 0 1; have h4 := hBR2 (s - s₀) hτ_Icc y a b 1 1
+              gcongr
+          _ = 4 * CR2 / (1 + ‖y‖) ^ 3 := by ring
+      have h4p (a b : Fin 4) :
+          |pd 0 (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+              (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (pd 0 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+              (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 0 (pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+              (LinearizedAreaIdentity.stdEdgeParam s y) +
+            pd 1 (pd 1 (fun z => LinearizedAreaIdentity.pullbackPerturbation g H_pg z a b))
+              (LinearizedAreaIdentity.stdEdgeParam s y)| ≤ 4 * KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 := by
+        calc _ ≤ |_| + |_| := abs_add_le _ _
+          _ ≤ (|_| + |_|) + |_| := by gcongr; exact abs_add_le _ _
+          _ ≤ ((|_| + |_|) + |_|) + |_| := by gcongr; exact abs_add_le _ _
+          _ ≤ ((KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 + KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3) +
+                KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3) + KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 := by
+              have h1 := hpg_pb_pd2 a b 0 0; have h2 := hpg_pb_pd2 a b 1 0
+              have h3 := hpg_pb_pd2 a b 0 1; have h4 := hpg_pb_pd2 a b 1 1
+              gcongr
+          _ = 4 * KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 := by ring
+      calc |_| ≤ |_| + |_| := abs_add_le _ _
+        _ ≤ (|_| + |_|) + (|_| + |_|) := add_le_add (abs_add_le _ _) (abs_add_le _ _)
+        _ ≤ (4 * CR2 / (1 + ‖y‖) ^ 3 + 4 * CR2 / (1 + ‖y‖) ^ 3) +
+              (4 * KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3 + 4 * KΛ ^ 4 * Cpg / (1 + ‖y‖) ^ 3) :=
+            add_le_add (add_le_add (h4g 2 2) (h4g 3 3)) (add_le_add (h4p 2 2) (h4p 3 3))
+        _ = C2 * (1 / (1 + ‖y‖) ^ 3) := by dsimp only [C2]; ring
 
 theorem convergentAreaSolution_araki_area_balance
     {m G : ℝ} (hm : 0 < m) (hG : 0 < G) (f : SchwartzSpace4) :
@@ -8966,20 +20752,79 @@ assert_pure_kernel convergentAreaSolution
 
 assert_no_sorry convergentAreaGauge_smooth
 assert_no_sorry convergentAreaSolution_linearized_einstein
+assert_no_sorry convergentAreaSolution_convergentArea
+assert_no_sorry convergentAreaSolution_araki_area_balance
 assert_no_sorry convergentAreaSolution_not_harmonic_of_nonzero_energy
 assert_no_sorry compactGauge_gravitySolution_not_convergentArea
+assert_no_sorry convergentAreaGauge_not_compactSupport_of_nonzero_energy
 assert_no_sorry convergentArea_nonzero_energy_area_unbounded_below
 assert_no_sorry localizedVacuumGW_convergentArea
 assert_no_sorry localizedVacuumGW_convergentArea_araki_balance
+assert_no_sorry exists_nonzero_wave_convergentArea_einstein_witness
+assert_no_sorry nonzero_wave_convergentArea_einstein_unit_witness
 assert_no_sorry compactGauge_gravitySolution_not_convergentArea_unit_witness
 
 assert_pure_kernel convergentAreaGauge_smooth
 assert_pure_kernel convergentAreaSolution_linearized_einstein
+assert_pure_kernel convergentAreaSolution_convergentArea
+assert_pure_kernel convergentAreaSolution_araki_area_balance
 assert_pure_kernel convergentAreaSolution_not_harmonic_of_nonzero_energy
 assert_pure_kernel compactGauge_gravitySolution_not_convergentArea
+assert_pure_kernel convergentAreaGauge_not_compactSupport_of_nonzero_energy
 assert_pure_kernel convergentArea_nonzero_energy_area_unbounded_below
 assert_pure_kernel localizedVacuumGW_convergentArea
 assert_pure_kernel localizedVacuumGW_convergentArea_araki_balance
+assert_pure_kernel exists_nonzero_wave_convergentArea_einstein_witness
+assert_pure_kernel nonzero_wave_convergentArea_einstein_unit_witness
 assert_pure_kernel compactGauge_gravitySolution_not_convergentArea_unit_witness
+
+assert_statement_coupled convergentAreaSolution_linearized_einstein
+  [convergentAreaSolution, linRiemann, LinearizedEinsteinExistence.gravitySolution,
+    linEinstein, ClassicalWaveModularEnergy.classicalWaveStressEnergy]
+assert_statement_coupled convergentAreaSolution_convergentArea
+  [CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation, convergentAreaSolution]
+assert_statement_coupled convergentAreaSolution_araki_area_balance
+  [CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation, convergentAreaSolution,
+    arakiRelativeEntropy, CutWedgeRelativeEntropy.poincareWedgeCutRelativeData,
+    CoherentEntropyAreaEinsteinEquiv.wedgeArakiEntropy,
+    CoherentEntropyAreaEinsteinEquiv.poincareFirstOrderArea, LinearizedAreaIdentity.areaAccel]
+assert_statement_coupled convergentAreaSolution_not_harmonic_of_nonzero_energy
+  [ClassicalWaveModularEnergy.classicalWaveStressEnergy, lorenzDiv, convergentAreaSolution]
+assert_statement_coupled compactGauge_gravitySolution_not_convergentArea
+  [ClassicalWaveModularEnergy.classicalWaveStressEnergy, LinearizedAreaIdentity.gaugeTransform,
+    LinearizedEinsteinExistence.gravitySolution, LinearizedAreaIdentity.stdEdgeParam,
+    CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation]
+assert_statement_coupled convergentAreaGauge_not_compactSupport_of_nonzero_energy
+  [ClassicalWaveModularEnergy.classicalWaveStressEnergy, convergentAreaGauge]
+assert_statement_coupled convergentArea_nonzero_energy_area_unbounded_below
+  [ClassicalWaveModularEnergy.classicalWaveStressEnergy,
+    CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation, linEinstein,
+    CoherentEntropyAreaEinsteinEquiv.poincareFirstOrderArea]
+assert_statement_coupled localizedVacuumGW_convergentArea
+  [CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation,
+    LinearizedEinsteinExistence.localizedVacuumGW]
+assert_statement_coupled localizedVacuumGW_convergentArea_araki_balance
+  [CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation,
+    LinearizedEinsteinExistence.localizedVacuumGW, arakiRelativeEntropy,
+    CutWedgeRelativeEntropy.poincareWedgeCutRelativeData,
+    CoherentEntropyAreaEinsteinEquiv.wedgeArakiEntropy,
+    CoherentEntropyAreaEinsteinEquiv.poincareFirstOrderArea, LinearizedAreaIdentity.areaAccel]
+assert_statement_coupled exists_nonzero_wave_convergentArea_einstein_witness
+  [ClassicalWaveModularEnergy.classicalWave, ClassicalWaveModularEnergy.classicalWaveStressEnergy,
+    CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation, linEinstein, lorenzDiv,
+    arakiRelativeEntropy, CutWedgeRelativeEntropy.poincareWedgeCutRelativeData,
+    CoherentEntropyAreaEinsteinEquiv.wedgeArakiEntropy,
+    CoherentEntropyAreaEinsteinEquiv.poincareFirstOrderArea, LinearizedAreaIdentity.areaAccel]
+assert_statement_coupled nonzero_wave_convergentArea_einstein_unit_witness
+  [ClassicalWaveModularEnergy.classicalWave, ClassicalWaveModularEnergy.classicalWaveStressEnergy,
+    CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation, linEinstein, lorenzDiv,
+    convergentAreaGauge, arakiRelativeEntropy, CutWedgeRelativeEntropy.poincareWedgeCutRelativeData,
+    CoherentEntropyAreaEinsteinEquiv.wedgeArakiEntropy,
+    CoherentEntropyAreaEinsteinEquiv.poincareFirstOrderArea, LinearizedAreaIdentity.areaAccel]
+assert_statement_coupled compactGauge_gravitySolution_not_convergentArea_unit_witness
+  [ClassicalWaveModularEnergy.classicalWaveStressEnergy, LinearizedAreaIdentity.pureGauge,
+    LinearizedAreaIdentity.gaugeTransform, LinearizedEinsteinExistence.gravitySolution,
+    LinearizedAreaIdentity.stdEdgeParam,
+    CoherentEntropyAreaEinsteinEquiv.ConvergentAreaPerturbation]
 
 end PhysProof.ConvergentAreaObstruction
