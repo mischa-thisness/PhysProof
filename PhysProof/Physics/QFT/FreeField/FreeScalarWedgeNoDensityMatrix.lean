@@ -5,7 +5,7 @@ import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Vacuum Wedge Has No Density Matrix — One right Rindler wedge of one massive 4D free scalar field has no density-operator trace representation on B(K); usual entropy lacks a density matrix, not a finite value. -/
+/-! Vacuum Wedge Has No Density Matrix — One right Rindler wedge of one massive flat 4D free scalar field has no density-operator trace representation on B(K); usual entropy lacks a density matrix, not a finite value. -/
 
 namespace PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 
@@ -129,6 +129,12 @@ theorem wedge_state_centralizer_eq_scalars (m : ℝ) (hm : 0 < m)
     ∃ c : ℂ, a = c • (1 : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) := by
   sorry
 
+theorem wedgeVN_trivial_center (m : ℝ) (hm : 0 < m)
+    {a : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm}
+    (ha : a ∈ wedgeVN m hm) (hcomm : a ∈ (wedgeVN m hm).commutant) :
+    ∃ c : ℂ, a = c • (1 : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) := by
+  sorry
+
 end Part2Physics
 
 section Part3TraceAndNoDensityMatrix
@@ -169,16 +175,15 @@ theorem operatorTrace_eq_linearMap_trace {K : Type u} [NormedAddCommGroup K]
     operatorTrace T = LinearMap.trace ℂ K T.toLinearMap := by
   sorry
 
-theorem commutant_scalar_of_traceClass_rep {H : Type w} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [CompleteSpace H] (S : StandardModularData H)
-    (hfix : ∀ ψ : H, (∀ t : ℝ, S.D.unitary t ψ = ψ) → ∃ c : ℂ, ψ = c • S.xi)
+theorem mem_stateCentralizer_of_comm_traceClass_rep {H : Type w} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (M : VonNeumannAlgebra H) (xi : H)
     (K : Type u) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     (ρ : K →L[ℂ] K) (hρ : PhysProof.Analysis.IsTraceClass ρ)
-    (π : S.M.toStarSubalgebra ≃⋆ₐ[ℂ] (K →L[ℂ] K))
-    (hrep : ∀ a : S.M.toStarSubalgebra,
-      operatorTrace (ρ * π a) = inner ℂ S.xi ((a : H →L[ℂ] H) S.xi))
+    (π : M.toStarSubalgebra ≃⋆ₐ[ℂ] (K →L[ℂ] K))
+    (hrep : ∀ a : M.toStarSubalgebra,
+      operatorTrace (ρ * π a) = inner ℂ xi ((a : H →L[ℂ] H) xi))
     (X : K →L[ℂ] K) (hX : X * ρ = ρ * X) :
-    ∃ c : ℂ, X = c • (1 : K →L[ℂ] K) := by
+    InStateCentralizer M xi (π.symm X : H →L[ℂ] H) := by
   sorry
 
 theorem no_traceClass_representation_of_scalar_modular_fixed {H : Type w}
@@ -246,7 +251,6 @@ theorem freeScalar_wedge_no_density_matrix (m : ℝ) (hm : 0 < m) :
 theorem wedge_no_spectral_mixture_representation (m : ℝ) (hm : 0 < m)
     (K : Type u) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
     {κ : Type v} (u : HilbertBasis κ ℂ K) (lam : κ → ℝ)
-    (hlam_nn : ∀ k, 0 ≤ lam k) (hlam_sum : HasSum lam 1)
     (π : (wedgeVN m hm).toStarSubalgebra ≃⋆ₐ[ℂ] (K →L[ℂ] K)) :
     ¬ ∀ a : (wedgeVN m hm).toStarSubalgebra,
         HasSum (fun k => (lam k : ℂ) * inner ℂ (u k) (π a (u k)))
@@ -268,8 +272,8 @@ theorem wedge_no_finiteDim_trace_representation (m : ℝ) (hm : 0 < m)
   sorry
 
 theorem wedge_no_separable_countablyAdditive_effect_representation (m : ℝ) (hm : 0 < m)
-    (K : Type) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (e : HilbertBasis ℕ ℂ K)
+    (K : Type u) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+    [TopologicalSpace.SeparableSpace K]
     (π : (wedgeVN m hm).toStarSubalgebra ≃⋆ₐ[ℂ] (K →L[ℂ] K))
     (μ : PhysProof.ItFromBit.OpEffectMeasure K)
     (hμ : ∀ E : PhysProof.ItFromBit.OpEffect K,
