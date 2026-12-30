@@ -4,6 +4,8 @@ import PhysProof.Physics.Gravity.CurvedFieldConservation
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! Cut-Wedge Coherent Araki Relative Entropy — Exact half-space boost energy for every Schwartz wave and shifted wedge; restricted to flat 4D free massive scalar coherent states. -/
 
@@ -3212,6 +3214,2889 @@ private theorem massShellRestrictionFn_eq_of_waveSlices (m : ℝ) (hm : 0 < m)
   ring
 
 end RouteACauchyRealization
+
+section RouteALogCutoffAndSlobodeckij
+
+open FourierTransform LineDeriv
+open scoped ENNReal ContDiff
+
+private theorem eventuallyEq_iteratedFDeriv_eq {f g : ℝ → ℝ} {x : ℝ} (n : ℕ)
+    (h : f =ᶠ[𝓝 x] g) : iteratedFDeriv ℝ n f x = iteratedFDeriv ℝ n g x := by
+  have h1 : ∀ k : ℕ, iteratedFDeriv ℝ k f =ᶠ[𝓝 x] iteratedFDeriv ℝ k g := by
+    intro k
+    induction k with
+    | zero =>
+      filter_upwards [h] with y hy
+      ext; simp [iteratedFDeriv_zero_apply, hy]
+    | succ k ih =>
+      filter_upwards [eventually_eventually_nhds.mpr ih] with y hy
+      have hy' : iteratedFDeriv ℝ k f =ᶠ[𝓝 y] iteratedFDeriv ℝ k g := hy
+      ext
+      rw [iteratedFDeriv_succ_apply_left, iteratedFDeriv_succ_apply_left, hy'.fderiv_eq]
+  exact (h1 n).self_of_nhds
+
+private theorem hasTemperateGrowth_of_contDiff_const_outside (g : ℝ → ℝ)
+    (hg : ContDiff ℝ ∞ g) (a b c₁ c₂ : ℝ)
+    (ha : ∀ x : ℝ, x ≤ a → g x = c₁) (hb : ∀ x : ℝ, b ≤ x → g x = c₂) :
+    Function.HasTemperateGrowth g := by
+  refine ⟨hg, fun n => ?_⟩
+  let lo : ℝ := min a b
+  let hi : ℝ := max a b
+  have hcont : ContinuousOn (fun x : ℝ => ‖iteratedFDeriv ℝ n g x‖) (Set.Icc lo hi) :=
+    ((hg.continuous_iteratedFDeriv (by simp)).norm).continuousOn
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont
+  let C : ℝ := max (max M 0) (max ‖c₁‖ ‖c₂‖)
+  refine ⟨0, C, fun x => ?_⟩
+  rw [pow_zero, mul_one]
+  by_cases hlt : x < lo
+  · have hev : g =ᶠ[𝓝 x] fun _ : ℝ => c₁ :=
+      Filter.eventuallyEq_of_mem (Iio_mem_nhds hlt) fun y hy =>
+        ha y ((le_of_lt hy).trans (min_le_left a b))
+    rw [eventuallyEq_iteratedFDeriv_eq n hev]
+    cases n with
+    | zero =>
+      rw [norm_iteratedFDeriv_zero]
+      exact (le_max_left ‖c₁‖ ‖c₂‖).trans (le_max_right _ _)
+    | succ k =>
+      rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k), Pi.zero_apply, norm_zero]
+      exact (le_max_right M 0).trans (le_max_left _ _)
+  · by_cases hgt : hi < x
+    · have hev : g =ᶠ[𝓝 x] fun _ : ℝ => c₂ :=
+        Filter.eventuallyEq_of_mem (Ioi_mem_nhds hgt) fun y hy =>
+          hb y ((le_max_right a b).trans (le_of_lt hy))
+      rw [eventuallyEq_iteratedFDeriv_eq n hev]
+      cases n with
+      | zero =>
+        rw [norm_iteratedFDeriv_zero]
+        exact (le_max_right ‖c₁‖ ‖c₂‖).trans (le_max_right _ _)
+      | succ k =>
+        rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k), Pi.zero_apply, norm_zero]
+        exact (le_max_right M 0).trans (le_max_left _ _)
+    · push Not at hlt hgt
+      have hmx := hM x ⟨hlt, hgt⟩
+      rw [Real.norm_of_nonneg (norm_nonneg _)] at hmx
+      exact hmx.trans ((le_max_left M 0).trans (le_max_left _ _))
+
+private def psiCut (s : ℝ) : ℝ := 1 - Real.smoothTransition s
+
+private theorem psiCut_contDiff : ContDiff ℝ ∞ psiCut :=
+  contDiff_const.sub Real.smoothTransition.contDiff
+
+private theorem psiCut_eq_one_of_nonpos {s : ℝ} (hs : s ≤ 0) : psiCut s = 1 := by
+  simp only [psiCut, Real.smoothTransition.zero_of_nonpos hs, sub_zero]
+
+private theorem psiCut_eq_zero_of_one_le {s : ℝ} (hs : 1 ≤ s) : psiCut s = 0 := by
+  simp only [psiCut, Real.smoothTransition.one_of_one_le hs, sub_self]
+
+private theorem psiCut_nonneg (s : ℝ) : 0 ≤ psiCut s :=
+  sub_nonneg.mpr (Real.smoothTransition.le_one s)
+
+private theorem psiCut_le_one (s : ℝ) : psiCut s ≤ 1 :=
+  sub_le_self 1 (Real.smoothTransition.nonneg s)
+
+private theorem deriv_smoothTransition_eq_zero_of_nonpos {s : ℝ} (hs : s ≤ 0) :
+    deriv Real.smoothTransition s = 0 := by
+  have hcont : Continuous (deriv Real.smoothTransition) :=
+    (Real.smoothTransition.contDiff (n := (1 : ℕ∞))).continuous_deriv le_rfl
+  have hlt : ∀ t : ℝ, t < 0 → deriv Real.smoothTransition t = 0 := fun t ht => by
+    have hev : Real.smoothTransition =ᶠ[𝓝 t] fun _ : ℝ => (0 : ℝ) :=
+      Filter.eventuallyEq_of_mem (Iio_mem_nhds ht) fun y hy =>
+        Real.smoothTransition.zero_of_nonpos hy.le
+    rw [hev.deriv_eq, deriv_const]
+  rcases hs.lt_or_eq with h | rfl
+  · exact hlt s h
+  · have hmem : (0 : ℝ) ∈ closure (Set.Iio (0 : ℝ)) := by
+      have hcl : closure (Set.Iio (0 : ℝ)) = Set.Iic (0 : ℝ) := closure_Iio (0 : ℝ)
+      rw [hcl]; exact Set.mem_Iic.mpr le_rfl
+    exact hcont.continuousAt.continuousWithinAt.eq_const_of_mem_closure hmem hlt
+
+private theorem deriv_smoothTransition_eq_zero_of_one_le {s : ℝ} (hs : 1 ≤ s) :
+    deriv Real.smoothTransition s = 0 := by
+  have hcont : Continuous (deriv Real.smoothTransition) :=
+    (Real.smoothTransition.contDiff (n := (1 : ℕ∞))).continuous_deriv le_rfl
+  have hgt : ∀ t : ℝ, 1 < t → deriv Real.smoothTransition t = 0 := fun t ht => by
+    have hev : Real.smoothTransition =ᶠ[𝓝 t] fun _ : ℝ => (1 : ℝ) :=
+      Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht) fun y hy =>
+        Real.smoothTransition.one_of_one_le hy.le
+    rw [hev.deriv_eq, deriv_const]
+  rcases hs.lt_or_eq with h | rfl
+  · exact hgt s h
+  · have hmem : (1 : ℝ) ∈ closure (Set.Ioi (1 : ℝ)) := by
+      have hcl : closure (Set.Ioi (1 : ℝ)) = Set.Ici (1 : ℝ) := closure_Ioi (1 : ℝ)
+      rw [hcl]; exact Set.mem_Ici.mpr le_rfl
+    exact hcont.continuousAt.continuousWithinAt.eq_const_of_mem_closure hmem hgt
+
+private theorem exists_smoothTransition_deriv_bounds :
+    ∃ L₁ L₂ : ℝ, 0 ≤ L₁ ∧ 0 ≤ L₂ ∧
+      (∀ s : ℝ, |deriv Real.smoothTransition s| ≤ L₁) ∧
+      (∀ s : ℝ, |deriv (deriv Real.smoothTransition) s| ≤ L₂) ∧
+      (∀ a b : ℝ, |psiCut b - psiCut a| ≤ L₁ * |b - a|) ∧
+      (∀ a b : ℝ,
+        |deriv Real.smoothTransition b - deriv Real.smoothTransition a| ≤ L₂ * |b - a|) := by
+  have hc1 : ContDiff ℝ ∞ (deriv Real.smoothTransition) :=
+    (contDiff_infty_iff_deriv.mp Real.smoothTransition.contDiff).2
+  have hc2 : ContDiff ℝ ∞ (deriv (deriv Real.smoothTransition)) :=
+    (contDiff_infty_iff_deriv.mp hc1).2
+  obtain ⟨M₁, hM₁⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hc1.continuous.norm.continuousOn (s := Set.Icc (0 : ℝ) 1))
+  obtain ⟨M₂, hM₂⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hc2.continuous.norm.continuousOn (s := Set.Icc (0 : ℝ) 1))
+  let L₁ : ℝ := max M₁ 0
+  let L₂ : ℝ := max M₂ 0
+  have hb1 (s : ℝ) : |deriv Real.smoothTransition s| ≤ L₁ := by
+    by_cases h0 : s ≤ 0
+    · rw [deriv_smoothTransition_eq_zero_of_nonpos h0, abs_zero]; exact le_max_right _ _
+    · by_cases h1 : 1 ≤ s
+      · rw [deriv_smoothTransition_eq_zero_of_one_le h1, abs_zero]; exact le_max_right _ _
+      · push Not at h0 h1
+        have hm := hM₁ s ⟨h0.le, h1.le⟩
+        rw [Real.norm_of_nonneg (norm_nonneg _), Real.norm_eq_abs] at hm
+        exact hm.trans (le_max_left _ _)
+  have hb2 (s : ℝ) : |deriv (deriv Real.smoothTransition) s| ≤ L₂ := by
+    by_cases h0 : s < 0
+    · have hev : deriv Real.smoothTransition =ᶠ[𝓝 s] fun _ : ℝ => (0 : ℝ) :=
+        Filter.eventuallyEq_of_mem (Iio_mem_nhds h0) fun y hy =>
+          deriv_smoothTransition_eq_zero_of_nonpos hy.le
+      rw [hev.deriv_eq, deriv_const, abs_zero]; exact le_max_right _ _
+    · by_cases h1 : 1 < s
+      · have hev : deriv Real.smoothTransition =ᶠ[𝓝 s] fun _ : ℝ => (0 : ℝ) :=
+          Filter.eventuallyEq_of_mem (Ioi_mem_nhds h1) fun y hy =>
+            deriv_smoothTransition_eq_zero_of_one_le hy.le
+        rw [hev.deriv_eq, deriv_const, abs_zero]; exact le_max_right _ _
+      · push Not at h0 h1
+        have hm := hM₂ s ⟨h0, h1⟩
+        rw [Real.norm_of_nonneg (norm_nonneg _), Real.norm_eq_abs] at hm
+        exact hm.trans (le_max_left _ _)
+  refine ⟨L₁, L₂, le_max_right _ _, le_max_right _ _, hb1, hb2, ?_, ?_⟩
+  · intro a b
+    have hmv := Convex.norm_image_sub_le_of_norm_deriv_le
+      (fun x _ => (psiCut_contDiff.differentiable (by simp) x))
+      (fun x _ => by
+        have hd : deriv psiCut x = -deriv Real.smoothTransition x := by
+          have h1 : HasDerivAt psiCut (0 - deriv Real.smoothTransition x) x :=
+            (hasDerivAt_const x (1 : ℝ)).sub
+              (((Real.smoothTransition.contDiff (n := (⊤ : ℕ∞))).differentiable
+                (by simp) x).hasDerivAt)
+          simpa only [zero_sub] using h1.deriv
+        rw [hd, Real.norm_eq_abs, abs_neg]
+        exact hb1 x)
+      convex_univ (mem_univ a) (mem_univ b)
+    simpa only [Real.norm_eq_abs] using hmv
+  · intro a b
+    have hmv := Convex.norm_image_sub_le_of_norm_deriv_le
+      (fun x _ => (hc1.differentiable (by simp) x))
+      (fun x _ => by simpa only [Real.norm_eq_abs] using hb2 x)
+      convex_univ (mem_univ a) (mem_univ b)
+    simpa only [Real.norm_eq_abs] using hmv
+
+private def cutScale (n : ℕ) : ℝ := (n : ℝ) + 2
+
+private def invCutScale (n : ℕ) : ℝ := (cutScale n)⁻¹
+
+private def cutLogArg (n : ℕ) (x : ℝ) : ℝ := Real.log x / cutScale n + 2
+
+private theorem cutScale_ge_two (n : ℕ) : 2 ≤ cutScale n := by
+  unfold cutScale; linarith [Nat.cast_nonneg (α := ℝ) n]
+
+private theorem cutScale_pos (n : ℕ) : 0 < cutScale n := by
+  linarith [cutScale_ge_two n]
+
+private theorem invCutScale_nonneg (n : ℕ) : 0 ≤ invCutScale n :=
+  inv_nonneg.mpr (cutScale_pos n).le
+
+private def rightCut (n : ℕ) (x : ℝ) : ℝ :=
+  if x ≤ 0 then 0 else Real.smoothTransition (cutLogArg n x)
+
+private def leftCut (n : ℕ) (x : ℝ) : ℝ := rightCut n (-x)
+
+private def edgeCut (n : ℕ) (x : ℝ) : ℝ := 1 - rightCut n x - leftCut n x
+
+private def xDerivRightCut (n : ℕ) (x : ℝ) : ℝ := x * deriv (rightCut n) x
+
+private theorem rightCut_eq_zero_of_le (n : ℕ) {x : ℝ}
+    (hx : x ≤ Real.exp (-2 * cutScale n)) : rightCut n x = 0 := by
+  unfold rightCut
+  split_ifs with h0
+  · rfl
+  · push Not at h0
+    apply Real.smoothTransition.zero_of_nonpos
+    have hlog : Real.log x ≤ -2 * cutScale n := by
+      rw [← Real.log_exp (-2 * cutScale n)]
+      exact Real.log_le_log h0 hx
+    have hN := cutScale_pos n
+    have heq : cutLogArg n x = (Real.log x + 2 * cutScale n) / cutScale n := by
+      unfold cutLogArg; field_simp [hN.ne']
+    rw [heq]
+    exact div_nonpos_of_nonpos_of_nonneg (by linarith) hN.le
+
+private theorem rightCut_eq_one_of_ge (n : ℕ) {x : ℝ}
+    (hx : Real.exp (-cutScale n) ≤ x) : rightCut n x = 1 := by
+  have hpos : 0 < x := (Real.exp_pos _).trans_le hx
+  unfold rightCut
+  simp only [not_le.mpr hpos, ↓reduceIte]
+  apply Real.smoothTransition.one_of_one_le
+  have hlog : -cutScale n ≤ Real.log x := by
+    rw [← Real.log_exp (-cutScale n)]
+    exact Real.log_le_log (Real.exp_pos _) hx
+  have hN := cutScale_pos n
+  apply sub_nonneg.mp
+  have heq : cutLogArg n x - 1 = (Real.log x + cutScale n) / cutScale n := by
+    unfold cutLogArg; field_simp [hN.ne']; ring
+  rw [heq]
+  exact div_nonneg (by linarith) hN.le
+
+private theorem rightCut_nonneg (n : ℕ) (x : ℝ) : 0 ≤ rightCut n x := by
+  unfold rightCut
+  split_ifs
+  · exact le_rfl
+  · exact Real.smoothTransition.nonneg _
+
+private theorem rightCut_le_one (n : ℕ) (x : ℝ) : rightCut n x ≤ 1 := by
+  unfold rightCut
+  split_ifs
+  · exact zero_le_one
+  · exact Real.smoothTransition.le_one _
+
+private theorem rightCut_contDiff (n : ℕ) : ContDiff ℝ ∞ (rightCut n) := by
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  by_cases hlt : x < Real.exp (-2 * cutScale n)
+  · have hev : rightCut n =ᶠ[𝓝 x] fun _ : ℝ => (0 : ℝ) :=
+      Filter.eventuallyEq_of_mem (Iio_mem_nhds hlt) fun y hy =>
+        rightCut_eq_zero_of_le n hy.le
+    exact contDiffAt_const.congr_of_eventuallyEq hev
+  · push Not at hlt
+    have hpos : 0 < x := (Real.exp_pos _).trans_le hlt
+    have hev : rightCut n =ᶠ[𝓝 x] fun y : ℝ => Real.smoothTransition (cutLogArg n y) :=
+      Filter.eventuallyEq_of_mem (Ioi_mem_nhds hpos) fun y hy => by
+        simp only [rightCut, not_le.mpr hy.out, ↓reduceIte]
+    have hc : ContDiffAt ℝ ∞ (fun y : ℝ => Real.smoothTransition (cutLogArg n y)) x :=
+      Real.smoothTransition.contDiff.contDiffAt.comp x
+        (((Real.contDiffAt_log.mpr hpos.ne').div_const (cutScale n)).add contDiffAt_const)
+    exact hc.congr_of_eventuallyEq hev
+
+private theorem rightCut_hasTemperateGrowth (n : ℕ) :
+    Function.HasTemperateGrowth (rightCut n) :=
+  hasTemperateGrowth_of_contDiff_const_outside (rightCut n) (rightCut_contDiff n)
+    (Real.exp (-2 * cutScale n)) (Real.exp (-cutScale n)) 0 1
+    (fun _ hx => rightCut_eq_zero_of_le n hx)
+    (fun _ hx => rightCut_eq_one_of_ge n hx)
+
+private theorem leftCut_contDiff (n : ℕ) : ContDiff ℝ ∞ (leftCut n) :=
+  (rightCut_contDiff n).comp contDiff_neg
+
+private theorem leftCut_hasTemperateGrowth (n : ℕ) :
+    Function.HasTemperateGrowth (leftCut n) :=
+  (rightCut_hasTemperateGrowth n).comp (-ContinuousLinearMap.id ℝ ℝ).hasTemperateGrowth
+
+private theorem leftCut_eq_zero_of_ge (n : ℕ) {x : ℝ}
+    (hx : -Real.exp (-2 * cutScale n) ≤ x) : leftCut n x = 0 :=
+  rightCut_eq_zero_of_le n (by linarith)
+
+private theorem edgeCut_contDiff (n : ℕ) : ContDiff ℝ ∞ (edgeCut n) :=
+  (contDiff_const.sub (rightCut_contDiff n)).sub (leftCut_contDiff n)
+
+private theorem edgeCut_hasTemperateGrowth (n : ℕ) :
+    Function.HasTemperateGrowth (edgeCut n) :=
+  ((Function.HasTemperateGrowth.const 1).sub (rightCut_hasTemperateGrowth n)).sub
+    (leftCut_hasTemperateGrowth n)
+
+private theorem edgeCut_even (n : ℕ) (x : ℝ) : edgeCut n (-x) = edgeCut n x := by
+  simp only [edgeCut, leftCut, neg_neg]
+  ring
+
+private theorem edgeCut_eq_psiCut_of_pos (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    edgeCut n x = psiCut (cutLogArg n x) := by
+  have hl : leftCut n x = 0 := by
+    apply leftCut_eq_zero_of_ge n
+    linarith [Real.exp_pos (-2 * cutScale n)]
+  simp only [edgeCut, hl, sub_zero, rightCut, not_le.mpr hx, ↓reduceIte, psiCut]
+
+private theorem edgeCut_eq_zero_of_ge (n : ℕ) {x : ℝ} (hx : Real.exp (-cutScale n) ≤ |x|) :
+    edgeCut n x = 0 := by
+  rcases le_or_gt 0 x with h0 | h0
+  · rw [abs_of_nonneg h0] at hx
+    have hr : rightCut n x = 1 := rightCut_eq_one_of_ge n hx
+    have hl : leftCut n x = 0 :=
+      leftCut_eq_zero_of_ge n (by linarith [Real.exp_pos (-2 * cutScale n)])
+    simp only [edgeCut, hr, hl, sub_self]
+  · rw [abs_of_neg h0] at hx
+    rw [← edgeCut_even n x]
+    have hr : rightCut n (-x) = 1 := rightCut_eq_one_of_ge n hx
+    have hl : leftCut n (-x) = 0 :=
+      leftCut_eq_zero_of_ge n (by linarith [Real.exp_pos (-2 * cutScale n)])
+    simp only [edgeCut, hr, hl, sub_self]
+
+private theorem edgeCut_abs_le_one (n : ℕ) (x : ℝ) : |edgeCut n x| ≤ 1 := by
+  rcases lt_trichotomy x 0 with h | rfl | h
+  · rw [← edgeCut_even n x, edgeCut_eq_psiCut_of_pos n (neg_pos.mpr h),
+      abs_of_nonneg (psiCut_nonneg _)]
+    exact psiCut_le_one _
+  · have hr : rightCut n 0 = 0 := rightCut_eq_zero_of_le n (Real.exp_pos _).le
+    have hl : leftCut n 0 = 0 := by simpa only [leftCut, neg_zero] using hr
+    simp only [edgeCut, hr, hl, sub_zero, abs_one, le_rfl]
+  · rw [edgeCut_eq_psiCut_of_pos n h, abs_of_nonneg (psiCut_nonneg _)]
+    exact psiCut_le_one _
+
+private theorem edgeCut_tendsto_zero (x : ℝ) (hx : x ≠ 0) :
+    Tendsto (fun n : ℕ => edgeCut n x) atTop (𝓝 0) := by
+  have habs : 0 < |x| := abs_pos.mpr hx
+  have hlim : Tendsto (fun n : ℕ => Real.exp (-cutScale n)) atTop (𝓝 0) := by
+    have hneg : Tendsto (fun n : ℕ => -cutScale n) atTop atBot :=
+      tendsto_neg_atTop_atBot.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+    exact Real.tendsto_exp_atBot.comp hneg
+  have hev : ∀ᶠ n : ℕ in atTop, edgeCut n x = 0 := by
+    filter_upwards [hlim.eventually (gt_mem_nhds habs)] with n hn
+    exact edgeCut_eq_zero_of_ge n hn.le
+  exact tendsto_const_nhds.congr' (hev.mono fun _ h => h.symm)
+
+private theorem deriv_rightCut_eq (n : ℕ) (x : ℝ) :
+    deriv (rightCut n) x =
+      if x ≤ 0 then 0 else deriv Real.smoothTransition (cutLogArg n x) * invCutScale n / x := by
+  split_ifs with h0
+  · have hev : rightCut n =ᶠ[𝓝 x] fun _ : ℝ => (0 : ℝ) :=
+      Filter.eventuallyEq_of_mem (Iio_mem_nhds (h0.trans_lt (Real.exp_pos _))) fun y hy =>
+        rightCut_eq_zero_of_le n hy.le
+    rw [hev.deriv_eq, deriv_const]
+  · push Not at h0
+    have hev : rightCut n =ᶠ[𝓝 x] fun y : ℝ => Real.smoothTransition (cutLogArg n y) :=
+      Filter.eventuallyEq_of_mem (Ioi_mem_nhds h0) fun y hy => by
+        simp only [rightCut, not_le.mpr hy.out, ↓reduceIte]
+    rw [hev.deriv_eq]
+    have hd1 : HasDerivAt (cutLogArg n) (x⁻¹ / cutScale n) x := by
+      change HasDerivAt (fun y : ℝ => Real.log y / cutScale n + 2) (x⁻¹ / cutScale n) x
+      exact ((Real.hasDerivAt_log h0.ne').div_const (cutScale n)).add_const 2
+    have hd2 : HasDerivAt Real.smoothTransition
+        (deriv Real.smoothTransition (cutLogArg n x)) (cutLogArg n x) :=
+      ((Real.smoothTransition.contDiff (n := (⊤ : ℕ∞))).differentiable
+        (by simp) _).hasDerivAt
+    change deriv (Real.smoothTransition ∘ cutLogArg n) x = _
+    rw [(hd2.comp x hd1).deriv]
+    unfold invCutScale
+    field_simp [h0.ne', (cutScale_pos n).ne']
+
+private theorem xDerivRightCut_eq (n : ℕ) (x : ℝ) :
+    xDerivRightCut n x =
+      if x ≤ 0 then 0 else deriv Real.smoothTransition (cutLogArg n x) * invCutScale n := by
+  unfold xDerivRightCut
+  rw [deriv_rightCut_eq]
+  split_ifs with h0
+  · simp
+  · push Not at h0
+    field_simp [h0.ne']
+
+private theorem xDerivRightCut_contDiff (n : ℕ) : ContDiff ℝ ∞ (xDerivRightCut n) :=
+  contDiff_id.mul (contDiff_infty_iff_deriv.mp (rightCut_contDiff n)).2
+
+private theorem xDerivRightCut_eq_zero_of_le (n : ℕ) {x : ℝ}
+    (hx : x ≤ Real.exp (-2 * cutScale n)) : xDerivRightCut n x = 0 := by
+  rw [xDerivRightCut_eq]
+  split_ifs with h0
+  · rfl
+  · push Not at h0
+    have hlog : Real.log x ≤ -2 * cutScale n := by
+      rw [← Real.log_exp (-2 * cutScale n)]
+      exact Real.log_le_log h0 hx
+    have hN := cutScale_pos n
+    have harg : cutLogArg n x ≤ 0 := by
+      have heq : cutLogArg n x = (Real.log x + 2 * cutScale n) / cutScale n := by
+        unfold cutLogArg; field_simp [hN.ne']
+      rw [heq]
+      exact div_nonpos_of_nonpos_of_nonneg (by linarith) hN.le
+    rw [deriv_smoothTransition_eq_zero_of_nonpos harg, zero_mul]
+
+private theorem xDerivRightCut_eq_zero_of_ge (n : ℕ) {x : ℝ}
+    (hx : Real.exp (-cutScale n) ≤ x) : xDerivRightCut n x = 0 := by
+  have hpos : 0 < x := (Real.exp_pos _).trans_le hx
+  rw [xDerivRightCut_eq]
+  simp only [not_le.mpr hpos, ↓reduceIte]
+  have hlog : -cutScale n ≤ Real.log x := by
+    rw [← Real.log_exp (-cutScale n)]
+    exact Real.log_le_log (Real.exp_pos _) hx
+  have hN := cutScale_pos n
+  have harg : 1 ≤ cutLogArg n x := by
+    apply sub_nonneg.mp
+    have heq : cutLogArg n x - 1 = (Real.log x + cutScale n) / cutScale n := by
+      unfold cutLogArg; field_simp [hN.ne']; ring
+    rw [heq]
+    exact div_nonneg (by linarith) hN.le
+  rw [deriv_smoothTransition_eq_zero_of_one_le harg, zero_mul]
+
+private theorem xDerivRightCut_hasTemperateGrowth (n : ℕ) :
+    Function.HasTemperateGrowth (xDerivRightCut n) :=
+  hasTemperateGrowth_of_contDiff_const_outside (xDerivRightCut n) (xDerivRightCut_contDiff n)
+    (Real.exp (-2 * cutScale n)) (Real.exp (-cutScale n)) 0 0
+    (fun _ hx => xDerivRightCut_eq_zero_of_le n hx)
+    (fun _ hx => xDerivRightCut_eq_zero_of_ge n hx)
+
+private def invMulSqrt (t : ℝ) : ℝ≥0∞ := ENNReal.ofReal (1 / (t * Real.sqrt t))
+
+private def invAddSq (s a : ℝ) : ℝ≥0∞ := ENNReal.ofReal (1 / (s + a) ^ 2)
+
+private theorem setLIntegral_Ioi_eq_iSup_Ioc (a : ℝ) (f : ℝ → ℝ≥0∞) (hf : Measurable f) :
+    (∫⁻ t in Set.Ioi a, f t) = ⨆ k : ℕ, ∫⁻ t in Set.Ioc a (a + (k : ℝ) + 1), f t := by
+  have hmono : Monotone (fun k : ℕ => Set.indicator (Set.Ioc a (a + (k : ℝ) + 1)) f) :=
+    fun i j hij t => Set.indicator_le_indicator_of_subset
+      (Set.Ioc_subset_Ioc_right (by have : (i : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr hij; linarith))
+      (fun _ => bot_le) t
+  have hsup : Set.indicator (Set.Ioi a) f =
+      ⨆ k : ℕ, Set.indicator (Set.Ioc a (a + (k : ℝ) + 1)) f := by
+    funext t
+    rw [iSup_apply]
+    by_cases ht : a < t
+    · rw [Set.indicator_of_mem ht]
+      obtain ⟨k₀, hk₀⟩ := exists_nat_gt (t - a)
+      refine le_antisymm (le_iSup_of_le k₀ ?_) (iSup_le fun k => ?_)
+      · rw [Set.indicator_of_mem (show t ∈ Set.Ioc a (a + (k₀ : ℝ) + 1) from ⟨ht, by linarith⟩)]
+      · by_cases hk : t ∈ Set.Ioc a (a + (k : ℝ) + 1)
+        · rw [Set.indicator_of_mem hk]
+        · rw [Set.indicator_of_notMem hk]; exact bot_le
+    · rw [Set.indicator_of_notMem ht]
+      symm
+      change (⨆ k : ℕ, Set.indicator (Set.Ioc a (a + (k : ℝ) + 1)) f t) = ⊥
+      rw [iSup_eq_bot]
+      intro k
+      rw [Set.indicator_of_notMem (fun h : t ∈ Set.Ioc a (a + (k : ℝ) + 1) => ht h.1)]
+      rfl
+  rw [← lintegral_indicator measurableSet_Ioi, hsup]
+  simp_rw [iSup_apply]
+  rw [lintegral_iSup (fun k => hf.indicator measurableSet_Ioc) hmono]
+  refine iSup_congr fun k => lintegral_indicator measurableSet_Ioc f
+
+private theorem lintegral_invMulSqrt_le (a : ℝ) (ha : 0 < a) :
+    ENNReal.ofReal (Real.sqrt a) * (∫⁻ t in Set.Ioi a, invMulSqrt t) ≤ ENNReal.ofReal 2 := by
+  have hmeas : Measurable invMulSqrt := ENNReal.measurable_ofReal.comp
+    (measurable_const.div (measurable_id.mul Real.continuous_sqrt.measurable))
+  rw [setLIntegral_Ioi_eq_iSup_Ioc a invMulSqrt hmeas, ENNReal.mul_iSup]
+  refine iSup_le fun k => ?_
+  let b : ℝ := a + (k : ℝ) + 1
+  have hab : a ≤ b := by dsimp only [b]; linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / (t * Real.sqrt t)) (Set.uIcc a b) := by
+    rw [Set.uIcc_of_le hab]
+    refine continuousOn_const.div (continuousOn_id.mul Real.continuous_sqrt.continuousOn) ?_
+    intro t ht
+    have htpos : 0 < t := ha.trans_le ht.1
+    exact (mul_pos htpos (Real.sqrt_pos.mpr htpos)).ne'
+  have hderiv : ∀ t ∈ Set.uIcc a b,
+      HasDerivAt (fun s : ℝ => -(2 / Real.sqrt s)) (1 / (t * Real.sqrt t)) t := by
+    intro t ht
+    rw [Set.uIcc_of_le hab] at ht
+    have htpos : 0 < t := ha.trans_le ht.1
+    have hsq : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr htpos).ne'
+    have hd1 : HasDerivAt Real.sqrt (1 / (2 * Real.sqrt t)) t := by
+      simpa only [one_div] using Real.hasDerivAt_sqrt htpos.ne'
+    have hd3 := (hd1.inv hsq).const_mul (-(2 : ℝ))
+    change HasDerivAt (fun s : ℝ => -(2 : ℝ) * (Real.sqrt s)⁻¹) _ t at hd3
+    have heq : (fun s : ℝ => -(2 : ℝ) * (Real.sqrt s)⁻¹) = fun s => -(2 / Real.sqrt s) := by
+      funext s; ring
+    rw [heq] at hd3
+    refine hd3.congr_deriv ?_
+    rw [Real.sq_sqrt htpos.le]
+    field_simp [htpos.ne', hsq]
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  have hIntOn : IntegrableOn (fun t : ℝ => 1 / (t * Real.sqrt t)) (Set.Ioc a b) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp hcont.intervalIntegrable
+  change ENNReal.ofReal (Real.sqrt a) *
+      (∫⁻ t in Set.Ioc a b, ENNReal.ofReal (1 / (t * Real.sqrt t))) ≤ _
+  rw [← ofReal_integral_eq_lintegral_ofReal hIntOn
+    (Filter.Eventually.of_forall fun t => by
+      change 0 ≤ 1 / (t * Real.sqrt t)
+      by_cases ht : 0 < t
+      · positivity
+      · push Not at ht; rw [Real.sqrt_eq_zero_of_nonpos ht, mul_zero, div_zero]),
+    ← intervalIntegral.integral_of_le hab, hint,
+    ← ENNReal.ofReal_mul (Real.sqrt_nonneg a)]
+  apply ENNReal.ofReal_le_ofReal
+  have hbpos : 0 < Real.sqrt b := Real.sqrt_pos.mpr (ha.trans_le hab)
+  have hapos : 0 < Real.sqrt a := Real.sqrt_pos.mpr ha
+  have h1 : -(2 / Real.sqrt b) - -(2 / Real.sqrt a) ≤ 2 / Real.sqrt a := by
+    have : 0 < 2 / Real.sqrt b := by positivity
+    linarith
+  have h2 := mul_le_mul_of_nonneg_left h1 hapos.le
+  rw [mul_div_cancel₀ _ hapos.ne'] at h2
+  exact h2
+
+private theorem lintegral_invAddSq_le (s : ℝ) (hs : 0 < s) :
+    ∫⁻ a in Set.Ioi (0 : ℝ), invAddSq s a ≤ ENNReal.ofReal (1 / s) := by
+  have hmeas : Measurable (invAddSq s) := ENNReal.measurable_ofReal.comp
+    (measurable_const.div ((measurable_const.add measurable_id).pow_const 2))
+  rw [setLIntegral_Ioi_eq_iSup_Ioc 0 (invAddSq s) hmeas]
+  refine iSup_le fun k => ?_
+  let b : ℝ := 0 + (k : ℝ) + 1
+  have hb0 : (0 : ℝ) ≤ b := by dsimp only [b]; positivity
+  have hcont : ContinuousOn (fun a : ℝ => 1 / (s + a) ^ 2) (Set.uIcc 0 b) := by
+    rw [Set.uIcc_of_le hb0]
+    refine continuousOn_const.div ((continuousOn_const.add continuousOn_id).pow 2) ?_
+    intro a ha
+    have ha1 : 0 ≤ a := ha.1
+    have hpos : 0 < s + a := by linarith
+    exact pow_ne_zero 2 hpos.ne'
+  have hderiv : ∀ a ∈ Set.uIcc 0 b,
+      HasDerivAt (fun x : ℝ => -(1 / (s + x))) (1 / (s + a) ^ 2) a := by
+    intro a ha
+    rw [Set.uIcc_of_le hb0] at ha
+    have ha1 : 0 ≤ a := ha.1
+    have hpos : 0 < s + a := by linarith
+    have hd3 := (((hasDerivAt_id a).const_add s).inv hpos.ne').neg
+    change HasDerivAt (fun x : ℝ => -((s + x)⁻¹)) _ a at hd3
+    have heq : (fun x : ℝ => -((s + x)⁻¹)) = fun x => -(1 / (s + x)) := by
+      funext x; simp only [one_div]
+    rw [heq] at hd3
+    refine hd3.congr_deriv ?_
+    dsimp only [id_eq]
+    field_simp [hpos.ne']
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  have hIntOn : IntegrableOn (fun a : ℝ => 1 / (s + a) ^ 2) (Set.Ioc 0 b) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hb0).mp hcont.intervalIntegrable
+  change (∫⁻ a in Set.Ioc 0 b, ENNReal.ofReal (1 / (s + a) ^ 2)) ≤ _
+  rw [← ofReal_integral_eq_lintegral_ofReal hIntOn
+    (Filter.Eventually.of_forall fun _ => by positivity),
+    ← intervalIntegral.integral_of_le hb0, hint]
+  apply ENNReal.ofReal_le_ofReal
+  have hsb : 0 < 1 / (s + b) := by positivity
+  rw [add_zero]
+  linarith
+
+private theorem log_one_add_le_four_fourth_root {t : ℝ} (ht : 0 ≤ t) :
+    Real.log (1 + t) ≤ 4 * Real.sqrt (Real.sqrt (1 + t)) := by
+  let s : ℝ := Real.sqrt (Real.sqrt (1 + t))
+  have h1t : 0 < 1 + t := by linarith
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr (Real.sqrt_pos.mpr h1t)
+  have hs4 : s ^ 4 = 1 + t := by
+    have h2 : s ^ 2 = Real.sqrt (1 + t) := Real.sq_sqrt (Real.sqrt_nonneg _)
+    calc s ^ 4 = (s ^ 2) ^ 2 := by ring
+      _ = Real.sqrt (1 + t) ^ 2 := by rw [h2]
+      _ = 1 + t := Real.sq_sqrt h1t.le
+  have hlog_le : Real.log s ≤ s := (Real.log_le_sub_one_of_pos hs_pos).trans (by linarith)
+  calc Real.log (1 + t) = Real.log (s ^ 4) := by rw [hs4]
+    _ = 4 * Real.log s := by rw [Real.log_pow]; norm_num
+    _ ≤ 4 * s := by linarith
+
+private def slobodeckijIntegrand (k : ℝ → ℝ) (r h : ℝ) : ℝ≥0∞ :=
+  ENNReal.ofReal ((k (r + h) - k r) ^ 2 / h ^ 2)
+
+private def slobodeckijPos (k : ℝ → ℝ) : ℝ≥0∞ :=
+  ∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand k r h
+
+private def slobodeckijFull (k : ℝ → ℝ) : ℝ≥0∞ :=
+  ∫⁻ h in Set.Ioi (0 : ℝ), ∫⁻ r : ℝ, slobodeckijIntegrand k r h
+
+private def logScaledIntegrand (q : ℝ → ℝ) (N u t : ℝ) : ℝ≥0∞ :=
+  ENNReal.ofReal ((q ((u + Real.log (1 + t)) / N + 2) - q (u / N + 2)) ^ 2 / t ^ 2)
+
+private theorem slobodeckijPos_logScaled_eq_swap (q : ℝ → ℝ) (hq_cont : Continuous q)
+    (N : ℝ) :
+    slobodeckijPos (fun x => q (Real.log x / N + 2)) =
+      ∫⁻ t in Set.Ioi (0 : ℝ), ∫⁻ u : ℝ, logScaledIntegrand q N u t := by
+  unfold slobodeckijPos slobodeckijIntegrand
+  have hstep1 :
+      (∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal
+          ((q (Real.log (r + h) / N + 2) - q (Real.log r / N + 2)) ^ 2 / h ^ 2)) =
+      ∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ t in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal (r⁻¹ *
+          ((q ((Real.log r + Real.log (1 + t)) / N + 2) -
+            q (Real.log r / N + 2)) ^ 2 / t ^ 2)) := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    have hrpos : 0 < r := hr
+    have himg : (fun t : ℝ => r * t) '' Set.Ioi (0 : ℝ) = Set.Ioi (0 : ℝ) := by
+      ext y; simp only [Set.mem_image, Set.mem_Ioi]
+      exact ⟨fun ⟨t, ht, h⟩ => h ▸ mul_pos hrpos ht,
+        fun hy => ⟨y / r, div_pos hy hrpos, mul_div_cancel₀ y hrpos.ne'⟩⟩
+    have hcov := lintegral_image_eq_lintegral_abs_deriv_mul
+      (measurableSet_Ioi (a := (0 : ℝ)))
+      (f := fun t : ℝ => r * t) (f' := fun _ => r)
+      (fun t _ => ((hasDerivAt_id t).const_mul r).hasDerivWithinAt.congr_deriv (by ring))
+      (fun _ _ _ _ heq => mul_left_cancel₀ hrpos.ne' heq)
+      (fun h => ENNReal.ofReal
+        ((q (Real.log (r + h) / N + 2) - q (Real.log r / N + 2)) ^ 2 / h ^ 2))
+    rw [himg] at hcov
+    rw [hcov]
+    refine setLIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    have htpos : 0 < t := ht
+    rw [abs_of_pos hrpos, ← ENNReal.ofReal_mul hrpos.le]
+    congr 1
+    have hlog : Real.log (r + r * t) = Real.log r + Real.log (1 + t) := by
+      rw [show r + r * t = r * (1 + t) by ring, Real.log_mul hrpos.ne' (by linarith)]
+    rw [hlog]
+    field_simp [hrpos.ne', htpos.ne']
+  rw [hstep1]
+  have hstep2 :
+      (∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ t in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal (r⁻¹ *
+          ((q ((Real.log r + Real.log (1 + t)) / N + 2) -
+            q (Real.log r / N + 2)) ^ 2 / t ^ 2))) =
+      ∫⁻ u : ℝ, ∫⁻ t in Set.Ioi (0 : ℝ), logScaledIntegrand q N u t := by
+    have himg : Real.exp '' (Set.univ : Set ℝ) = Set.Ioi (0 : ℝ) := by
+      ext y; simp only [Set.mem_image, Set.mem_univ, true_and, Set.mem_Ioi]
+      exact ⟨fun ⟨u, hu⟩ => hu ▸ Real.exp_pos u, fun hy => ⟨Real.log y, Real.exp_log hy⟩⟩
+    have hcov := lintegral_image_eq_lintegral_abs_deriv_mul MeasurableSet.univ
+      (f := Real.exp) (f' := Real.exp)
+      (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt)
+      (fun _ _ _ _ h => Real.exp_injective h)
+      (fun r => ∫⁻ t in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal (r⁻¹ *
+          ((q ((Real.log r + Real.log (1 + t)) / N + 2) -
+            q (Real.log r / N + 2)) ^ 2 / t ^ 2)))
+    rw [himg, Measure.restrict_univ] at hcov
+    rw [hcov]
+    refine lintegral_congr fun u => ?_
+    rw [abs_of_pos (Real.exp_pos u), ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine setLIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    rw [← ENNReal.ofReal_mul (Real.exp_pos u).le, Real.log_exp]
+    dsimp only [logScaledIntegrand]
+    congr 1
+    field_simp [(Real.exp_pos u).ne']
+  rw [hstep2]
+  have hmeas : AEMeasurable (fun p : ℝ × ℝ => logScaledIntegrand q N p.1 p.2)
+      ((volume : Measure ℝ).prod ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ)))) := by
+    refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    have h1 : Measurable (fun p : ℝ × ℝ => q ((p.1 + Real.log (1 + p.2)) / N + 2)) :=
+      hq_cont.measurable.comp
+        (((measurable_fst.add
+          (Real.measurable_log.comp (measurable_const.add measurable_snd))).div_const N).add
+          measurable_const)
+    have h2 : Measurable (fun p : ℝ × ℝ => q (p.1 / N + 2)) :=
+      hq_cont.measurable.comp ((measurable_fst.div_const N).add measurable_const)
+    exact ((h1.sub h2).pow_const 2).div (measurable_snd.pow_const 2)
+  exact lintegral_lintegral_swap hmeas
+
+private theorem logScaledIntegrand_inner_bound (q : ℝ → ℝ)
+    (M L : ℝ)
+    (hbdd : ∀ s : ℝ, |q s| ≤ M)
+    (hlo : ∀ s : ℝ, s ≤ 0 → q s = q 0)
+    (hhi : ∀ s : ℝ, 1 ≤ s → q s = q 1)
+    (hlip : ∀ a b : ℝ, |q b - q a| ≤ L * |b - a|)
+    (N : ℝ) (hN : 2 ≤ N) (t : ℝ) (ht : 0 < t) :
+    (∫⁻ u : ℝ, logScaledIntegrand q N u t) ≤
+      (if t ≤ Real.exp N - 1
+       then ENNReal.ofReal ((2 * L ^ 2 / N) * (Real.log (1 + t) ^ 2 / t ^ 2))
+       else ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) * invMulSqrt t) := by
+  have hNpos : 0 < N := by linarith
+  let a : ℝ := Real.log (1 + t)
+  have ha_pos : 0 < a := Real.log_pos (by linarith)
+  let S : Set ℝ := Set.Icc (-2 * N - a) (-N)
+  have hsupp : ∀ u : ℝ, u ∉ S → logScaledIntegrand q N u t = 0 := by
+    intro u hu
+    dsimp only [logScaledIntegrand]
+    have hdiff : q ((u + a) / N + 2) - q (u / N + 2) = 0 := by
+      simp only [S, Set.mem_Icc, not_and_or, not_le] at hu
+      rcases hu with hlt | hgt
+      · have h1 : (u + a) / N + 2 ≤ 0 := by
+          rw [show (u + a) / N + 2 = (u + a + 2 * N) / N by field_simp [hNpos.ne']]
+          exact div_nonpos_of_nonpos_of_nonneg (by linarith) hNpos.le
+        have h2 : u / N + 2 ≤ 0 := by
+          rw [show u / N + 2 = (u + 2 * N) / N by field_simp [hNpos.ne']]
+          exact div_nonpos_of_nonpos_of_nonneg (by linarith) hNpos.le
+        rw [hlo _ h1, hlo _ h2, sub_self]
+      · have h1 : 1 ≤ u / N + 2 := by
+          apply sub_nonneg.mp
+          rw [show u / N + 2 - 1 = (u + N) / N by field_simp [hNpos.ne']; ring]
+          exact div_nonneg (by linarith) hNpos.le
+        have h2 : 1 ≤ (u + a) / N + 2 := by
+          apply sub_nonneg.mp
+          rw [show (u + a) / N + 2 - 1 = (u + a + N) / N by field_simp [hNpos.ne']; ring]
+          exact div_nonneg (by linarith) hNpos.le
+        rw [hhi _ h2, hhi _ h1, sub_self]
+    change ENNReal.ofReal ((q ((u + a) / N + 2) - q (u / N + 2)) ^ 2 / t ^ 2) = 0
+    rw [hdiff, zero_pow (by decide), zero_div, ENNReal.ofReal_zero]
+  have hvol : volume S = ENNReal.ofReal (N + a) := by
+    dsimp only [S]; rw [Real.volume_Icc]; congr 1; ring
+  have hrestrict : (∫⁻ u : ℝ, logScaledIntegrand q N u t) =
+      ∫⁻ u in S, logScaledIntegrand q N u t := by
+    rw [← lintegral_indicator measurableSet_Icc]
+    refine lintegral_congr fun u => ?_
+    by_cases hu : u ∈ S
+    · rw [Set.indicator_of_mem hu]
+    · rw [Set.indicator_of_notMem hu, hsupp u hu]
+  rw [hrestrict]
+  split_ifs with hcase
+  · have ha_le_N : a ≤ N := by
+      dsimp only [a]; rw [← Real.log_exp N]
+      exact Real.log_le_log (by linarith) (by linarith)
+    have hpt : ∀ u : ℝ, logScaledIntegrand q N u t ≤
+        ENNReal.ofReal ((L * a / N) ^ 2 / t ^ 2) := fun u => by
+      apply ENNReal.ofReal_le_ofReal
+      apply div_le_div_of_nonneg_right _ (sq_nonneg t)
+      have hsub : |q ((u + a) / N + 2) - q (u / N + 2)| ≤ L * a / N := by
+        have hl := hlip (u / N + 2) ((u + a) / N + 2)
+        have harg : (u + a) / N + 2 - (u / N + 2) = a / N := by ring
+        rw [harg, abs_of_pos (div_pos ha_pos hNpos), ← mul_div_assoc] at hl
+        exact hl
+      calc (q ((u + a) / N + 2) - q (u / N + 2)) ^ 2
+          = |q ((u + a) / N + 2) - q (u / N + 2)| ^ 2 := (sq_abs _).symm
+        _ ≤ (L * a / N) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hsub 2
+    calc (∫⁻ u in S, logScaledIntegrand q N u t)
+        ≤ ∫⁻ _ in S, ENNReal.ofReal ((L * a / N) ^ 2 / t ^ 2) :=
+          setLIntegral_mono' measurableSet_Icc fun u _ => hpt u
+      _ = ENNReal.ofReal ((L * a / N) ^ 2 / t ^ 2) * volume S := setLIntegral_const _ _
+      _ = ENNReal.ofReal (((L * a / N) ^ 2 / t ^ 2) * (N + a)) := by
+          rw [hvol, ← ENNReal.ofReal_mul (by positivity)]
+      _ ≤ ENNReal.ofReal ((2 * L ^ 2 / N) * (a ^ 2 / t ^ 2)) := by
+          apply ENNReal.ofReal_le_ofReal
+          have heq : (2 * L ^ 2 / N) * (a ^ 2 / t ^ 2) =
+              ((L * a / N) ^ 2 / t ^ 2) * (2 * N) := by
+            field_simp [hNpos.ne', ht.ne']
+          rw [heq]
+          exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  · push Not at hcase
+    have hN_lt_a : N < a := by
+      dsimp only [a]; rw [← Real.log_exp N]
+      exact Real.log_lt_log (Real.exp_pos N) (by linarith)
+    have h1_le_t : 1 ≤ t := by linarith [Real.add_one_le_exp N]
+    have hpt : ∀ u : ℝ, logScaledIntegrand q N u t ≤ ENNReal.ofReal ((4 * M ^ 2) / t ^ 2) :=
+      fun u => by
+        apply ENNReal.ofReal_le_ofReal
+        apply div_le_div_of_nonneg_right _ (sq_nonneg t)
+        have htri : |q ((u + a) / N + 2) - q (u / N + 2)| ≤ 2 * M := by
+          have := abs_sub (q ((u + a) / N + 2)) (q (u / N + 2))
+          linarith [hbdd ((u + a) / N + 2), hbdd (u / N + 2)]
+        calc (q ((u + a) / N + 2) - q (u / N + 2)) ^ 2
+            = |q ((u + a) / N + 2) - q (u / N + 2)| ^ 2 := (sq_abs _).symm
+          _ ≤ (2 * M) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) htri 2
+          _ = 4 * M ^ 2 := by ring
+    have ha_le : a ≤ 4 * Real.sqrt 2 * Real.sqrt t := by
+      have h4 := log_one_add_le_four_fourth_root ht.le
+      have h1t_ge : 1 ≤ Real.sqrt (1 + t) := by
+        rw [Real.le_sqrt zero_le_one (by linarith)]; linarith
+      have hsq_le : Real.sqrt (Real.sqrt (1 + t)) ≤ Real.sqrt (1 + t) := by
+        rw [Real.sqrt_le_left (by positivity)]; nlinarith
+      have h2t : Real.sqrt (1 + t) ≤ Real.sqrt 2 * Real.sqrt t := by
+        rw [← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 2)]
+        exact Real.sqrt_le_sqrt (by linarith)
+      linarith
+    calc (∫⁻ u in S, logScaledIntegrand q N u t)
+        ≤ ∫⁻ _ in S, ENNReal.ofReal ((4 * M ^ 2) / t ^ 2) :=
+          setLIntegral_mono' measurableSet_Icc fun u _ => hpt u
+      _ = ENNReal.ofReal ((4 * M ^ 2) / t ^ 2) * volume S := setLIntegral_const _ _
+      _ = ENNReal.ofReal (((4 * M ^ 2) / t ^ 2) * (N + a)) := by
+          rw [hvol, ← ENNReal.ofReal_mul (by positivity)]
+      _ ≤ ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) * invMulSqrt t := by
+          unfold invMulSqrt
+          rw [← ENNReal.ofReal_mul (by positivity)]
+          apply ENNReal.ofReal_le_ofReal
+          have hNa : N + a ≤ 8 * Real.sqrt 2 * Real.sqrt t := by linarith
+          calc ((4 * M ^ 2) / t ^ 2) * (N + a)
+              ≤ ((4 * M ^ 2) / t ^ 2) * (8 * Real.sqrt 2 * Real.sqrt t) :=
+                mul_le_mul_of_nonneg_left hNa (by positivity)
+            _ = (32 * Real.sqrt 2 * M ^ 2) * (1 / (t * Real.sqrt t)) := by
+                have htsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt ht.le
+                have hrt : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
+                field_simp [ht.ne', hrt]; rw [htsq]; ring
+
+private theorem slobodeckijPos_logScaled_bound (q : ℝ → ℝ) (hq_cont : Continuous q)
+    (M L : ℝ)
+    (hbdd : ∀ s : ℝ, |q s| ≤ M)
+    (hlo : ∀ s : ℝ, s ≤ 0 → q s = q 0)
+    (hhi : ∀ s : ℝ, 1 ≤ s → q s = q 1)
+    (hlip : ∀ a b : ℝ, |q b - q a| ≤ L * |b - a|)
+    (N : ℝ) (hN : 2 ≤ N) :
+    slobodeckijPos (fun x => q (Real.log x / N + 2)) ≤
+      ENNReal.ofReal ((100 * L ^ 2 + 256 * M ^ 2) / N) := by
+  have hNpos : 0 < N := by linarith
+  rw [slobodeckijPos_logScaled_eq_swap q hq_cont N]
+  let fA : ℝ → ℝ≥0∞ := fun t =>
+    if t ≤ 1 then ENNReal.ofReal (2 * L ^ 2 / N)
+    else ENNReal.ofReal (32 * Real.sqrt 2 * L ^ 2 / N) * invMulSqrt t
+  let fB : ℝ → ℝ≥0∞ := fun t =>
+    if Real.exp N / 2 < t then ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) * invMulSqrt t else 0
+  have hpt_sum : ∀ t ∈ Set.Ioi (0 : ℝ),
+      (∫⁻ u : ℝ, logScaledIntegrand q N u t) ≤ fA t + fB t := fun t ht => by
+    have htpos : 0 < t := ht
+    refine (logScaledIntegrand_inner_bound q M L hbdd hlo hhi hlip N hN t htpos).trans ?_
+    split_ifs with hcase
+    · refine le_trans ?_ le_self_add
+      dsimp only [fA]
+      split_ifs with ht1
+      · apply ENNReal.ofReal_le_ofReal
+        have hlog : Real.log (1 + t) ≤ t := by
+          linarith [Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + t)]
+        have hdiv : Real.log (1 + t) ^ 2 / t ^ 2 ≤ 1 := by
+          rw [div_le_one (sq_pos_of_pos htpos)]
+          exact pow_le_pow_left₀ (Real.log_nonneg (by linarith)) hlog 2
+        nlinarith [div_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg L)) hNpos.le]
+      · push Not at ht1
+        unfold invMulSqrt
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        apply ENNReal.ofReal_le_ofReal
+        have h4 := log_one_add_le_four_fourth_root htpos.le
+        have hsq : Real.log (1 + t) ^ 2 ≤ 16 * Real.sqrt (1 + t) := by
+          have h1 := pow_le_pow_left₀ (Real.log_nonneg (by linarith)) h4 2
+          have h2 : (4 * Real.sqrt (Real.sqrt (1 + t))) ^ 2 = 16 * Real.sqrt (1 + t) := by
+            rw [mul_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]; ring
+          linarith
+        have h2t : Real.sqrt (1 + t) ≤ Real.sqrt 2 * Real.sqrt t := by
+          rw [← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 2)]
+          exact Real.sqrt_le_sqrt (by linarith)
+        have hlog2 : Real.log (1 + t) ^ 2 / t ^ 2 ≤
+            16 * Real.sqrt 2 * (1 / (t * Real.sqrt t)) := by
+          have hrt : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr htpos).ne'
+          have htsq : Real.sqrt t ^ 2 = t := Real.sq_sqrt htpos.le
+          calc Real.log (1 + t) ^ 2 / t ^ 2
+              ≤ (16 * Real.sqrt 2 * Real.sqrt t) / t ^ 2 :=
+                div_le_div_of_nonneg_right (by linarith) (sq_nonneg t)
+            _ = 16 * Real.sqrt 2 * (1 / (t * Real.sqrt t)) := by
+                field_simp [htpos.ne', hrt]; rw [htsq]
+        have hfac : 0 ≤ 2 * L ^ 2 / N := by positivity
+        calc (2 * L ^ 2 / N) * (Real.log (1 + t) ^ 2 / t ^ 2)
+            ≤ (2 * L ^ 2 / N) * (16 * Real.sqrt 2 * (1 / (t * Real.sqrt t))) :=
+              mul_le_mul_of_nonneg_left hlog2 hfac
+          _ = (32 * Real.sqrt 2 * L ^ 2 / N) * (1 / (t * Real.sqrt t)) := by ring
+    · push Not at hcase
+      have hgt : Real.exp N / 2 < t := by linarith [Real.add_one_le_exp N]
+      refine le_trans ?_ le_add_self
+      dsimp only [fB]; simp only [hgt, ↓reduceIte]; exact le_rfl
+  have hmeas_inv : Measurable invMulSqrt := ENNReal.measurable_ofReal.comp
+    (measurable_const.div (measurable_id.mul Real.continuous_sqrt.measurable))
+  have hA_meas : Measurable fA :=
+    Measurable.ite measurableSet_Iic measurable_const (measurable_const.mul hmeas_inv)
+  have hsum : (∫⁻ t in Set.Ioi (0 : ℝ), ∫⁻ u : ℝ, logScaledIntegrand q N u t) ≤
+      (∫⁻ t in Set.Ioi (0 : ℝ), fA t) + (∫⁻ t in Set.Ioi (0 : ℝ), fB t) :=
+    (setLIntegral_mono' measurableSet_Ioi hpt_sum).trans_eq (lintegral_add_left hA_meas fB)
+  have hA_eq : (∫⁻ t in Set.Ioi (0 : ℝ), fA t) =
+      ENNReal.ofReal (2 * L ^ 2 / N) +
+      ENNReal.ofReal (32 * Real.sqrt 2 * L ^ 2 / N) *
+        ∫⁻ t in Set.Ioi (1 : ℝ), invMulSqrt t := by
+    have hu : Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) 1 ∪ Set.Ioi (1 : ℝ) :=
+      (Set.Ioc_union_Ioi_eq_Ioi zero_le_one).symm
+    have hd : Disjoint (Set.Ioc (0 : ℝ) 1) (Set.Ioi (1 : ℝ)) :=
+      Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_ge h1.2 h2
+    rw [hu, lintegral_union measurableSet_Ioi hd]
+    congr 1
+    · calc (∫⁻ t in Set.Ioc (0 : ℝ) 1, fA t)
+          = ∫⁻ _ in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal (2 * L ^ 2 / N) :=
+            setLIntegral_congr_fun measurableSet_Ioc fun _ ht => by
+              dsimp only [fA]; simp only [ht.2, ↓reduceIte]
+        _ = ENNReal.ofReal (2 * L ^ 2 / N) := by
+            rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one]
+    · rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun _ ht => by
+        dsimp only [fA]; simp only [not_le.mpr ht.out, ↓reduceIte]
+  have hB_eq : (∫⁻ t in Set.Ioi (0 : ℝ), fB t) =
+      ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) *
+        ∫⁻ t in Set.Ioi (Real.exp N / 2), invMulSqrt t := by
+    have hsub : Set.Ioi (Real.exp N / 2) ⊆ Set.Ioi (0 : ℝ) :=
+      Set.Ioi_subset_Ioi (by positivity)
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+      ← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
+    refine lintegral_congr fun t => ?_
+    by_cases h1 : Real.exp N / 2 < t
+    · rw [Set.indicator_of_mem (hsub h1), Set.indicator_of_mem h1]
+      dsimp only [fB]; simp only [h1, ↓reduceIte]
+    · rw [Set.indicator_of_notMem (s := Set.Ioi (Real.exp N / 2)) h1]
+      by_cases h0 : (0 : ℝ) < t
+      · rw [Set.indicator_of_mem h0]; dsimp only [fB]; simp only [h1, ↓reduceIte]
+      · rw [Set.indicator_of_notMem h0]
+  have hT2 : ENNReal.ofReal (32 * Real.sqrt 2 * L ^ 2 / N) *
+      ∫⁻ t in Set.Ioi (1 : ℝ), invMulSqrt t ≤
+      ENNReal.ofReal (64 * Real.sqrt 2 * L ^ 2 / N) := by
+    have h1 := lintegral_invMulSqrt_le 1 one_pos
+    rw [Real.sqrt_one, ENNReal.ofReal_one, one_mul] at h1
+    calc _ ≤ ENNReal.ofReal (32 * Real.sqrt 2 * L ^ 2 / N) * ENNReal.ofReal 2 := by gcongr
+      _ = ENNReal.ofReal (64 * Real.sqrt 2 * L ^ 2 / N) := by
+          rw [← ENNReal.ofReal_mul (by positivity)]; congr 1; ring
+  have hT3 : ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) *
+      ∫⁻ t in Set.Ioi (Real.exp N / 2), invMulSqrt t ≤
+      ENNReal.ofReal (256 * M ^ 2 / N) := by
+    have ha_pos : 0 < Real.exp N / 2 := by positivity
+    have hsq_pos : 0 < Real.sqrt (Real.exp N / 2) := Real.sqrt_pos.mpr ha_pos
+    have hmul := lintegral_invMulSqrt_le (Real.exp N / 2) ha_pos
+    have hinv_le : (∫⁻ t in Set.Ioi (Real.exp N / 2), invMulSqrt t) ≤
+        ENNReal.ofReal (2 / Real.sqrt (Real.exp N / 2)) := by
+      have h1 : ENNReal.ofReal (Real.sqrt (Real.exp N / 2))⁻¹ *
+          (ENNReal.ofReal (Real.sqrt (Real.exp N / 2)) *
+            ∫⁻ t in Set.Ioi (Real.exp N / 2), invMulSqrt t) ≤
+          ENNReal.ofReal (Real.sqrt (Real.exp N / 2))⁻¹ * ENNReal.ofReal 2 := by gcongr
+      rw [← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.mpr hsq_pos.le),
+        inv_mul_cancel₀ hsq_pos.ne', ENNReal.ofReal_one, one_mul,
+        ← ENNReal.ofReal_mul (inv_nonneg.mpr hsq_pos.le), inv_mul_eq_div] at h1
+      exact h1
+    calc _ ≤ ENNReal.ofReal (32 * Real.sqrt 2 * M ^ 2) *
+          ENNReal.ofReal (2 / Real.sqrt (Real.exp N / 2)) := by gcongr
+      _ = ENNReal.ofReal ((32 * Real.sqrt 2 * M ^ 2) *
+            (2 / Real.sqrt (Real.exp N / 2))) := (ENNReal.ofReal_mul (by positivity)).symm
+      _ ≤ ENNReal.ofReal (256 * M ^ 2 / N) := by
+          apply ENNReal.ofReal_le_ofReal
+          have hsq2 : Real.sqrt (Real.exp N / 2) = Real.exp (N / 2) / Real.sqrt 2 := by
+            rw [Real.sqrt_div (Real.exp_pos N).le]
+            congr 1
+            have hexp2 : Real.exp N = (Real.exp (N / 2)) ^ 2 := by
+              rw [sq, ← Real.exp_add]; congr 1; ring
+            rw [hexp2, Real.sqrt_sq (Real.exp_pos _).le]
+          rw [hsq2]
+          have hrt2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+          have hrt2_ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+          have hexp_ge : N / 2 ≤ Real.exp (N / 2) := by linarith [Real.add_one_le_exp (N / 2)]
+          have heq : (32 * Real.sqrt 2 * M ^ 2) * (2 / (Real.exp (N / 2) / Real.sqrt 2)) =
+              128 * M ^ 2 / Real.exp (N / 2) := by
+            field_simp [hrt2_ne, (Real.exp_pos (N / 2)).ne']
+            linear_combination 64 * M ^ 2 * hrt2
+          rw [heq]
+          calc 128 * M ^ 2 / Real.exp (N / 2)
+              ≤ 128 * M ^ 2 / (N / 2) :=
+                div_le_div_of_nonneg_left (by positivity) (by linarith) hexp_ge
+            _ = 256 * M ^ 2 / N := by field_simp [hNpos.ne']; ring
+  rw [hA_eq, hB_eq] at hsum
+  refine hsum.trans ?_
+  calc _ ≤ ENNReal.ofReal (2 * L ^ 2 / N) + ENNReal.ofReal (64 * Real.sqrt 2 * L ^ 2 / N) +
+        ENNReal.ofReal (256 * M ^ 2 / N) := by gcongr
+    _ ≤ ENNReal.ofReal ((100 * L ^ 2 + 256 * M ^ 2) / N) := by
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity),
+          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        apply ENNReal.ofReal_le_ofReal
+        have hrt2 : Real.sqrt 2 ≤ 3 / 2 := by
+          rw [Real.sqrt_le_left (by norm_num)]; norm_num
+        have h1 : 2 * L ^ 2 / N + 64 * Real.sqrt 2 * L ^ 2 / N ≤ 100 * L ^ 2 / N := by
+          rw [← add_div]; apply div_le_div_of_nonneg_right _ hNpos.le
+          nlinarith [sq_nonneg L]
+        linarith [add_div (100 * L ^ 2) (256 * M ^ 2) N]
+
+private theorem ae_union_Ioi_Iio_univ :
+    (Set.Ioi (0 : ℝ) ∪ Set.Iio (0 : ℝ) : Set ℝ) =ᵐ[volume] Set.univ := by
+  have hcompl : (Set.Ioi (0 : ℝ) ∪ Set.Iio (0 : ℝ))ᶜ = ({0} : Set ℝ) := by
+    ext x; simp only [Set.mem_compl_iff, Set.mem_union, Set.mem_Ioi, Set.mem_Iio,
+      Set.mem_singleton_iff, not_or, not_lt]
+    exact ⟨fun ⟨h1, h2⟩ => le_antisymm h1 h2, fun h => by rw [h]; exact ⟨le_rfl, le_rfl⟩⟩
+  exact ae_eq_univ.mpr (by rw [hcompl, Real.volume_singleton])
+
+private theorem ae_union_Ioo_Ioi_eq_Ioi {a : ℝ} (ha : 0 < a) :
+    (Set.Ioo (0 : ℝ) a ∪ Set.Ioi a : Set ℝ) =ᵐ[volume] Set.Ioi (0 : ℝ) := by
+  rw [MeasureTheory.ae_eq_set]
+  constructor
+  · have h1 : (Set.Ioo (0 : ℝ) a ∪ Set.Ioi a) \ Set.Ioi (0 : ℝ) = ∅ := by
+      ext x; simp only [Set.mem_sdiff, Set.mem_union, Set.mem_Ioo, Set.mem_Ioi,
+        Set.mem_empty_iff_false, iff_false, not_and, not_not]
+      rintro (⟨h0, _⟩ | hgt)
+      · exact h0
+      · exact ha.trans hgt
+    rw [h1, measure_empty]
+  · have h2 : Set.Ioi (0 : ℝ) \ (Set.Ioo (0 : ℝ) a ∪ Set.Ioi a) = ({a} : Set ℝ) := by
+      ext x; simp only [Set.mem_sdiff, Set.mem_Ioi, Set.mem_union, Set.mem_Ioo,
+        Set.mem_singleton_iff, not_or, not_and, not_lt]
+      constructor
+      · rintro ⟨h0, h1, h2⟩; exact le_antisymm h2 (h1 h0)
+      · rintro rfl; exact ⟨ha, fun _ => le_rfl, le_rfl⟩
+    rw [h2, Real.volume_singleton]
+
+private theorem slobodeckij_even_inner_eq_pos (k : ℝ → ℝ) (hk_cont : Continuous k)
+    (heven : ∀ x : ℝ, k (-x) = k x) :
+    (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k (-a) h) =
+      slobodeckijPos k := by
+  have h1 : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k (-a) h) =
+      ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ r in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k r (a - r) := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+    have himg1 : (fun r : ℝ => a - r) '' Set.Ioo (0 : ℝ) a = Set.Ioo (0 : ℝ) a := by
+      ext h; simp only [Set.mem_image, Set.mem_Ioo]
+      exact ⟨fun ⟨r, hr, hh⟩ => ⟨by linarith, by linarith⟩,
+        fun hh => ⟨a - h, ⟨by linarith, by linarith⟩, by ring⟩⟩
+    have hcov1 := lintegral_image_eq_lintegral_abs_deriv_mul
+      (measurableSet_Ioo (a := (0 : ℝ)) (b := a))
+      (f := fun r : ℝ => a - r) (f' := fun _ => -1)
+      (fun r _ => ((hasDerivAt_id r).const_sub a).hasDerivWithinAt)
+      (fun _ _ _ _ h => by linarith) (fun h => slobodeckijIntegrand k (-a) h)
+    rw [himg1] at hcov1
+    rw [hcov1]
+    refine setLIntegral_congr_fun measurableSet_Ioo fun r _ => ?_
+    rw [abs_neg, abs_one, ENNReal.ofReal_one, one_mul]
+    dsimp only [slobodeckijIntegrand]
+    congr 1
+    rw [show -a + (a - r) = -r by ring, heven r, heven a, show r + (a - r) = a by ring]
+    ring
+  rw [h1]
+  have h2 : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ r in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k r (a - r)) =
+      ∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ a in Set.Ioi r, slobodeckijIntegrand k r (a - r) := by
+    have hL : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ r in Set.Ioo (0 : ℝ) a,
+          slobodeckijIntegrand k r (a - r)) =
+        ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ r in Set.Ioi (0 : ℝ),
+          Set.indicator {p : ℝ × ℝ | p.2 < p.1}
+            (fun p => slobodeckijIntegrand k p.2 (p.1 - p.2)) (a, r) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+      rw [← lintegral_indicator measurableSet_Ioo, ← lintegral_indicator measurableSet_Ioi]
+      refine lintegral_congr fun r => ?_
+      by_cases h0 : 0 < r
+      · by_cases hra : r < a
+        · rw [Set.indicator_of_mem (show r ∈ Set.Ioo 0 a from ⟨h0, hra⟩),
+            Set.indicator_of_mem (show r ∈ Set.Ioi 0 from h0),
+            Set.indicator_of_mem (show (a, r) ∈ {p : ℝ × ℝ | p.2 < p.1} from hra)]
+        · rw [Set.indicator_of_notMem (fun h : r ∈ Set.Ioo 0 a => hra h.2),
+            Set.indicator_of_mem (show r ∈ Set.Ioi 0 from h0),
+            Set.indicator_of_notMem (show (a, r) ∉ {p : ℝ × ℝ | p.2 < p.1} from hra)]
+      · rw [Set.indicator_of_notMem (fun h : r ∈ Set.Ioo 0 a => h0 h.1),
+          Set.indicator_of_notMem (show r ∉ Set.Ioi 0 from h0)]
+    have hR : (∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ a in Set.Ioi r, slobodeckijIntegrand k r (a - r)) =
+        ∫⁻ r in Set.Ioi (0 : ℝ), ∫⁻ a in Set.Ioi (0 : ℝ),
+          Set.indicator {p : ℝ × ℝ | p.2 < p.1}
+            (fun p => slobodeckijIntegrand k p.2 (p.1 - p.2)) (a, r) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+      rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
+      refine lintegral_congr fun a => ?_
+      by_cases hra : r < a
+      · rw [Set.indicator_of_mem hra, Set.indicator_of_mem (hr.out.trans hra),
+          Set.indicator_of_mem hra]
+      · rw [Set.indicator_of_notMem hra]
+        by_cases h0 : 0 < a
+        · rw [Set.indicator_of_mem h0, Set.indicator_of_notMem hra]
+        · rw [Set.indicator_of_notMem h0]
+    rw [hL, hR]
+    refine lintegral_lintegral_swap (Measurable.aemeasurable ?_)
+    refine Measurable.indicator ?_ (measurableSet_lt measurable_snd measurable_fst)
+    exact ENNReal.measurable_ofReal.comp
+      ((((hk_cont.measurable.comp (measurable_snd.add (measurable_fst.sub measurable_snd))).sub
+        (hk_cont.measurable.comp measurable_snd)).pow_const 2).div
+        ((measurable_fst.sub measurable_snd).pow_const 2))
+  rw [h2]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun r _ => ?_
+  have himg2 : (fun h : ℝ => r + h) '' Set.Ioi (0 : ℝ) = Set.Ioi r := by
+    ext a; simp only [Set.mem_image, Set.mem_Ioi]
+    exact ⟨fun ⟨h, hh, ha⟩ => by linarith, fun ha => ⟨a - r, by linarith, by ring⟩⟩
+  have hcov2 := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+    (f := fun h : ℝ => r + h) (f' := fun _ => 1)
+    (fun h _ => ((hasDerivAt_id h).const_add r).hasDerivWithinAt)
+    (fun _ _ _ _ h => by linarith) (fun a => slobodeckijIntegrand k r (a - r))
+  rw [himg2] at hcov2
+  rw [hcov2]
+  refine setLIntegral_congr_fun measurableSet_Ioi fun h _ => ?_
+  rw [abs_one, ENNReal.ofReal_one, one_mul, add_sub_cancel_left]
+
+private theorem slobodeckij_even_outer_le_two_pos (k : ℝ → ℝ) (hk_cont : Continuous k)
+    (heven : ∀ x : ℝ, k (-x) = k x) :
+    (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi a, slobodeckijIntegrand k (-a) h) ≤
+      2 * slobodeckijPos k := by
+  have h1 : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi a, slobodeckijIntegrand k (-a) h) =
+      ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal ((k s - k a) ^ 2 / (a + s) ^ 2) := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+    have himg2 : (fun s : ℝ => a + s) '' Set.Ioi (0 : ℝ) = Set.Ioi a := by
+      ext h; simp only [Set.mem_image, Set.mem_Ioi]
+      exact ⟨fun ⟨s, hs, hh⟩ => by linarith, fun hh => ⟨h - a, by linarith, by ring⟩⟩
+    have hcov2 := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+      (f := fun s : ℝ => a + s) (f' := fun _ => 1)
+      (fun s _ => ((hasDerivAt_id s).const_add a).hasDerivWithinAt)
+      (fun _ _ _ _ h => by linarith) (fun h => slobodeckijIntegrand k (-a) h)
+    rw [himg2] at hcov2
+    rw [hcov2]
+    refine setLIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) fun s _ => ?_
+    rw [abs_one, ENNReal.ofReal_one, one_mul]
+    dsimp only [slobodeckijIntegrand]
+    congr 1; rw [neg_add_cancel_left, heven a]
+  rw [h1]
+  have hterm1 : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioi a,
+      ENNReal.ofReal ((k s - k a) ^ 2 / (s - a) ^ 2)) = slobodeckijPos k := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun r _ => ?_
+    have himg2 : (fun h : ℝ => r + h) '' Set.Ioi (0 : ℝ) = Set.Ioi r := by
+      ext s; simp only [Set.mem_image, Set.mem_Ioi]
+      exact ⟨fun ⟨h, hh, hs⟩ => by linarith, fun hs => ⟨s - r, by linarith, by ring⟩⟩
+    have hcov2 := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+      (f := fun h : ℝ => r + h) (f' := fun _ => 1)
+      (fun h _ => ((hasDerivAt_id h).const_add r).hasDerivWithinAt)
+      (fun _ _ _ _ h => by linarith) (fun s => ENNReal.ofReal ((k s - k r) ^ 2 / (s - r) ^ 2))
+    rw [himg2] at hcov2
+    rw [hcov2]
+    refine setLIntegral_congr_fun measurableSet_Ioi fun h _ => ?_
+    rw [abs_one, ENNReal.ofReal_one, one_mul, add_sub_cancel_left]; rfl
+  have hterm2 : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioo (0 : ℝ) a,
+      ENNReal.ofReal ((k a - k s) ^ 2 / (a - s) ^ 2)) = slobodeckijPos k := by
+    have hL : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioo (0 : ℝ) a,
+        ENNReal.ofReal ((k a - k s) ^ 2 / (a - s) ^ 2)) =
+        ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioi (0 : ℝ),
+          Set.indicator {p : ℝ × ℝ | p.2 < p.1}
+            (fun p => ENNReal.ofReal ((k p.1 - k p.2) ^ 2 / (p.1 - p.2) ^ 2)) (a, s) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+      rw [← lintegral_indicator measurableSet_Ioo, ← lintegral_indicator measurableSet_Ioi]
+      refine lintegral_congr fun s => ?_
+      by_cases h0 : 0 < s
+      · by_cases hsa : s < a
+        · rw [Set.indicator_of_mem (show s ∈ Set.Ioo 0 a from ⟨h0, hsa⟩),
+            Set.indicator_of_mem (show s ∈ Set.Ioi 0 from h0),
+            Set.indicator_of_mem (show (a, s) ∈ {p : ℝ × ℝ | p.2 < p.1} from hsa)]
+        · rw [Set.indicator_of_notMem (fun h : s ∈ Set.Ioo 0 a => hsa h.2),
+            Set.indicator_of_mem (show s ∈ Set.Ioi 0 from h0),
+            Set.indicator_of_notMem (show (a, s) ∉ {p : ℝ × ℝ | p.2 < p.1} from hsa)]
+      · rw [Set.indicator_of_notMem (fun h : s ∈ Set.Ioo 0 a => h0 h.1),
+          Set.indicator_of_notMem (show s ∉ Set.Ioi 0 from h0)]
+    have hR : (∫⁻ s in Set.Ioi (0 : ℝ), ∫⁻ a in Set.Ioi s,
+        ENNReal.ofReal ((k a - k s) ^ 2 / (a - s) ^ 2)) =
+        ∫⁻ s in Set.Ioi (0 : ℝ), ∫⁻ a in Set.Ioi (0 : ℝ),
+          Set.indicator {p : ℝ × ℝ | p.2 < p.1}
+            (fun p => ENNReal.ofReal ((k p.1 - k p.2) ^ 2 / (p.1 - p.2) ^ 2)) (a, s) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
+      rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
+      refine lintegral_congr fun a => ?_
+      by_cases hsa : s < a
+      · rw [Set.indicator_of_mem hsa, Set.indicator_of_mem (hs.out.trans hsa),
+          Set.indicator_of_mem hsa]
+      · rw [Set.indicator_of_notMem hsa]
+        by_cases h0 : 0 < a
+        · rw [Set.indicator_of_mem h0, Set.indicator_of_notMem hsa]
+        · rw [Set.indicator_of_notMem h0]
+    rw [hL, ← hterm1, hR]
+    refine lintegral_lintegral_swap (Measurable.aemeasurable ?_)
+    refine Measurable.indicator ?_ (measurableSet_lt measurable_snd measurable_fst)
+    exact ENNReal.measurable_ofReal.comp
+      ((((hk_cont.measurable.comp measurable_fst).sub
+        (hk_cont.measurable.comp measurable_snd)).pow_const 2).div
+        ((measurable_fst.sub measurable_snd).pow_const 2))
+  have hm1 : AEMeasurable (fun a : ℝ =>
+      ∫⁻ s in Set.Ioi a, ENNReal.ofReal ((k s - k a) ^ 2 / (s - a) ^ 2))
+      (volume.restrict (Set.Ioi (0 : ℝ))) := by
+    have hr1 : (fun a : ℝ => ∫⁻ s in Set.Ioi a, ENNReal.ofReal ((k s - k a) ^ 2 / (s - a) ^ 2)) =
+        fun a => ∫⁻ s : ℝ, Set.indicator {p : ℝ × ℝ | p.1 < p.2}
+          (fun p => ENNReal.ofReal ((k p.2 - k p.1) ^ 2 / (p.2 - p.1) ^ 2)) (a, s) := by
+      funext a; rw [← lintegral_indicator measurableSet_Ioi]
+      refine lintegral_congr fun s => ?_
+      by_cases h : a < s
+      · rw [Set.indicator_of_mem h, Set.indicator_of_mem h]
+      · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem h]
+    rw [hr1]
+    refine Measurable.aemeasurable (Measurable.lintegral_prod_right' ?_)
+    refine Measurable.indicator ?_ (measurableSet_lt measurable_fst measurable_snd)
+    exact ENNReal.measurable_ofReal.comp
+      ((((hk_cont.measurable.comp measurable_snd).sub
+        (hk_cont.measurable.comp measurable_fst)).pow_const 2).div
+        ((measurable_snd.sub measurable_fst).pow_const 2))
+  rw [two_mul]
+  nth_rw 1 [← hterm1]
+  rw [← hterm2, ← lintegral_add_left' hm1]
+  refine setLIntegral_mono' measurableSet_Ioi fun a ha => ?_
+  have hdisj : Disjoint (Set.Ioo (0 : ℝ) a) (Set.Ioi a) :=
+    Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_gt h1.2 h2.out
+  rw [← setLIntegral_congr (ae_union_Ioo_Ioi_eq_Ioi ha.out),
+    lintegral_union measurableSet_Ioi hdisj, add_comm]
+  refine add_le_add ?_ ?_
+  · refine setLIntegral_mono' measurableSet_Ioi fun s hs => ENNReal.ofReal_le_ofReal ?_
+    apply div_le_div_of_nonneg_left (sq_nonneg _) (sq_pos_of_pos (by linarith [hs.out]))
+    nlinarith [ha.out, hs.out]
+  · refine setLIntegral_mono' measurableSet_Ioo fun s hs => ENNReal.ofReal_le_ofReal ?_
+    rw [show (k s - k a) ^ 2 = (k a - k s) ^ 2 by ring]
+    apply div_le_div_of_nonneg_left (sq_nonneg _) (sq_pos_of_pos (by linarith [hs.2]))
+    nlinarith [hs.1, hs.2]
+
+private theorem slobodeckijFull_even_le_four_pos (k : ℝ → ℝ) (hk_cont : Continuous k)
+    (heven : ∀ x : ℝ, k (-x) = k x) :
+    slobodeckijFull k ≤ 4 * slobodeckijPos k := by
+  unfold slobodeckijFull
+  have hmeasF : AEMeasurable (fun p : ℝ × ℝ => slobodeckijIntegrand k p.2 p.1)
+      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)) := by
+    refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    exact (((hk_cont.measurable.comp (measurable_snd.add measurable_fst)).sub
+      (hk_cont.measurable.comp measurable_snd)).pow_const 2).div (measurable_fst.pow_const 2)
+  rw [lintegral_lintegral_swap hmeasF]
+  have hdisj0 : Disjoint (Set.Ioi (0 : ℝ)) (Set.Iio (0 : ℝ)) :=
+    Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_gt h1.out h2.out
+  have hsplit_r : (∫⁻ r : ℝ, ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand k r h) =
+      slobodeckijPos k + ∫⁻ r in Set.Iio (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
+        slobodeckijIntegrand k r h := by
+    rw [← setLIntegral_univ, ← setLIntegral_congr ae_union_Ioi_Iio_univ,
+      lintegral_union measurableSet_Iio hdisj0]; rfl
+  rw [hsplit_r]
+  have hneg_part : (∫⁻ r in Set.Iio (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
+      slobodeckijIntegrand k r h) ≤ 3 * slobodeckijPos k := by
+    have himg : Neg.neg '' Set.Ioi (0 : ℝ) = Set.Iio (0 : ℝ) := by
+      ext y; simp only [Set.mem_image, Set.mem_Ioi, Set.mem_Iio]
+      exact ⟨fun ⟨a, ha, h⟩ => by linarith, fun hy => ⟨-y, by linarith, neg_neg y⟩⟩
+    have hcov := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+      (f := fun a : ℝ => -a) (f' := fun _ => -1)
+      (fun a _ => (hasDerivAt_id a).neg.hasDerivWithinAt)
+      (fun _ _ _ _ h => neg_injective h)
+      (fun r => ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand k r h)
+    rw [himg] at hcov
+    rw [hcov]
+    have hsimpl : (∫⁻ a in Set.Ioi (0 : ℝ), ENNReal.ofReal |-1| *
+        ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand k (-a) h) =
+        ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand k (-a) h :=
+      setLIntegral_congr_fun measurableSet_Ioi fun _ _ => by
+        rw [abs_neg, abs_one, ENNReal.ofReal_one, one_mul]
+    rw [hsimpl]
+    have hm1 : AEMeasurable (fun a : ℝ =>
+        ∫⁻ h in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k (-a) h)
+        (volume.restrict (Set.Ioi (0 : ℝ))) := by
+      have hrew1 : (fun a : ℝ => ∫⁻ h in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k (-a) h) =
+          fun a => ∫⁻ h : ℝ, Set.indicator {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1}
+            (fun p => slobodeckijIntegrand k (-p.1) p.2) (a, h) := by
+        funext a; rw [← lintegral_indicator measurableSet_Ioo]
+        refine lintegral_congr fun h => ?_
+        by_cases hh : 0 < h ∧ h < a
+        · rw [Set.indicator_of_mem hh, Set.indicator_of_mem hh]
+        · rw [Set.indicator_of_notMem hh, Set.indicator_of_notMem hh]
+      rw [hrew1]
+      refine Measurable.aemeasurable (Measurable.lintegral_prod_right' ?_)
+      have hset : {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1} =
+          {p : ℝ × ℝ | (0 : ℝ) < p.2} ∩ {p : ℝ × ℝ | p.2 < p.1} := rfl
+      rw [hset]
+      refine Measurable.indicator ?_ ((measurableSet_lt measurable_const measurable_snd).inter
+        (measurableSet_lt measurable_snd measurable_fst))
+      exact ENNReal.measurable_ofReal.comp
+        ((((hk_cont.measurable.comp (measurable_fst.neg.add measurable_snd)).sub
+          (hk_cont.measurable.comp measurable_fst.neg)).pow_const 2).div
+          (measurable_snd.pow_const 2))
+    have hrew : (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
+          slobodeckijIntegrand k (-a) h) =
+        (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioo (0 : ℝ) a, slobodeckijIntegrand k (-a) h) +
+        (∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ h in Set.Ioi a, slobodeckijIntegrand k (-a) h) := by
+      rw [← lintegral_add_left' hm1]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun a ha => ?_
+      have hdisj : Disjoint (Set.Ioo (0 : ℝ) a) (Set.Ioi a) :=
+        Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_gt h1.2 h2.out
+      rw [← setLIntegral_congr (ae_union_Ioo_Ioi_eq_Ioi ha.out),
+        lintegral_union measurableSet_Ioi hdisj]
+    rw [hrew, slobodeckij_even_inner_eq_pos k hk_cont heven]
+    have hP2 := slobodeckij_even_outer_le_two_pos k hk_cont heven
+    calc slobodeckijPos k + _ ≤ slobodeckijPos k + 2 * slobodeckijPos k := by gcongr
+      _ = 3 * slobodeckijPos k := by ring
+  calc slobodeckijPos k + _ ≤ slobodeckijPos k + 3 * slobodeckijPos k := by gcongr
+    _ = 4 * slobodeckijPos k := by ring
+
+private theorem slobodeckijFull_edgeCut_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      slobodeckijFull (edgeCut n) ≤ ENNReal.ofReal (C * invCutScale n) := by
+  obtain ⟨L₁, _, _, _, _, _, hlip, _⟩ := exists_smoothTransition_deriv_bounds
+  refine ⟨4 * (100 * L₁ ^ 2 + 256), by positivity, fun n => ?_⟩
+  have h4 := slobodeckijFull_even_le_four_pos (edgeCut n) (edgeCut_contDiff n).continuous
+    (edgeCut_even n)
+  have hpos_eq : slobodeckijPos (edgeCut n) =
+      slobodeckijPos (fun x => psiCut (Real.log x / cutScale n + 2)) := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+    refine setLIntegral_congr_fun measurableSet_Ioi fun h hh => ?_
+    have hrp : 0 < r := hr.out
+    have hrh : 0 < r + h := by linarith [hh.out]
+    dsimp only [slobodeckijIntegrand]
+    rw [edgeCut_eq_psiCut_of_pos n hrp, edgeCut_eq_psiCut_of_pos n hrh]
+    rfl
+  have hbd := slobodeckijPos_logScaled_bound psiCut psiCut_contDiff.continuous 1 L₁
+    (fun s => by rw [abs_of_nonneg (psiCut_nonneg s)]; exact psiCut_le_one s)
+    (fun s hs => by rw [psiCut_eq_one_of_nonpos hs, psiCut_eq_one_of_nonpos le_rfl])
+    (fun s hs => by rw [psiCut_eq_zero_of_one_le hs, psiCut_eq_zero_of_one_le le_rfl])
+    hlip (cutScale n) (cutScale_ge_two n)
+  calc slobodeckijFull (edgeCut n)
+      ≤ 4 * slobodeckijPos (edgeCut n) := h4
+    _ ≤ 4 * ENNReal.ofReal ((100 * L₁ ^ 2 + 256 * 1 ^ 2) / cutScale n) := by
+        rw [hpos_eq]; gcongr
+    _ = ENNReal.ofReal (4 * (100 * L₁ ^ 2 + 256) * invCutScale n) := by
+        rw [show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by norm_num, ← ENNReal.ofReal_mul (by norm_num)]
+        congr 1; unfold invCutScale; ring
+
+private theorem slobodeckij_xDerivRightCut_neg_bound (L₁ : ℝ)
+    (hb1 : ∀ s : ℝ, |deriv Real.smoothTransition s| ≤ L₁) (n : ℕ) :
+    (∫⁻ r in Set.Iio (0 : ℝ), ∫⁻ h in Set.Ioi (0 : ℝ),
+      slobodeckijIntegrand (xDerivRightCut n) r h) ≤
+      ENNReal.ofReal (L₁ ^ 2 * invCutScale n) := by
+  let w := xDerivRightCut n
+  let N := cutScale n
+  have hNpos : 0 < N := cutScale_pos n
+  have himg : Neg.neg '' Set.Ioi (0 : ℝ) = Set.Iio (0 : ℝ) := by
+    ext y; simp only [Set.mem_image, Set.mem_Ioi, Set.mem_Iio]
+    exact ⟨fun ⟨a, ha, h⟩ => by linarith, fun hy => ⟨-y, by linarith, neg_neg y⟩⟩
+  have hcov := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+    (f := fun a : ℝ => -a) (f' := fun _ => -1)
+    (fun a _ => (hasDerivAt_id a).neg.hasDerivWithinAt)
+    (fun _ _ _ _ h => neg_injective h)
+    (fun r => ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand w r h)
+  rw [himg] at hcov
+  rw [hcov]
+  have hstep1 :
+      (∫⁻ a in Set.Ioi (0 : ℝ), ENNReal.ofReal |-1| *
+        ∫⁻ h in Set.Ioi (0 : ℝ), slobodeckijIntegrand w (-a) h) =
+      ∫⁻ a in Set.Ioi (0 : ℝ), ∫⁻ s in Set.Ioi (0 : ℝ),
+        ENNReal.ofReal (w s ^ 2 / (s + a) ^ 2) := by
+    refine setLIntegral_congr_fun measurableSet_Ioi fun a ha => ?_
+    rw [abs_neg, abs_one, ENNReal.ofReal_one, one_mul]
+    have hwa : w (-a) = 0 := by
+      dsimp only [w]
+      rw [xDerivRightCut_eq]
+      simp only [show -a ≤ 0 by linarith [ha.out], ↓reduceIte]
+    have hzero_lo : ∀ h ∈ Set.Ioc (0 : ℝ) a, slobodeckijIntegrand w (-a) h = 0 := fun h hh => by
+      have h1 : w (-a + h) = 0 := by
+        dsimp only [w]; rw [xDerivRightCut_eq]
+        simp only [show -a + h ≤ 0 by linarith [hh.2], ↓reduceIte]
+      dsimp only [slobodeckijIntegrand]
+      rw [h1, hwa, sub_self, zero_pow (by decide), zero_div, ENNReal.ofReal_zero]
+    have hu : Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) a ∪ Set.Ioi a :=
+      (Set.Ioc_union_Ioi_eq_Ioi ha.out.le).symm
+    have hd : Disjoint (Set.Ioc (0 : ℝ) a) (Set.Ioi a) :=
+      Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_ge h1.2 h2.out
+    nth_rw 1 [hu]
+    rw [lintegral_union measurableSet_Ioi hd,
+      setLIntegral_eq_zero (measurableSet_Ioc (a := (0 : ℝ)) (b := a)) hzero_lo, zero_add]
+    have himg2 : (fun s : ℝ => a + s) '' Set.Ioi (0 : ℝ) = Set.Ioi a := by
+      ext h; simp only [Set.mem_image, Set.mem_Ioi]
+      exact ⟨fun ⟨s, hs, hh⟩ => by linarith, fun hh => ⟨h - a, by linarith, by ring⟩⟩
+    have hcov2 := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+      (f := fun s : ℝ => a + s) (f' := fun _ => 1)
+      (fun s _ => ((hasDerivAt_id s).const_add a).hasDerivWithinAt)
+      (fun _ _ _ _ h => by linarith) (fun h => slobodeckijIntegrand w (-a) h)
+    rw [himg2] at hcov2
+    rw [hcov2]
+    refine setLIntegral_congr_fun (measurableSet_Ioi (a := (0 : ℝ))) fun s _ => ?_
+    rw [abs_one, ENNReal.ofReal_one, one_mul]
+    dsimp only [slobodeckijIntegrand]
+    rw [hwa, sub_zero, neg_add_cancel_left, add_comm a s]
+  rw [hstep1]
+  have hmeas2 : AEMeasurable (fun p : ℝ × ℝ => ENNReal.ofReal (w p.2 ^ 2 / (p.2 + p.1) ^ 2))
+      ((volume.restrict (Set.Ioi (0 : ℝ))).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+    refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    have hwc : Continuous w := (xDerivRightCut_contDiff n).continuous
+    exact ((hwc.measurable.comp measurable_snd).pow_const 2).div
+      ((measurable_snd.add measurable_fst).pow_const 2)
+  rw [lintegral_lintegral_swap hmeas2]
+  have hinner_s : ∀ s ∈ Set.Ioi (0 : ℝ),
+      (∫⁻ a in Set.Ioi (0 : ℝ), ENNReal.ofReal (w s ^ 2 / (s + a) ^ 2)) ≤
+        ENNReal.ofReal (w s ^ 2 / s) := fun s hs => by
+    have hrew : (∫⁻ a in Set.Ioi (0 : ℝ), ENNReal.ofReal (w s ^ 2 / (s + a) ^ 2)) =
+        ENNReal.ofReal (w s ^ 2) * ∫⁻ a in Set.Ioi (0 : ℝ), invAddSq s a := by
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => ?_
+      dsimp only [invAddSq]
+      rw [← ENNReal.ofReal_mul (sq_nonneg _), mul_one_div]
+    rw [hrew]
+    have hle := lintegral_invAddSq_le s hs.out
+    calc ENNReal.ofReal (w s ^ 2) * ∫⁻ a in Set.Ioi (0 : ℝ), invAddSq s a
+        ≤ ENNReal.ofReal (w s ^ 2) * ENNReal.ofReal (1 / s) := by gcongr
+      _ = ENNReal.ofReal (w s ^ 2 / s) := by
+          rw [← ENNReal.ofReal_mul (sq_nonneg _), mul_one_div]
+  refine (setLIntegral_mono' measurableSet_Ioi hinner_s).trans ?_
+  have himgE : Real.exp '' (Set.univ : Set ℝ) = Set.Ioi (0 : ℝ) := by
+    ext y; simp only [Set.mem_image, Set.mem_univ, true_and, Set.mem_Ioi]
+    exact ⟨fun ⟨u, hu⟩ => hu ▸ Real.exp_pos u, fun hy => ⟨Real.log y, Real.exp_log hy⟩⟩
+  have hcovE := lintegral_image_eq_lintegral_abs_deriv_mul MeasurableSet.univ
+    (f := Real.exp) (f' := Real.exp)
+    (fun u _ => (Real.hasDerivAt_exp u).hasDerivWithinAt)
+    (fun _ _ _ _ h => Real.exp_injective h) (fun s => ENNReal.ofReal (w s ^ 2 / s))
+  rw [himgE, Measure.restrict_univ] at hcovE
+  rw [hcovE]
+  have hsimpE : (∫⁻ u : ℝ, ENNReal.ofReal |Real.exp u| *
+      ENNReal.ofReal (w (Real.exp u) ^ 2 / Real.exp u)) =
+      ∫⁻ u : ℝ, ENNReal.ofReal (w (Real.exp u) ^ 2) :=
+    lintegral_congr fun u => by
+      rw [abs_of_pos (Real.exp_pos u), ← ENNReal.ofReal_mul (Real.exp_pos u).le,
+        mul_div_cancel₀ _ (Real.exp_pos u).ne']
+  rw [hsimpE]
+  let I : Set ℝ := Set.Icc (-2 * N) (-N)
+  have hresI : (∫⁻ u : ℝ, ENNReal.ofReal (w (Real.exp u) ^ 2)) =
+      ∫⁻ u in I, ENNReal.ofReal (w (Real.exp u) ^ 2) := by
+    rw [← lintegral_indicator measurableSet_Icc]
+    refine lintegral_congr fun u => ?_
+    by_cases hu : u ∈ I
+    · rw [Set.indicator_of_mem hu]
+    · rw [Set.indicator_of_notMem hu]
+      simp only [I, Set.mem_Icc, not_and_or, not_le] at hu
+      have hw0 : w (Real.exp u) = 0 := hu.elim
+        (fun hlt => xDerivRightCut_eq_zero_of_le n (Real.exp_le_exp.mpr hlt.le))
+        (fun hgt => xDerivRightCut_eq_zero_of_ge n (Real.exp_le_exp.mpr hgt.le))
+      rw [hw0, zero_pow (by decide), ENNReal.ofReal_zero]
+  rw [hresI]
+  calc (∫⁻ u in I, ENNReal.ofReal (w (Real.exp u) ^ 2))
+      ≤ ∫⁻ _ in I, ENNReal.ofReal (L₁ ^ 2 / N ^ 2) := by
+        refine setLIntegral_mono' measurableSet_Icc fun u _ => ENNReal.ofReal_le_ofReal ?_
+        dsimp only [w, N]
+        rw [xDerivRightCut_eq]
+        simp only [not_le.mpr (Real.exp_pos u), ↓reduceIte, cutLogArg, Real.log_exp,
+          invCutScale, ← div_eq_mul_inv, div_pow]
+        apply div_le_div_of_nonneg_right _ (sq_nonneg _)
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hb1 _) 2
+    _ = ENNReal.ofReal (L₁ ^ 2 / N ^ 2) * volume I := setLIntegral_const _ _
+    _ = ENNReal.ofReal (L₁ ^ 2 * invCutScale n) := by
+        dsimp only [I]
+        rw [Real.volume_Icc, show -N - -2 * N = N by ring, ← ENNReal.ofReal_mul (by positivity)]
+        congr 1; unfold invCutScale; dsimp only [N]; field_simp [hNpos.ne']
+
+private theorem slobodeckijFull_xDerivRightCut_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ,
+      slobodeckijFull (xDerivRightCut n) ≤ ENNReal.ofReal (C * invCutScale n) := by
+  obtain ⟨L₁, L₂, _, _, hb1, _, _, hlip2⟩ := exists_smoothTransition_deriv_bounds
+  let q : ℝ → ℝ := deriv Real.smoothTransition
+  have hq_cont : Continuous q :=
+    (Real.smoothTransition.contDiff (n := (1 : ℕ∞))).continuous_deriv le_rfl
+  refine ⟨100 * L₂ ^ 2 + 257 * L₁ ^ 2, by positivity, fun n => ?_⟩
+  let w := xDerivRightCut n
+  let N := cutScale n
+  have hN : 2 ≤ N := cutScale_ge_two n
+  have hNpos : 0 < N := cutScale_pos n
+  unfold slobodeckijFull
+  have hmeasW : AEMeasurable (fun p : ℝ × ℝ => slobodeckijIntegrand w p.2 p.1)
+      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)) := by
+    refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    have hwc : Continuous w := (xDerivRightCut_contDiff n).continuous
+    exact (((hwc.measurable.comp (measurable_snd.add measurable_fst)).sub
+      (hwc.measurable.comp measurable_snd)).pow_const 2).div (measurable_fst.pow_const 2)
+  rw [lintegral_lintegral_swap hmeasW]
+  have hdisj : Disjoint (Set.Ioi (0 : ℝ)) (Set.Iio (0 : ℝ)) :=
+    Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_gt h1.out h2.out
+  rw [← setLIntegral_univ, ← setLIntegral_congr ae_union_Ioi_Iio_univ,
+    lintegral_union measurableSet_Iio hdisj]
+  have hpos_part : slobodeckijPos w ≤ ENNReal.ofReal ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N) := by
+    have hrew : slobodeckijPos w =
+        ENNReal.ofReal (1 / N ^ 2) * slobodeckijPos (fun x => q (Real.log x / N + 2)) := by
+      unfold slobodeckijPos
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun h hh => ?_
+      dsimp only [slobodeckijIntegrand]
+      rw [← ENNReal.ofReal_mul (by positivity)]
+      congr 1
+      have hrp : 0 < r := hr.out
+      have hrh : 0 < r + h := by linarith [hh.out]
+      dsimp only [w, q, N]
+      rw [xDerivRightCut_eq, xDerivRightCut_eq]
+      simp only [not_le.mpr hrh, not_le.mpr hrp, ↓reduceIte]
+      unfold cutLogArg invCutScale
+      ring
+    rw [hrew]
+    have hbd := slobodeckijPos_logScaled_bound q hq_cont L₁ L₂ hb1
+      (fun s hs => by
+        dsimp only [q]
+        rw [deriv_smoothTransition_eq_zero_of_nonpos hs,
+          deriv_smoothTransition_eq_zero_of_nonpos le_rfl])
+      (fun s hs => by
+        dsimp only [q]
+        rw [deriv_smoothTransition_eq_zero_of_one_le hs,
+          deriv_smoothTransition_eq_zero_of_one_le le_rfl])
+      hlip2 N hN
+    calc ENNReal.ofReal (1 / N ^ 2) * _
+        ≤ ENNReal.ofReal (1 / N ^ 2) * ENNReal.ofReal ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N) := by
+          gcongr
+      _ = ENNReal.ofReal ((1 / N ^ 2) * ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N)) :=
+          (ENNReal.ofReal_mul (by positivity)).symm
+      _ ≤ ENNReal.ofReal ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N) := by
+          apply ENNReal.ofReal_le_ofReal
+          have h1 : 1 / N ^ 2 ≤ 1 := by rw [div_le_one (sq_pos_of_pos hNpos)]; nlinarith
+          nlinarith [div_nonneg (add_nonneg
+            (mul_nonneg (by norm_num : (0 : ℝ) ≤ 100) (sq_nonneg L₂))
+            (mul_nonneg (by norm_num : (0 : ℝ) ≤ 256) (sq_nonneg L₁))) hNpos.le]
+  have hneg_part := slobodeckij_xDerivRightCut_neg_bound L₁ hb1 n
+  calc _ ≤ ENNReal.ofReal ((100 * L₂ ^ 2 + 256 * L₁ ^ 2) / N) +
+        ENNReal.ofReal (L₁ ^ 2 * invCutScale n) := add_le_add hpos_part hneg_part
+    _ = ENNReal.ofReal ((100 * L₂ ^ 2 + 257 * L₁ ^ 2) * invCutScale n) := by
+        rw [← ENNReal.ofReal_add (by positivity) (mul_nonneg (sq_nonneg L₁) (invCutScale_nonneg n))]
+        congr 1; unfold invCutScale; dsimp only [N]; ring
+
+private def halfSobolevDiffRhs (u : PauliJordan.SpatialSchwartz) : ℝ≥0∞ :=
+  ∫⁻ h in Set.Ioi (0 : ℝ), ENNReal.ofReal (h ^ 2)⁻¹ *
+    ∫⁻ x : Momentum,
+      ENNReal.ofReal ((u (x + h • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) - u x) ^ 2)
+
+private theorem halfSobolev_spatialInverseFourier_le (u : PauliJordan.SpatialSchwartz) :
+    (∫⁻ p : Momentum, ENNReal.ofReal (|p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2)) ≤
+      halfSobolevDiffRhs u := by
+  let e₀ : Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  have hplanch (h : ℝ) :
+      (∫⁻ p : Momentum,
+        ENNReal.ofReal (‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2 *
+          ‖PauliJordan.spatialInverseFourier u p‖ ^ 2)) =
+      ∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2) := by
+    let uShift : PauliJordan.SpatialSchwartz := SchwartzMap.compSubConstCLM ℝ (-(h • e₀)) u
+    let diff : PauliJordan.SpatialSchwartz := uShift - u
+    have hdiff_apply (x : Momentum) : diff x = u (x + h • e₀) - u x := by
+      change u (x - -(h • e₀)) - u x = _; rw [sub_neg_eq_add]
+    have hF_shift (p : Momentum) :
+        PauliJordan.spatialInverseFourier uShift p =
+          (Real.fourierChar (-h * p 0) : ℂ) * PauliJordan.spatialInverseFourier u p := by
+      let f : Momentum → ℂ := fun y => (u y : ℂ)
+      have ht := congrFun (VectorFourier.fourierIntegral_comp_add_right
+        Real.fourierChar volume (-innerₗ Momentum) f (h • e₀)) p
+      change fourierInv (fun y => f (y + h • e₀)) p =
+        Real.fourierChar ((-innerₗ Momentum) (h • e₀) p) • fourierInv f p at ht
+      have hinner : (-innerₗ Momentum) (h • e₀) p = -h * p 0 := by
+        simp only [LinearMap.neg_apply, innerₗ_apply_apply, inner_smul_left, RCLike.conj_to_real]
+        have he : inner ℝ e₀ p = p 0 := by
+          simpa only [e₀, one_mul, conj_trivial] using
+            EuclideanSpace.inner_single_left (0 : Fin 3) (1 : ℝ) p
+        rw [he]; ring
+      rw [hinner, Circle.smul_def, smul_eq_mul] at ht
+      change fourierInv (SchwartzMap.postcompCLM Complex.ofRealCLM uShift) p = _
+      rw [SchwartzMap.fourierInv_coe]
+      have hfun : (fun y : Momentum => (SchwartzMap.postcompCLM Complex.ofRealCLM uShift) y) =
+          fun y => f (y + h • e₀) := by
+        funext y; change (u (y - -(h • e₀)) : ℂ) = (u (y + h • e₀) : ℂ); rw [sub_neg_eq_add]
+      change fourierInv (fun y => (SchwartzMap.postcompCLM Complex.ofRealCLM uShift) y) p = _
+      rw [hfun, ht]
+      change _ = (Real.fourierChar (-h * p 0) : ℂ) *
+        fourierInv (SchwartzMap.postcompCLM Complex.ofRealCLM u) p
+      rw [SchwartzMap.fourierInv_coe]; rfl
+    have hF_diff (p : Momentum) :
+        PauliJordan.spatialInverseFourier diff p =
+          ((Real.fourierChar (-h * p 0) : ℂ) - 1) * PauliJordan.spatialInverseFourier u p := by
+      change PauliJordan.spatialInverseFourier (uShift - u) p = _
+      rw [map_sub, sub_apply, hF_shift p]; ring
+    have hP := SchwartzMap.integral_norm_sq_fourierInv
+      (SchwartzMap.postcompCLM Complex.ofRealCLM diff)
+    have hL_eq : (∫ p : Momentum, ‖PauliJordan.spatialInverseFourier diff p‖ ^ 2) =
+        ∫ p : Momentum,
+          ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2 *
+            ‖PauliJordan.spatialInverseFourier u p‖ ^ 2 := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      change ‖PauliJordan.spatialInverseFourier diff p‖ ^ 2 = _
+      rw [hF_diff p, norm_mul, mul_pow]
+    have hR_eq : (∫ x : Momentum, ‖(SchwartzMap.postcompCLM Complex.ofRealCLM diff) x‖ ^ 2) =
+        ∫ x : Momentum, (u (x + h • e₀) - u x) ^ 2 := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+      change ‖(diff x : ℂ)‖ ^ 2 = _
+      rw [Complex.norm_real, Real.norm_eq_abs, sq_abs, hdiff_apply x]
+    have hintL : Integrable (fun p : Momentum =>
+        ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2 *
+          ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := by
+      have hsq_int : Integrable (fun p : Momentum =>
+          ‖PauliJordan.spatialInverseFourier diff p‖ ^ 2) := by
+        have hmem : MemLp (PauliJordan.spatialInverseFourier diff) 2 volume :=
+          (PauliJordan.spatialInverseFourier diff).memLp 2 (by norm_num) volume
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          hmem.integrable_norm_rpow (by norm_num) (by norm_num)
+      refine hsq_int.congr (Filter.Eventually.of_forall fun p => ?_)
+      change ‖PauliJordan.spatialInverseFourier diff p‖ ^ 2 = _
+      rw [hF_diff p, norm_mul, mul_pow]
+    have hintR : Integrable (fun x : Momentum => (u (x + h • e₀) - u x) ^ 2) := by
+      have hsq_int : Integrable (fun x : Momentum => ‖diff x‖ ^ 2) := by
+        have hmem : MemLp diff 2 volume := diff.memLp 2 (by norm_num) volume
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          hmem.integrable_norm_rpow (by norm_num) (by norm_num)
+      refine hsq_int.congr (Filter.Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [Real.norm_eq_abs, sq_abs, hdiff_apply x]
+    rw [← ofReal_integral_eq_lintegral_ofReal hintL
+        (Filter.Eventually.of_forall fun _ => by positivity),
+      ← ofReal_integral_eq_lintegral_ofReal hintR
+        (Filter.Eventually.of_forall fun _ => by positivity)]
+    congr 1; rw [← hL_eq, ← hR_eq]; exact hP
+  have hrew_rhs : halfSobolevDiffRhs u =
+      ∫⁻ p : Momentum,
+        (∫⁻ h in Set.Ioi (0 : ℝ),
+          ENNReal.ofReal ((h ^ 2)⁻¹ * ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2)) *
+          ENNReal.ofReal (‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := by
+    unfold halfSobolevDiffRhs
+    have h1 : (∫⁻ h in Set.Ioi (0 : ℝ), ENNReal.ofReal (h ^ 2)⁻¹ *
+        ∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) =
+        ∫⁻ h in Set.Ioi (0 : ℝ), ∫⁻ p : Momentum,
+          ENNReal.ofReal ((h ^ 2)⁻¹ * ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2) *
+            ENNReal.ofReal (‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun h _ => ?_
+      rw [← hplanch h, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine lintegral_congr fun p => ?_
+      rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity), mul_assoc]
+    rw [h1]
+    have hm1 : Measurable (fun q : ℝ × Momentum =>
+        ENNReal.ofReal ((q.1 ^ 2)⁻¹ * ‖(Real.fourierChar (-q.1 * q.2 0) : ℂ) - 1‖ ^ 2)) := by
+      refine ENNReal.measurable_ofReal.comp ((measurable_fst.pow_const 2).inv.mul ?_)
+      have hproj : Continuous (fun q : ℝ × Momentum => -q.1 * q.2 0) :=
+        continuous_fst.neg.mul ((EuclideanSpace.proj (0 : Fin 3)).continuous.comp continuous_snd)
+      exact (((continuous_subtypeVal.comp (Real.continuous_fourierChar.comp hproj)).sub
+        continuous_const).norm.pow 2).measurable
+    have hm2 : Measurable (fun q : ℝ × Momentum =>
+        ENNReal.ofReal (‖PauliJordan.spatialInverseFourier u q.2‖ ^ 2)) :=
+      ENNReal.measurable_ofReal.comp
+        (((PauliJordan.spatialInverseFourier u).continuous.comp
+          continuous_snd).norm.pow 2).measurable
+    rw [lintegral_lintegral_swap (hm1.mul hm2).aemeasurable]
+    refine lintegral_congr fun p => lintegral_mul_const' _ _ ENNReal.ofReal_ne_top
+  rw [hrew_rhs]
+  refine lintegral_mono fun p => ?_
+  by_cases hp0 : p 0 = 0
+  · rw [hp0, abs_zero, zero_mul, ENNReal.ofReal_zero]; exact bot_le
+  · have ha_pos : 0 < |p 0| := abs_pos.mpr hp0
+    let lo : ℝ := 1 / (6 * |p 0|)
+    let hi : ℝ := 1 / (3 * |p 0|)
+    have hlo_pos : 0 < lo := by positivity
+    have hsub : Set.Icc lo hi ⊆ Set.Ioi (0 : ℝ) := fun h hh => hlo_pos.trans_le hh.1
+    have hlower : ENNReal.ofReal |p 0| ≤
+        ∫⁻ h in Set.Ioi (0 : ℝ),
+          ENNReal.ofReal ((h ^ 2)⁻¹ * ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2) := by
+      refine le_trans ?_ (MeasureTheory.lintegral_mono_set hsub)
+      have hpt : ∀ h ∈ Set.Icc lo hi,
+          ENNReal.ofReal (9 * |p 0| ^ 2) ≤
+            ENNReal.ofReal ((h ^ 2)⁻¹ * ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2) := by
+        intro h hh
+        apply ENNReal.ofReal_le_ofReal
+        have hpos : 0 < h := hlo_pos.trans_le hh.1
+        have hinv : 9 * |p 0| ^ 2 ≤ (h ^ 2)⁻¹ := by
+          rw [le_inv_comm₀ (by positivity) (sq_pos_of_pos hpos)]
+          have h1 : h ^ 2 ≤ hi ^ 2 := pow_le_pow_left₀ hpos.le hh.2 2
+          have h2 : hi ^ 2 = (9 * |p 0| ^ 2)⁻¹ := by dsimp only [hi]; field_simp [ha_pos.ne']; ring
+          linarith
+        have hnorm1 : 1 ≤ ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2 := by
+          rw [Real.fourierChar_apply]
+          set θ : ℝ := 2 * Real.pi * (-h * p 0)
+          have hnorm_sq : ‖Complex.exp ((θ : ℝ) * Complex.I) - 1‖ ^ 2 =
+              2 - 2 * Real.cos θ := by
+            rw [Complex.exp_mul_I, ← Complex.normSq_eq_norm_sq]
+            have hre : (Complex.cos θ + Complex.sin θ * Complex.I - 1).re =
+                Real.cos θ - 1 := by
+              simp [Complex.cos_ofReal_re, Complex.sin_ofReal_im]
+            have him : (Complex.cos θ + Complex.sin θ * Complex.I - 1).im = Real.sin θ := by
+              simp [Complex.cos_ofReal_im, Complex.sin_ofReal_re]
+            rw [Complex.normSq_apply, hre, him]
+            nlinarith [Real.sin_sq_add_cos_sq θ]
+          rw [hnorm_sq]
+          have hcos_abs : Real.cos θ = Real.cos (2 * Real.pi * (h * |p 0|)) := by
+            dsimp only [θ]
+            rcases lt_or_gt_of_ne hp0 with hlt | hgt
+            · rw [abs_of_neg hlt]; congr 1; ring
+            · rw [abs_of_pos hgt, ← Real.cos_neg]; congr 1; ring
+          rw [hcos_abs]
+          have harg1 : Real.pi / 3 ≤ 2 * Real.pi * (h * |p 0|) := by
+            have := mul_le_mul_of_nonneg_right hh.1 ha_pos.le
+            rw [show lo * |p 0| = 1 / 6 by dsimp only [lo]; field_simp [ha_pos.ne']] at this
+            nlinarith [Real.pi_pos]
+          have harg2 : 2 * Real.pi * (h * |p 0|) ≤ Real.pi := by
+            have := mul_le_mul_of_nonneg_right hh.2 ha_pos.le
+            rw [show hi * |p 0| = 1 / 3 by dsimp only [hi]; field_simp [ha_pos.ne']] at this
+            nlinarith [Real.pi_pos]
+          have hcos_le : Real.cos (2 * Real.pi * (h * |p 0|)) ≤ 1 / 2 := by
+            rw [← Real.cos_pi_div_three]
+            exact Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) harg2 harg1
+          linarith
+        nlinarith [sq_nonneg |p 0|]
+      calc ENNReal.ofReal |p 0|
+          ≤ ENNReal.ofReal (9 * |p 0| ^ 2 * (hi - lo)) := by
+            apply ENNReal.ofReal_le_ofReal
+            have hlen : hi - lo = 1 / (6 * |p 0|) := by
+              dsimp only [hi, lo]; field_simp [ha_pos.ne']; ring
+            rw [hlen, show 9 * |p 0| ^ 2 * (1 / (6 * |p 0|)) = (3 / 2) * |p 0| by
+              field_simp [ha_pos.ne']; ring]
+            linarith
+        _ = ENNReal.ofReal (9 * |p 0| ^ 2) * volume (Set.Icc lo hi) := by
+            rw [Real.volume_Icc, ← ENNReal.ofReal_mul (by positivity)]
+        _ = ∫⁻ _ in Set.Icc lo hi, ENNReal.ofReal (9 * |p 0| ^ 2) := (setLIntegral_const _ _).symm
+        _ ≤ ∫⁻ h in Set.Icc lo hi,
+            ENNReal.ofReal ((h ^ 2)⁻¹ * ‖(Real.fourierChar (-h * p 0) : ℂ) - 1‖ ^ 2) :=
+          setLIntegral_mono' measurableSet_Icc hpt
+    rw [ENNReal.ofReal_mul (abs_nonneg _)]
+    gcongr
+
+private def splitSpatialMeasEquiv : Momentum ≃ᵐ ℝ × (Fin 2 → ℝ) :=
+  (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans
+    (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 => ℝ) 0)
+
+private theorem splitSpatialMeasEquiv_measurePreserving :
+    MeasurePreserving splitSpatialMeasEquiv :=
+  (volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) 0).comp
+    (PiLp.volume_preserving_ofLp (Fin 3))
+
+private theorem splitSpatialMeasEquiv_symm_apply (r : ℝ) (y : Fin 2 → ℝ) :
+    splitSpatialMeasEquiv.symm (r, y) = WithLp.toLp 2 (Fin.cons r y) := by
+  ext i
+  cases i using Fin.cases with
+  | zero => simp [splitSpatialMeasEquiv]
+  | succ j => simp [splitSpatialMeasEquiv]
+
+private theorem continuous_splitSpatialMeasEquiv_symm :
+    Continuous (splitSpatialMeasEquiv.symm : ℝ × (Fin 2 → ℝ) → Momentum) := by
+  have heq : (splitSpatialMeasEquiv.symm : ℝ × (Fin 2 → ℝ) → Momentum) =
+      fun z => WithLp.toLp 2 (Fin.cons z.1 z.2) := by
+    funext ⟨r, y⟩; exact splitSpatialMeasEquiv_symm_apply r y
+  rw [heq]
+  exact (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
+    (continuous_pi fun i =>
+      Fin.cases continuous_fst (fun j => (continuous_apply j).comp continuous_snd) i)
+
+private theorem single_zero_add_cons (r h : ℝ) (y : Fin 2 → ℝ) :
+    WithLp.toLp 2 (Fin.cons r y) + h • EuclideanSpace.single (0 : Fin 3) (1 : ℝ) =
+      WithLp.toLp 2 (Fin.cons (r + h) y) := by
+  ext i
+  cases i using Fin.cases with
+  | zero => simp [PiLp.add_apply, PiLp.smul_apply]
+  | succ j => simp [PiLp.add_apply, PiLp.smul_apply]
+
+private theorem spatialSlice_perp_sq_bound (φ : PauliJordan.SpatialSchwartz) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ s : ℝ,
+      (∫⁻ y : Fin 2 → ℝ,
+        ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons s y)) ^ 2)) ≤ ENNReal.ofReal M := by
+  let S₀ : ℝ := SchwartzMap.seminorm ℝ 0 0 φ
+  let S₄ : ℝ := SchwartzMap.seminorm ℝ 4 0 φ
+  let A : ℝ := 2 * S₀ + 2 * S₄
+  have hA : 0 ≤ A := by
+    dsimp only [A, S₀, S₄]; linarith [apply_nonneg (SchwartzMap.seminorm ℝ 0 0) φ,
+      apply_nonneg (SchwartzMap.seminorm ℝ 4 0) φ]
+  have hpt (x : Momentum) : (1 + ‖x‖ ^ 2) ^ 2 * |φ x| ≤ A := by
+    have h0 : |φ x| ≤ S₀ := by
+      simpa only [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] using
+        SchwartzMap.le_seminorm ℝ 0 0 φ x
+    have h4 : ‖x‖ ^ 4 * |φ x| ≤ S₄ := by
+      simpa only [norm_iteratedFDeriv_zero, Real.norm_eq_abs] using
+        SchwartzMap.le_seminorm ℝ 4 0 φ x
+    have h1 : (1 + ‖x‖ ^ 2) ^ 2 ≤ 2 + 2 * ‖x‖ ^ 4 := by nlinarith [sq_nonneg (‖x‖ ^ 2 - 1)]
+    have h2 := mul_le_mul_of_nonneg_right h1 (abs_nonneg (φ x))
+    dsimp only [A]; linarith
+  have hpi : (∫⁻ t : ℝ, ENNReal.ofReal (1 + t ^ 2)⁻¹) = ENNReal.ofReal Real.pi := by
+    rw [← ofReal_integral_eq_lintegral_ofReal integrable_inv_one_add_sq
+      (Filter.Eventually.of_forall fun _ => by positivity), integral_univ_inv_one_add_sq]
+  refine ⟨A ^ 2 * Real.pi ^ 2, by positivity, fun s => ?_⟩
+  have hbound_y (y : Fin 2 → ℝ) :
+      φ (WithLp.toLp 2 (Fin.cons s y)) ^ 2 ≤
+        A ^ 2 * ((1 + (y 0) ^ 2)⁻¹ * (1 + (y 1) ^ 2)⁻¹) := by
+    set x : Momentum := WithLp.toLp 2 (Fin.cons s y)
+    have hnorm : ‖x‖ ^ 2 = s ^ 2 + (y 0) ^ 2 + (y 1) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2]
+      simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, x, Fin.cons_zero]
+      rfl
+    have hprod : (1 + (y 0) ^ 2) * (1 + (y 1) ^ 2) ≤ (1 + ‖x‖ ^ 2) ^ 2 := by
+      rw [hnorm]
+      nlinarith [sq_nonneg s, sq_nonneg (y 0), sq_nonneg (y 1),
+        sq_nonneg ((y 0) ^ 2 - (y 1) ^ 2)]
+    have hpos : 0 < (1 + (y 0) ^ 2) * (1 + (y 1) ^ 2) := by positivity
+    have hfx : |φ x| ≤ A / (1 + ‖x‖ ^ 2) ^ 2 := by
+      rw [le_div_iff₀ (by positivity), mul_comm]; exact hpt x
+    have h1 : |φ x| ≤ A / ((1 + (y 0) ^ 2) * (1 + (y 1) ^ 2)) :=
+      hfx.trans (div_le_div_of_nonneg_left hA hpos hprod)
+    have h2 : φ x ^ 2 ≤ A ^ 2 / ((1 + (y 0) ^ 2) * (1 + (y 1) ^ 2)) ^ 2 := by
+      rw [← sq_abs, ← div_pow]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    have hge1 : 1 ≤ (1 + (y 0) ^ 2) * (1 + (y 1) ^ 2) := by
+      nlinarith [sq_nonneg (y 0), sq_nonneg (y 1)]
+    have h3 : A ^ 2 / ((1 + (y 0) ^ 2) * (1 + (y 1) ^ 2)) ^ 2 ≤
+        A ^ 2 / ((1 + (y 0) ^ 2) * (1 + (y 1) ^ 2)) :=
+      div_le_div_of_nonneg_left (sq_nonneg A) hpos (by nlinarith)
+    calc φ x ^ 2 ≤ A ^ 2 / ((1 + (y 0) ^ 2) * (1 + (y 1) ^ 2)) := h2.trans h3
+      _ = A ^ 2 * ((1 + (y 0) ^ 2)⁻¹ * (1 + (y 1) ^ 2)⁻¹) := by rw [div_eq_mul_inv, mul_inv]
+  calc (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons s y)) ^ 2))
+      ≤ ∫⁻ y : Fin 2 → ℝ,
+          ENNReal.ofReal (A ^ 2 * ((1 + (y 0) ^ 2)⁻¹ * (1 + (y 1) ^ 2)⁻¹)) :=
+        lintegral_mono fun y => ENNReal.ofReal_le_ofReal (hbound_y y)
+    _ = ENNReal.ofReal (A ^ 2) *
+        ∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (1 + (y 0) ^ 2)⁻¹ *
+          ENNReal.ofReal (1 + (y 1) ^ 2)⁻¹ := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_congr fun y => ?_
+        rw [ENNReal.ofReal_mul (sq_nonneg A), ENNReal.ofReal_mul (by positivity)]
+    _ = ENNReal.ofReal (A ^ 2) * (ENNReal.ofReal Real.pi * ENNReal.ofReal Real.pi) := by
+        congr 1
+        have hcomp := (volume_preserving_finTwoArrow ℝ).lintegral_comp_emb
+          (MeasurableEquiv.finTwoArrow).measurableEmbedding
+          (fun p : ℝ × ℝ => ENNReal.ofReal (1 + p.1 ^ 2)⁻¹ * ENNReal.ofReal (1 + p.2 ^ 2)⁻¹)
+        change (∫⁻ y : Fin 2 → ℝ,
+            (fun p : ℝ × ℝ => ENNReal.ofReal (1 + p.1 ^ 2)⁻¹ * ENNReal.ofReal (1 + p.2 ^ 2)⁻¹)
+              (MeasurableEquiv.finTwoArrow y)) = _
+        rw [hcomp, Measure.volume_eq_prod, lintegral_prod]
+        · simp_rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, hpi,
+            lintegral_mul_const' _ _ ENNReal.ofReal_ne_top, hpi]
+        · have hm1 : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (1 + p.1 ^ 2)⁻¹) :=
+            ENNReal.measurable_ofReal.comp (measurable_const.add (measurable_fst.pow_const 2)).inv
+          have hm2 : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (1 + p.2 ^ 2)⁻¹) :=
+            ENNReal.measurable_ofReal.comp (measurable_const.add (measurable_snd.pow_const 2)).inv
+          exact (hm1.mul hm2).aemeasurable
+    _ = ENNReal.ofReal (A ^ 2 * Real.pi ^ 2) := by
+        rw [← ENNReal.ofReal_mul Real.pi_pos.le, ← ENNReal.ofReal_mul (sq_nonneg A)]
+        congr 1; ring
+
+private theorem sq_intervalIntegral_le (g : ℝ → ℝ) (hg : Continuous g) {h : ℝ} (hh : 0 < h) :
+    (∫ t in (0 : ℝ)..h, g t) ^ 2 ≤ h * ∫ t in (0 : ℝ)..h, g t ^ 2 := by
+  rw [intervalIntegral.integral_of_le hh.le, intervalIntegral.integral_of_le hh.le]
+  have hg1 : IntegrableOn g (Set.Ioc 0 h) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hh.le).mp (hg.intervalIntegrable 0 h)
+  have hg2 : IntegrableOn (fun t : ℝ => g t ^ 2) (Set.Ioc 0 h) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hh.le).mp ((hg.pow 2).intervalIntegrable 0 h)
+  have hc1 : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Set.Ioc 0 h) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hh.le).mp
+      (continuous_const.intervalIntegrable 0 h)
+  let c : ℝ := (∫ t in Set.Ioc (0 : ℝ) h, g t) / h
+  have h0 : 0 ≤ ∫ t in Set.Ioc (0 : ℝ) h, (g t - c) ^ 2 :=
+    integral_nonneg fun _ => sq_nonneg _
+  have hfun : (fun t : ℝ => (g t - c) ^ 2) =
+      fun t => g t ^ 2 - 2 * c * g t + c ^ 2 * 1 := by funext t; ring
+  have h1val : (∫ _ in Set.Ioc (0 : ℝ) h, (1 : ℝ)) = h := by
+    rw [setIntegral_const, smul_eq_mul, mul_one, Measure.real, Real.volume_Ioc, sub_zero,
+      ENNReal.toReal_ofReal hh.le]
+  rw [hfun] at h0
+  have hsub_int : IntegrableOn (fun t : ℝ => g t ^ 2 - 2 * c * g t) (Set.Ioc 0 h) :=
+    hg2.sub (hg1.const_mul (2 * c))
+  have hconst_int : IntegrableOn (fun _ : ℝ => c ^ 2 * (1 : ℝ)) (Set.Ioc 0 h) :=
+    hc1.const_mul (c ^ 2)
+  have hadd_eq : (∫ t in Set.Ioc (0 : ℝ) h, g t ^ 2 - 2 * c * g t + c ^ 2 * 1) =
+      (∫ t in Set.Ioc (0 : ℝ) h, g t ^ 2) - 2 * c * (∫ t in Set.Ioc (0 : ℝ) h, g t) +
+        c ^ 2 * h := by
+    rw [integral_add hsub_int hconst_int, integral_sub hg2 (hg1.const_mul (2 * c)),
+      integral_const_mul, integral_const_mul, h1val]
+  rw [hadd_eq] at h0
+  have hmul := mul_nonneg h0 hh.le
+  have halg : ((∫ t in Set.Ioc (0 : ℝ) h, g t ^ 2) - 2 * c * (∫ t in Set.Ioc (0 : ℝ) h, g t) +
+      c ^ 2 * h) * h =
+      h * (∫ t in Set.Ioc (0 : ℝ) h, g t ^ 2) - (∫ t in Set.Ioc (0 : ℝ) h, g t) ^ 2 := by
+    dsimp only [c]; field_simp [hh.ne']; ring
+  linarith
+
+private theorem halfSobolev_mul_second_small (φ : PauliJordan.SpatialSchwartz)
+    (Mdφ : ℝ) (hMdφ : 0 ≤ Mdφ)
+    (hbd_dφ : ∀ s : ℝ, (∫⁻ y : Fin 2 → ℝ,
+      ENNReal.ofReal (PauliJordan.spatialCoordinateDeriv 0 φ
+        (WithLp.toLp 2 (Fin.cons s y)) ^ 2)) ≤ ENNReal.ofReal Mdφ)
+    (k : ℝ → ℝ) (hk : Function.HasTemperateGrowth k) (K R h : ℝ)
+    (hR : 0 ≤ R) (hh : 0 < h)
+    (hkK : ∀ r : ℝ, |k r| ≤ K) (hkR : ∀ r : ℝ, R ≤ |r| → k r = 0) :
+    (∫⁻ x : Momentum, ENNReal.ofReal
+      (2 * k (x 0) ^ 2 *
+        (φ (x + h • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) - φ x) ^ 2)) ≤
+      ENNReal.ofReal (4 * Mdφ * K ^ 2 * R * h ^ 2) := by
+  let e₀ : Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  let dφ : PauliJordan.SpatialSchwartz := PauliJordan.spatialCoordinateDeriv 0 φ
+  have hmp := splitSpatialMeasEquiv_measurePreserving.symm
+  rw [← hmp.lintegral_comp_emb splitSpatialMeasEquiv.symm.measurableEmbedding]
+  rw [Measure.volume_eq_prod, lintegral_prod]
+  · have hinner_le (r : ℝ) :
+        (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal
+          (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+            (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+              φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2)) ≤
+        Set.indicator (Set.Icc (-R) R) (fun _ => ENNReal.ofReal (2 * Mdφ * K ^ 2 * h ^ 2)) r := by
+      by_cases hr : r ∈ Set.Icc (-R) R
+      · rw [Set.indicator_of_mem hr]
+        have hftc (y : Fin 2 → ℝ) :
+            (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) - φ (WithLp.toLp 2 (Fin.cons r y))) ^ 2 ≤
+              h * ∫ t in (0 : ℝ)..h, dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2 := by
+          let x₀ : Momentum := WithLp.toLp 2 (Fin.cons r y)
+          let γ : ℝ → Momentum := fun t => x₀ + t • e₀
+          have hγ_eq (t : ℝ) : γ t = WithLp.toLp 2 (Fin.cons (r + t) y) :=
+            single_zero_add_cons r t y
+          have hγ (t : ℝ) : HasDerivAt γ e₀ t :=
+            (((hasDerivAt_id t).smul_const e₀).const_add x₀).congr_deriv (one_smul ℝ e₀)
+          have hcomp (t : ℝ) : HasDerivAt (fun s : ℝ => φ (γ s)) (dφ (γ t)) t :=
+            (φ.hasFDerivAt (γ t)).comp_hasDerivAt t (hγ t)
+          have hcont_g : Continuous (fun t : ℝ => dφ (γ t)) :=
+            dφ.continuous.comp (continuous_const.add (continuous_id.smul continuous_const))
+          have hsub := intervalIntegral.integral_eq_sub_of_hasDerivAt
+            (fun t _ => hcomp t) (hcont_g.intervalIntegrable 0 h)
+          have hcs := sq_intervalIntegral_le (fun t => dφ (γ t)) hcont_g hh
+          rw [hsub, show γ 0 = x₀ by simp [γ], hγ_eq h] at hcs
+          simpa only [hγ_eq] using hcs
+        have hstep_y :
+            (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal
+              (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+                (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+                  φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2)) ≤
+            ENNReal.ofReal (2 * K ^ 2 * h) *
+              ∫⁻ y : Fin 2 → ℝ, ∫⁻ t in Set.Ioc (0 : ℝ) h,
+                ENNReal.ofReal (dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2) := by
+          rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+          refine lintegral_mono fun y => ?_
+          rw [splitSpatialMeasEquiv_symm_apply, single_zero_add_cons]
+          have h0 : (WithLp.toLp 2 (Fin.cons r y) : Momentum) 0 = r := rfl
+          rw [h0]
+          have hkr : k r ^ 2 ≤ K ^ 2 := by
+            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hkK r) 2
+          have hc : Continuous (fun t : ℝ => dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2) :=
+            (dφ.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
+              (continuous_pi fun i => Fin.cases (continuous_const.add continuous_id)
+                (fun _ => continuous_const) i))).pow 2
+          have hint_t : IntegrableOn
+              (fun t : ℝ => dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2) (Set.Ioc 0 h) :=
+            (intervalIntegrable_iff_integrableOn_Ioc_of_le hh.le).mp (hc.intervalIntegrable 0 h)
+          rw [← ofReal_integral_eq_lintegral_ofReal hint_t
+            (Filter.Eventually.of_forall fun _ => sq_nonneg _),
+            ← ENNReal.ofReal_mul (by positivity), ← intervalIntegral.integral_of_le hh.le]
+          apply ENNReal.ofReal_le_ofReal
+          have h1 := mul_le_mul_of_nonneg_left (hftc y) (by positivity : 0 ≤ 2 * k r ^ 2)
+          have h2 : 0 ≤ h * ∫ t in (0 : ℝ)..h, dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2 :=
+            mul_nonneg hh.le (intervalIntegral.integral_nonneg hh.le fun _ _ => sq_nonneg _)
+          nlinarith
+        refine hstep_y.trans ?_
+        have hmeas_yt : AEMeasurable (fun p : (Fin 2 → ℝ) × ℝ =>
+            ENNReal.ofReal (dφ (WithLp.toLp 2 (Fin.cons (r + p.2) p.1)) ^ 2))
+            ((volume : Measure (Fin 2 → ℝ)).prod (volume.restrict (Set.Ioc (0 : ℝ) h))) := by
+          refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+          have hc : Continuous (fun p : (Fin 2 → ℝ) × ℝ =>
+              dφ (WithLp.toLp 2 (Fin.cons (r + p.2) p.1)) ^ 2) :=
+            (dφ.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
+              (continuous_pi fun i => Fin.cases (continuous_const.add continuous_snd)
+                (fun j => (continuous_apply j).comp continuous_fst) i))).pow 2
+          exact hc.measurable
+        rw [lintegral_lintegral_swap hmeas_yt]
+        have hinner_t : (∫⁻ t in Set.Ioc (0 : ℝ) h, ∫⁻ y : Fin 2 → ℝ,
+            ENNReal.ofReal (dφ (WithLp.toLp 2 (Fin.cons (r + t) y)) ^ 2)) ≤
+            ∫⁻ _ in Set.Ioc (0 : ℝ) h, ENNReal.ofReal Mdφ :=
+          setLIntegral_mono' measurableSet_Ioc fun t _ => hbd_dφ (r + t)
+        calc ENNReal.ofReal (2 * K ^ 2 * h) * _
+            ≤ ENNReal.ofReal (2 * K ^ 2 * h) *
+                ∫⁻ _ in Set.Ioc (0 : ℝ) h, ENNReal.ofReal Mdφ := by gcongr
+          _ = ENNReal.ofReal (2 * Mdφ * K ^ 2 * h ^ 2) := by
+              rw [setLIntegral_const, Real.volume_Ioc, sub_zero,
+                ← ENNReal.ofReal_mul hMdφ, ← ENNReal.ofReal_mul (by positivity)]
+              congr 1; ring
+      · rw [Set.indicator_of_notMem hr]
+        have hkr : k r = 0 := by
+          apply hkR r
+          simp only [Set.mem_Icc, not_and_or, not_le] at hr
+          rcases hr with hlt | hgt
+          · rw [abs_of_neg (by linarith)]; linarith
+          · rw [abs_of_pos (by linarith)]; linarith
+        have hzero : (fun y : Fin 2 → ℝ => ENNReal.ofReal
+            (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+              (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+                φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2)) = fun _ => 0 := by
+          funext y
+          rw [splitSpatialMeasEquiv_symm_apply]
+          change ENNReal.ofReal (2 * k r ^ 2 * _) = 0
+          rw [hkr, zero_pow (by decide), mul_zero, zero_mul, ENNReal.ofReal_zero]
+        rw [hzero, lintegral_zero]
+    calc _ ≤ ∫⁻ r : ℝ, Set.indicator (Set.Icc (-R) R)
+          (fun _ => ENNReal.ofReal (2 * Mdφ * K ^ 2 * h ^ 2)) r := lintegral_mono hinner_le
+      _ = ENNReal.ofReal (2 * Mdφ * K ^ 2 * h ^ 2) * volume (Set.Icc (-R) R) := by
+          rw [lintegral_indicator measurableSet_Icc, setLIntegral_const]
+      _ = ENNReal.ofReal (4 * Mdφ * K ^ 2 * R * h ^ 2) := by
+          rw [Real.volume_Icc, show R - -R = 2 * R by ring,
+            ← ENNReal.ofReal_mul (by positivity)]
+          congr 1; ring
+  · refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    have hsym := continuous_splitSpatialMeasEquiv_symm
+    have hp0 := (EuclideanSpace.proj (0 : Fin 3)).continuous.comp hsym
+    exact ((continuous_const.mul ((hk.1.continuous.comp hp0).pow 2)).mul
+      (((φ.continuous.comp (hsym.add continuous_const)).sub
+        (φ.continuous.comp hsym)).pow 2)).measurable
+
+private theorem halfSobolev_mul_second_large (φ : PauliJordan.SpatialSchwartz)
+    (Mφ : ℝ) (hMφ : 0 ≤ Mφ)
+    (hbd_φ : ∀ s : ℝ, (∫⁻ y : Fin 2 → ℝ,
+      ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons s y)) ^ 2)) ≤ ENNReal.ofReal Mφ)
+    (k : ℝ → ℝ) (hk : Function.HasTemperateGrowth k) (K R h : ℝ)
+    (hR : 0 ≤ R)
+    (hkK : ∀ r : ℝ, |k r| ≤ K) (hkR : ∀ r : ℝ, R ≤ |r| → k r = 0) :
+    (∫⁻ x : Momentum, ENNReal.ofReal
+      (2 * k (x 0) ^ 2 *
+        (φ (x + h • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) - φ x) ^ 2)) ≤
+      ENNReal.ofReal (16 * Mφ * K ^ 2 * R) := by
+  let e₀ : Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  have hmp := splitSpatialMeasEquiv_measurePreserving.symm
+  rw [← hmp.lintegral_comp_emb splitSpatialMeasEquiv.symm.measurableEmbedding]
+  rw [Measure.volume_eq_prod, lintegral_prod]
+  · have hinner_le (r : ℝ) :
+        (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal
+          (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+            (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+              φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2)) ≤
+        Set.indicator (Set.Icc (-R) R) (fun _ => ENNReal.ofReal (8 * Mφ * K ^ 2)) r := by
+      by_cases hr : r ∈ Set.Icc (-R) R
+      · rw [Set.indicator_of_mem hr]
+        have hkr : k r ^ 2 ≤ K ^ 2 := by
+          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hkK r) 2
+        have hpt_y (y : Fin 2 → ℝ) :
+            ENNReal.ofReal
+              (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+                (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+                  φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2) ≤
+            ENNReal.ofReal (4 * K ^ 2) *
+              (ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2) +
+               ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons r y)) ^ 2)) := by
+          rw [splitSpatialMeasEquiv_symm_apply, single_zero_add_cons]
+          have h0 : (WithLp.toLp 2 (Fin.cons r y) : Momentum) 0 = r := rfl
+          rw [h0, ← ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _),
+            ← ENNReal.ofReal_mul (by positivity)]
+          apply ENNReal.ofReal_le_ofReal
+          have hsq2 : (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) -
+              φ (WithLp.toLp 2 (Fin.cons r y))) ^ 2 ≤
+              2 * (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2 +
+                φ (WithLp.toLp 2 (Fin.cons r y)) ^ 2) := by
+            nlinarith [sq_nonneg (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) +
+              φ (WithLp.toLp 2 (Fin.cons r y)))]
+          nlinarith [sq_nonneg (φ (WithLp.toLp 2 (Fin.cons (r + h) y))),
+            sq_nonneg (φ (WithLp.toLp 2 (Fin.cons r y)))]
+        have hm_y1 : Measurable (fun y : Fin 2 → ℝ =>
+            ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2)) :=
+          ENNReal.measurable_ofReal.comp
+            ((φ.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
+              (continuous_pi fun i => Fin.cases continuous_const
+                (fun j => continuous_apply j) i))).pow 2).measurable
+        have hsum_bd :
+            (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2)) +
+            (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons r y)) ^ 2)) ≤
+            ENNReal.ofReal Mφ + ENNReal.ofReal Mφ := add_le_add (hbd_φ (r + h)) (hbd_φ r)
+        calc _ ≤ ∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (4 * K ^ 2) *
+              (ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2) +
+               ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons r y)) ^ 2)) := lintegral_mono hpt_y
+          _ = ENNReal.ofReal (4 * K ^ 2) *
+              ((∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2)) +
+               (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons r y)) ^ 2))) := by
+            rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_add_left hm_y1]
+          _ ≤ ENNReal.ofReal (4 * K ^ 2) * (ENNReal.ofReal Mφ + ENNReal.ofReal Mφ) := by gcongr
+          _ = ENNReal.ofReal (8 * Mφ * K ^ 2) := by
+            rw [← ENNReal.ofReal_add hMφ hMφ, ← ENNReal.ofReal_mul (by positivity)]
+            congr 1; ring
+      · rw [Set.indicator_of_notMem hr]
+        have hkr : k r = 0 := by
+          apply hkR r
+          simp only [Set.mem_Icc, not_and_or, not_le] at hr
+          rcases hr with hlt | hgt
+          · rw [abs_of_neg (by linarith)]; linarith
+          · rw [abs_of_pos (by linarith)]; linarith
+        have hzero : (fun y : Fin 2 → ℝ => ENNReal.ofReal
+            (2 * k ((splitSpatialMeasEquiv.symm (r, y)) 0) ^ 2 *
+              (φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) -
+                φ (splitSpatialMeasEquiv.symm (r, y))) ^ 2)) = fun _ => 0 := by
+          funext y
+          rw [splitSpatialMeasEquiv_symm_apply]
+          change ENNReal.ofReal (2 * k r ^ 2 * _) = 0
+          rw [hkr, zero_pow (by decide), mul_zero, zero_mul, ENNReal.ofReal_zero]
+        rw [hzero, lintegral_zero]
+    calc _ ≤ ∫⁻ r : ℝ, Set.indicator (Set.Icc (-R) R)
+          (fun _ => ENNReal.ofReal (8 * Mφ * K ^ 2)) r := lintegral_mono hinner_le
+      _ = ENNReal.ofReal (8 * Mφ * K ^ 2) * volume (Set.Icc (-R) R) := by
+          rw [lintegral_indicator measurableSet_Icc, setLIntegral_const]
+      _ = ENNReal.ofReal (16 * Mφ * K ^ 2 * R) := by
+          rw [Real.volume_Icc, show R - -R = 2 * R by ring,
+            ← ENNReal.ofReal_mul (by positivity)]
+          congr 1; ring
+  · refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+    have hsym := continuous_splitSpatialMeasEquiv_symm
+    have hp0 := (EuclideanSpace.proj (0 : Fin 3)).continuous.comp hsym
+    exact ((continuous_const.mul ((hk.1.continuous.comp hp0).pow 2)).mul
+      (((φ.continuous.comp (hsym.add continuous_const)).sub
+        (φ.continuous.comp hsym)).pow 2)).measurable
+
+private def invSqEnn (h : ℝ) : ℝ≥0∞ := ENNReal.ofReal (h ^ 2)⁻¹
+
+private theorem halfSobolev_mul_g2_le (A B : ℝ) (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    (∫⁻ h in Set.Ioi (0 : ℝ),
+      if h ≤ 1 then ENNReal.ofReal A
+      else ENNReal.ofReal B * invSqEnn h) ≤
+    ENNReal.ofReal (A + B) := by
+  let g2 : ℝ → ℝ≥0∞ := fun h =>
+    if h ≤ 1 then ENNReal.ofReal A
+    else ENNReal.ofReal B * invSqEnn h
+  have hu : Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) 1 ∪ Set.Ioi (1 : ℝ) :=
+    (Set.Ioc_union_Ioi_eq_Ioi zero_le_one).symm
+  have hd : Disjoint (Set.Ioc (0 : ℝ) 1) (Set.Ioi (1 : ℝ)) :=
+    Set.disjoint_left.mpr fun _ h1 h2 => not_lt_of_ge h1.2 h2.out
+  change (∫⁻ h in Set.Ioi (0 : ℝ), g2 h) ≤ ENNReal.ofReal (A + B)
+  rw [hu, lintegral_union measurableSet_Ioi hd]
+  have h2a : (∫⁻ h in Set.Ioc (0 : ℝ) 1, g2 h) = ENNReal.ofReal A := by
+    have hc : (∫⁻ h in Set.Ioc (0 : ℝ) 1, g2 h) =
+        ∫⁻ _ in Set.Ioc (0 : ℝ) 1, ENNReal.ofReal A :=
+      setLIntegral_congr_fun measurableSet_Ioc fun _ hh => by
+        dsimp only [g2]; simp only [hh.2, ↓reduceIte]
+    rw [hc, setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one]
+  have h2b : (∫⁻ h in Set.Ioi (1 : ℝ), g2 h) ≤ ENNReal.ofReal B := by
+    have hc : (∫⁻ h in Set.Ioi (1 : ℝ), g2 h) =
+        ENNReal.ofReal B * ∫⁻ h in Set.Ioi (1 : ℝ), invAddSq 1 (h - 1) := by
+      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun h hh => ?_
+      dsimp only [g2, invAddSq, invSqEnn]
+      simp only [not_le.mpr hh.out, ↓reduceIte, show 1 + (h - 1) = h by ring, one_div]
+    rw [hc]
+    have hshift : (∫⁻ h in Set.Ioi (1 : ℝ), invAddSq 1 (h - 1)) =
+        ∫⁻ a in Set.Ioi (0 : ℝ), invAddSq 1 a := by
+      have himg : (fun a : ℝ => 1 + a) '' Set.Ioi (0 : ℝ) = Set.Ioi (1 : ℝ) := by
+        ext h; simp only [Set.mem_image, Set.mem_Ioi]
+        exact ⟨fun ⟨a, ha, hh⟩ => by linarith, fun hh => ⟨h - 1, by linarith, by ring⟩⟩
+      have hcov := lintegral_image_eq_lintegral_abs_deriv_mul (measurableSet_Ioi (a := (0 : ℝ)))
+        (f := fun a : ℝ => 1 + a) (f' := fun _ => 1)
+        (fun a _ => ((hasDerivAt_id a).const_add 1).hasDerivWithinAt)
+        (fun _ _ _ _ h => by linarith) (fun h => invAddSq 1 (h - 1))
+      rw [himg] at hcov
+      rw [hcov]
+      refine setLIntegral_congr_fun measurableSet_Ioi fun a _ => by
+        rw [abs_one, ENNReal.ofReal_one, one_mul, add_sub_cancel_left]
+    rw [hshift]
+    have hle := lintegral_invAddSq_le 1 one_pos
+    calc ENNReal.ofReal B * _
+        ≤ ENNReal.ofReal B * ENNReal.ofReal (1 / 1) := by gcongr
+      _ = ENNReal.ofReal B := by rw [div_one, ENNReal.ofReal_one, mul_one]
+  rw [h2a]
+  calc ENNReal.ofReal A + ∫⁻ h in Set.Ioi (1 : ℝ), g2 h
+      ≤ ENNReal.ofReal A + ENNReal.ofReal B := by gcongr
+    _ = ENNReal.ofReal (A + B) := (ENNReal.ofReal_add hA hB).symm
+
+private theorem halfSobolev_mul_le (φ : PauliJordan.SpatialSchwartz) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (k : ℝ → ℝ), Function.HasTemperateGrowth k → ∀ (K R : ℝ),
+        0 ≤ K → 0 ≤ R →
+        (∀ r : ℝ, |k r| ≤ K) →
+        (∀ r : ℝ, R ≤ |r| → k r = 0) →
+        (∫⁻ p : Momentum, ENNReal.ofReal
+          (|p 0| * ‖PauliJordan.spatialInverseFourier
+            (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => k (x 0)) φ) p‖ ^ 2)) ≤
+        ENNReal.ofReal C * (slobodeckijFull k + ENNReal.ofReal (K ^ 2 * R)) := by
+  let dφ : PauliJordan.SpatialSchwartz := PauliJordan.spatialCoordinateDeriv 0 φ
+  obtain ⟨Mφ, hMφ, hbd_φ⟩ := spatialSlice_perp_sq_bound φ
+  obtain ⟨Mdφ, hMdφ, hbd_dφ⟩ := spatialSlice_perp_sq_bound dφ
+  let C : ℝ := 2 * Mφ + 4 * Mdφ + 16 * Mφ
+  refine ⟨C, by positivity, fun k hk K R hK hR hkK hkR => ?_⟩
+  let e₀ : Momentum := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
+  have hktg : Function.HasTemperateGrowth (fun x : Momentum => k (x 0)) :=
+    hk.comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  let u : PauliJordan.SpatialSchwartz :=
+    SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => k (x 0)) φ
+  have hu_apply (x : Momentum) : u x = k (x 0) * φ x := by
+    dsimp only [u]; rw [SchwartzMap.smulLeftCLM_apply_apply hktg]; rfl
+  refine (halfSobolev_spatialInverseFourier_le u).trans ?_
+  unfold halfSobolevDiffRhs
+  have hx_split (h : ℝ) (hh : 0 < h) :
+      (∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) ≤
+        ENNReal.ofReal (2 * Mφ) * (∫⁻ r : ℝ, ENNReal.ofReal ((k (r + h) - k r) ^ 2)) +
+        (if h ≤ 1 then ENNReal.ofReal (4 * Mdφ * K ^ 2 * R * h ^ 2)
+         else ENNReal.ofReal (16 * Mφ * K ^ 2 * R)) := by
+    have hpt (x : Momentum) :
+        (u (x + h • e₀) - u x) ^ 2 ≤
+          2 * (k (x 0 + h) - k (x 0)) ^ 2 * φ (x + h • e₀) ^ 2 +
+          2 * k (x 0) ^ 2 * (φ (x + h • e₀) - φ x) ^ 2 := by
+      have hc0 : (x + h • e₀) 0 = x 0 + h := by simp [e₀, PiLp.add_apply, PiLp.smul_apply]
+      rw [hu_apply, hu_apply, hc0]
+      have hid : k (x 0 + h) * φ (x + h • e₀) - k (x 0) * φ x =
+          (k (x 0 + h) - k (x 0)) * φ (x + h • e₀) + k (x 0) * (φ (x + h • e₀) - φ x) := by ring
+      rw [hid]
+      nlinarith [sq_nonneg ((k (x 0 + h) - k (x 0)) * φ (x + h • e₀) -
+        k (x 0) * (φ (x + h • e₀) - φ x))]
+    have hm1 : Measurable (fun x : Momentum =>
+        ENNReal.ofReal (2 * (k (x 0 + h) - k (x 0)) ^ 2 * φ (x + h • e₀) ^ 2)) := by
+      have hp0 : Continuous (fun x : Momentum => x 0) :=
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).continuous
+      exact ENNReal.measurable_ofReal.comp
+        (((continuous_const.mul (((hk.1.continuous.comp (hp0.add continuous_const)).sub
+          (hk.1.continuous.comp hp0)).pow 2)).mul
+          ((φ.continuous.comp (continuous_id.add continuous_const)).pow 2)).measurable)
+    have h1 : (∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) ≤
+        (∫⁻ x : Momentum, ENNReal.ofReal (2 * (k (x 0 + h) - k (x 0)) ^ 2 * φ (x + h • e₀) ^ 2)) +
+        (∫⁻ x : Momentum, ENNReal.ofReal (2 * k (x 0) ^ 2 * (φ (x + h • e₀) - φ x) ^ 2)) := by
+      rw [← lintegral_add_left hm1]
+      refine lintegral_mono fun x => ?_
+      rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+      exact ENNReal.ofReal_le_ofReal (hpt x)
+    refine h1.trans (add_le_add ?_ ?_)
+    · have hmp := splitSpatialMeasEquiv_measurePreserving.symm
+      rw [← hmp.lintegral_comp_emb splitSpatialMeasEquiv.symm.measurableEmbedding]
+      rw [Measure.volume_eq_prod, lintegral_prod]
+      · have hinner (r : ℝ) :
+            (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal
+              (2 * (k ((splitSpatialMeasEquiv.symm (r, y)) 0 + h) -
+                k ((splitSpatialMeasEquiv.symm (r, y)) 0)) ^ 2 *
+                φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) ^ 2)) ≤
+            ENNReal.ofReal (2 * Mφ) * ENNReal.ofReal ((k (r + h) - k r) ^ 2) := by
+          have hrew : (∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal
+              (2 * (k ((splitSpatialMeasEquiv.symm (r, y)) 0 + h) -
+                k ((splitSpatialMeasEquiv.symm (r, y)) 0)) ^ 2 *
+                φ (splitSpatialMeasEquiv.symm (r, y) + h • e₀) ^ 2)) =
+              ENNReal.ofReal (2 * (k (r + h) - k r) ^ 2) *
+                ∫⁻ y : Fin 2 → ℝ, ENNReal.ofReal (φ (WithLp.toLp 2 (Fin.cons (r + h) y)) ^ 2) := by
+            rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+            refine lintegral_congr fun y => ?_
+            rw [splitSpatialMeasEquiv_symm_apply, single_zero_add_cons]
+            have h0 : (WithLp.toLp 2 (Fin.cons r y) : Momentum) 0 = r := rfl
+            rw [h0, ENNReal.ofReal_mul (by positivity)]
+          rw [hrew]
+          have hbd := hbd_φ (r + h)
+          calc ENNReal.ofReal (2 * (k (r + h) - k r) ^ 2) * _
+              ≤ ENNReal.ofReal (2 * (k (r + h) - k r) ^ 2) * ENNReal.ofReal Mφ := by gcongr
+            _ = ENNReal.ofReal (2 * Mφ) * ENNReal.ofReal ((k (r + h) - k r) ^ 2) := by
+                rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+                congr 1; ring
+        calc _ ≤ ∫⁻ r : ℝ, ENNReal.ofReal (2 * Mφ) * ENNReal.ofReal ((k (r + h) - k r) ^ 2) :=
+              lintegral_mono hinner
+          _ = ENNReal.ofReal (2 * Mφ) * ∫⁻ r : ℝ, ENNReal.ofReal ((k (r + h) - k r) ^ 2) :=
+              lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+      · refine Measurable.aemeasurable (ENNReal.measurable_ofReal.comp ?_)
+        have hsym := continuous_splitSpatialMeasEquiv_symm
+        have hp0 := (EuclideanSpace.proj (0 : Fin 3)).continuous.comp hsym
+        exact ((continuous_const.mul
+          (((hk.1.continuous.comp (hp0.add continuous_const)).sub
+            (hk.1.continuous.comp hp0)).pow 2)).mul
+          ((φ.continuous.comp (hsym.add continuous_const)).pow 2)).measurable
+    · split_ifs
+      · exact halfSobolev_mul_second_small φ Mdφ hMdφ hbd_dφ k hk K R h hR hh hkK hkR
+      · exact halfSobolev_mul_second_large φ Mφ hMφ hbd_φ k hk K R h hR hkK hkR
+  let g1 : ℝ → ℝ≥0∞ := fun h =>
+    ENNReal.ofReal (2 * Mφ) * ∫⁻ r : ℝ, slobodeckijIntegrand k r h
+  let g2 : ℝ → ℝ≥0∞ := fun h =>
+    if h ≤ 1 then ENNReal.ofReal (4 * Mdφ * K ^ 2 * R)
+    else ENNReal.ofReal (16 * Mφ * K ^ 2 * R) * ENNReal.ofReal (h ^ 2)⁻¹
+  have hmeas_g1 : Measurable g1 := by
+    have hprod : Measurable (fun p : ℝ × ℝ =>
+        ENNReal.ofReal ((k (p.2 + p.1) - k p.2) ^ 2 / p.1 ^ 2)) :=
+      ENNReal.measurable_ofReal.comp
+        ((((hk.1.continuous.measurable.comp (measurable_snd.add measurable_fst)).sub
+          (hk.1.continuous.measurable.comp measurable_snd)).pow_const 2).div
+          (measurable_fst.pow_const 2))
+    exact hprod.lintegral_prod_right'.const_mul (ENNReal.ofReal (2 * Mφ))
+  have hpt_h : ∀ h ∈ Set.Ioi (0 : ℝ),
+      ENNReal.ofReal (h ^ 2)⁻¹ *
+        (∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) ≤ g1 h + g2 h := by
+    intro h hh
+    have hhpos : 0 < h := hh.out
+    have hxs := hx_split h hhpos
+    have hmul : ENNReal.ofReal (h ^ 2)⁻¹ *
+        (∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) ≤
+        ENNReal.ofReal (h ^ 2)⁻¹ *
+          (ENNReal.ofReal (2 * Mφ) * (∫⁻ r : ℝ, ENNReal.ofReal ((k (r + h) - k r) ^ 2)) +
+           (if h ≤ 1 then ENNReal.ofReal (4 * Mdφ * K ^ 2 * R * h ^ 2)
+            else ENNReal.ofReal (16 * Mφ * K ^ 2 * R))) := by gcongr
+    refine hmul.trans ?_
+    rw [mul_add]
+    refine add_le_add ?_ ?_
+    · dsimp only [g1]
+      rw [← mul_assoc, mul_comm (ENNReal.ofReal (h ^ 2)⁻¹), mul_assoc]
+      have hlin : ENNReal.ofReal (h ^ 2)⁻¹ *
+          (∫⁻ r : ℝ, ENNReal.ofReal ((k (r + h) - k r) ^ 2)) ≤
+          ∫⁻ r : ℝ, slobodeckijIntegrand k r h := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_mono fun r => ?_
+        dsimp only [slobodeckijIntegrand]
+        rw [← ENNReal.ofReal_mul (by positivity), inv_mul_eq_div]
+      gcongr
+    · dsimp only [g2]
+      split_ifs with hh1
+      · rw [← ENNReal.ofReal_mul (by positivity)]
+        apply ENNReal.ofReal_le_ofReal
+        rw [show (h ^ 2)⁻¹ * (4 * Mdφ * K ^ 2 * R * h ^ 2) = 4 * Mdφ * K ^ 2 * R by
+          field_simp [hhpos.ne']]
+      · rw [mul_comm]
+  have hsum : (∫⁻ h in Set.Ioi (0 : ℝ), ENNReal.ofReal (h ^ 2)⁻¹ *
+      ∫⁻ x : Momentum, ENNReal.ofReal ((u (x + h • e₀) - u x) ^ 2)) ≤
+      (∫⁻ h in Set.Ioi (0 : ℝ), g1 h) + (∫⁻ h in Set.Ioi (0 : ℝ), g2 h) :=
+    (setLIntegral_mono' measurableSet_Ioi hpt_h).trans_eq (lintegral_add_left hmeas_g1 g2)
+  have hg1_eq : (∫⁻ h in Set.Ioi (0 : ℝ), g1 h) = ENNReal.ofReal (2 * Mφ) * slobodeckijFull k :=
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+  have hg2_le : (∫⁻ h in Set.Ioi (0 : ℝ), g2 h) ≤
+      ENNReal.ofReal ((4 * Mdφ + 16 * Mφ) * (K ^ 2 * R)) := by
+    have h := halfSobolev_mul_g2_le (4 * Mdφ * K ^ 2 * R) (16 * Mφ * K ^ 2 * R)
+      (by positivity) (by positivity)
+    refine h.trans_eq ?_
+    congr 1; ring
+  rw [hg1_eq] at hsum
+  refine hsum.trans ?_
+  rw [mul_add]
+  refine add_le_add ?_ ?_
+  · have hC2 : ENNReal.ofReal (2 * Mφ) ≤ ENNReal.ofReal C :=
+      ENNReal.ofReal_le_ofReal (by dsimp only [C]; linarith)
+    gcongr
+  · refine hg2_le.trans ?_
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    apply ENNReal.ofReal_le_ofReal
+    dsimp only [C]
+    have hKR : 0 ≤ K ^ 2 * R := by positivity
+    nlinarith
+
+private theorem splitCut_integral_edgeCut_norm_sq_tendsto (φ : PauliJordan.SpatialSchwartz) :
+    Tendsto (fun n : ℕ =>
+      ∫ p : Momentum, ‖PauliJordan.spatialInverseFourier
+        (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2)
+      atTop (𝓝 0) := by
+  have heq (n : ℕ) :
+      (∫ p : Momentum, ‖PauliJordan.spatialInverseFourier
+        (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) =
+      ∫ x : Momentum, edgeCut n (x 0) ^ 2 * φ x ^ 2 := by
+    let u : PauliJordan.SpatialSchwartz :=
+      SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ
+    have hktg : Function.HasTemperateGrowth (fun x : Momentum => edgeCut n (x 0)) :=
+      (edgeCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+    have hP := SchwartzMap.integral_norm_sq_fourierInv
+      (SchwartzMap.postcompCLM Complex.ofRealCLM u)
+    change (∫ p : Momentum, ‖(fourierInv (SchwartzMap.postcompCLM Complex.ofRealCLM u)) p‖ ^ 2) = _
+    rw [hP]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    change ‖(u x : ℂ)‖ ^ 2 = _
+    rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    dsimp only [u]
+    rw [SchwartzMap.smulLeftCLM_apply_apply hktg]
+    change (edgeCut n (x 0) * φ x) ^ 2 = _
+    ring
+  simp_rw [heq]
+  have hbound_int : Integrable (fun x : Momentum => φ x ^ 2) := by
+    have hmem : MemLp φ 2 volume := φ.memLp 2 (by norm_num) volume
+    have hsq := hmem.integrable_norm_rpow (by norm_num) (by norm_num)
+    refine hsq.congr (Filter.Eventually.of_forall fun x => ?_)
+    dsimp only
+    rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.norm_eq_abs, sq_abs]
+  rw [← integral_zero Momentum ℝ]
+  refine tendsto_integral_of_dominated_convergence (fun x => φ x ^ 2) ?_ hbound_int ?_ ?_
+  · intro n
+    exact ((((edgeCut_contDiff n).continuous.comp
+      (EuclideanSpace.proj (0 : Fin 3)).continuous).pow 2).mul
+      (φ.continuous.pow 2)).aestronglyMeasurable
+  · intro n
+    filter_upwards [] with x
+    rw [Real.norm_of_nonneg (by positivity)]
+    have hle : edgeCut n (x 0) ^ 2 ≤ 1 := by
+      rw [← sq_abs]
+      exact (pow_le_pow_left₀ (abs_nonneg _) (edgeCut_abs_le_one n (x 0)) 2).trans (by norm_num)
+    nlinarith [sq_nonneg (φ x)]
+  · have hae : ∀ᵐ x : Momentum ∂volume, x 0 ≠ 0 := by
+      have hmp := splitSpatialMeasEquiv_measurePreserving
+      have hset : {x : Momentum | x 0 = 0} =
+          splitSpatialMeasEquiv ⁻¹' ({0} ×ˢ (Set.univ : Set (Fin 2 → ℝ))) := by
+        ext x; simp [splitSpatialMeasEquiv]
+      rw [ae_iff]
+      simp only [not_not]
+      rw [hset, hmp.measure_preimage
+        (MeasurableSet.prod (measurableSet_singleton 0) MeasurableSet.univ).nullMeasurableSet,
+        Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton, zero_mul]
+    filter_upwards [hae] with x hx
+    have ht := ((edgeCut_tendsto_zero (x 0) hx).pow 2).mul_const (φ x ^ 2)
+    simpa only [zero_pow (by decide : 2 ≠ 0), zero_mul] using ht
+
+private theorem spatialCoordinateDeriv_mul_x0_comm (j : Fin 3) (hj : j ≠ 0)
+    (k : ℝ → ℝ) (hk : Function.HasTemperateGrowth k) (φ : PauliJordan.SpatialSchwartz) :
+    PauliJordan.spatialCoordinateDeriv j
+      (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => k (x 0)) φ) =
+    SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => k (x 0))
+      (PauliJordan.spatialCoordinateDeriv j φ) := by
+  have hktg : Function.HasTemperateGrowth (fun x : Momentum => k (x 0)) :=
+    hk.comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  ext x
+  change fderiv ℝ
+      (⇑(SchwartzMap.smulLeftCLM ℝ (fun y : Momentum => k (y 0)) φ) : Momentum → ℝ) x
+      (EuclideanSpace.single j (1 : ℝ)) =
+    (SchwartzMap.smulLeftCLM ℝ (fun y : Momentum => k (y 0))
+      (PauliJordan.spatialCoordinateDeriv j φ)) x
+  rw [SchwartzMap.smulLeftCLM_apply_apply hktg]
+  have hfun : (⇑(SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => k (x 0)) φ) : Momentum → ℝ) =
+      fun y => k (y 0) * φ y := funext fun y => by
+    rw [SchwartzMap.smulLeftCLM_apply_apply hktg]; rfl
+  rw [hfun]
+  change fderiv ℝ (fun y : Momentum => k (y 0) * φ y) x (EuclideanSpace.single j (1 : ℝ)) =
+    k (x 0) * fderiv ℝ (φ : Momentum → ℝ) x (EuclideanSpace.single j (1 : ℝ))
+  have hd1 : HasFDerivAt (fun y : Momentum => k (y 0))
+      ((deriv k (x 0)) • (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3))) x := by
+    have hde : HasDerivAt k (deriv k (x 0)) (x 0) :=
+      (hk.1.differentiable (by simp) (x 0)).hasDerivAt
+    have hcomp := hde.hasFDerivAt.comp x (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).hasFDerivAt
+    refine hcomp.congr_fderiv ?_
+    ext v; simp [smul_eq_mul, mul_comm]
+  have hmuld := (hd1.fun_mul (φ.hasFDerivAt x)).fderiv
+  have happ := congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single j (1 : ℝ))) hmuld
+  simpa [hj.symm] using happ
+
+private theorem splitCut_energy_edgeCut_tendsto (m : ℝ) (hm : 0 < m)
+    (φ : PauliJordan.SpatialSchwartz) :
+    Tendsto (fun n : ℕ =>
+      ∫ p : Momentum, onShellEnergy m hm p *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2)
+      atTop (𝓝 0) := by
+  obtain ⟨C₁, hC₁, hmul⟩ := halfSobolev_mul_le φ
+  obtain ⟨C₂, hC₂, hslob⟩ := slobodeckijFull_edgeCut_bound
+  have ht0 : Tendsto (fun n : ℕ =>
+      ∫ p : Momentum, |p 0| *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2)
+      atTop (𝓝 0) := by
+    have hupper (n : ℕ) :
+        (∫ p : Momentum, |p 0| *
+          ‖PauliJordan.spatialInverseFourier
+            (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) ≤
+        C₁ * (C₂ * invCutScale n + Real.exp (-cutScale n)) := by
+      let u := SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ
+      have hint : Integrable (fun p : Momentum =>
+          |p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := by
+        have hS : Integrable (fun p : Momentum =>
+            ‖(SchwartzMap.smulLeftCLM ℂ (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+              (PauliJordan.spatialInverseFourier u)) p‖ ^ 2) := by
+          have hmem : MemLp (SchwartzMap.smulLeftCLM ℂ
+              (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+              (PauliJordan.spatialInverseFourier u)) 2 volume :=
+            (SchwartzMap.smulLeftCLM ℂ (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+              (PauliJordan.spatialInverseFourier u)).memLp 2 (by norm_num) volume
+          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+            hmem.integrable_norm_rpow (by norm_num) (by norm_num)
+        have htg : Function.HasTemperateGrowth (fun q : Momentum => (onShellEnergy m hm q : ℂ)) :=
+          Complex.ofRealCLM.hasTemperateGrowth.comp (onShellEnergy_hasTemperateGrowth m hm)
+        refine (hS.const_mul (1 / m)).mono'
+          (((EuclideanSpace.proj (0 : Fin 3)).continuous.abs.mul
+            ((PauliJordan.spatialInverseFourier u).continuous.norm.pow 2)).aestronglyMeasurable)
+          (Filter.Eventually.of_forall fun p => ?_)
+        rw [Real.norm_of_nonneg (by positivity), SchwartzMap.smulLeftCLM_apply_apply htg,
+          smul_eq_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (onShellEnergy_pos m hm p), mul_pow]
+        have hp0 : |p 0| ≤ ‖p‖ := by
+          simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le p (0 : Fin 3)
+        have hp_le : ‖p‖ ≤ onShellEnergy m hm p := by
+          nlinarith [onShellEnergy_sq m hm p, sq_nonneg m, norm_nonneg p, onShellEnergy_pos m hm p]
+        have hm_le : m ≤ onShellEnergy m hm p := onShellEnergy_ge_mass m hm p
+        have h1' : |p 0| ≤ (1 / m) * onShellEnergy m hm p ^ 2 := by
+          rw [one_div_mul_eq_div, le_div_iff₀ hm]
+          nlinarith [onShellEnergy_pos m hm p]
+        nlinarith [sq_nonneg ‖PauliJordan.spatialInverseFourier u p‖]
+      have hle_enn : ENNReal.ofReal
+          (∫ p : Momentum, |p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) ≤
+          ENNReal.ofReal (C₁ * (C₂ * invCutScale n + Real.exp (-cutScale n))) := by
+        rw [ofReal_integral_eq_lintegral_ofReal hint
+          (Filter.Eventually.of_forall fun _ => by positivity)]
+        have hb := hmul (edgeCut n) (edgeCut_hasTemperateGrowth n) 1 (Real.exp (-cutScale n))
+          zero_le_one (Real.exp_pos _).le (edgeCut_abs_le_one n)
+          (fun r hr => edgeCut_eq_zero_of_ge n hr)
+        refine hb.trans ?_
+        have h2 : slobodeckijFull (edgeCut n) + ENNReal.ofReal (1 ^ 2 * Real.exp (-cutScale n)) ≤
+            ENNReal.ofReal (C₂ * invCutScale n + Real.exp (-cutScale n)) := by
+          rw [one_pow, one_mul, ENNReal.ofReal_add (mul_nonneg hC₂ (invCutScale_nonneg n))
+            (Real.exp_pos _).le]
+          have hsn := hslob n
+          gcongr
+        calc ENNReal.ofReal C₁ * _
+            ≤ ENNReal.ofReal C₁ *
+                ENNReal.ofReal (C₂ * invCutScale n + Real.exp (-cutScale n)) := by gcongr
+          _ = ENNReal.ofReal (C₁ * (C₂ * invCutScale n + Real.exp (-cutScale n))) :=
+              (ENNReal.ofReal_mul hC₁).symm
+      exact (ENNReal.ofReal_le_ofReal_iff
+        (mul_nonneg hC₁ (add_nonneg (mul_nonneg hC₂ (invCutScale_nonneg n))
+          (Real.exp_pos _).le))).mp hle_enn
+    refine squeeze_zero (fun n => integral_nonneg fun _ => by positivity) hupper ?_
+    have hN_top : Tendsto cutScale atTop atTop :=
+      tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+    have h1 : Tendsto (fun n : ℕ => C₂ * invCutScale n) atTop (𝓝 0) := by
+      unfold invCutScale
+      have hdiv : Tendsto (fun n : ℕ => C₂ / cutScale n) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop hN_top
+      simpa only [div_eq_mul_inv] using hdiv
+    have h2 : Tendsto (fun n : ℕ => Real.exp (-cutScale n)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hN_top)
+    simpa only [add_zero, mul_zero] using (h1.add h2).const_mul C₁
+  have ht_perp (j : Fin 3) (hj : j ≠ 0) : Tendsto (fun n : ℕ =>
+      ∫ p : Momentum, (p j) ^ 2 *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2)
+      atTop (𝓝 0) := by
+    have heq (n : ℕ) :
+        (∫ p : Momentum, (p j) ^ 2 *
+          ‖PauliJordan.spatialInverseFourier
+            (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) =
+        (1 / (4 * Real.pi ^ 2)) *
+          ∫ p : Momentum,
+            ‖PauliJordan.spatialInverseFourier
+              (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0))
+                (PauliJordan.spatialCoordinateDeriv j φ)) p‖ ^ 2 := by
+      rw [← spatialCoordinateDeriv_mul_x0_comm j hj (edgeCut n) (edgeCut_hasTemperateGrowth n) φ,
+        ← integral_const_mul]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+      dsimp only
+      rw [PauliJordan.spatialInverseFourier_coordinateDeriv, norm_mul, norm_mul, norm_neg,
+        norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
+        Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, mul_one, Complex.norm_real,
+        Real.norm_eq_abs, mul_pow, mul_pow, mul_pow, sq_abs]
+      field_simp [Real.pi_pos.ne']
+      ring
+    simp_rw [heq]
+    simpa only [mul_zero] using
+      (splitCut_integral_edgeCut_norm_sq_tendsto (PauliJordan.spatialCoordinateDeriv j φ)).const_mul
+        (1 / (4 * Real.pi ^ 2))
+  have hupper (n : ℕ) :
+      (∫ p : Momentum, onShellEnergy m hm p *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) ≤
+      (∫ p : Momentum, |p 0| *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) +
+      (∫ p : Momentum, (p 1) ^ 2 *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) +
+      (∫ p : Momentum, (p 2) ^ 2 *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) +
+      (m + 2) * (∫ p : Momentum,
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ) p‖ ^ 2) := by
+    let u := SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) φ
+    have hpt (p : Momentum) :
+        onShellEnergy m hm p ≤ |p 0| + (p 1) ^ 2 + (p 2) ^ 2 + (m + 2) := by
+      have hsq := onShellEnergy_sq m hm p
+      have hnorm : ‖p‖ ^ 2 = (p 0) ^ 2 + (p 1) ^ 2 + (p 2) ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2]; simp [Fin.sum_univ_three]
+      have h1 : |p 1| ≤ (p 1) ^ 2 + 1 := by nlinarith [sq_abs (p 1), sq_nonneg (|p 1| - 1)]
+      have h2 : |p 2| ≤ (p 2) ^ 2 + 1 := by nlinarith [sq_abs (p 2), sq_nonneg (|p 2| - 1)]
+      have hsum : onShellEnergy m hm p ≤ |p 0| + |p 1| + |p 2| + m := by
+        have hpos : 0 ≤ |p 0| + |p 1| + |p 2| + m := by positivity
+        nlinarith [onShellEnergy_pos m hm p, sq_abs (p 0), sq_abs (p 1), sq_abs (p 2),
+          abs_nonneg (p 0), abs_nonneg (p 1), abs_nonneg (p 2), hm.le]
+      linarith
+    have hint_f (g : Momentum → ℝ) (hg : Function.HasTemperateGrowth g) :
+        Integrable (fun p : Momentum =>
+          |g p| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := by
+      have htg : Function.HasTemperateGrowth (fun p : Momentum => (g p : ℂ)) :=
+        Complex.ofRealCLM.hasTemperateGrowth.comp hg
+      have ha : MemLp (SchwartzMap.smulLeftCLM ℂ (fun q => (g q : ℂ))
+          (PauliJordan.spatialInverseFourier u)) 2 volume :=
+        (SchwartzMap.smulLeftCLM ℂ (fun q => (g q : ℂ))
+          (PauliJordan.spatialInverseFourier u)).memLp 2 (by norm_num) volume
+      have hb : MemLp (PauliJordan.spatialInverseFourier u) 2 volume :=
+        (PauliJordan.spatialInverseFourier u).memLp 2 (by norm_num) volume
+      refine (ha.norm.integrable_mul hb.norm).congr (Filter.Eventually.of_forall fun p => ?_)
+      change ‖(SchwartzMap.smulLeftCLM ℂ (fun q => (g q : ℂ))
+        (PauliJordan.spatialInverseFourier u)) p‖ *
+        ‖PauliJordan.spatialInverseFourier u p‖ = _
+      rw [SchwartzMap.smulLeftCLM_apply_apply htg, smul_eq_mul, norm_mul, Complex.norm_real,
+        Real.norm_eq_abs]; ring
+    have hIω : Integrable (fun p : Momentum =>
+        onShellEnergy m hm p * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) :=
+      (hint_f (onShellEnergy m hm) (onShellEnergy_hasTemperateGrowth m hm)).congr
+        (Filter.Eventually.of_forall fun p => by
+          dsimp only; rw [abs_of_pos (onShellEnergy_pos m hm p)])
+    have hI0 : Integrable (fun p : Momentum =>
+        |p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) :=
+      hint_f (fun p => p 0) (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+    have hI1 : Integrable (fun p : Momentum =>
+        (p 1) ^ 2 * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) :=
+      (hint_f (fun p => (p 1) ^ 2)
+        ((EuclideanSpace.proj (1 : Fin 3)).hasTemperateGrowth.pow 2)).congr
+        (Filter.Eventually.of_forall fun p => by dsimp only; rw [abs_of_nonneg (sq_nonneg _)])
+    have hI2 : Integrable (fun p : Momentum =>
+        (p 2) ^ 2 * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) :=
+      (hint_f (fun p => (p 2) ^ 2)
+        ((EuclideanSpace.proj (2 : Fin 3)).hasTemperateGrowth.pow 2)).congr
+        (Filter.Eventually.of_forall fun p => by dsimp only; rw [abs_of_nonneg (sq_nonneg _)])
+    have hIc : Integrable (fun p : Momentum =>
+        (m + 2) * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) :=
+      ((hint_f (fun _ => 1) (Function.HasTemperateGrowth.const 1)).congr
+        (Filter.Eventually.of_forall fun p => by simp)).const_mul (m + 2)
+    have hI01 : Integrable (fun p : Momentum =>
+        |p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2 +
+        (p 1) ^ 2 * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := hI0.add hI1
+    have hI012 : Integrable (fun p : Momentum =>
+        (|p 0| * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2 +
+        (p 1) ^ 2 * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) +
+        (p 2) ^ 2 * ‖PauliJordan.spatialInverseFourier u p‖ ^ 2) := hI01.add hI2
+    rw [← integral_const_mul, ← integral_add hI0 hI1, ← integral_add hI01 hI2,
+      ← integral_add hI012 hIc]
+    refine integral_mono hIω (hI012.add hIc) fun p => ?_
+    dsimp only [Pi.add_apply]
+    nlinarith [hpt p, sq_nonneg ‖PauliJordan.spatialInverseFourier u p‖]
+  refine squeeze_zero (fun n => integral_nonneg fun p =>
+    mul_nonneg (onShellEnergy_pos m hm p).le (sq_nonneg _)) hupper ?_
+  have htot := ((ht0.add (ht_perp 1 (by decide))).add (ht_perp 2 (by decide))).add
+    ((splitCut_integral_edgeCut_norm_sq_tendsto φ).const_mul (m + 2))
+  simpa only [add_zero, mul_zero] using htot
+
+private def splitTimeBump (n : ℕ) : SchwartzMap ℝ ℝ :=
+  Classical.choose (exists_normalizedTimeBump (Real.exp (-2 * cutScale n) / 3) (by positivity))
+
+private theorem splitTimeBump_spec (n : ℕ) :
+    (∀ t : ℝ, (Real.exp (-2 * cutScale n) / 3) / 2 ≤ |t| → splitTimeBump n t = 0) ∧
+    ∫ t : ℝ, splitTimeBump n t = 1 :=
+  Classical.choose_spec
+    (exists_normalizedTimeBump (Real.exp (-2 * cutScale n) / 3) (by positivity))
+
+private def splitPhiPlus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    PauliJordan.SpatialSchwartz :=
+  SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => rightCut n (x 0)) (waveSliceZero m hm f)
+
+private def splitPiPlus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    PauliJordan.SpatialSchwartz :=
+  SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => rightCut n (x 0)) (waveTimeDerivSliceZero m hm f)
+
+private def splitPhiMinus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    PauliJordan.SpatialSchwartz :=
+  SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => leftCut n (x 0)) (waveSliceZero m hm f)
+
+private def splitPiMinus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    PauliJordan.SpatialSchwartz :=
+  SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => leftCut n (x 0)) (waveTimeDerivSliceZero m hm f)
+
+private def splitApproxPlus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) : SchwartzSpace4 :=
+  cauchyTestFn m hm (splitTimeBump n) (splitPhiPlus m hm f n) (splitPiPlus m hm f n)
+
+private def splitApproxMinus (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) : SchwartzSpace4 :=
+  cauchyTestFn m hm (splitTimeBump n) (splitPhiMinus m hm f n) (splitPiMinus m hm f n)
+
+private theorem splitApproxPlus_support (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    Function.support (splitApproxPlus m hm f n : Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' rightRindlerWedge := by
+  have hrtg : Function.HasTemperateGrowth (fun x : Momentum => rightCut n (x 0)) :=
+    (rightCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  refine cauchyTestFn_support_right m hm (Real.exp (-2 * cutScale n) / 3) (by positivity)
+    (splitTimeBump n) (splitPhiPlus m hm f n) (splitPiPlus m hm f n)
+    (splitTimeBump_spec n).1 fun y hy => ?_
+  have hz : rightCut n (y 0) = 0 :=
+    rightCut_eq_zero_of_le n (by linarith [Real.exp_pos (-2 * cutScale n)])
+  constructor
+  · change (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => rightCut n (x 0))
+      (waveSliceZero m hm f)) y = 0
+    rw [SchwartzMap.smulLeftCLM_apply_apply hrtg, hz, zero_smul]
+  · change (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => rightCut n (x 0))
+      (waveTimeDerivSliceZero m hm f)) y = 0
+    rw [SchwartzMap.smulLeftCLM_apply_apply hrtg, hz, zero_smul]
+
+private theorem splitApproxMinus_support (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
+    Function.support (splitApproxMinus m hm f n : Position → ℝ) ⊆
+      WithLp.ofLp ⁻¹' leftRindlerWedge := by
+  have hltg : Function.HasTemperateGrowth (fun x : Momentum => leftCut n (x 0)) :=
+    (leftCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+  refine cauchyTestFn_support_left m hm (Real.exp (-2 * cutScale n) / 3) (by positivity)
+    (splitTimeBump n) (splitPhiMinus m hm f n) (splitPiMinus m hm f n)
+    (splitTimeBump_spec n).1 fun y hy => ?_
+  have hz : leftCut n (y 0) = 0 :=
+    leftCut_eq_zero_of_ge n (by linarith [Real.exp_pos (-2 * cutScale n)])
+  constructor
+  · change (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => leftCut n (x 0))
+      (waveSliceZero m hm f)) y = 0
+    rw [SchwartzMap.smulLeftCLM_apply_apply hltg, hz, zero_smul]
+  · change (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => leftCut n (x 0))
+      (waveTimeDerivSliceZero m hm f)) y = 0
+    rw [SchwartzMap.smulLeftCLM_apply_apply hltg, hz, zero_smul]
+
+private def invTwoOmega (m : ℝ) (hm : 0 < m) (p : Momentum) : ℝ :=
+  1 / (2 * onShellEnergy m hm p)
+
+private theorem oneParticle_norm_sq_integrable (m : ℝ) (hm : 0 < m) (r : SchwartzSpace4) :
+    Integrable (fun p : Momentum =>
+      invTwoOmega m hm p * ‖massShellRestrictionFn m hm r p‖ ^ 2) := by
+  have h0 := PauliJordan.restriction_product_integrable m hm r r
+  have hwd : massShellMeasure m hm =
+      volume.withDensity (fun p =>
+        ((Real.toNNReal (1 / (2 * onShellEnergy m hm p)) : ℝ≥0) : ℝ≥0∞)) := rfl
+  have hm_dens : Measurable (fun p : Momentum =>
+      Real.toNNReal (1 / (2 * onShellEnergy m hm p))) :=
+    (measurable_const.div
+      (measurable_const.mul (onShellEnergy_contDiff m hm).continuous.measurable)).real_toNNReal
+  rw [hwd, integrable_withDensity_iff_integrable_smul hm_dens] at h0
+  refine (Complex.reCLM.integrable_comp h0).congr (Filter.Eventually.of_forall fun p => ?_)
+  change (((Real.toNNReal (1 / (2 * onShellEnergy m hm p))) •
+    ((starRingEnd ℂ) (massShellRestrictionFn m hm r p) *
+      massShellRestrictionFn m hm r p)).re) = _
+  rw [NNReal.smul_def, Real.coe_toNNReal _ (massShellDensity_pos m hm p).le, Complex.real_smul,
+    Complex.re_ofReal_mul, mul_comm (starRingEnd ℂ _), Complex.mul_conj,
+    Complex.normSq_eq_norm_sq, Complex.ofReal_re]
+  rfl
+
+private theorem oneParticle_norm_sq_eq_integral (m : ℝ) (hm : 0 < m) (r : SchwartzSpace4) :
+    ‖massShellRestriction m hm r‖ ^ 2 =
+      ∫ p : Momentum, invTwoOmega m hm p * ‖massShellRestrictionFn m hm r p‖ ^ 2 := by
+  have hin := PauliJordan.restriction_inner_eq_integral m hm r r
+  have hre : ‖massShellRestriction m hm r‖ ^ 2 =
+      (inner ℂ (massShellRestriction m hm r) (massShellRestriction m hm r)).re :=
+    (inner_self_eq_norm_sq (𝕜 := ℂ) (massShellRestriction m hm r)).symm
+  rw [hre, hin, PauliJordan.integral_massShell_eq_density]
+  have hfun : (fun p : Momentum =>
+      (1 / (2 * onShellEnergy m hm p) : ℝ) •
+        ((starRingEnd ℂ) (massShellRestrictionFn m hm r p) *
+          massShellRestrictionFn m hm r p)) =
+      fun p => ((invTwoOmega m hm p * ‖massShellRestrictionFn m hm r p‖ ^ 2 : ℝ) : ℂ) := by
+    funext p
+    rw [Complex.real_smul, mul_comm (starRingEnd ℂ _), Complex.mul_conj,
+      Complex.normSq_eq_norm_sq, Complex.ofReal_mul]
+    unfold invTwoOmega
+    rfl
+  rw [hfun, integral_complex_ofReal, Complex.ofReal_re]
+
+private theorem splitApprox_oneParticle_norm_sq_le (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
+    (n : ℕ) :
+    ‖massShellRestriction m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n) -
+      massShellRestriction m hm f‖ ^ 2 ≤
+    (1 / (2 * Real.pi * m)) *
+      (∫ p : Momentum, ‖PauliJordan.spatialInverseFourier
+        (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0))
+          (waveTimeDerivSliceZero m hm f)) p‖ ^ 2) +
+    (2 * Real.pi) *
+      (∫ p : Momentum, onShellEnergy m hm p *
+        ‖PauliJordan.spatialInverseFourier
+          (SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0))
+            (waveSliceZero m hm f)) p‖ ^ 2) := by
+  let r : SchwartzSpace4 := f - (splitApproxPlus m hm f n + splitApproxMinus m hm f n)
+  have hdiff_eq :
+      massShellRestriction m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n) -
+        massShellRestriction m hm f = -massShellRestriction m hm r := by
+    dsimp only [r]; rw [massShellRestriction_sub, neg_sub]
+  rw [hdiff_eq, norm_neg, oneParticle_norm_sq_eq_integral m hm r]
+  let ePi := SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0))
+    (waveTimeDerivSliceZero m hm f)
+  let ePhi := SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0))
+    (waveSliceZero m hm f)
+  have hFn_r (p : Momentum) :
+      massShellRestrictionFn m hm r p =
+        (canonicalWaveScale : ℂ) * PauliJordan.spatialInverseFourier ePi p -
+          Complex.I * (Real.sqrt (2 * Real.pi) : ℂ) * (onShellEnergy m hm p : ℂ) *
+            PauliJordan.spatialInverseFourier ePhi p := by
+    have hr_lin : massShellRestrictionFn m hm r p =
+        massShellRestrictionFn m hm f p -
+          (massShellRestrictionFn m hm (splitApproxPlus m hm f n) p +
+            massShellRestrictionFn m hm (splitApproxMinus m hm f n) p) := by
+      dsimp only [r]; rw [massShellRestrictionFn_sub, massShellRestrictionFn_add]; rfl
+    rw [hr_lin, massShellRestrictionFn_eq_of_waveSlices m hm f p,
+      splitApproxPlus, massShellRestrictionFn_cauchyTestFn m hm _ (splitTimeBump_spec n).2,
+      splitApproxMinus, massShellRestrictionFn_cauchyTestFn m hm _ (splitTimeBump_spec n).2]
+    have hsum_cut (g : PauliJordan.SpatialSchwartz) :
+        SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => rightCut n (x 0)) g +
+        SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => leftCut n (x 0)) g +
+        SchwartzMap.smulLeftCLM ℝ (fun x : Momentum => edgeCut n (x 0)) g = g := by
+      have hr_tg : Function.HasTemperateGrowth (fun x : Momentum => rightCut n (x 0)) :=
+        (rightCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+      have hl_tg : Function.HasTemperateGrowth (fun x : Momentum => leftCut n (x 0)) :=
+        (leftCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+      have he_tg : Function.HasTemperateGrowth (fun x : Momentum => edgeCut n (x 0)) :=
+        (edgeCut_hasTemperateGrowth n).comp (EuclideanSpace.proj (0 : Fin 3)).hasTemperateGrowth
+      ext x
+      change (SchwartzMap.smulLeftCLM ℝ _ g) x + (SchwartzMap.smulLeftCLM ℝ _ g) x +
+        (SchwartzMap.smulLeftCLM ℝ _ g) x = g x
+      rw [SchwartzMap.smulLeftCLM_apply_apply hr_tg, SchwartzMap.smulLeftCLM_apply_apply hl_tg,
+        SchwartzMap.smulLeftCLM_apply_apply he_tg]
+      simp only [smul_eq_mul, edgeCut]; ring
+    have hF_phi : PauliJordan.spatialInverseFourier (waveSliceZero m hm f) p =
+        PauliJordan.spatialInverseFourier (splitPhiPlus m hm f n) p +
+          PauliJordan.spatialInverseFourier (splitPhiMinus m hm f n) p +
+          PauliJordan.spatialInverseFourier ePhi p := by
+      rw [← hsum_cut (waveSliceZero m hm f), map_add, map_add, add_apply, add_apply]; rfl
+    have hF_pi : PauliJordan.spatialInverseFourier (waveTimeDerivSliceZero m hm f) p =
+        PauliJordan.spatialInverseFourier (splitPiPlus m hm f n) p +
+          PauliJordan.spatialInverseFourier (splitPiMinus m hm f n) p +
+          PauliJordan.spatialInverseFourier ePi p := by
+      rw [← hsum_cut (waveTimeDerivSliceZero m hm f), map_add, map_add, add_apply, add_apply]; rfl
+    rw [hF_phi, hF_pi]; ring
+  have hpt (p : Momentum) :
+      invTwoOmega m hm p * ‖massShellRestrictionFn m hm r p‖ ^ 2 ≤
+        (1 / (2 * Real.pi * m)) * ‖PauliJordan.spatialInverseFourier ePi p‖ ^ 2 +
+        (2 * Real.pi) *
+          (onShellEnergy m hm p * ‖PauliJordan.spatialInverseFourier ePhi p‖ ^ 2) := by
+    rw [hFn_r p]
+    set a : ℂ := (canonicalWaveScale : ℂ) * PauliJordan.spatialInverseFourier ePi p
+    set b : ℂ := Complex.I * (Real.sqrt (2 * Real.pi) : ℂ) * (onShellEnergy m hm p : ℂ) *
+      PauliJordan.spatialInverseFourier ePhi p
+    have htri : ‖a - b‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2 := by
+      have h2 : ‖a - b‖ ^ 2 ≤ (‖a‖ + ‖b‖) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le a b) 2
+      nlinarith [sq_nonneg (‖a‖ - ‖b‖)]
+    have ha_sq : ‖a‖ ^ 2 = (1 / (2 * Real.pi)) * ‖PauliJordan.spatialInverseFourier ePi p‖ ^ 2 := by
+      dsimp only [a]
+      rw [norm_mul, Complex.norm_real,
+        Real.norm_of_nonneg (by unfold canonicalWaveScale; positivity),
+        mul_pow, canonicalWaveScale, div_pow, one_pow, Real.sq_sqrt (by positivity)]
+    have hb_sq : ‖b‖ ^ 2 =
+        (2 * Real.pi) * onShellEnergy m hm p ^ 2 *
+          ‖PauliJordan.spatialInverseFourier ePhi p‖ ^ 2 := by
+      dsimp only [b]
+      rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+        Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
+        Real.norm_of_nonneg (onShellEnergy_pos m hm p).le, mul_pow, mul_pow,
+        Real.sq_sqrt (by positivity)]
+    have hω_pos : 0 < onShellEnergy m hm p := onShellEnergy_pos m hm p
+    have hω_ge : m ≤ onShellEnergy m hm p := onShellEnergy_ge_mass m hm p
+    have hdens : invTwoOmega m hm p * (2 * (1 / (2 * Real.pi))) ≤ 1 / (2 * Real.pi * m) := by
+      have heq : invTwoOmega m hm p * (2 * (1 / (2 * Real.pi))) =
+          1 / (2 * Real.pi * onShellEnergy m hm p) := by
+        unfold invTwoOmega; field_simp [hω_pos.ne', Real.pi_pos.ne']
+      rw [heq]
+      exact one_div_le_one_div_of_le (by positivity) (by nlinarith [Real.pi_pos])
+    have hdens2 : invTwoOmega m hm p * (2 * ((2 * Real.pi) * onShellEnergy m hm p ^ 2)) =
+        2 * Real.pi * onShellEnergy m hm p := by
+      unfold invTwoOmega; field_simp [hω_pos.ne']
+    have hmul_tri := mul_le_mul_of_nonneg_left htri (massShellDensity_pos m hm p).le
+    change invTwoOmega m hm p * ‖a - b‖ ^ 2 ≤ invTwoOmega m hm p * (2 * ‖a‖ ^ 2 + 2 * ‖b‖ ^ 2)
+      at hmul_tri
+    rw [ha_sq, hb_sq] at hmul_tri
+    calc invTwoOmega m hm p * ‖a - b‖ ^ 2
+        ≤ (invTwoOmega m hm p * (2 * (1 / (2 * Real.pi)))) *
+            ‖PauliJordan.spatialInverseFourier ePi p‖ ^ 2 +
+          (invTwoOmega m hm p * (2 * ((2 * Real.pi) * onShellEnergy m hm p ^ 2))) *
+            ‖PauliJordan.spatialInverseFourier ePhi p‖ ^ 2 := by linarith
+      _ ≤ (1 / (2 * Real.pi * m)) * ‖PauliJordan.spatialInverseFourier ePi p‖ ^ 2 +
+          (2 * Real.pi) *
+            (onShellEnergy m hm p * ‖PauliJordan.spatialInverseFourier ePhi p‖ ^ 2) := by
+          rw [hdens2]; nlinarith [sq_nonneg ‖PauliJordan.spatialInverseFourier ePi p‖]
+  have hint_R1 : Integrable (fun p : Momentum =>
+      (1 / (2 * Real.pi * m)) * ‖PauliJordan.spatialInverseFourier ePi p‖ ^ 2) := by
+    have hmem : MemLp (PauliJordan.spatialInverseFourier ePi) 2 volume :=
+      (PauliJordan.spatialInverseFourier ePi).memLp 2 (by norm_num) volume
+    exact ((hmem.integrable_norm_rpow (by norm_num) (by norm_num)).congr
+      (Filter.Eventually.of_forall fun p => by
+        dsimp only; rw [ENNReal.toReal_ofNat, Real.rpow_two])).const_mul _
+  have hint_R2 : Integrable (fun p : Momentum =>
+      (2 * Real.pi) * (onShellEnergy m hm p * ‖PauliJordan.spatialInverseFourier ePhi p‖ ^ 2)) := by
+    have htg : Function.HasTemperateGrowth (fun q : Momentum => (onShellEnergy m hm q : ℂ)) :=
+      Complex.ofRealCLM.hasTemperateGrowth.comp (onShellEnergy_hasTemperateGrowth m hm)
+    have ha : MemLp (SchwartzMap.smulLeftCLM ℂ (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+        (PauliJordan.spatialInverseFourier ePhi)) 2 volume :=
+      (SchwartzMap.smulLeftCLM ℂ (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+        (PauliJordan.spatialInverseFourier ePhi)).memLp 2 (by norm_num) volume
+    have hb : MemLp (PauliJordan.spatialInverseFourier ePhi) 2 volume :=
+      (PauliJordan.spatialInverseFourier ePhi).memLp 2 (by norm_num) volume
+    refine ((ha.norm.integrable_mul hb.norm).congr
+      (Filter.Eventually.of_forall fun p => ?_)).const_mul _
+    change ‖(SchwartzMap.smulLeftCLM ℂ (fun q : Momentum => (onShellEnergy m hm q : ℂ))
+      (PauliJordan.spatialInverseFourier ePhi)) p‖ *
+      ‖PauliJordan.spatialInverseFourier ePhi p‖ = _
+    rw [SchwartzMap.smulLeftCLM_apply_apply htg, smul_eq_mul, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (onShellEnergy_pos m hm p).le]; ring
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add hint_R1 hint_R2]
+  exact integral_mono (oneParticle_norm_sq_integrable m hm r) (hint_R1.add hint_R2) hpt
+
+private theorem splitApprox_oneParticle_tendsto (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    Tendsto (fun n : ℕ =>
+      massShellRestriction m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+      atTop (𝓝 (massShellRestriction m hm f)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hnorm_sq : Tendsto (fun n : ℕ =>
+      ‖massShellRestriction m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n) -
+        massShellRestriction m hm f‖ ^ 2) atTop (𝓝 0) := by
+    refine squeeze_zero (fun n => sq_nonneg _) (splitApprox_oneParticle_norm_sq_le m hm f) ?_
+    have h1 := (splitCut_integral_edgeCut_norm_sq_tendsto
+      (waveTimeDerivSliceZero m hm f)).const_mul (1 / (2 * Real.pi * m))
+    have h2 := (splitCut_energy_edgeCut_tendsto m hm (waveSliceZero m hm f)).const_mul (2 * Real.pi)
+    simpa only [mul_zero, add_zero] using h1.add h2
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hnorm_sq
+  rw [Real.sqrt_zero] at hsqrt
+  exact hsqrt.congr fun n => Real.sqrt_sq (norm_nonneg _)
+
+private theorem splitApprox_wedgeWeylState_tendsto (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
+    Tendsto (fun n : ℕ =>
+      wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+      atTop (𝓝 (wedgeWeylState m hm f)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  let v : ℕ → OneParticleSpace m hm := fun n =>
+    massShellRestriction m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n)
+  let v₀ : OneParticleSpace m hm := massShellRestriction m hm f
+  have hv_lim : Tendsto v atTop (𝓝 v₀) := splitApprox_oneParticle_tendsto m hm f
+  have hinner (n : ℕ) :
+      inner ℂ (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+        (wedgeWeylState m hm f) =
+      Complex.exp (((-(1 / 2 * ‖v n‖ ^ 2) : ℝ) : ℂ) +
+        ((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ) + inner ℂ (v n) v₀) := by
+    rw [wedgeWeylState_eq_expVec, wedgeWeylState_eq_expVec]
+    change inner ℂ
+      (Complex.exp ((-(‖v n‖ ^ 2 / 2) : ℝ)) • expVec (Complex.I • v n))
+      (Complex.exp ((-(‖v₀‖ ^ 2 / 2) : ℝ)) • expVec (Complex.I • v₀)) = _
+    rw [inner_smul_left, inner_smul_right, inner_expVec, inner_smul_left, inner_smul_right]
+    have hci : (starRingEnd ℂ) Complex.I * Complex.I = 1 := by simp
+    have hcr : (starRingEnd ℂ) (Complex.exp ((-(‖v n‖ ^ 2 / 2) : ℝ))) =
+        Complex.exp ((-(‖v n‖ ^ 2 / 2) : ℝ)) := by
+      rw [← Complex.exp_conj, Complex.conj_ofReal]
+    change (starRingEnd ℂ) (Complex.exp ((-(‖v n‖ ^ 2 / 2) : ℝ))) *
+      (Complex.exp ((-(‖v₀‖ ^ 2 / 2) : ℝ)) *
+        Complex.exp ((starRingEnd ℂ) Complex.I * (Complex.I * inner ℂ (v n) v₀))) = _
+    rw [hcr, ← mul_assoc (starRingEnd ℂ Complex.I), hci, one_mul,
+      ← mul_assoc, ← Complex.exp_add, ← Complex.exp_add]
+    congr 1; push_cast; ring
+  have hnorm_sq_eq (n : ℕ) :
+      ‖wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n) -
+        wedgeWeylState m hm f‖ ^ 2 =
+      2 - 2 * (inner ℂ
+        (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+        (wedgeWeylState m hm f)).re := by
+    have hunit1 :
+        ‖wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n)‖ = 1 :=
+      wedgeWeylState_norm m hm _
+    have hunit2 : ‖wedgeWeylState m hm f‖ = 1 := wedgeWeylState_norm m hm f
+    have hexp := norm_sub_sq (𝕜 := ℂ)
+      (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+      (wedgeWeylState m hm f)
+    rw [hunit1, hunit2] at hexp
+    change _ = 2 - 2 * RCLike.re (inner ℂ _ _)
+    linarith
+  have hinner_lim : Tendsto (fun n : ℕ =>
+      inner ℂ (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+        (wedgeWeylState m hm f)) atTop (𝓝 1) := by
+    simp_rw [hinner]
+    have h1 : Tendsto (fun n : ℕ => ((-(1 / 2 * ‖v n‖ ^ 2) : ℝ) : ℂ)) atTop
+        (𝓝 (((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ))) :=
+      Complex.continuous_ofReal.continuousAt.tendsto.comp
+        (((hv_lim.norm.pow 2).const_mul (1 / 2 : ℝ)).neg)
+    have h2 : Tendsto (fun n : ℕ => inner ℂ (v n) v₀) atTop (𝓝 (inner ℂ v₀ v₀)) :=
+      (Continuous.inner continuous_id continuous_const).continuousAt.tendsto.comp hv_lim
+    have hsum := (h1.add (tendsto_const_nhds (x := ((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ)))).add h2
+    have hzero : (((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ) +
+        ((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ) + inner ℂ v₀ v₀) = 0 := by
+      rw [inner_self_eq_norm_sq_to_K]
+      change (((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ) +
+        ((-(1 / 2 * ‖v₀‖ ^ 2) : ℝ) : ℂ) + ((‖v₀‖ : ℂ) ^ 2)) = 0
+      push_cast; ring
+    rw [hzero] at hsum
+    simpa only [Complex.exp_zero, Function.comp_def] using
+      (Complex.continuous_exp.tendsto 0).comp hsum
+  have hsq_lim : Tendsto (fun n : ℕ =>
+      ‖wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n) -
+        wedgeWeylState m hm f‖ ^ 2) atTop (𝓝 0) := by
+    simp_rw [hnorm_sq_eq]
+    have hre : Tendsto (fun n : ℕ =>
+        (inner ℂ (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+          (wedgeWeylState m hm f)).re) atTop (𝓝 (1 : ℝ)) :=
+      (Complex.continuous_re.tendsto 1).comp hinner_lim
+    have hsub : Tendsto (fun n : ℕ => 2 - 2 *
+        (inner ℂ (wedgeWeylState m hm (splitApproxPlus m hm f n + splitApproxMinus m hm f n))
+          (wedgeWeylState m hm f)).re) atTop (𝓝 (2 - 2 * 1)) :=
+      tendsto_const_nhds.sub (hre.const_mul 2)
+    simpa only [mul_one, sub_self] using hsub
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp hsq_lim
+  rw [Real.sqrt_zero] at hsqrt
+  exact hsqrt.congr fun n => Real.sqrt_sq (norm_nonneg _)
+
+end RouteALogCutoffAndSlobodeckij
 
 section CutWedgeEntropyMain
 
