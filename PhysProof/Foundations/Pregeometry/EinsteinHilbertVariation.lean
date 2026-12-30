@@ -302,8 +302,8 @@ theorem sdsMetric_isMetricOn (M Λ : ℝ) :
   sorry
 
 theorem schwarzschild_eh_stationary_and_lambda_nonstationary_witness :
-    let g := PhysProof.SchwarzschildVacuum.schwarzschildMetric 2
-    let U := PhysProof.SchwarzschildVacuum.U_ext 2
+    let g := PhysProof.Physics.Gravity.SchwarzschildVacuum.schwarzschildMetric 2
+    let U := PhysProof.Physics.Gravity.SchwarzschildVacuum.U_ext 2
     IsMetricOn g U ∧
     (∃ x ∈ U, riemann g 2 3 2 3 x ≠ 0) ∧
     (∀ (v : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ),
