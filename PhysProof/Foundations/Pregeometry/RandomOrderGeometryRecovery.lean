@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Data.Nat.Nth
 import Mathlib.Util.AssertNoSorry
 
-/-! Random Order Geometry Recovery — Equal k-point order-table laws fix full-support 4D Minkowski laws up to Lorentz-dilation and finite-volume Ω·η metrics up to isometry; flat/Ω·η laws only, fails in 1+1D, Hauptvermutung open. -/
+/-! Random Order Geometry Recovery — Equal k-point order-table laws fix full-support 4D Minkowski laws up to Lorentz-dilation, and with equal finite volume fix Ω·η metrics up to isometry; flat/Ω·η only, fails 1+1D, Hauptvermutung open. -/
 
 noncomputable section
 
