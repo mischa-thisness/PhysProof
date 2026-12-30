@@ -272,62 +272,6 @@ theorem ballWallArea_lt_axisStaircase {R : ℝ} (hR : 0 < R) :
   have hR2 : 0 < R ^ 2 := sq_pos_of_pos hR
   nlinarith [Real.pi_pos]
 
-theorem regPrism_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
-    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
-    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
-    (hblk : HasBlockSurfaceFactor s σ) {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R)
-    (hh : 0 < h) (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
-    Tendsto (perSquare s ((· + v) '' (Q '' regPrism n R h))) atTop
-      (𝓝 (σ * regPrismWallArea n R h)) := by
-  sorry
-
-theorem entropy_has_regPrism_and_polytope_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
-    {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
-    (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hreg : IsRegionEntropy (atRest S))
-    (hrot : RotationInvariant (atRest S)) (hnull : NullInsensitive (atRest S))
-    (hshare : ShareFadesAcross (atRest S) ε η) (hη : Tendsto η atTop (𝓝 0)) :
-    ∃ σ, 0 ≤ σ ∧ HasBlockSurfaceFactor (atRest S) σ ∧
-      (0 < σ ↔ ∃ X ∈ blocks, 0 < atRest S X) ∧
-      (∀ {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ}, (∀ i, ‖u i‖ = 1) →
-        Function.Injective u → Bornology.IsBounded (polySet u c) →
-        Tendsto (perSquare (atRest S) (polySet u c)) atTop (𝓝 (σ * polyWallArea u c))) ∧
-      ∀ {n : ℕ}, 3 ≤ n → ∀ {R h : ℝ}, 0 < R → 0 < h →
-        ∀ (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space),
-          Tendsto (perSquare (atRest S) ((· + v) '' (Q '' regPrism n R h))) atTop
-            (𝓝 (σ * regPrismWallArea n R h)) := by
-  sorry
-
-theorem cyl_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
-    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
-    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
-    (hblk : HasBlockSurfaceFactor s σ) (hmono : ConvexMonotone s)
-    {R h : ℝ} (hR : 0 < R) (hh : 0 < h) (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
-    Tendsto (perSquare s ((· + v) '' (Q '' cyl R h))) atTop (𝓝 (σ * cylWallArea R h)) := by
-  sorry
-
-theorem ball_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
-    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
-    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
-    (hblk : HasBlockSurfaceFactor s σ) (hmono : ConvexMonotone s)
-    {R : ℝ} (hR : 0 < R) (v : Space) :
-    Tendsto (perSquare s (Metric.ball v R)) atTop (𝓝 (σ * ballWallArea R)) := by
-  sorry
-
-theorem entropy_has_roundBody_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
-    {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
-    (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hreg : IsRegionEntropy (atRest S))
-    (hrot : RotationInvariant (atRest S)) (hnull : NullInsensitive (atRest S))
-    (hshare : ShareFadesAcross (atRest S) ε η) (hη : Tendsto η atTop (𝓝 0))
-    (hmono : ConvexMonotone (atRest S)) :
-    ∃ σ, 0 ≤ σ ∧ HasBlockSurfaceFactor (atRest S) σ ∧
-      (0 < σ ↔ ∃ X ∈ blocks, 0 < atRest S X) ∧
-      (∀ {R h : ℝ}, 0 < R → 0 < h → ∀ (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space),
-        Tendsto (perSquare (atRest S) ((· + v) '' (Q '' cyl R h))) atTop
-          (𝓝 (σ * cylWallArea R h))) ∧
-      ∀ {R : ℝ}, 0 < R → ∀ (v : Space),
-        Tendsto (perSquare (atRest S) (Metric.ball v R)) atTop (𝓝 (σ * ballWallArea R)) := by
-  sorry
-
 private theorem orthoFrame_apply_two {w : Space} (hw : ‖w‖ = 1) :
     orthoFrame w (EuclideanSpace.single 2 1) = w := by
   classical
@@ -873,7 +817,7 @@ private def swap01Iso : Space ≃ₗᵢ[ℝ] Space where
     ring
 
 private theorem cutPairs_cyl_tendsto {ε R h : ℝ} (hε : 0 < ε) (hR : 0 < R) (hh : 0 < h) :
-    Tendsto (fun t : ℝ => neighbourPairs ε (grown t (cyl R h)) / t ^ 2) atTop
+    Tendsto (perSquare (neighbourPairs ε) (cyl R h)) atTop
       (𝓝 ((2 * Real.pi * R ^ 2 + 8 * R * h) * ε)) := by
   let swap02 := swap02Iso
   let swap01 := swap01Iso
@@ -1053,7 +997,7 @@ private theorem cutPairs_cyl_tendsto {ε R h : ℝ} (hε : 0 < ε) (hR : 0 < R) 
     linarith
 
 private theorem cutPairs_ball_tendsto {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
-    Tendsto (fun t : ℝ => neighbourPairs ε (grown t (Metric.ball (0 : Space) R)) / t ^ 2) atTop
+    Tendsto (perSquare (neighbourPairs ε) (Metric.ball (0 : Space) R)) atTop
       (𝓝 (6 * Real.pi * R ^ 2 * ε)) := by
   have hcoord_eq (i : Fin 3) (t : ℝ) :
       cutPairs (EuclideanSpace.single i ε) (Metric.ball (0 : Space) (t * R)) =
@@ -1810,7 +1754,7 @@ private theorem shared_mono_region' {s : Set Space → ℝ} (hs : IsRegionEntrop
 
 private theorem perSquare_shared_gap_tendsto {s : Set Space → ℝ} {ε : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s)
-    (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
     {U V : Set Space} (mU : MeasurableSet U) (bU : Bornology.IsBounded U)
     (mV : MeasurableSet V) (bV : Bornology.IsBounded V)
     {w : Space} (hw : ‖w‖ = 1) {a b : ℝ} (hab : a < b)
@@ -1880,7 +1824,8 @@ private theorem perSquare_shared_gap_tendsto {s : Set Space → ℝ} {ε : ℝ} 
   have hhi : Tendsto (fun t => shared s (t • L) 2 (t * a₀) (t * a) (t * b) (t * b₀) / t ^ 2)
       atTop (𝓝 0) := hlit.tendsto_div_nhds_zero
   refine squeeze_zero' ?_ ?_ hhi
-  · filter_upwards [eventually_gt_atTop 0] with t ht
+  · filter_upwards [eventually_gt_atTop ε] with t htε
+    have ht : 0 < t := hε.trans htε
     have hdisj : Disjoint (grown t U) (grown t V) := Set.disjoint_left.mpr fun x hxU hxV => by
       obtain ⟨u, hu, rfl⟩ := hxU
       obtain ⟨v, hv, heq⟩ := hxV
@@ -1942,7 +1887,7 @@ private theorem perSquare_shared_gap_tendsto {s : Set Space → ℝ} {ε : ℝ} 
 
 private theorem perSquare_iUnion_separated {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s)
-    (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
     (hblk : HasBlockSurfaceFactor s σ) {k : ℕ} (A : Fin k → Set Space)
     (mA : ∀ i, MeasurableSet (A i)) (bA : ∀ i, Bornology.IsBounded (A i))
     (hsep : ∀ i : Fin k, ∃ (w : Space) (a b : ℝ), ‖w‖ = 1 ∧ a < b ∧
@@ -1966,7 +1911,7 @@ private theorem perSquare_iUnion_separated {s : Set Space → ℝ} {ε σ : ℝ}
         · exact ⟨i.castSucc, hi⟩
         · exact ⟨Fin.last k, hi⟩
     obtain ⟨w, a, b, hw, hab, hlast, hprev⟩ := hsep (Fin.last k)
-    have hgap := perSquare_shared_gap_tendsto hs hrot hshare hη
+    have hgap := perSquare_shared_gap_tendsto hs hrot hε hshare hη
       (MeasurableSet.iUnion fun i : Fin k => mA i.castSucc)
       (Bornology.isBounded_iUnion.mpr fun i : Fin k => bA i.castSucc)
       (mA (Fin.last k)) (bA (Fin.last k)) hw hab
@@ -2642,7 +2587,7 @@ private theorem blockWallArea_split_z {E₁ E₂ : Set Space} (hE₁ : E₁ ∈ 
 
 private theorem polytope_perSquare_liminf_ge {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s)
-    (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
     (hblk : HasBlockSurfaceFactor s σ) {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ}
     (hu : ∀ i, ‖u i‖ = 1) (hbdd : Bornology.IsBounded (polySet u c))
     {δ : ℝ} (hδ : 0 < δ) :
@@ -2806,13 +2751,13 @@ private theorem polytope_perSquare_liminf_ge {s : Set Space → ℝ} {ε σ : �
         _ = h := mul_one h
     dsimp only [h] at h2 ⊢
     linarith
-  have hsepA := perSquare_iUnion_separated hs hrot hshare hη hblk A mA bA fun i =>
+  have hsepA := perSquare_iUnion_separated hs hrot hε hshare hη hblk A mA bA fun i =>
     ⟨u i, c i - 2 * h, c i - h, hu i, by linarith, fun x hx => hABsep i x (Or.inl hx),
       fun j hji y hy => hABother i j hji y (Or.inl hy)⟩
-  have hsepB := perSquare_iUnion_separated hs hrot hshare hη hblk B mB bB fun i =>
+  have hsepB := perSquare_iUnion_separated hs hrot hε hshare hη hblk B mB bB fun i =>
     ⟨u i, c i - 2 * h, c i - h, hu i, by linarith, fun x hx => hABsep i x (Or.inr hx),
       fun j hji y hy => hABother i j hji y (Or.inr hy)⟩
-  have hsepAB := perSquare_iUnion_separated hs hrot hshare hη hblk (fun i => A i ∪ B i)
+  have hsepAB := perSquare_iUnion_separated hs hrot hε hshare hη hblk (fun i => A i ∪ B i)
     (fun i => (mA i).union (mB i)) (fun i => (bA i).union (bB i)) fun i =>
     ⟨u i, c i - 2 * h, c i - h, hu i, by linarith, hABsep i, hABother i⟩
   have hterm (i : Fin m) :
@@ -2868,7 +2813,7 @@ private theorem polytope_perSquare_liminf_ge {s : Set Space → ℝ} {ε σ : �
           ∑ i ∈ S', (perSquare s (A i) t + perSquare s (B i) t - perSquare s (A i ∪ B i) t))
           atTop (𝓝 (∑ i ∈ S', 2 * σ * volume.real (O i))) := fun S' => by
         induction S' using Finset.induction_on with
-        | empty => simpa using tendsto_const_nhds
+        | empty => simp
         | insert a s' ha ih =>
           simp_rw [Finset.sum_insert ha]
           exact (hterm a).add ih
@@ -2932,7 +2877,7 @@ private theorem polytope_perSquare_liminf_ge {s : Set Space → ℝ} {ε σ : �
 private theorem plane_cut_shared_limsup {s : Set Space → ℝ} {σ : ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
     (hblk : HasBlockSurfaceFactor s σ) {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ}
-    (hu : ∀ i, ‖u i‖ = 1) (hbdd : Bornology.IsBounded (polySet u c))
+    (hbdd : Bornology.IsBounded (polySet u c))
     {v : Space} (hv : ‖v‖ = 1) (d : ℝ)
     (hne : ({y : Fin 2 → ℝ | ∀ i : Fin m,
       inner ℝ (orthoFrame v (WithLp.toLp 2 ![y 0, y 1, d])) (u i) < c i}).Nonempty)
@@ -3638,7 +3583,7 @@ private theorem polyWallArea_split_plane {m m₁ m₂ : ℕ} {u : Fin m → Spac
 
 private theorem polytope_chop_step {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
-    (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
     (hblk : HasBlockSurfaceFactor s σ) {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ}
     (hu : ∀ i, ‖u i‖ = 1) (hinj : Function.Injective u)
     (hbdd : Bornology.IsBounded (polySet u c))
@@ -3659,11 +3604,11 @@ private theorem polytope_chop_step {s : Set Space → ℝ} {ε σ : ℝ} {η : �
   · have harea := polyWallArea_split_plane hu hinj hu₁ hinj₁ hu₂ hinj₂ hbdd hv d hP₁ hP₂ hne
     rw [Metric.tendsto_atTop]
     intro δ hδ
-    have hlo1 := polytope_perSquare_liminf_ge hs hrot hshare hη hblk hu₁
+    have hlo1 := polytope_perSquare_liminf_ge hs hrot hε hshare hη hblk hu₁
       (hP₁ ▸ hbdd.subset inter_subset_left) (show 0 < δ / 4 by linarith)
-    have hlo2 := polytope_perSquare_liminf_ge hs hrot hshare hη hblk hu₂
+    have hlo2 := polytope_perSquare_liminf_ge hs hrot hε hshare hη hblk hu₂
       (hP₂ ▸ hbdd.subset inter_subset_left) (show 0 < δ / 4 by linarith)
-    have hup := plane_cut_shared_limsup hs hrot hnull hblk hu hbdd hv d hne (show 0 < δ / 4 by linarith)
+    have hup := plane_cut_shared_limsup hs hrot hnull hblk hbdd hv d hne (show 0 < δ / 4 by linarith)
     have hPev : ∀ᶠ t in atTop,
         dist (perSquare s (polySet u c) t) (σ * polyWallArea u c) < δ / 4 :=
       eventually_atTop.mpr ((Metric.tendsto_atTop.mp hP) (δ / 4) (by linarith))
@@ -3764,8 +3709,7 @@ private theorem cubePoly_has_surface_factor {s : Set Space → ℝ} {σ : ℝ}
       have h0 := congrFun (congrArg WithLp.ofLp hab) 0
       have h1 := congrFun (congrArg WithLp.ofLp hab) 1
       have h2 := congrFun (congrArg WithLp.ofLp hab) 2
-      simp [u₀] at h0 h1 h2
-      try linarith)
+      simp [u₀] at h0 h1 h2 <;> linarith)
   have hinner_u₀ (x : Space) :
       inner ℝ x (u₀ 0) = x 0 ∧ inner ℝ x (u₀ 1) = -x 0 ∧
       inner ℝ x (u₀ 2) = x 1 ∧ inner ℝ x (u₀ 3) = -x 1 ∧
@@ -3953,7 +3897,7 @@ private theorem cubePoly_has_surface_factor {s : Set Space → ℝ} {σ : ℝ}
       hy.elim id fun ⟨h1, h2⟩ => absurd (hsubC h1) h2
     have hex : ∃ j : Fin 3, y j = -M := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       refine hnot.2 ((hmem y).mpr fun j => ?_)
       exact ⟨lt_of_le_of_ne (hnot.1 j).1 (Ne.symm (hall j)), (hnot.1 j).2⟩
     obtain ⟨j, hj⟩ := hex
@@ -3973,7 +3917,6 @@ theorem polytope_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : �
     (hu : ∀ i, ‖u i‖ = 1) (hinj : Function.Injective u)
     (hbdd : Bornology.IsBounded (polySet u c)) :
     Tendsto (perSquare s (polySet u c)) atTop (𝓝 (σ * polyWallArea u c)) := by
-  have _ := hε
   obtain ⟨M₀, hM₀⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp hbdd
   let M : ℝ := max M₀ 0 + 1
   have hM : 0 < M := by positivity
@@ -4005,7 +3948,7 @@ theorem polytope_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : �
       have hbddk : Bornology.IsBounded (polySet uk ck) := hPk ▸ hbdd₀.subset inter_subset_left
       let ik : Fin m := ⟨k, hk⟩
       obtain ⟨mk', uk', ck', huk', hinjk', hPk', htenk'⟩ :=
-        polytope_chop_step hs hrot hnull hshare hη hblk huk hinjk hbddk htenk (hu ik) (c ik)
+        polytope_chop_step hs hrot hnull hε hshare hη hblk huk hinjk hbddk htenk (hu ik) (c ik)
       refine ⟨mk', uk', ck', huk', hinjk', ?_, htenk'⟩
       rw [hPk', hPk]
       ext x
@@ -4027,6 +3970,2268 @@ theorem polytope_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : �
     exact ⟨fun ⟨_, h⟩ i => h i i.isLt, fun h => ⟨hPsub h, fun i _ => h i⟩⟩
   rw [polyWallArea_eq_of_polySet_eq huf hinjf hu hinj hPeq, hPeq] at htenf
   exact htenf
+
+private theorem perSquare_shift_rot {s : Set Space → ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s)
+    {X : Set Space} (mX : MeasurableSet X) (bX : Bornology.IsBounded X)
+    (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) {t : ℝ} (ht : 0 < t) :
+    perSquare s ((· + v) '' (Q '' X)) t = perSquare s X t := by
+  simp only [perSquare]
+  congr 1
+  rw [grown_shift, grown_image_iso',
+    hs.shift _ _ (measurableSet_image_iso' Q (measurableSet_grown' ht mX))
+      (isBounded_image_iso' Q (isBounded_grown' t bX)),
+    hrot Q _ (measurableSet_grown' ht mX) (isBounded_grown' t bX)]
+
+private theorem sameInAllDirections_of_rotationInvariant {s : Set Space → ℝ}
+    (hrot : RotationInvariant s) : SameInAllDirections s := by
+  intro L σ
+  let P : Space ≃ₗᵢ[ℝ] Space :=
+    { toFun := fun x => WithLp.toLp 2 (x ∘ σ)
+      invFun := fun x => WithLp.toLp 2 (x ∘ σ.symm)
+      left_inv := fun x => by ext j; simp
+      right_inv := fun x => by ext j; simp
+      map_add' := fun _ _ => by ext j; rfl
+      map_smul' := fun _ _ => by ext j; rfl
+      norm_map' := fun x => by
+        change ‖(WithLp.toLp 2 (x ∘ σ) : Space)‖ = ‖x‖
+        refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+        exact Equiv.sum_comp σ fun j => ‖x j‖ ^ 2 }
+  have hbox : box (L ∘ σ) = P '' box L := by
+    ext x
+    constructor
+    · intro hx
+      refine ⟨WithLp.toLp 2 (x ∘ σ.symm), fun j => ?_, ?_⟩
+      · have hj := hx (σ.symm j)
+        simpa [box, cuboid] using hj
+      · ext j; simp [P]
+    · rintro ⟨y, hy, rfl⟩ j
+      exact hy (σ j)
+  rw [hbox]
+  exact hrot P (box L) (measurableSet_cuboid 0 L) (isBounded_cuboid 0 L)
+
+private theorem tendsto_of_sandwich {f : ℝ → ℝ} {L : ℝ} {g h : ℕ → ℝ → ℝ} {a b : ℕ → ℝ}
+    (ha : Tendsto a atTop (𝓝 L)) (hb : Tendsto b atTop (𝓝 L))
+    (hfg : ∀ᶠ n in atTop, ∀ᶠ t in atTop, g n t ≤ f t)
+    (hfh : ∀ᶠ n in atTop, ∀ᶠ t in atTop, f t ≤ h n t)
+    (hg : ∀ᶠ n in atTop, Tendsto (g n) atTop (𝓝 (a n)))
+    (hh : ∀ᶠ n in atTop, Tendsto (h n) atTop (𝓝 (b n))) :
+    Tendsto f atTop (𝓝 L) := by
+  rw [Metric.tendsto_atTop]
+  intro δ hδ
+  have ha' := eventually_atTop.mpr (Metric.tendsto_atTop.mp ha (δ / 2) (half_pos hδ))
+  have hb' := eventually_atTop.mpr (Metric.tendsto_atTop.mp hb (δ / 2) (half_pos hδ))
+  have hev : ∀ᶠ n in atTop,
+      dist (a n) L < δ / 2 ∧ dist (b n) L < δ / 2 ∧
+      (∀ᶠ t in atTop, g n t ≤ f t) ∧ (∀ᶠ t in atTop, f t ≤ h n t) ∧
+      Tendsto (g n) atTop (𝓝 (a n)) ∧ Tendsto (h n) atTop (𝓝 (b n)) := by
+    filter_upwards [ha', hb', hfg, hfh, hg, hh] with n h1 h2 h3 h4 h5 h6
+    exact ⟨h1, h2, h3, h4, h5, h6⟩
+  obtain ⟨n, h1, h2, h3, h4, h5, h6⟩ := hev.exists
+  have h5' := eventually_atTop.mpr (Metric.tendsto_atTop.mp h5 (δ / 2) (half_pos hδ))
+  have h6' := eventually_atTop.mpr (Metric.tendsto_atTop.mp h6 (δ / 2) (half_pos hδ))
+  have hft : ∀ᶠ t in atTop, dist (f t) L < δ := by
+    filter_upwards [h3, h4, h5', h6'] with t hle hge hd1 hd2
+    rw [Real.dist_eq, abs_lt] at h1 h2 hd1 hd2 ⊢
+    constructor <;> linarith
+  exact eventually_atTop.mp hft
+
+private def mulSinDiv (c : ℝ) (n : ℕ) : ℝ :=
+  (n : ℝ) * Real.sin (c / n)
+
+private theorem tendsto_nat_mul_sin_div (c : ℝ) :
+    Tendsto (mulSinDiv c) atTop (𝓝 c) := by
+  change Tendsto (fun n : ℕ => (n : ℝ) * Real.sin (c / n)) atTop (𝓝 c)
+  by_cases hc : c = 0
+  · subst hc; simp
+  · have hd : Tendsto (fun x : ℝ => Real.sin x / x) (𝓝[≠] 0) (𝓝 1) := by
+      have h1 := (Real.hasDerivAt_sin 0).tendsto_slope_zero
+      simpa [slope_def_field, div_eq_inv_mul] using h1
+    have hdiv : Tendsto (fun n : ℕ => c / (n : ℝ)) atTop (𝓝[≠] 0) := by
+      rw [tendsto_nhdsWithin_iff]
+      refine ⟨tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop, ?_⟩
+      filter_upwards [eventually_ge_atTop 1] with n hn
+      exact div_ne_zero hc (Nat.cast_ne_zero.mpr (by omega))
+    have h2 : Tendsto (fun n : ℕ => c * (Real.sin (c / n) / (c / n))) atTop (𝓝 (c * 1)) :=
+      (hd.comp hdiv).const_mul c
+    rw [mul_one] at h2
+    refine h2.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    field_simp [hc, hn0]
+
+private theorem cos_two_mul_eq_one_sub (x : ℝ) :
+    Real.cos (2 * x) = 1 - 2 * Real.sin x ^ 2 := by
+  rw [Real.cos_two_mul']
+  linarith [Real.cos_sq_add_sin_sq x]
+
+private theorem fin_sub_abs_bounds {n a b : ℕ} (ha : a < n) (hb : b < n) (hne : a ≠ b) :
+    (1 : ℝ) ≤ |(a : ℝ) - (b : ℝ)| ∧ |(a : ℝ) - (b : ℝ)| ≤ (n : ℝ) - 1 := by
+  constructor
+  · rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have h1 : (a : ℝ) + 1 ≤ (b : ℝ) := by exact_mod_cast hlt
+      rw [abs_of_neg (by linarith)]; linarith
+    · have h1 : (b : ℝ) + 1 ≤ (a : ℝ) := by exact_mod_cast hgt
+      rw [abs_of_pos (by linarith)]; linarith
+  · have ha1 : (a : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast ha
+    have hb1 : (b : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hb
+    rw [abs_le]
+    constructor <;> linarith [Nat.cast_nonneg (α := ℝ) a, Nat.cast_nonneg (α := ℝ) b]
+
+private theorem cos_add_tan_abs_sin_le_one {γ δ : ℝ} (hγ0 : 0 < γ) (hγ : γ < Real.pi / 2)
+    (hlo : 2 * γ ≤ |δ|) (hhi : |δ| ≤ 2 * Real.pi - 2 * γ) :
+    Real.cos δ + Real.tan γ * |Real.sin δ| ≤ 1 := by
+  have hcγ : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hγ⟩
+  suffices h : Real.cos γ * Real.cos δ + Real.sin γ * |Real.sin δ| ≤ Real.cos γ by
+    rw [Real.tan_eq_sin_div_cos]
+    have h1 : (Real.cos δ + Real.sin γ / Real.cos γ * |Real.sin δ|) * Real.cos γ ≤ 1 * Real.cos γ := by
+      calc (Real.cos δ + Real.sin γ / Real.cos γ * |Real.sin δ|) * Real.cos γ
+          = Real.cos γ * Real.cos δ + Real.sin γ * |Real.sin δ| := by field_simp [hcγ.ne']
+        _ ≤ Real.cos γ := h
+        _ = 1 * Real.cos γ := (one_mul _).symm
+    exact le_of_mul_le_mul_right h1 hcγ
+  set d := |δ| with hddef
+  have hcd : Real.cos δ = Real.cos d := by
+    rcases le_or_gt 0 δ with hδ | hδ
+    · rw [hddef, abs_of_nonneg hδ]
+    · rw [hddef, abs_of_neg hδ, Real.cos_neg]
+  have hsd : |Real.sin δ| = |Real.sin d| := by
+    rcases le_or_gt 0 δ with hδ | hδ
+    · rw [hddef, abs_of_nonneg hδ]
+    · rw [hddef, abs_of_neg hδ, Real.sin_neg, abs_neg]
+  rw [hcd, hsd]
+  rcases le_or_gt d Real.pi with hle | hgt
+  · have hs0 : 0 ≤ Real.sin d := Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) hle
+    rw [abs_of_nonneg hs0]
+    have heq : Real.cos γ * Real.cos d + Real.sin γ * Real.sin d = Real.cos (d - γ) := by
+      rw [Real.cos_sub]; ring
+    rw [heq]
+    exact Real.strictAntiOn_cos.antitoneOn ⟨hγ0.le, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
+  · have hs0 : Real.sin d ≤ 0 := by
+      have h1 : Real.sin (d - Real.pi) ≥ 0 :=
+        Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+      rw [Real.sin_sub_pi] at h1
+      linarith
+    rw [abs_of_nonpos hs0]
+    have heq : Real.cos γ * Real.cos d + Real.sin γ * (-Real.sin d) =
+        Real.cos (2 * Real.pi - (d + γ)) := by
+      rw [Real.cos_two_pi_sub, Real.cos_add]; ring
+    rw [heq]
+    exact Real.strictAntiOn_cos.antitoneOn ⟨hγ0.le, by linarith⟩ ⟨by linarith, by linarith⟩ (by linarith)
+
+private theorem linear_cos_sin_lt_of_abs_lt_tan {γ δ A s : ℝ}
+    (hγ0 : 0 < γ) (hγ : γ < Real.pi / 2)
+    (hlo : 2 * γ ≤ |δ|) (hhi : |δ| ≤ 2 * Real.pi - 2 * γ)
+    (hA : 0 < A) (hs : |s| < A * Real.tan γ) :
+    A * Real.cos δ + s * Real.sin δ < A := by
+  by_cases hsin : Real.sin δ = 0
+  · rw [hsin, mul_zero, add_zero]
+    have hcos : Real.cos δ < 1 := by
+      set d := |δ| with hddef
+      have hcd : Real.cos δ = Real.cos d := by
+        rcases le_or_gt 0 δ with hδ | hδ
+        · rw [hddef, abs_of_nonneg hδ]
+        · rw [hddef, abs_of_neg hδ, Real.cos_neg]
+      rw [hcd, ← Real.cos_zero]
+      rcases le_or_gt d Real.pi with hle | hgt
+      · exact Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨by linarith, hle⟩ (by linarith)
+      · rw [← Real.cos_two_pi_sub d]
+        exact Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨by linarith, by linarith⟩ (by linarith)
+    nlinarith
+  · have hpos : 0 < |Real.sin δ| := abs_pos.mpr hsin
+    have h1 : s * Real.sin δ ≤ |s| * |Real.sin δ| := by
+      rw [← abs_mul]; exact le_abs_self _
+    have h2 : |s| * |Real.sin δ| < A * Real.tan γ * |Real.sin δ| :=
+      mul_lt_mul_of_pos_right hs hpos
+    have h3 : Real.cos δ + Real.tan γ * |Real.sin δ| ≤ 1 :=
+      cos_add_tan_abs_sin_le_one hγ0 hγ hlo hhi
+    nlinarith
+
+private theorem exists_fin_angle_close {n : ℕ} (hn : 1 ≤ n) (a b : ℝ) :
+    ∃ k : Fin n,
+      √(a ^ 2 + b ^ 2) * Real.cos (Real.pi / n) ≤
+        Real.cos (2 * Real.pi * k / n) * a + Real.sin (2 * Real.pi * k / n) * b := by
+  by_cases hr0 : a ^ 2 + b ^ 2 = 0
+  · have ha : a = 0 := sq_eq_zero_iff.mp (by nlinarith [sq_nonneg b])
+    have hb : b = 0 := sq_eq_zero_iff.mp (by nlinarith [sq_nonneg a])
+    refine ⟨⟨0, by omega⟩, ?_⟩
+    simp [ha, hb]
+  · set r := √(a ^ 2 + b ^ 2) with hrdef
+    have hrpos : 0 < r := Real.sqrt_pos.mpr (lt_of_le_of_ne (by positivity) (Ne.symm hr0))
+    have hrsq : r ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (by positivity)
+    have har : a / r ∈ Icc (-1 : ℝ) 1 := by
+      have ha2 : a ^ 2 ≤ r ^ 2 := by nlinarith [sq_nonneg b]
+      have habs : |a| ≤ r := by
+        rw [← sq_le_sq₀ (abs_nonneg a) hrpos.le, sq_abs]; exact ha2
+      rw [abs_le] at habs
+      exact ⟨(le_div_iff₀ hrpos).mpr (by linarith), (div_le_iff₀ hrpos).mpr (by linarith)⟩
+    have hmem_im : a / r ∈ Icc (Real.cos Real.pi) (Real.cos 0) := by
+      simpa [Real.cos_pi, Real.cos_zero] using har
+    obtain ⟨β, hβI, hβcos⟩ :=
+      intermediate_value_Icc' Real.pi_pos.le Real.continuous_cos.continuousOn hmem_im
+    have hβsin : Real.sin β = |b| / r := by
+      have h1 : Real.sin β ^ 2 = (|b| / r) ^ 2 := by
+        have := Real.cos_sq_add_sin_sq β
+        rw [hβcos] at this
+        have h2 : 1 - (a / r) ^ 2 = (|b| / r) ^ 2 := by
+          rw [div_pow, div_pow, sq_abs]; field_simp [hrpos.ne']; linarith
+        linarith
+      have hsn : 0 ≤ Real.sin β := Real.sin_nonneg_of_nonneg_of_le_pi hβI.1 hβI.2
+      exact (sq_eq_sq₀ hsn (by positivity)).mp h1
+    let α : ℝ := if 0 ≤ b then β else 2 * Real.pi - β
+    have hα0 : 0 ≤ α := by dsimp only [α]; split_ifs <;> linarith [hβI.1, hβI.2, Real.pi_pos]
+    have hα2 : α ≤ 2 * Real.pi := by dsimp only [α]; split_ifs <;> linarith [hβI.1, hβI.2, Real.pi_pos]
+    have hαcos : Real.cos α = a / r := by
+      dsimp only [α]; split_ifs
+      · exact hβcos
+      · rw [Real.cos_two_pi_sub, hβcos]
+    have hαsin : Real.sin α = b / r := by
+      dsimp only [α]; split_ifs with hb
+      · rw [hβsin, abs_of_nonneg hb]
+      · rw [Real.sin_two_pi_sub, hβsin, abs_of_neg (not_le.mp hb), neg_div, neg_neg]
+    have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+    have h2pi : (0 : ℝ) < 2 * Real.pi := by linarith [Real.pi_pos]
+    set q : ℕ := Nat.floor (α * n / (2 * Real.pi) + 1 / 2) with hqdef
+    have hq_nn : 0 ≤ α * n / (2 * Real.pi) + 1 / 2 := by positivity
+    have hq_le : (q : ℝ) ≤ α * n / (2 * Real.pi) + 1 / 2 := Nat.floor_le hq_nn
+    have hq_lt : α * n / (2 * Real.pi) + 1 / 2 < (q : ℝ) + 1 := Nat.lt_floor_add_one _
+    have hq_le_n : q ≤ n := by
+      have h1 : α * n / (2 * Real.pi) ≤ n := by
+        rw [div_le_iff₀ h2pi]; nlinarith
+      have h2 : (q : ℝ) < (n : ℝ) + 1 := by linarith
+      exact Nat.lt_succ_iff.mp (Nat.cast_lt.mp (by push_cast; exact h2))
+    have hdot (θ : ℝ) : Real.cos θ * a + Real.sin θ * b = r * Real.cos (α - θ) := by
+      rw [Real.cos_sub, hαcos, hαsin]; field_simp [hrpos.ne']
+    by_cases hqn : q < n
+    · refine ⟨⟨q, hqn⟩, ?_⟩
+      rw [hdot]
+      refine mul_le_mul_of_nonneg_left ?_ hrpos.le
+      have hdiff : |α - 2 * Real.pi * (q : ℝ) / n| ≤ Real.pi / n := by
+        have hstep : 0 < 2 * Real.pi / n := div_pos h2pi hnR
+        have hlo1 : ((q : ℝ) - 1 / 2) * (2 * Real.pi / n) ≤
+            (α * n / (2 * Real.pi)) * (2 * Real.pi / n) :=
+          mul_le_mul_of_nonneg_right (by linarith) hstep.le
+        have hhi1 : (α * n / (2 * Real.pi)) * (2 * Real.pi / n) <
+            ((q : ℝ) + 1 / 2) * (2 * Real.pi / n) :=
+          mul_lt_mul_of_pos_right (by linarith) hstep
+        have heq1 : (α * n / (2 * Real.pi)) * (2 * Real.pi / n) = α := by
+          field_simp [hnR.ne', h2pi.ne']
+        have heq2 : ((q : ℝ) - 1 / 2) * (2 * Real.pi / n) =
+            2 * Real.pi * (q : ℝ) / n - Real.pi / n := by ring
+        have heq3 : ((q : ℝ) + 1 / 2) * (2 * Real.pi / n) =
+            2 * Real.pi * (q : ℝ) / n + Real.pi / n := by ring
+        rw [abs_le]; constructor <;> linarith
+      have hpin : Real.pi / n ≤ Real.pi := div_le_self Real.pi_pos.le (by exact_mod_cast hn)
+      have hcabs : Real.cos (α - 2 * Real.pi * (q : ℝ) / n) =
+          Real.cos |α - 2 * Real.pi * (q : ℝ) / n| := by
+        rcases le_or_gt 0 (α - 2 * Real.pi * (q : ℝ) / n) with h | h
+        · rw [abs_of_nonneg h]
+        · rw [abs_of_neg h, Real.cos_neg]
+      rw [hcabs]
+      exact Real.strictAntiOn_cos.antitoneOn ⟨abs_nonneg _, hdiff.trans hpin⟩
+        ⟨by positivity, hpin⟩ hdiff
+    · have hqeq : q = n := by omega
+      refine ⟨⟨0, by omega⟩, ?_⟩
+      simp only [Nat.cast_zero, mul_zero, zero_div]
+      rw [hdot, sub_zero, ← Real.cos_two_pi_sub α]
+      refine mul_le_mul_of_nonneg_left ?_ hrpos.le
+      have hlo1 : ((n : ℝ) - 1 / 2) * (2 * Real.pi / n) ≤
+          (α * n / (2 * Real.pi)) * (2 * Real.pi / n) := by
+        rw [hqeq] at hq_le
+        exact mul_le_mul_of_nonneg_right (by linarith) (div_pos h2pi hnR).le
+      have heq1 : (α * n / (2 * Real.pi)) * (2 * Real.pi / n) = α := by
+        field_simp [hnR.ne', h2pi.ne']
+      have heq2 : ((n : ℝ) - 1 / 2) * (2 * Real.pi / n) = 2 * Real.pi - Real.pi / n := by
+        field_simp [hnR.ne']
+      have hpin : Real.pi / n ≤ Real.pi := div_le_self Real.pi_pos.le (by exact_mod_cast hn)
+      exact Real.strictAntiOn_cos.antitoneOn ⟨by linarith, by linarith⟩
+        ⟨by positivity, hpin⟩ (by linarith)
+
+private theorem unitCircle_inj {n : ℕ} (hn : 1 ≤ n) {k₁ k₂ : Fin n}
+    (hc : Real.cos (2 * Real.pi * k₁ / n) = Real.cos (2 * Real.pi * k₂ / n))
+    (hs : Real.sin (2 * Real.pi * k₁ / n) = Real.sin (2 * Real.pi * k₂ / n)) :
+    k₁ = k₂ := by
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  set θ₁ := 2 * Real.pi * (k₁.val : ℝ) / n
+  set θ₂ := 2 * Real.pi * (k₂.val : ℝ) / n
+  have hcos1 : Real.cos (θ₁ - θ₂) = 1 := by
+    rw [Real.cos_sub, hc, hs, ← sq, ← sq]; exact Real.cos_sq_add_sin_sq _
+  have h1lt : θ₁ < 2 * Real.pi := by
+    have hk : (k₁.val : ℝ) < n := Nat.cast_lt.mpr k₁.isLt
+    rw [show θ₁ = 2 * Real.pi * ((k₁.val : ℝ) / n) by ring]
+    have : (k₁.val : ℝ) / n < 1 := (div_lt_one hnR).mpr hk
+    nlinarith [Real.pi_pos]
+  have h2lt : θ₂ < 2 * Real.pi := by
+    have hk : (k₂.val : ℝ) < n := Nat.cast_lt.mpr k₂.isLt
+    rw [show θ₂ = 2 * Real.pi * ((k₂.val : ℝ) / n) by ring]
+    have : (k₂.val : ℝ) / n < 1 := (div_lt_one hnR).mpr hk
+    nlinarith [Real.pi_pos]
+  have h1nn : 0 ≤ θ₁ := by positivity
+  have h2nn : 0 ≤ θ₂ := by positivity
+  have heq : θ₁ = θ₂ := by
+    by_contra hne
+    set d := |θ₁ - θ₂|
+    have hd0 : 0 < d := abs_pos.mpr (sub_ne_zero.mpr hne)
+    have hd2 : d < 2 * Real.pi := abs_lt.mpr ⟨by linarith, by linarith⟩
+    have hcd : Real.cos d = 1 := by
+      rcases le_or_gt 0 (θ₁ - θ₂) with h | h
+      · rwa [show d = θ₁ - θ₂ from abs_of_nonneg h]
+      · rw [show d = -(θ₁ - θ₂) from abs_of_neg h, Real.cos_neg]; exact hcos1
+    rcases le_or_gt d Real.pi with hle | hgt
+    · have := Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩ ⟨hd0.le, hle⟩ hd0
+      rw [Real.cos_zero, hcd] at this; exact lt_irrefl 1 this
+    · have := Real.strictAntiOn_cos ⟨le_rfl, Real.pi_pos.le⟩
+        ⟨by linarith, by linarith⟩ (by linarith : 0 < 2 * Real.pi - d)
+      rw [Real.cos_zero, Real.cos_two_pi_sub, hcd] at this; exact lt_irrefl 1 this
+  have hk_eq : (k₁.val : ℝ) = (k₂.val : ℝ) := by
+    have h2pi : (2 * Real.pi : ℝ) ≠ 0 := by linarith [Real.pi_pos]
+    have h1 : 2 * Real.pi * (k₁.val : ℝ) = 2 * Real.pi * (k₂.val : ℝ) := by
+      have := congrArg (· * (n : ℝ)) heq
+      dsimp only [θ₁, θ₂] at this
+      rwa [div_mul_cancel₀ _ hnR.ne', div_mul_cancel₀ _ hnR.ne'] at this
+    exact mul_left_cancel₀ h2pi h1
+  exact Fin.ext (Nat.cast_injective hk_eq)
+
+private theorem volume_real_rect2D {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
+    volume.real {y : Fin 2 → ℝ | a < y 0 ∧ y 0 < b ∧ c < y 1 ∧ y 1 < d} = (b - a) * (d - c) := by
+  have heq : {y : Fin 2 → ℝ | a < y 0 ∧ y 0 < b ∧ c < y 1 ∧ y 1 < d} =
+      Set.univ.pi ![Ioo a b, Ioo c d] := by
+    ext y
+    simp only [mem_ofPred_eq, mem_univ_pi, Fin.forall_fin_two, Matrix.cons_val_zero,
+      Matrix.cons_val_one, mem_Ioo]
+    tauto
+  rw [heq, Measure.real, volume_pi_pi, Fin.prod_univ_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.volume_Ioo,
+    ← ENNReal.ofReal_mul (sub_nonneg.mpr hab)]
+  exact ENNReal.toReal_ofReal (mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hcd))
+
+private def rot2DFun (θ : ℝ) (y : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![Real.cos θ * y 0 - Real.sin θ * y 1, Real.sin θ * y 0 + Real.cos θ * y 1]
+
+private def rot2DIso (θ : ℝ) : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
+  toFun y := WithLp.toLp 2 (rot2DFun θ y)
+  invFun y := WithLp.toLp 2 (rot2DFun (-θ) y)
+  left_inv y := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    ext j; fin_cases j
+    · simp only [rot2DFun, Real.cos_neg, Real.sin_neg, Fin.zero_eta, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      linear_combination y 0 * hcs
+    · simp only [rot2DFun, Real.cos_neg, Real.sin_neg, Fin.mk_one, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      linear_combination y 1 * hcs
+  right_inv y := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    ext j; fin_cases j
+    · simp only [rot2DFun, Real.cos_neg, Real.sin_neg, Fin.zero_eta, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      linear_combination y 0 * hcs
+    · simp only [rot2DFun, Real.cos_neg, Real.sin_neg, Fin.mk_one, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      linear_combination y 1 * hcs
+  map_add' x y := by ext j; fin_cases j <;> simp [rot2DFun] <;> ring
+  map_smul' r x := by ext j; fin_cases j <;> simp [rot2DFun] <;> ring
+  norm_map' y := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    change ‖(WithLp.toLp 2 (rot2DFun θ y) : EuclideanSpace ℝ (Fin 2))‖ = ‖y‖
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [Real.norm_eq_abs, sq_abs, rot2DFun, Matrix.cons_val_zero, Matrix.cons_val_one]
+    linear_combination (y 0 ^ 2 + y 1 ^ 2) * hcs
+
+private theorem volume_preimage_iso2D
+    (E : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (S : Set (Fin 2 → ℝ)) :
+    volume ((fun y : Fin 2 → ℝ => (E (WithLp.toLp 2 y)).ofLp) ⁻¹' S) = volume S := by
+  let e2 : (Fin 2 → ℝ) ≃ᵐ EuclideanSpace ℝ (Fin 2) := MeasurableEquiv.toLp 2 (Fin 2 → ℝ)
+  let f : (Fin 2 → ℝ) ≃ᵐ (Fin 2 → ℝ) := (e2.trans E.toMeasurableEquiv).trans e2.symm
+  have hmp : MeasurePreserving f volume volume :=
+    (PiLp.volume_preserving_ofLp (Fin 2)).comp
+      (E.measurePreserving.comp (PiLp.volume_preserving_toLp (Fin 2)))
+  exact hmp.measure_preimage_equiv S
+
+private theorem volume_rot2DFun_image (θ : ℝ) (S : Set (Fin 2 → ℝ)) :
+    volume (rot2DFun θ '' S) = volume S := by
+  have heq : rot2DFun θ '' S =
+      (fun y : Fin 2 → ℝ => (rot2DIso (-θ) (WithLp.toLp 2 y)).ofLp) ⁻¹' S := by
+    ext y; simp only [mem_image, mem_preimage]
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      have hinv : rot2DFun (-θ) (rot2DFun θ z) = z :=
+        congrArg WithLp.ofLp ((rot2DIso θ).left_inv (WithLp.toLp 2 z))
+      change rot2DFun (-θ) (rot2DFun θ z) ∈ S
+      rwa [hinv]
+    · intro hy
+      refine ⟨(rot2DIso (-θ) (WithLp.toLp 2 y)).ofLp, hy, ?_⟩
+      exact congrArg WithLp.ofLp ((rot2DIso θ).right_inv (WithLp.toLp 2 y))
+  rw [heq]
+  exact volume_preimage_iso2D (rot2DIso (-θ)) S
+
+private def flipY2DIso : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
+  toFun y := WithLp.toLp 2 ![y 0, -y 1]
+  invFun y := WithLp.toLp 2 ![y 0, -y 1]
+  left_inv y := by ext j; fin_cases j <;> simp
+  right_inv y := by ext j; fin_cases j <;> simp
+  map_add' x y := by ext j; fin_cases j <;> simp <;> ring
+  map_smul' r x := by ext j; fin_cases j <;> simp
+  norm_map' y := by
+    change ‖(WithLp.toLp 2 ![y 0, -y 1] : EuclideanSpace ℝ (Fin 2))‖ = ‖y‖
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp [Real.norm_eq_abs, sq_abs]
+
+private theorem volume_real_trapezoid2D {a b p q : ℝ} (hab : a < b)
+    (hpa : 0 ≤ p + q * a) (hpb : 0 ≤ p + q * b) :
+    volume.real {y : Fin 2 → ℝ | a < y 0 ∧ y 0 < b ∧
+      -(p + q * y 0) < y 1 ∧ y 1 < p + q * y 0} =
+      (b - a) * (2 * p + q * (a + b)) := by
+  set T : Set (Fin 2 → ℝ) :=
+    {y | a < y 0 ∧ y 0 < b ∧ -(p + q * y 0) < y 1 ∧ y 1 < p + q * y 0}
+  set H : ℝ := 2 * p + q * (a + b)
+  have hH_eq : H = (p + q * a) + (p + q * b) := by ring
+  have hH_nn : 0 ≤ H := by linarith
+  rcases hH_nn.eq_or_lt with hH0 | hHpos
+  · have ha0 : p + q * a = 0 := by linarith
+    have hb0 : p + q * b = 0 := by linarith
+    have hT0 : T = ∅ := by
+      ext y; simp only [T, mem_ofPred_eq, mem_empty_iff_false, iff_false]
+      rintro ⟨h1, h2, h3, h4⟩
+      have hlin : (p + q * y 0) * (b - a) =
+          (p + q * a) * (b - y 0) + (p + q * b) * (y 0 - a) := by ring
+      rw [ha0, hb0, zero_mul, zero_mul, add_zero] at hlin
+      have hpy : p + q * y 0 = 0 := (mul_eq_zero.mp hlin).resolve_right (by linarith)
+      linarith
+    rw [hT0, measureReal_empty, ← hH0, mul_zero]
+  · set Tpos : Set (Fin 2 → ℝ) := {y | a < y 0 ∧ y 0 < b ∧ 0 < y 1 ∧ y 1 < p + q * y 0}
+    set Tneg : Set (Fin 2 → ℝ) := {y | a < y 0 ∧ y 0 < b ∧ -(p + q * y 0) < y 1 ∧ y 1 < 0}
+    set Rect : Set (Fin 2 → ℝ) := {y | a < y 0 ∧ y 0 < b ∧ 0 < y 1 ∧ y 1 < H}
+    have hpy_pos (u : ℝ) (hu1 : a < u) (hu2 : u < b) : 0 < p + q * u := by
+      have hlin : (p + q * u) * (b - a) =
+          (p + q * a) * (b - u) + (p + q * b) * (u - a) := by ring
+      have hrhs : 0 < (p + q * a) * (b - u) + (p + q * b) * (u - a) := by
+        rcases hpa.eq_or_lt with h1 | h1
+        · have h2 : 0 < p + q * b := by linarith
+          nlinarith
+        · nlinarith
+      nlinarith
+    have hpy_lt (u : ℝ) (hu1 : a < u) (hu2 : u < b) : p + q * u < H := by
+      have h1 := hpy_pos (a + b - u) (by linarith) (by linarith)
+      linarith
+    have mTpos : MeasurableSet Tpos := by
+      have hopen : IsOpen Tpos := by
+        have h1 : IsOpen {y : Fin 2 → ℝ | a < y 0} := isOpen_lt continuous_const (continuous_apply 0)
+        have h2 : IsOpen {y : Fin 2 → ℝ | y 0 < b} := isOpen_lt (continuous_apply 0) continuous_const
+        have h3 : IsOpen {y : Fin 2 → ℝ | 0 < y 1} := isOpen_lt continuous_const (continuous_apply 1)
+        have h4 : IsOpen {y : Fin 2 → ℝ | y 1 < p + q * y 0} :=
+          isOpen_lt (continuous_apply 1) (continuous_const.add (continuous_const.mul (continuous_apply 0)))
+        simpa [Tpos, Set.ofPred_and] using h1.inter (h2.inter (h3.inter h4))
+      exact hopen.measurableSet
+    have mTneg : MeasurableSet Tneg := by
+      have hopen : IsOpen Tneg := by
+        have h1 : IsOpen {y : Fin 2 → ℝ | a < y 0} := isOpen_lt continuous_const (continuous_apply 0)
+        have h2 : IsOpen {y : Fin 2 → ℝ | y 0 < b} := isOpen_lt (continuous_apply 0) continuous_const
+        have h3 : IsOpen {y : Fin 2 → ℝ | -(p + q * y 0) < y 1} :=
+          isOpen_lt (continuous_const.add (continuous_const.mul (continuous_apply 0))).neg
+            (continuous_apply 1)
+        have h4 : IsOpen {y : Fin 2 → ℝ | y 1 < 0} := isOpen_lt (continuous_apply 1) continuous_const
+        simpa [Tneg, Set.ofPred_and] using h1.inter (h2.inter (h3.inter h4))
+      exact hopen.measurableSet
+    have hTneg_eq : Tneg = (fun y : Fin 2 → ℝ => (flipY2DIso (WithLp.toLp 2 y)).ofLp) ⁻¹' Tpos := by
+      ext y
+      have hf : (flipY2DIso (WithLp.toLp 2 y)).ofLp = ![y 0, -y 1] := rfl
+      simp only [Tneg, Tpos, mem_ofPred_eq, mem_preimage, hf, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      constructor
+      · intro hy; exact ⟨hy.1, hy.2.1, by linarith [hy.2.2.2], by linarith [hy.2.2.1]⟩
+      · intro hy; exact ⟨hy.1, hy.2.1, by linarith [hy.2.2.2], by linarith [hy.2.2.1]⟩
+    have hvol_neg : volume Tneg = volume Tpos := by
+      rw [hTneg_eq]; exact volume_preimage_iso2D flipY2DIso Tpos
+    let ψ : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun y => -y + ![a + b, H]
+    set Ttop : Set (Fin 2 → ℝ) := {y | a < y 0 ∧ y 0 < b ∧ p + q * y 0 < y 1 ∧ y 1 < H}
+    have hTtop_eq : Ttop = ψ '' Tpos := by
+      ext y
+      constructor
+      · intro hy
+        refine ⟨-y + ![a + b, H], ?_, ?_⟩
+        · simp only [Tpos, mem_ofPred_eq, Pi.add_apply, Pi.neg_apply, Matrix.cons_val_zero,
+            Matrix.cons_val_one]
+          have h1 : p + q * (-y 0 + (a + b)) = H - (p + q * y 0) := by dsimp only [H]; ring
+          rw [h1]
+          exact ⟨by linarith [hy.2.1], by linarith [hy.1], by linarith [hy.2.2.2], by linarith [hy.2.2.1]⟩
+        · ext j
+          fin_cases j <;> simp only [ψ, Pi.add_apply, Pi.neg_apply, Fin.zero_eta, Fin.mk_one,
+            Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
+      · rintro ⟨z, hz, rfl⟩
+        simp only [Ttop, ψ, mem_ofPred_eq, Pi.add_apply, Pi.neg_apply, Matrix.cons_val_zero,
+          Matrix.cons_val_one]
+        have h1 : p + q * (-z 0 + (a + b)) = H - (p + q * z 0) := by dsimp only [H]; ring
+        rw [h1]
+        exact ⟨by linarith [hz.2.1], by linarith [hz.1], by linarith [hz.2.2.2], by linarith [hz.2.2.1]⟩
+    have hvol_top : volume Ttop = volume Tpos := by
+      rw [hTtop_eq]
+      have h1 : ψ '' Tpos = (· + ![a + b, H]) ''
+          ((fun y : Fin 2 → ℝ => ((LinearIsometryEquiv.neg ℝ :
+            EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (WithLp.toLp 2 y)).ofLp) ⁻¹' Tpos) := by
+        ext x; simp only [mem_image, mem_preimage, ψ]
+        constructor
+        · rintro ⟨z, hz, rfl⟩
+          exact ⟨-z, by simpa using hz, rfl⟩
+        · rintro ⟨w, hw, rfl⟩
+          exact ⟨-w, by simpa using hw, by simp⟩
+      rw [h1, image_add_right, measure_preimage_add_right]
+      exact volume_preimage_iso2D (LinearIsometryEquiv.neg ℝ) Tpos
+    have mTtop : MeasurableSet Ttop := by
+      have hopen : IsOpen Ttop := by
+        have h1 : IsOpen {y : Fin 2 → ℝ | a < y 0} := isOpen_lt continuous_const (continuous_apply 0)
+        have h2 : IsOpen {y : Fin 2 → ℝ | y 0 < b} := isOpen_lt (continuous_apply 0) continuous_const
+        have h3 : IsOpen {y : Fin 2 → ℝ | p + q * y 0 < y 1} :=
+          isOpen_lt (continuous_const.add (continuous_const.mul (continuous_apply 0)))
+            (continuous_apply 1)
+        have h4 : IsOpen {y : Fin 2 → ℝ | y 1 < H} := isOpen_lt (continuous_apply 1) continuous_const
+        simpa [Ttop, Set.ofPred_and] using h1.inter (h2.inter (h3.inter h4))
+      exact hopen.measurableSet
+    have hvol_T : volume T = volume Tpos + volume Tpos := by
+      have hsub : Tpos ∪ Tneg ⊆ T := by
+        rintro y (hy | hy)
+        · exact ⟨hy.1, hy.2.1, by linarith [hy.2.2.1, hpy_pos (y 0) hy.1 hy.2.1], hy.2.2.2⟩
+        · exact ⟨hy.1, hy.2.1, hy.2.2.1, by linarith [hy.2.2.2, hpy_pos (y 0) hy.1 hy.2.1]⟩
+      have hdiff : volume (T \ (Tpos ∪ Tneg)) = 0 := by
+        refine measure_mono_null (fun y hy => ?_) (volume_line2D_zero (a := 0) (b := 1) (c := 0) (Or.inr one_ne_zero))
+        rw [mem_ofPred_eq, zero_mul, zero_add, one_mul]
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · exact hy.2 (Or.inr ⟨hy.1.1, hy.1.2.1, hy.1.2.2.1, hlt⟩)
+        · exact hy.2 (Or.inl ⟨hy.1.1, hy.1.2.1, hgt, hy.1.2.2.2⟩)
+      have hdisj : Disjoint Tpos Tneg := Set.disjoint_left.mpr fun y h1 h2 => by linarith [h1.2.2.1, h2.2.2.2]
+      have hu : volume T = volume (Tpos ∪ Tneg) :=
+        le_antisymm (by
+          calc volume T ≤ volume ((Tpos ∪ Tneg) ∪ (T \ (Tpos ∪ Tneg))) :=
+                measure_mono fun y hy => by
+                  by_cases h : y ∈ Tpos ∪ Tneg
+                  · exact Or.inl h
+                  · exact Or.inr ⟨hy, h⟩
+            _ ≤ volume (Tpos ∪ Tneg) + volume (T \ (Tpos ∪ Tneg)) := measure_union_le _ _
+            _ = volume (Tpos ∪ Tneg) := by rw [hdiff, add_zero])
+          (measure_mono hsub)
+      rw [hu, measure_union hdisj mTneg, hvol_neg]
+    have hvol_R : volume Rect = volume Tpos + volume Tpos := by
+      have hsub : Tpos ∪ Ttop ⊆ Rect := by
+        rintro y (hy | hy)
+        · exact ⟨hy.1, hy.2.1, hy.2.2.1, hy.2.2.2.trans (hpy_lt (y 0) hy.1 hy.2.1)⟩
+        · exact ⟨hy.1, hy.2.1, (hpy_pos (y 0) hy.1 hy.2.1).trans hy.2.2.1, hy.2.2.2⟩
+      have hdiff : volume (Rect \ (Tpos ∪ Ttop)) = 0 := by
+        refine measure_mono_null (fun y hy => ?_)
+          (volume_line2D_zero (a := q) (b := -1) (c := -p) (Or.inr (by norm_num)))
+        rw [mem_ofPred_eq]
+        by_contra hne
+        rcases lt_or_gt_of_ne (show y 1 ≠ p + q * y 0 by intro heq; exact hne (by linarith)) with hlt | hgt
+        · exact hy.2 (Or.inl ⟨hy.1.1, hy.1.2.1, hy.1.2.2.1, hlt⟩)
+        · exact hy.2 (Or.inr ⟨hy.1.1, hy.1.2.1, hgt, hy.1.2.2.2⟩)
+      have hdisj : Disjoint Tpos Ttop := Set.disjoint_left.mpr fun y h1 h2 => by linarith [h1.2.2.2, h2.2.2.1]
+      have hu : volume Rect = volume (Tpos ∪ Ttop) :=
+        le_antisymm (by
+          calc volume Rect ≤ volume ((Tpos ∪ Ttop) ∪ (Rect \ (Tpos ∪ Ttop))) :=
+                measure_mono fun y hy => by
+                  by_cases h : y ∈ Tpos ∪ Ttop
+                  · exact Or.inl h
+                  · exact Or.inr ⟨hy, h⟩
+            _ ≤ volume (Tpos ∪ Ttop) + volume (Rect \ (Tpos ∪ Ttop)) := measure_union_le _ _
+            _ = volume (Tpos ∪ Ttop) := by rw [hdiff, add_zero])
+          (measure_mono hsub)
+      rw [hu, measure_union hdisj mTtop, hvol_top]
+    have hveq : volume T = volume Rect := by rw [hvol_T, hvol_R]
+    calc volume.real T = volume.real Rect := by simp only [Measure.real, hveq]
+      _ = (b - a) * (H - 0) := volume_real_rect2D hab.le hHpos.le
+      _ = (b - a) * (2 * p + q * (a + b)) := by rw [sub_zero]
+
+private def regPrismU (n : ℕ) (i : Fin (n + 2)) : Space :=
+  if hi : i.val < n then
+    WithLp.toLp 2 ![Real.cos (2 * Real.pi * i.val / n), Real.sin (2 * Real.pi * i.val / n), 0]
+  else if i.val = n then
+    EuclideanSpace.single 2 1
+  else
+    -(EuclideanSpace.single 2 1)
+
+private def regPrismC (n : ℕ) (R h : ℝ) (i : Fin (n + 2)) : ℝ :=
+  if i.val < n then R * Real.cos (Real.pi / n)
+  else if i.val = n then h
+  else 0
+
+private theorem regPrismU_unit (n : ℕ) (i : Fin (n + 2)) : ‖regPrismU n i‖ = 1 := by
+  dsimp only [regPrismU]
+  split_ifs with h1 h2
+  · refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+    rw [norm_sq_eq_sum_coords, one_pow]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, zero_pow two_ne_zero,
+      add_zero]
+    exact Real.cos_sq_add_sin_sq _
+  · simp
+  · simp
+
+private theorem regPrismU_inj {n : ℕ} (hn : 1 ≤ n) : Function.Injective (regPrismU n) := by
+  intro i j hij
+  have h2 := congrFun (congrArg WithLp.ofLp hij) 2
+  dsimp only [regPrismU] at hij h2
+  by_cases hi : i.val < n <;> by_cases hj : j.val < n
+  · simp only [hi, hj, ↓reduceDIte] at hij
+    have hc : Real.cos (2 * Real.pi * i.val / n) = Real.cos (2 * Real.pi * j.val / n) :=
+      congrFun (congrArg WithLp.ofLp hij) 0
+    have hs : Real.sin (2 * Real.pi * i.val / n) = Real.sin (2 * Real.pi * j.val / n) :=
+      congrFun (congrArg WithLp.ofLp hij) 1
+    have hfin := unitCircle_inj hn (k₁ := ⟨i.val, hi⟩) (k₂ := ⟨j.val, hj⟩) hc hs
+    have hv : i.val = j.val := congrArg (fun x : Fin n => x.val) hfin
+    exact Fin.ext hv
+  · simp only [hi, hj, ↓reduceDIte] at h2
+    split_ifs at h2 <;> simp at h2
+  · simp only [hi, hj, ↓reduceDIte] at h2
+    split_ifs at h2 <;> simp at h2
+  · simp only [hi, hj, ↓reduceDIte] at h2
+    by_cases hin : i.val = n <;> by_cases hjn : j.val = n
+    · exact Fin.ext (by omega)
+    · simp only [hin, hjn, ↓reduceIte] at h2; norm_num at h2
+    · simp only [hin, hjn, ↓reduceIte] at h2; norm_num at h2
+    · exact Fin.ext (by omega)
+
+private theorem regPrism_subset_cyl {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R) :
+    regPrism n R h ⊆ cyl R h := by
+  intro x hx
+  refine ⟨?_, hx.2.1, hx.2.2⟩
+  obtain ⟨k, hk⟩ := exists_fin_angle_close (by omega : 1 ≤ n) (x 0) (x 1)
+  have hxk := hx.1 k
+  have hcos : 0 < Real.cos (Real.pi / n) := by
+    have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
+    · have : 0 < Real.pi / n := by positivity
+      linarith [Real.pi_pos]
+    · rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < n) two_pos]
+      nlinarith [Real.pi_pos]
+  have hlt : √(x 0 ^ 2 + x 1 ^ 2) < R := by nlinarith
+  calc x 0 ^ 2 + x 1 ^ 2 = √(x 0 ^ 2 + x 1 ^ 2) ^ 2 := (Real.sq_sqrt (by positivity)).symm
+    _ < R ^ 2 := sq_lt_sq' (by linarith [Real.sqrt_nonneg (x 0 ^ 2 + x 1 ^ 2)]) hlt
+
+private theorem regPrism_measurable (n : ℕ) (R h : ℝ) : MeasurableSet (regPrism n R h) := by
+  have heq : regPrism n R h =
+      (⋂ k : Fin n, {x : Space | Real.cos (2 * Real.pi * k / n) * x 0 +
+        Real.sin (2 * Real.pi * k / n) * x 1 < R * Real.cos (Real.pi / n)}) ∩
+      ((fun x : Space => x 2) ⁻¹' Ico 0 h) := by
+    ext x; simp [regPrism]
+  rw [heq]
+  have hp (j : Fin 3) : Continuous (fun x : Space => x j) :=
+    (EuclideanSpace.proj j : Space →L[ℝ] ℝ).continuous
+  refine (MeasurableSet.iInter fun k => ?_).inter ((hp 2).measurable measurableSet_Ico)
+  exact ((continuous_const.mul (hp 0)).add (continuous_const.mul (hp 1))).measurable measurableSet_Iio
+
+private theorem regPrism_convex (n : ℕ) (R h : ℝ) : Convex ℝ (regPrism n R h) := by
+  intro x hx y hy a b ha hb hab
+  refine ⟨fun k => ?_, ?_, ?_⟩
+  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    have hx1 := hx.1 k
+    have hy1 := hy.1 k
+    have hlin : Real.cos (2 * Real.pi * k / n) * (a * x 0 + b * y 0) +
+        Real.sin (2 * Real.pi * k / n) * (a * x 1 + b * y 1) =
+        a * (Real.cos (2 * Real.pi * k / n) * x 0 + Real.sin (2 * Real.pi * k / n) * x 1) +
+        b * (Real.cos (2 * Real.pi * k / n) * y 0 + Real.sin (2 * Real.pi * k / n) * y 1) := by ring
+    rw [hlin]
+    rcases ha.eq_or_lt with rfl | ha'
+    · have hb1 : b = 1 := by linarith
+      rw [hb1, zero_mul, zero_add, one_mul]; exact hy1
+    · have h1 := mul_lt_mul_of_pos_left hx1 ha'
+      have h2 := mul_le_mul_of_nonneg_left hy1.le hb
+      have hsum : a * (R * Real.cos (Real.pi / n)) + b * (R * Real.cos (Real.pi / n)) =
+          R * Real.cos (Real.pi / n) := by rw [← add_mul, hab, one_mul]
+      linarith
+  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    nlinarith [hx.2.1, hy.2.1]
+  · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    rcases ha.eq_or_lt with rfl | ha'
+    · have hb1 : b = 1 := by linarith
+      rw [hb1, zero_mul, zero_add, one_mul]; exact hy.2.2
+    · have h1 := mul_lt_mul_of_pos_left hx.2.2 ha'
+      have h2 := mul_le_mul_of_nonneg_left hy.2.2.le hb
+      have hsum : a * h + b * h = h := by rw [← add_mul, hab, one_mul]
+      linarith
+
+private theorem isBounded_regPrism {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R) (hh : 0 < h) :
+    Bornology.IsBounded (regPrism n R h) :=
+  (isBounded_cyl hR hh).subset (regPrism_subset_cyl hn hR)
+
+private def rotZFrame (θ : ℝ) : Space ≃ₗᵢ[ℝ] Space where
+  toFun y := WithLp.toLp 2
+    ![-Real.sin θ * y 0 + Real.cos θ * y 2,
+      Real.cos θ * y 0 + Real.sin θ * y 2,
+      y 1]
+  invFun x := WithLp.toLp 2
+    ![-Real.sin θ * x 0 + Real.cos θ * x 1,
+      x 2,
+      Real.cos θ * x 0 + Real.sin θ * x 1]
+  left_inv y := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    ext j; fin_cases j
+    · simp only [Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination y 0 * hcs
+    · simp
+    · simp only [Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination y 2 * hcs
+  right_inv x := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    ext j; fin_cases j
+    · simp only [Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination x 0 * hcs
+    · simp only [Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination x 1 * hcs
+    · simp
+  map_add' x y := by ext j; fin_cases j <;> simp <;> ring
+  map_smul' r x := by ext j; fin_cases j <;> simp <;> ring
+  norm_map' y := by
+    have hcs := Real.cos_sq_add_sin_sq θ
+    change ‖(WithLp.toLp 2 ![-Real.sin θ * y 0 + Real.cos θ * y 2,
+      Real.cos θ * y 0 + Real.sin θ * y 2, y 1] : Space)‖ = ‖y‖
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [norm_sq_eq_sum_coords, norm_sq_eq_sum_coords]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    linear_combination (y 0 ^ 2 + y 2 ^ 2) * hcs
+
+private theorem regPrism_side_facet_area {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R) (hh : 0 < h)
+    (k : Fin n) :
+    volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨k.val, by omega⟩
+      (orthoFrame (regPrismU n ⟨k.val, by omega⟩))) =
+      2 * R * Real.sin (Real.pi / n) * h := by
+  set θk := 2 * Real.pi * (k.val : ℝ) / n
+  set γ := Real.pi / n
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  have hγ0 : 0 < γ := div_pos Real.pi_pos hnR
+  have hγ : γ < Real.pi / 2 := by
+    have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [show γ = Real.pi / n from rfl, div_lt_div_iff₀ hnR two_pos]
+    nlinarith [Real.pi_pos]
+  have hsγ : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ0 (by linarith)
+  have hcγ : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hγ⟩
+  have hR2 : rotZFrame θk (EuclideanSpace.single 2 1) = regPrismU n ⟨k.val, by omega⟩ := by
+    ext j; fin_cases j <;> simp [rotZFrame, regPrismU, k.isLt, θk]
+  rw [facet2D_measure_eq_of_apply_two _ _ _
+    (orthoFrame_apply_two (regPrismU_unit n ⟨k.val, by omega⟩)) hR2]
+  have hdot (y : Fin 2 → ℝ) (j : Fin (n + 2)) :
+      inner ℝ (rotZFrame θk (WithLp.toLp 2 ![y 0, y 1, R * Real.cos γ])) (regPrismU n j) =
+      if j.val < n then
+        R * Real.cos γ * Real.cos (2 * Real.pi * j.val / n - θk) +
+          y 0 * Real.sin (2 * Real.pi * j.val / n - θk)
+      else if j.val = n then y 1
+      else -y 1 := by
+    have hrz : rotZFrame θk (WithLp.toLp 2 ![y 0, y 1, R * Real.cos γ]) =
+        WithLp.toLp 2
+          ![-Real.sin θk * y 0 + Real.cos θk * (R * Real.cos γ),
+            Real.cos θk * y 0 + Real.sin θk * (R * Real.cos γ), y 1] := rfl
+    rw [hrz, inner_eq_sum_coords]
+    dsimp only [regPrismU]
+    split_ifs with h1 h2
+    · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, mul_zero, add_zero]
+      rw [Real.cos_sub, Real.sin_sub]; ring
+    · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  have hfac : facet2D (regPrismU n) (regPrismC n R h) ⟨k.val, by omega⟩ (rotZFrame θk) =
+      {y : Fin 2 → ℝ | -(R * Real.sin γ) < y 0 ∧ y 0 < R * Real.sin γ ∧ 0 < y 1 ∧ y 1 < h} := by
+    ext y
+    simp only [facet2D, mem_ofPred_eq, regPrismC, k.isLt, ↓reduceIte]
+    constructor
+    · intro hy
+      have htop := hy ⟨n, by omega⟩ (by intro heq; have := congrArg Fin.val heq; simp at this; omega)
+      have hbot := hy ⟨n + 1, by omega⟩ (by intro heq; have := congrArg Fin.val heq; simp at this; omega)
+      rw [hdot] at htop hbot
+      have hnotlt : ¬ n + 1 < n := by omega
+      simp only [lt_self_iff_false, hnotlt, ↓reduceIte, Nat.add_eq_left, one_ne_zero] at htop hbot
+      have hkp_lt : (k.val + 1) % n < n := Nat.mod_lt _ (by omega)
+      have hkp_ne : (⟨(k.val + 1) % n, by omega⟩ : Fin (n + 2)) ≠ ⟨k.val, by omega⟩ := by
+        intro heq
+        have hv : (k.val + 1) % n = k.val := congrArg Fin.val heq
+        by_cases hkn : k.val + 1 < n
+        · rw [Nat.mod_eq_of_lt hkn] at hv; omega
+        · have hk1 : k.val + 1 = n := by omega
+          rw [hk1, Nat.mod_self] at hv; omega
+      have hkp := hy ⟨(k.val + 1) % n, by omega⟩ hkp_ne
+      rw [hdot] at hkp
+      simp only [hkp_lt, ↓reduceIte] at hkp
+      have hdiff_p : Real.cos (2 * Real.pi * ((k.val + 1) % n : ℕ) / n - θk) = Real.cos (2 * γ) ∧
+          Real.sin (2 * Real.pi * ((k.val + 1) % n : ℕ) / n - θk) = Real.sin (2 * γ) := by
+        by_cases hkn : k.val + 1 < n
+        · rw [Nat.mod_eq_of_lt hkn]
+          have heq : 2 * Real.pi * ((k.val + 1 : ℕ) : ℝ) / n - θk = 2 * γ := by
+            dsimp only [θk, γ]; push_cast; ring
+          rw [heq]; exact ⟨rfl, rfl⟩
+        · have hk1 : k.val + 1 = n := by omega
+          rw [hk1, Nat.mod_self]
+          have heq : 2 * Real.pi * ((0 : ℕ) : ℝ) / n - θk = 2 * γ - 2 * Real.pi := by
+            have hkR : (k.val : ℝ) + 1 = (n : ℝ) := by exact_mod_cast hk1
+            dsimp only [θk, γ]; push_cast; rw [show (k.val : ℝ) = (n : ℝ) - 1 by linarith]
+            field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_sub_two_pi, Real.sin_sub_two_pi]; exact ⟨rfl, rfl⟩
+      rw [hdiff_p.1, hdiff_p.2, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hkp
+      have hy0_hi : y 0 < R * Real.sin γ := by
+        have h1 : 2 * Real.sin γ * Real.cos γ * y 0 < 2 * Real.sin γ * Real.cos γ * (R * Real.sin γ) := by
+          linarith
+        exact lt_of_mul_lt_mul_left h1 (by positivity)
+      have hkm_lt : (k.val + n - 1) % n < n := Nat.mod_lt _ (by omega)
+      have hkm_ne : (⟨(k.val + n - 1) % n, by omega⟩ : Fin (n + 2)) ≠ ⟨k.val, by omega⟩ := by
+        intro heq
+        have hv : (k.val + n - 1) % n = k.val := congrArg Fin.val heq
+        by_cases hk0 : k.val = 0
+        · rw [hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)] at hv; omega
+        · have heqm : (k.val + n - 1) % n = k.val - 1 := by
+            rw [show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega)]
+          rw [heqm] at hv; omega
+      have hkm := hy ⟨(k.val + n - 1) % n, by omega⟩ hkm_ne
+      rw [hdot] at hkm
+      simp only [hkm_lt, ↓reduceIte] at hkm
+      have hdiff_m : Real.cos (2 * Real.pi * ((k.val + n - 1) % n : ℕ) / n - θk) = Real.cos (2 * γ) ∧
+          Real.sin (2 * Real.pi * ((k.val + n - 1) % n : ℕ) / n - θk) = -Real.sin (2 * γ) := by
+        by_cases hk0 : k.val = 0
+        · rw [hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)]
+          have heq : 2 * Real.pi * ((n - 1 : ℕ) : ℝ) / n - θk = 2 * Real.pi - 2 * γ := by
+            have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [θk, γ]; rw [hk0, hn1]; simp only [Nat.cast_zero, mul_zero, zero_div, sub_zero]
+            field_simp [hnR.ne']
+          rw [heq, Real.cos_two_pi_sub, Real.sin_two_pi_sub]; exact ⟨rfl, rfl⟩
+        · have heqm : (k.val + n - 1) % n = k.val - 1 := by
+            rw [show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega)]
+          rw [heqm]
+          have heq : 2 * Real.pi * ((k.val - 1 : ℕ) : ℝ) / n - θk = -(2 * γ) := by
+            have hk1 : ((k.val - 1 : ℕ) : ℝ) = (k.val : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [θk, γ]; rw [hk1]; field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_neg, Real.sin_neg]; exact ⟨rfl, rfl⟩
+      rw [hdiff_m.1, hdiff_m.2, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hkm
+      have hy0_lo : -(R * Real.sin γ) < y 0 := by
+        have h1 : 2 * Real.sin γ * Real.cos γ * (-y 0) < 2 * Real.sin γ * Real.cos γ * (R * Real.sin γ) := by
+          linarith
+        linarith [lt_of_mul_lt_mul_left h1 (by positivity)]
+      exact ⟨hy0_lo, hy0_hi, by linarith, htop⟩
+    · rintro ⟨hy0lo, hy0hi, hy1lo, hy1hi⟩ j hj
+      rw [hdot]
+      split_ifs with h1 h2
+      · have hne : j.val ≠ k.val := fun heq => hj (Fin.ext heq)
+        set δ := 2 * Real.pi * (j.val : ℝ) / n - θk
+        have hfb := fin_sub_abs_bounds h1 k.isLt hne
+        have heqδ : |δ| = 2 * γ * |(j.val : ℝ) - (k.val : ℝ)| := by
+          rw [show δ = 2 * γ * ((j.val : ℝ) - (k.val : ℝ)) by dsimp only [δ, θk, γ]; ring,
+            abs_mul, abs_of_pos (by positivity)]
+        have hδlo : 2 * γ ≤ |δ| := by rw [heqδ]; nlinarith [hfb.1]
+        have hδhi : |δ| ≤ 2 * Real.pi - 2 * γ := by
+          rw [heqδ]
+          have h2 : 2 * γ * ((n : ℝ) - 1) = 2 * Real.pi - 2 * γ := by
+            dsimp only [γ]; field_simp [hnR.ne']
+          nlinarith [hfb.2]
+        have htan : |y 0| < R * Real.cos γ * Real.tan γ := by
+          rw [Real.tan_eq_sin_div_cos, show R * Real.cos γ * (Real.sin γ / Real.cos γ) = R * Real.sin γ by
+            field_simp [hcγ.ne']]
+          exact abs_lt.mpr ⟨hy0lo, hy0hi⟩
+        exact linear_cos_sin_lt_of_abs_lt_tan hγ0 hγ hδlo hδhi (mul_pos hR hcγ) htan
+      · exact hy1hi
+      · linarith
+  rw [hfac, volume_real_rect2D (by nlinarith) hh.le]
+  ring
+
+private def regPoly2D (n : ℕ) (R : ℝ) : Set (Fin 2 → ℝ) :=
+  {y | ∀ k : Fin n, Real.cos (2 * Real.pi * k / n) * y 0 +
+    Real.sin (2 * Real.pi * k / n) * y 1 < R * Real.cos (Real.pi / n)}
+
+private theorem volume_real_regPoly2D {n : ℕ} (hn : 3 ≤ n) {R : ℝ} (hR : 0 < R) :
+    volume.real (regPoly2D n R) = (n : ℝ) / 2 * R ^ 2 * Real.sin (2 * Real.pi / n) := by
+  set γ := Real.pi / n
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  have hγ0 : 0 < γ := div_pos Real.pi_pos hnR
+  have hγ : γ < Real.pi / 2 := by
+    have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [show γ = Real.pi / n from rfl, div_lt_div_iff₀ hnR two_pos]
+    nlinarith [Real.pi_pos]
+  have hsγ : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ0 (by linarith)
+  have hcγ : 0 < Real.cos γ := Real.cos_pos_of_mem_Ioo ⟨by linarith, hγ⟩
+  have htγ : 0 < Real.tan γ := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsγ hcγ
+  set sector0 : Set (Fin 2 → ℝ) :=
+    {y | 0 < y 0 ∧ y 0 < R * Real.cos γ ∧ -(Real.tan γ * y 0) < y 1 ∧ y 1 < Real.tan γ * y 0}
+  have hvol0 : volume.real sector0 = R ^ 2 * Real.cos γ * Real.sin γ := by
+    have h1 := volume_real_trapezoid2D (a := 0) (b := R * Real.cos γ) (p := 0) (q := Real.tan γ)
+      (mul_pos hR hcγ) (by simp) (by positivity)
+    have heq : sector0 = {y : Fin 2 → ℝ | 0 < y 0 ∧ y 0 < R * Real.cos γ ∧
+        -(0 + Real.tan γ * y 0) < y 1 ∧ y 1 < 0 + Real.tan γ * y 0} := by
+      ext y; simp [sector0]
+    rw [heq, h1, Real.tan_eq_sin_div_cos]
+    field_simp [hcγ.ne']
+    ring
+  let S (k : Fin n) : Set (Fin 2 → ℝ) := rot2DFun (2 * Real.pi * k / n) '' sector0
+  have hS_dot (k j : Fin n) (z : Fin 2 → ℝ) :
+      Real.cos (2 * Real.pi * j / n) * (rot2DFun (2 * Real.pi * k / n) z 0) +
+        Real.sin (2 * Real.pi * j / n) * (rot2DFun (2 * Real.pi * k / n) z 1) =
+      z 0 * Real.cos (2 * Real.pi * j / n - 2 * Real.pi * k / n) +
+        z 1 * Real.sin (2 * Real.pi * j / n - 2 * Real.pi * k / n) := by
+    simp only [rot2DFun, Matrix.cons_val_zero, Matrix.cons_val_one, Real.cos_sub, Real.sin_sub]
+    ring
+  have hS_max (k : Fin n) {y : Fin 2 → ℝ} (hy : y ∈ S k) (j : Fin n) (hjk : j ≠ k) :
+      Real.cos (2 * Real.pi * j / n) * y 0 + Real.sin (2 * Real.pi * j / n) * y 1 <
+        Real.cos (2 * Real.pi * k / n) * y 0 + Real.sin (2 * Real.pi * k / n) * y 1 := by
+    obtain ⟨z, hz, rfl⟩ := hy
+    rw [hS_dot k j z, hS_dot k k z, sub_self, Real.cos_zero, Real.sin_zero, mul_one, mul_zero,
+      add_zero]
+    set δ := 2 * Real.pi * (j.val : ℝ) / n - 2 * Real.pi * (k.val : ℝ) / n
+    have hne : j.val ≠ k.val := fun h => hjk (Fin.ext h)
+    have hfb := fin_sub_abs_bounds j.isLt k.isLt hne
+    have heqδ : |δ| = 2 * γ * |(j.val : ℝ) - (k.val : ℝ)| := by
+      rw [show δ = 2 * γ * ((j.val : ℝ) - (k.val : ℝ)) by dsimp only [δ, γ]; ring,
+        abs_mul, abs_of_pos (by positivity)]
+    have hδlo : 2 * γ ≤ |δ| := by rw [heqδ]; nlinarith [hfb.1]
+    have hδhi : |δ| ≤ 2 * Real.pi - 2 * γ := by
+      rw [heqδ]
+      have h2 : 2 * γ * ((n : ℝ) - 1) = 2 * Real.pi - 2 * γ := by
+        dsimp only [γ]; field_simp [hnR.ne']
+      nlinarith [hfb.2]
+    exact linear_cos_sin_lt_of_abs_lt_tan hγ0 hγ hδlo hδhi hz.1
+      (abs_lt.mpr ⟨by linarith [hz.2.2.1], by linarith [hz.2.2.2]⟩)
+  have hS_sub (k : Fin n) : S k ⊆ regPoly2D n R := by
+    intro y hy j
+    by_cases hjk : j = k
+    · subst hjk
+      obtain ⟨z, hz, rfl⟩ := hy
+      rw [hS_dot j j z, sub_self, Real.cos_zero, Real.sin_zero, mul_one, mul_zero, add_zero]
+      exact hz.2.1
+    · refine (hS_max k hy j hjk).trans ?_
+      obtain ⟨z, hz, rfl⟩ := hy
+      rw [hS_dot k k z, sub_self, Real.cos_zero, Real.sin_zero, mul_one, mul_zero, add_zero]
+      exact hz.2.1
+  have hS_disj : Pairwise (Disjoint on S) := fun k₁ k₂ hne => Set.disjoint_left.mpr fun y h1 h2 => by
+    have ha := hS_max k₁ h1 k₂ hne.symm
+    have hb := hS_max k₂ h2 k₁ hne
+    linarith
+  have hS_meas (k : Fin n) : MeasurableSet (S k) := by
+    have hopen0 : IsOpen sector0 := by
+      have h1 : IsOpen {y : Fin 2 → ℝ | 0 < y 0} := isOpen_lt continuous_const (continuous_apply 0)
+      have h2 : IsOpen {y : Fin 2 → ℝ | y 0 < R * Real.cos γ} :=
+        isOpen_lt (continuous_apply 0) continuous_const
+      have h3 : IsOpen {y : Fin 2 → ℝ | -(Real.tan γ * y 0) < y 1} :=
+        isOpen_lt (continuous_const.mul (continuous_apply 0)).neg (continuous_apply 1)
+      have h4 : IsOpen {y : Fin 2 → ℝ | y 1 < Real.tan γ * y 0} :=
+        isOpen_lt (continuous_apply 1) (continuous_const.mul (continuous_apply 0))
+      simpa [sector0, Set.ofPred_and] using h1.inter (h2.inter (h3.inter h4))
+    have hpre : S k = rot2DFun (-(2 * Real.pi * k / n)) ⁻¹' sector0 := by
+      ext y; simp only [S, mem_image, mem_preimage]
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        have hinv : rot2DFun (-(2 * Real.pi * k / n)) (rot2DFun (2 * Real.pi * k / n) z) = z := by
+          have := (rot2DIso (2 * Real.pi * k / n)).left_inv (WithLp.toLp 2 z)
+          exact congrArg WithLp.ofLp this
+        rwa [hinv]
+      · intro hy
+        refine ⟨rot2DFun (-(2 * Real.pi * k / n)) y, hy, ?_⟩
+        have := (rot2DIso (2 * Real.pi * k / n)).right_inv (WithLp.toLp 2 y)
+        exact congrArg WithLp.ofLp this
+    rw [hpre]
+    have hcont : Continuous (rot2DFun (-(2 * Real.pi * k / n))) :=
+      continuous_pi fun j => by
+        fin_cases j
+        · exact (continuous_const.mul (continuous_apply 0)).sub (continuous_const.mul (continuous_apply 1))
+        · exact (continuous_const.mul (continuous_apply 0)).add (continuous_const.mul (continuous_apply 1))
+    exact (hopen0.preimage hcont).measurableSet
+  have hdiff_null : volume (regPoly2D n R \ ⋃ k : Fin n, S k) = 0 := by
+    let lines : Set (Fin 2 → ℝ) :=
+      {y | 1 * y 0 + 0 * y 1 = 0} ∪
+      ⋃ p : Fin n × Fin n, if p.1 ≠ p.2 then
+        {y | (Real.cos (2 * Real.pi * p.1 / n) - Real.cos (2 * Real.pi * p.2 / n)) * y 0 +
+          (Real.sin (2 * Real.pi * p.1 / n) - Real.sin (2 * Real.pi * p.2 / n)) * y 1 = 0}
+      else ∅
+    have hlines_null : volume lines = 0 := by
+      refine measure_union_null (volume_line2D_zero (Or.inl one_ne_zero)) ?_
+      refine measure_iUnion_null fun p => ?_
+      split_ifs with hp
+      · refine volume_line2D_zero ?_
+        by_contra h0
+        push Not at h0
+        exact hp (unitCircle_inj (by omega) (sub_eq_zero.mp h0.1) (sub_eq_zero.mp h0.2))
+      · exact measure_empty
+    refine measure_mono_null (fun y hy => ?_) hlines_null
+    by_cases hy0 : y 0 = 0
+    · exact Or.inl (by simp [hy0])
+    · refine Or.inr ?_
+      let p (k : Fin n) : ℝ :=
+        Real.cos (2 * Real.pi * k / n) * y 0 + Real.sin (2 * Real.pi * k / n) * y 1
+      have huniv : (Finset.univ : Finset (Fin n)).Nonempty :=
+        ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+      obtain ⟨k, _, hkmax⟩ := Finset.exists_max_image Finset.univ p huniv
+      obtain ⟨k₀, hk₀⟩ := exists_fin_angle_close (by omega : 1 ≤ n) (y 0) (y 1)
+      have hpk_pos : 0 < p k := by
+        have hr : 0 < √(y 0 ^ 2 + y 1 ^ 2) := Real.sqrt_pos.mpr (by positivity)
+        have hle := hkmax k₀ (Finset.mem_univ k₀)
+        exact lt_of_lt_of_le (mul_pos hr hcγ) (hk₀.trans hle)
+      have hpk_lt : p k < R * Real.cos γ := hy.1 k
+      let z := rot2DFun (-(2 * Real.pi * k / n)) y
+      have hyz : rot2DFun (2 * Real.pi * k / n) z = y := by
+        have := (rot2DIso (2 * Real.pi * k / n)).right_inv (WithLp.toLp 2 y)
+        exact congrArg WithLp.ofLp this
+      have hz0 : z 0 = p k := by
+        simp only [z, rot2DFun, Real.cos_neg, Real.sin_neg, Matrix.cons_val_zero, p]; ring
+      have hnotS : z ∉ sector0 := fun hz => hy.2 (mem_iUnion.mpr ⟨k, ⟨z, hz, hyz⟩⟩)
+      let hkp : Fin n := ⟨(k.val + 1) % n, Nat.mod_lt _ (by omega)⟩
+      let hkm : Fin n := ⟨(k.val + n - 1) % n, Nat.mod_lt _ (by omega)⟩
+      have hkp_ne : hkp ≠ k := by
+        intro heq; have hv := congrArg Fin.val heq; simp only [hkp] at hv
+        by_cases hkn : k.val + 1 < n
+        · rw [Nat.mod_eq_of_lt hkn] at hv; omega
+        · have hk1 : k.val + 1 = n := by omega
+          rw [hk1, Nat.mod_self] at hv; omega
+      have hkm_ne : hkm ≠ k := by
+        intro heq; have hv := congrArg Fin.val heq; simp only [hkm] at hv
+        by_cases hk0 : k.val = 0
+        · rw [hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)] at hv; omega
+        · have heqm : (k.val + n - 1) % n = k.val - 1 := by
+            rw [show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega)]
+          rw [heqm] at hv; omega
+      have hpkp_eq : p hkp = z 0 * Real.cos (2 * γ) + z 1 * Real.sin (2 * γ) := by
+        have h1 := hS_dot k hkp z
+        rw [hyz] at h1; change p hkp = _ at h1; rw [h1]
+        by_cases hkn : k.val + 1 < n
+        · have heq : 2 * Real.pi * (hkp.val : ℝ) / n - 2 * Real.pi * (k.val : ℝ) / n = 2 * γ := by
+            simp only [hkp, Nat.mod_eq_of_lt hkn]; dsimp only [γ]; push_cast; ring
+          rw [heq]
+        · have hk1 : k.val + 1 = n := by omega
+          have heq : 2 * Real.pi * (hkp.val : ℝ) / n - 2 * Real.pi * (k.val : ℝ) / n =
+              2 * γ - 2 * Real.pi := by
+            simp only [hkp, hk1, Nat.mod_self, Nat.cast_zero]
+            have hkR : (k.val : ℝ) + 1 = (n : ℝ) := by exact_mod_cast hk1
+            dsimp only [γ]; rw [show (k.val : ℝ) = (n : ℝ) - 1 by linarith]
+            field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_sub_two_pi, Real.sin_sub_two_pi]
+      have hpkm_eq : p hkm = z 0 * Real.cos (2 * γ) - z 1 * Real.sin (2 * γ) := by
+        have h1 := hS_dot k hkm z
+        rw [hyz] at h1; change p hkm = _ at h1; rw [h1]
+        by_cases hk0 : k.val = 0
+        · have heq : 2 * Real.pi * (hkm.val : ℝ) / n - 2 * Real.pi * (k.val : ℝ) / n =
+              2 * Real.pi - 2 * γ := by
+            simp only [hkm, hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n), Nat.cast_zero]
+            have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [γ]; rw [hn1]; simp only [mul_zero, zero_div, sub_zero]
+            field_simp [hnR.ne']
+          rw [heq, Real.cos_two_pi_sub, Real.sin_two_pi_sub]; ring
+        · have hklt := k.isLt
+          have heqm : hkm.val = k.val - 1 := by
+            rw [show hkm.val = (k.val + n - 1) % n from rfl,
+              show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega : k.val - 1 < n)]
+          have heq : 2 * Real.pi * (hkm.val : ℝ) / n - 2 * Real.pi * (k.val : ℝ) / n = -(2 * γ) := by
+            rw [heqm]
+            have hk1 : ((k.val - 1 : ℕ) : ℝ) = (k.val : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [γ]; rw [hk1]; field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_neg, Real.sin_neg]; ring
+      have hle_p : p hkp ≤ p k := hkmax hkp (Finset.mem_univ hkp)
+      have hle_m : p hkm ≤ p k := hkmax hkm (Finset.mem_univ hkm)
+      have hz1_hi : z 1 ≤ Real.tan γ * z 0 := by
+        rw [hpkp_eq, ← hz0, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hle_p
+        have h1 : 2 * Real.sin γ * Real.cos γ * z 1 ≤
+            2 * Real.sin γ * Real.cos γ * (Real.tan γ * z 0) := by
+          rw [Real.tan_eq_sin_div_cos]
+          have h2 : 2 * Real.sin γ * Real.cos γ * (Real.sin γ / Real.cos γ * z 0) =
+              2 * Real.sin γ ^ 2 * z 0 := by field_simp [hcγ.ne']
+          rw [h2]; linarith
+        exact le_of_mul_le_mul_left h1 (by positivity)
+      have hz1_lo : -(Real.tan γ * z 0) ≤ z 1 := by
+        rw [hpkm_eq, ← hz0, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hle_m
+        have h1 : 2 * Real.sin γ * Real.cos γ * (-z 1) ≤
+            2 * Real.sin γ * Real.cos γ * (Real.tan γ * z 0) := by
+          rw [Real.tan_eq_sin_div_cos]
+          have h2 : 2 * Real.sin γ * Real.cos γ * (Real.sin γ / Real.cos γ * z 0) =
+              2 * Real.sin γ ^ 2 * z 0 := by field_simp [hcγ.ne']
+          rw [h2]; linarith
+        linarith [le_of_mul_le_mul_left h1 (by positivity)]
+      have hbdry : z 1 = Real.tan γ * z 0 ∨ z 1 = -(Real.tan γ * z 0) := by
+        by_contra hneither
+        push Not at hneither
+        exact hnotS ⟨by rwa [hz0], by rwa [hz0],
+          lt_of_le_of_ne hz1_lo (Ne.symm hneither.2), lt_of_le_of_ne hz1_hi hneither.1⟩
+      rcases hbdry with heq1 | heq2
+      · refine mem_iUnion.mpr ⟨(k, hkp), ?_⟩
+        simp only [hkp_ne.symm, ne_eq, not_false_eq_true, ↓reduceIte, mem_ofPred_eq]
+        have hpeq : p k = p hkp := by
+          rw [hpkp_eq, ← hz0, heq1, cos_two_mul_eq_one_sub, Real.sin_two_mul,
+            Real.tan_eq_sin_div_cos]
+          field_simp [hcγ.ne']; ring
+        dsimp only [p] at hpeq; linarith
+      · refine mem_iUnion.mpr ⟨(k, hkm), ?_⟩
+        simp only [hkm_ne.symm, ne_eq, not_false_eq_true, ↓reduceIte, mem_ofPred_eq]
+        have hpeq : p k = p hkm := by
+          rw [hpkm_eq, ← hz0, heq2, cos_two_mul_eq_one_sub, Real.sin_two_mul,
+            Real.tan_eq_sin_div_cos]
+          field_simp [hcγ.ne']; ring
+        dsimp only [p] at hpeq; linarith
+  have hvol_eq : volume (regPoly2D n R) = ∑ k : Fin n, volume (S k) := by
+    have hsub : (⋃ k : Fin n, S k) ⊆ regPoly2D n R := iUnion_subset hS_sub
+    have hu : volume (regPoly2D n R) = volume (⋃ k : Fin n, S k) :=
+      le_antisymm (by
+        calc volume (regPoly2D n R) ≤
+              volume ((⋃ k : Fin n, S k) ∪ (regPoly2D n R \ ⋃ k : Fin n, S k)) :=
+              measure_mono fun y hy => by
+                by_cases h : y ∈ ⋃ k : Fin n, S k
+                · exact Or.inl h
+                · exact Or.inr ⟨hy, h⟩
+          _ ≤ volume (⋃ k : Fin n, S k) + volume (regPoly2D n R \ ⋃ k : Fin n, S k) :=
+              measure_union_le _ _
+          _ = volume (⋃ k : Fin n, S k) := by rw [hdiff_null, add_zero])
+        (measure_mono hsub)
+    rw [hu, measure_iUnion hS_disj hS_meas, tsum_fintype]
+  have hvolS (k : Fin n) : volume (S k) = volume sector0 :=
+    volume_rot2DFun_image (2 * Real.pi * k / n) sector0
+  have hfin : volume sector0 ≠ ⊤ := by
+    have hsub : sector0 ⊆ Set.univ.pi ![Ioo 0 (R * Real.cos γ), Ioo (-(Real.tan γ * (R * Real.cos γ)))
+        (Real.tan γ * (R * Real.cos γ))] := by
+      intro y hy
+      simp only [mem_univ_pi, Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one, mem_Ioo]
+      exact ⟨⟨hy.1, hy.2.1⟩, ⟨by nlinarith [hy.1, hy.2.1, hy.2.2.1, htγ],
+        by nlinarith [hy.1, hy.2.1, hy.2.2.2, htγ]⟩⟩
+    exact ne_top_of_le_ne_top (by
+      rw [volume_pi_pi, Fin.prod_univ_two]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.volume_Ioo]
+      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) (measure_mono hsub)
+  rw [Measure.real, hvol_eq]
+  simp_rw [hvolS]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    ENNReal.toReal_mul, ENNReal.toReal_natCast]
+  change (n : ℝ) * volume.real sector0 = _
+  rw [hvol0, show 2 * Real.pi / n = 2 * γ by dsimp only [γ]; ring, Real.sin_two_mul]
+  ring
+
+private theorem polyWallArea_regPrism {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R) (hh : 0 < h) :
+    polyWallArea (regPrismU n) (regPrismC n R h) = regPrismWallArea n R h := by
+  have hsum : polyWallArea (regPrismU n) (regPrismC n R h) =
+      (∑ k : Fin n, volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨k.val, by omega⟩
+        (orthoFrame (regPrismU n ⟨k.val, by omega⟩)))) +
+      volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨n, by omega⟩
+        (orthoFrame (regPrismU n ⟨n, by omega⟩))) +
+      volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨n + 1, by omega⟩
+        (orthoFrame (regPrismU n ⟨n + 1, by omega⟩))) := by
+    rw [polyWallArea, Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
+    rfl
+  have hside : ∑ k : Fin n, volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨k.val, by omega⟩
+        (orthoFrame (regPrismU n ⟨k.val, by omega⟩))) =
+      2 * n * R * Real.sin (Real.pi / n) * h := by
+    simp_rw [regPrism_side_facet_area hn hR hh]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    ring
+  have htop : volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨n, by omega⟩
+        (orthoFrame (regPrismU n ⟨n, by omega⟩))) =
+      (n : ℝ) / 2 * R ^ 2 * Real.sin (2 * Real.pi / n) := by
+    have hR2 : (LinearIsometryEquiv.refl ℝ Space) (EuclideanSpace.single 2 1) =
+        regPrismU n ⟨n, by omega⟩ := by
+      simp [regPrismU]
+    rw [facet2D_measure_eq_of_apply_two _ _ _
+      (orthoFrame_apply_two (regPrismU_unit n ⟨n, by omega⟩)) hR2]
+    have heq : facet2D (regPrismU n) (regPrismC n R h) ⟨n, by omega⟩
+        (LinearIsometryEquiv.refl ℝ Space) = regPoly2D n R := by
+      ext y
+      simp only [facet2D, regPoly2D, regPrismC, lt_self_iff_false, ↓reduceIte, mem_ofPred_eq,
+        LinearIsometryEquiv.coe_refl, id_eq]
+      constructor
+      · intro hy k
+        have hkj := hy ⟨k.val, by omega⟩ (by intro heq; have := congrArg Fin.val heq; simp at this; omega)
+        rw [inner_eq_sum_coords] at hkj
+        simpa [regPrismU, k.isLt, mul_comm] using hkj
+      · intro hy j hj
+        rw [inner_eq_sum_coords]
+        dsimp only [regPrismU]
+        split_ifs with h1 h2
+        · simpa [mul_comm] using hy ⟨j.val, h1⟩
+        · exact absurd (Fin.ext h2) hj
+        · simp [hh]
+    rw [heq, volume_real_regPoly2D hn hR]
+  have hbot : volume.real (facet2D (regPrismU n) (regPrismC n R h) ⟨n + 1, by omega⟩
+        (orthoFrame (regPrismU n ⟨n + 1, by omega⟩))) =
+      (n : ℝ) / 2 * R ^ 2 * Real.sin (2 * Real.pi / n) := by
+    have hR2 : (LinearIsometryEquiv.neg ℝ) (EuclideanSpace.single 2 1) =
+        regPrismU n ⟨n + 1, by omega⟩ := by
+      simp [regPrismU]
+    rw [facet2D_measure_eq_of_apply_two _ _ _
+      (orthoFrame_apply_two (regPrismU_unit n ⟨n + 1, by omega⟩)) hR2]
+    have heq : facet2D (regPrismU n) (regPrismC n R h) ⟨n + 1, by omega⟩
+        (LinearIsometryEquiv.neg ℝ) =
+        (fun y : Fin 2 → ℝ => ((LinearIsometryEquiv.neg ℝ :
+          EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (WithLp.toLp 2 y)).ofLp) ⁻¹'
+          regPoly2D n R := by
+      ext y
+      have hneg2 (l : Fin 2) :
+          ((LinearIsometryEquiv.neg ℝ :
+            EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2))
+            (WithLp.toLp 2 y)).ofLp l = -y l := rfl
+      simp only [facet2D, regPoly2D, regPrismC, mem_ofPred_eq, mem_preimage, hneg2]
+      have hnotlt : ¬ n + 1 < n := by omega
+      have hnotEq : n + 1 ≠ n := by omega
+      simp only [hnotlt, hnotEq, ↓reduceIte]
+      have hneg : (LinearIsometryEquiv.neg ℝ) (WithLp.toLp 2 ![y 0, y 1, 0]) =
+          WithLp.toLp 2 ![-y 0, -y 1, 0] := by ext j; fin_cases j <;> simp
+      rw [hneg]
+      constructor
+      · intro hy k
+        have hkj := hy ⟨k.val, by omega⟩ (by intro heq; have := congrArg Fin.val heq; simp at this; omega)
+        rw [inner_eq_sum_coords] at hkj
+        simp only [regPrismU, k.isLt, ↓reduceDIte, ↓reduceIte, Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.cons_val, mul_zero, add_zero] at hkj
+        have hcomm : Real.cos (2 * Real.pi * ↑↑k / ↑n) * -y 0 +
+            Real.sin (2 * Real.pi * ↑↑k / ↑n) * -y 1 =
+            -y 0 * Real.cos (2 * Real.pi * ↑↑k / ↑n) +
+            -y 1 * Real.sin (2 * Real.pi * ↑↑k / ↑n) := by ring
+        linarith
+      · intro hy j hj
+        rw [inner_eq_sum_coords]
+        dsimp only [regPrismU]
+        split_ifs with h1 h2
+        · have hyj := hy ⟨j.val, h1⟩
+          simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, mul_zero, add_zero]
+          have hcomm : -y 0 * Real.cos (2 * Real.pi * ↑↑j / ↑n) +
+              -y 1 * Real.sin (2 * Real.pi * ↑↑j / ↑n) =
+              Real.cos (2 * Real.pi * ↑↑j / ↑n) * -y 0 +
+              Real.sin (2 * Real.pi * ↑↑j / ↑n) * -y 1 := by ring
+          linarith
+        · simp [hh]
+        · have hjlt := j.isLt
+          exact absurd (Fin.ext (show j.val = n + 1 by omega)) hj
+    rw [heq, Measure.real, volume_preimage_iso2D (LinearIsometryEquiv.neg ℝ)]
+    exact volume_real_regPoly2D hn hR
+  rw [hsum, hside, htop, hbot, regPrismWallArea]
+  ring
+
+theorem regPrism_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hblk : HasBlockSurfaceFactor s σ) {n : ℕ} (hn : 3 ≤ n) {R h : ℝ} (hR : 0 < R)
+    (hh : 0 < h) (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
+    Tendsto (perSquare s ((· + v) '' (Q '' regPrism n R h))) atTop
+      (𝓝 (σ * regPrismWallArea n R h)) := by
+  have hsubP : polySet (regPrismU n) (regPrismC n R h) ⊆ regPrism n R h := by
+    intro x hx
+    refine ⟨fun k => ?_, ?_, ?_⟩
+    · have hk := hx ⟨k.val, by omega⟩
+      rw [inner_eq_sum_coords] at hk
+      simpa [regPrismU, regPrismC, k.isLt, mul_comm] using hk
+    · have hb := hx ⟨n + 1, by omega⟩
+      rw [inner_eq_sum_coords] at hb
+      have h1 : ¬ n + 1 < n := by omega
+      have h2 : n + 1 ≠ n := by omega
+      simp only [regPrismU, regPrismC, h1, h2, ↓reduceDIte, ↓reduceIte] at hb
+      simp at hb
+      linarith
+    · have ht := hx ⟨n, by omega⟩
+      rw [inner_eq_sum_coords] at ht
+      simpa [regPrismU, regPrismC] using ht
+  have hbddP : Bornology.IsBounded (polySet (regPrismU n) (regPrismC n R h)) :=
+    (isBounded_regPrism hn hR hh).subset hsubP
+  have hpoly := polytope_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk
+    (regPrismU_unit n) (regPrismU_inj (by omega)) hbddP
+  rw [polyWallArea_regPrism hn hR hh] at hpoly
+  refine hpoly.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  rw [perSquare_shift_rot hs hrot (regPrism_measurable n R h) (isBounded_regPrism hn hR hh) Q v ht]
+  simp only [perSquare]
+  congr 1
+  refine hnull _ _ (measurableSet_grown' ht (polySet_measurable _ _))
+    (isBounded_grown' t hbddP) (measurableSet_grown' ht (regPrism_measurable n R h))
+    (isBounded_grown' t (isBounded_regPrism hn hR hh)) ?_
+  have hsd : symmDiff (grown t (polySet (regPrismU n) (regPrismC n R h)))
+      (grown t (regPrism n R h)) ⊆
+      {x : Space | inner ℝ x (EuclideanSpace.single 2 1) = 0} := by
+    rw [grown, grown, ← image_symmDiff (smul_right_injective Space ht.ne')]
+    rintro _ ⟨y, hy, rfl⟩
+    have hnot : y ∈ regPrism n R h ∧ y ∉ polySet (regPrismU n) (regPrismC n R h) :=
+      hy.elim (fun ⟨h1, h2⟩ => absurd (hsubP h1) h2) id
+    have hy2 : y 2 = 0 := by
+      by_contra hne
+      have hpos : 0 < y 2 := lt_of_le_of_ne hnot.1.2.1 (Ne.symm hne)
+      refine hnot.2 fun i => ?_
+      rw [inner_eq_sum_coords]
+      dsimp only [regPrismU, regPrismC]
+      split_ifs with h1 h2
+      · simpa [mul_comm] using hnot.1.1 ⟨i.val, h1⟩
+      · simpa using hnot.1.2.2
+      · simp [hpos]
+    rw [mem_ofPred_eq, inner_smul_left, conj_trivial, inner_eq_sum_coords]
+    simp [hy2]
+  exact measure_mono_null hsd
+    (volume_plane_zero (by simp : ‖(EuclideanSpace.single 2 (1 : ℝ) : Space)‖ = 1) 0)
+
+theorem entropy_has_regPrism_and_polytope_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
+    {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
+    (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hreg : IsRegionEntropy (atRest S))
+    (hrot : RotationInvariant (atRest S)) (hnull : NullInsensitive (atRest S))
+    (hshare : ShareFadesAcross (atRest S) ε η) (hη : Tendsto η atTop (𝓝 0)) :
+    ∃ σ, 0 ≤ σ ∧ HasBlockSurfaceFactor (atRest S) σ ∧
+      (0 < σ ↔ ∃ X ∈ blocks, 0 < atRest S X) ∧
+      (∀ {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ}, (∀ i, ‖u i‖ = 1) →
+        Function.Injective u → Bornology.IsBounded (polySet u c) →
+        Tendsto (perSquare (atRest S) (polySet u c)) atTop (𝓝 (σ * polyWallArea u c))) ∧
+      ∀ {n : ℕ}, 3 ≤ n → ∀ {R h : ℝ}, 0 < R → 0 < h →
+        ∀ (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space),
+          Tendsto (perSquare (atRest S) ((· + v) '' (Q '' regPrism n R h))) atTop
+            (𝓝 (σ * regPrismWallArea n R h)) := by
+  have hturn := sameInAllDirections_of_rotationInvariant hrot
+  obtain ⟨σ, hσ0, -, hblk, hpos⟩ :=
+    entropy_has_block_factor hε hS₀ hcell hreg.toIsBlockEntropy hshare hη hturn
+  exact ⟨σ, hσ0, hblk, hpos,
+    fun hu hinj hbdd => polytope_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk
+      hu hinj hbdd,
+    fun {n} hn {R h} hR hh Q v => regPrism_has_surface_factor_of_factor hreg hrot hnull hε hshare
+      hη hblk hn hR hh Q v⟩
+
+theorem cyl_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hblk : HasBlockSurfaceFactor s σ) (hmono : ConvexMonotone s)
+    {R h : ℝ} (hR : 0 < R) (hh : 0 < h) (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
+    Tendsto (perSquare s ((· + v) '' (Q '' cyl R h))) atTop (𝓝 (σ * cylWallArea R h)) := by
+  suffices h0 : Tendsto (perSquare s (cyl R h)) atTop (𝓝 (σ * cylWallArea R h)) by
+    refine h0.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift_rot hs hrot (measurableSet_cyl R h) (isBounded_cyl hR hh) Q v ht).symm
+  have hcos_pos (n : ℕ) (hn : 3 ≤ n) : 0 < Real.cos (Real.pi / n) := by
+    have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
+    · have : 0 < Real.pi / n := by positivity
+      linarith [Real.pi_pos]
+    · rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < n) two_pos]
+      nlinarith [Real.pi_pos]
+  have hcyl_sub (n : ℕ) (hn : 3 ≤ n) : cyl R h ⊆ regPrism n (R / Real.cos (Real.pi / n)) h := by
+    intro x hx
+    refine ⟨fun k => ?_, hx.2.1, hx.2.2⟩
+    rw [div_mul_cancel₀ _ (hcos_pos n hn).ne']
+    have hcs : (Real.cos (2 * Real.pi * k / n) * x 0 + Real.sin (2 * Real.pi * k / n) * x 1) ^ 2 ≤
+        x 0 ^ 2 + x 1 ^ 2 := by
+      have h1 := Real.cos_sq_add_sin_sq (2 * Real.pi * k / n)
+      have h2 : 0 ≤ (Real.cos (2 * Real.pi * k / n) * x 1 - Real.sin (2 * Real.pi * k / n) * x 0) ^ 2 :=
+        sq_nonneg _
+      nlinarith
+    have hsq : (Real.cos (2 * Real.pi * k / n) * x 0 + Real.sin (2 * Real.pi * k / n) * x 1) ^ 2 <
+        R ^ 2 := lt_of_le_of_lt hcs hx.1
+    exact (abs_lt.mp (abs_lt_of_sq_lt_sq hsq hR.le)).2
+  have hcos_ten : Tendsto (fun n : ℕ => Real.cos (Real.pi / n)) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, Real.cos_zero] using
+      (Real.continuous_cos.tendsto 0).comp
+        (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop :
+          Tendsto (fun n : ℕ => Real.pi / (n : ℝ)) atTop (𝓝 0))
+  have ha : Tendsto (fun n : ℕ => σ * regPrismWallArea n R h) atTop (𝓝 (σ * cylWallArea R h)) :=
+    (regPrismWallArea_tendsto_cylWallArea R h).const_mul σ
+  have hb : Tendsto (fun n : ℕ => σ * regPrismWallArea n (R / Real.cos (Real.pi / n)) h)
+      atTop (𝓝 (σ * cylWallArea R h)) := by
+    have h1 : Tendsto (fun n : ℕ => (R / Real.cos (Real.pi / n)) ^ 2 *
+        mulSinDiv (2 * Real.pi) n) atTop (𝓝 ((R / 1) ^ 2 * (2 * Real.pi))) :=
+      ((tendsto_const_nhds.div hcos_ten one_ne_zero).pow 2).mul (tendsto_nat_mul_sin_div (2 * Real.pi))
+    have h2 : Tendsto (fun n : ℕ => 2 * (R / Real.cos (Real.pi / n)) * h *
+        mulSinDiv Real.pi n) atTop (𝓝 (2 * (R / 1) * h * Real.pi)) :=
+      (((tendsto_const_nhds.div hcos_ten one_ne_zero).const_mul 2).mul_const h).mul
+        (tendsto_nat_mul_sin_div Real.pi)
+    have h3 : Tendsto (fun n : ℕ => regPrismWallArea n (R / Real.cos (Real.pi / n)) h)
+        atTop (𝓝 (cylWallArea R h)) := by
+      refine (h1.add h2).congr' (Eventually.of_forall fun n => ?_) |>.trans_eq ?_
+      · rw [regPrismWallArea, mulSinDiv, mulSinDiv]; ring
+      · rw [cylWallArea]; ring
+    exact h3.const_mul σ
+  have hfg : ∀ᶠ n in atTop, ∀ᶠ t in atTop,
+      perSquare s (regPrism n R h) t ≤ perSquare s (cyl R h) t := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg t)
+    exact hmono _ _ ((regPrism_convex n R h).smul t) ((convex_cyl R h).smul t)
+      (measurableSet_grown' ht (regPrism_measurable n R h))
+      (isBounded_grown' t (isBounded_regPrism hn hR hh))
+      (measurableSet_grown' ht (measurableSet_cyl R h))
+      (isBounded_grown' t (isBounded_cyl hR hh))
+      (image_mono (regPrism_subset_cyl hn hR))
+  have hfh : ∀ᶠ n in atTop, ∀ᶠ t in atTop,
+      perSquare s (cyl R h) t ≤ perSquare s (regPrism n (R / Real.cos (Real.pi / n)) h) t := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    have hRn : 0 < R / Real.cos (Real.pi / n) := div_pos hR (hcos_pos n hn)
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg t)
+    exact hmono _ _ ((convex_cyl R h).smul t) ((regPrism_convex n _ h).smul t)
+      (measurableSet_grown' ht (measurableSet_cyl R h))
+      (isBounded_grown' t (isBounded_cyl hR hh))
+      (measurableSet_grown' ht (regPrism_measurable n _ h))
+      (isBounded_grown' t (isBounded_regPrism hn hRn hh))
+      (image_mono (hcyl_sub n hn))
+  have hg : ∀ᶠ n in atTop,
+      Tendsto (perSquare s (regPrism n R h)) atTop (𝓝 (σ * regPrismWallArea n R h)) := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have h1 := regPrism_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hn hR hh
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    simpa using h1
+  have hh_ten : ∀ᶠ n in atTop,
+      Tendsto (perSquare s (regPrism n (R / Real.cos (Real.pi / n)) h)) atTop
+        (𝓝 (σ * regPrismWallArea n (R / Real.cos (Real.pi / n)) h)) := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hRn : 0 < R / Real.cos (Real.pi / n) := div_pos hR (hcos_pos n hn)
+    have h1 := regPrism_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hn hRn hh
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    simpa using h1
+  exact tendsto_of_sandwich ha hb hfg hfh hg hh_ten
+
+private def spherePhi (m : ℕ) (j : Fin (2 * m)) : ℝ :=
+  -Real.pi / 2 + (2 * (j.val : ℝ) + 1) * (Real.pi / (4 * m))
+
+private def sphereNormal (m n : ℕ) (idx : Fin (2 * m * n)) : Space :=
+  let p := finProdFinEquiv.symm idx
+  let φ := spherePhi m p.1
+  let θ := 2 * Real.pi * (p.2.val : ℝ) / n
+  WithLp.toLp 2 ![Real.cos φ * Real.cos θ, Real.cos φ * Real.sin θ, Real.sin φ]
+
+private def sphereC {m n : ℕ} (R : ℝ) : Fin (2 * m * n) → ℝ := fun _ => R
+
+private theorem spherePhi_bounds {m : ℕ} (hm : 1 ≤ m) (j : Fin (2 * m)) :
+    -Real.pi / 2 + Real.pi / (4 * m) ≤ spherePhi m j ∧
+    spherePhi m j ≤ Real.pi / 2 - Real.pi / (4 * m) := by
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hα : 0 < Real.pi / (4 * m) := by positivity
+  have hjle : (j.val : ℝ) ≤ 2 * (m : ℝ) - 1 := by
+    have h1 : (j.val : ℝ) + 1 ≤ 2 * (m : ℝ) := by exact_mod_cast j.isLt
+    linarith
+  have h4m : 4 * (m : ℝ) * (Real.pi / (4 * m)) = Real.pi := by
+    field_simp [hmR.ne']
+  dsimp only [spherePhi]
+  constructor
+  · nlinarith [Nat.cast_nonneg (α := ℝ) j.val]
+  · nlinarith
+
+private theorem sphereNormal_unit (m n : ℕ) (idx : Fin (2 * m * n)) :
+    ‖sphereNormal m n idx‖ = 1 := by
+  refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
+  rw [norm_sq_eq_sum_coords, one_pow]
+  simp only [sphereNormal, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  set p := finProdFinEquiv.symm idx
+  set φ := spherePhi m p.1
+  set θ := 2 * Real.pi * (p.2.val : ℝ) / n
+  have h1 := Real.cos_sq_add_sin_sq θ
+  have h2 := Real.cos_sq_add_sin_sq φ
+  linear_combination Real.cos φ ^ 2 * h1 + h2
+
+private theorem sphereNormal_inj {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    Function.Injective (sphereNormal m n) := by
+  intro i₁ i₂ heq
+  set p₁ := finProdFinEquiv.symm i₁
+  set p₂ := finProdFinEquiv.symm i₂
+  have h0 := congrFun (congrArg WithLp.ofLp heq) 0
+  have h1 := congrFun (congrArg WithLp.ofLp heq) 1
+  have h2 := congrFun (congrArg WithLp.ofLp heq) 2
+  simp only [sphereNormal, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h0 h1 h2
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hα : 0 < Real.pi / (4 * m) := by positivity
+  have hb₁ := spherePhi_bounds hm p₁.1
+  have hb₂ := spherePhi_bounds hm p₂.1
+  have hφeq : spherePhi m p₁.1 = spherePhi m p₂.1 := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · have := Real.strictMonoOn_sin ⟨by linarith [hb₁.1], by linarith [hb₁.2]⟩
+        ⟨by linarith [hb₂.1], by linarith [hb₂.2]⟩ hlt
+      exact ne_of_lt this h2
+    · have := Real.strictMonoOn_sin ⟨by linarith [hb₂.1], by linarith [hb₂.2]⟩
+        ⟨by linarith [hb₁.1], by linarith [hb₁.2]⟩ hgt
+      exact ne_of_gt this h2
+  have hj : p₁.1 = p₂.1 := by
+    dsimp only [spherePhi] at hφeq
+    have hv : (p₁.1.val : ℝ) = (p₂.1.val : ℝ) := by
+      have hsub : (2 * (p₁.1.val : ℝ) + 1) * (Real.pi / (4 * m)) =
+          (2 * (p₂.1.val : ℝ) + 1) * (Real.pi / (4 * m)) := by linarith
+      have hmul := mul_right_cancel₀ hα.ne' hsub
+      linarith
+    exact Fin.ext (Nat.cast_injective hv)
+  have hcφ : 0 < Real.cos (spherePhi m p₁.1) :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [hb₁.1], by linarith [hb₁.2]⟩
+  rw [← hφeq] at h0 h1
+  have hk : p₁.2 = p₂.2 :=
+    unitCircle_inj hn (mul_left_cancel₀ hcφ.ne' h0) (mul_left_cancel₀ hcφ.ne' h1)
+  have hp : p₁ = p₂ := Prod.ext hj hk
+  exact finProdFinEquiv.symm.injective hp
+
+private theorem ball_subset_spherePoly (m n : ℕ) (R : ℝ) :
+    Metric.ball (0 : Space) R ⊆ polySet (sphereNormal m n) (sphereC R) := by
+  intro x hx i
+  rw [Metric.mem_ball, dist_zero_right] at hx
+  calc inner ℝ x (sphereNormal m n i)
+      ≤ ‖x‖ * ‖sphereNormal m n i‖ := real_inner_le_norm x _
+    _ = ‖x‖ := by rw [sphereNormal_unit, mul_one]
+    _ < R := hx
+
+private theorem spherePoly_subset_ball {m n : ℕ} (hm : 1 ≤ m) (hn : 3 ≤ n) {R R' : ℝ}
+    (hR : 0 < R) (hR' : R' * (Real.cos (Real.pi / (4 * m)) * Real.cos (Real.pi / n)) = R) :
+    polySet (sphereNormal m n) (sphereC R) ⊆ Metric.ball (0 : Space) R' := by
+  set α := Real.pi / (4 * m)
+  set β := Real.pi / n
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  have hα0 : 0 < α := by positivity
+  have hα : α < Real.pi / 2 := by
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    rw [show α = Real.pi / (4 * m) from rfl, div_lt_div_iff₀ (by positivity) two_pos]
+    nlinarith [Real.pi_pos]
+  have hβ0 : 0 < β := by positivity
+  have hβ : β < Real.pi / 2 := by
+    have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [show β = Real.pi / n from rfl, div_lt_div_iff₀ hnR two_pos]
+    nlinarith [Real.pi_pos]
+  have hcα : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith, hα⟩
+  have hcβ : 0 < Real.cos β := Real.cos_pos_of_mem_Ioo ⟨by linarith, hβ⟩
+  have hR'eq : R' = R / (Real.cos α * Real.cos β) := by
+    rw [eq_div_iff (mul_pos hcα hcβ).ne']; exact hR'
+  rw [hR'eq]
+  intro x hx
+  rw [Metric.mem_ball, dist_zero_right]
+  by_cases hx0 : x = 0
+  · subst hx0; simp [div_pos hR (mul_pos hcα hcβ)]
+  · set r := ‖x‖
+    have hrpos : 0 < r := norm_pos_iff.mpr hx0
+    have hrsq : r ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 := norm_sq_eq_sum_coords x
+    have hx2r : x 2 / r ∈ Icc (-1 : ℝ) 1 := by
+      have h1 : |x 2| ≤ r := by
+        simpa [Real.norm_eq_abs, r] using PiLp.norm_apply_le x 2
+      rw [abs_le] at h1
+      exact ⟨(le_div_iff₀ hrpos).mpr (by linarith), (div_le_iff₀ hrpos).mpr (by linarith)⟩
+    have hmem_im : x 2 / r ∈ Icc (Real.sin (-Real.pi / 2)) (Real.sin (Real.pi / 2)) := by
+      rw [show -Real.pi / 2 = -(Real.pi / 2) by ring, Real.sin_neg, Real.sin_pi_div_two]
+      exact hx2r
+    obtain ⟨φ, hφI, hφsin⟩ :=
+      intermediate_value_Icc (by linarith [Real.pi_pos] : -Real.pi / 2 ≤ Real.pi / 2)
+        Real.continuous_sin.continuousOn hmem_im
+    have hφcos : Real.cos φ = √(x 0 ^ 2 + x 1 ^ 2) / r := by
+      have h1 : Real.cos φ ^ 2 = (√(x 0 ^ 2 + x 1 ^ 2) / r) ^ 2 := by
+        have hcs := Real.cos_sq_add_sin_sq φ
+        rw [hφsin] at hcs
+        have hsq : √(x 0 ^ 2 + x 1 ^ 2) ^ 2 = x 0 ^ 2 + x 1 ^ 2 := Real.sq_sqrt (by positivity)
+        have h2 : 1 - (x 2 / r) ^ 2 = (√(x 0 ^ 2 + x 1 ^ 2) / r) ^ 2 := by
+          field_simp [hrpos.ne']; rw [hsq]; linarith
+        linarith
+      have hcn : 0 ≤ Real.cos φ :=
+        Real.cos_nonneg_of_mem_Icc ⟨by linarith [hφI.1], hφI.2⟩
+      exact (sq_eq_sq₀ hcn (by positivity)).mp h1
+    set q : ℕ := min (Nat.floor ((φ + Real.pi / 2) / (2 * α))) (2 * m - 1)
+    have hq_lt : q < 2 * m := Nat.lt_of_le_of_lt (min_le_right _ _) (by omega)
+    let j : Fin (2 * m) := ⟨q, hq_lt⟩
+    have h4m : (2 * m : ℝ) * (2 * α) = Real.pi := by
+      dsimp only [α]; field_simp [hmR.ne']; ring
+    have hq_nn : 0 ≤ (φ + Real.pi / 2) / (2 * α) := div_nonneg (by linarith [hφI.1]) (by positivity)
+    have hdiff_φ : |φ - spherePhi m j| ≤ α := by
+      by_cases htop : (φ + Real.pi / 2) / (2 * α) < 2 * m
+      · have hfl_lt : Nat.floor ((φ + Real.pi / 2) / (2 * α)) < 2 * m :=
+          Nat.cast_lt.mp (lt_of_le_of_lt (Nat.floor_le hq_nn) (by push_cast; exact htop))
+        have hqeq : q = Nat.floor ((φ + Real.pi / 2) / (2 * α)) := min_eq_left (by omega)
+        have hlo : (q : ℝ) ≤ (φ + Real.pi / 2) / (2 * α) := hqeq ▸ Nat.floor_le hq_nn
+        have hhi : (φ + Real.pi / 2) / (2 * α) < (q : ℝ) + 1 := hqeq ▸ Nat.lt_floor_add_one _
+        have hlo' : (q : ℝ) * (2 * α) ≤ φ + Real.pi / 2 := (le_div_iff₀ (by positivity)).mp hlo
+        have hhi' : φ + Real.pi / 2 < ((q : ℝ) + 1) * (2 * α) := (div_lt_iff₀ (by positivity)).mp hhi
+        rw [abs_le]; dsimp only [spherePhi, j]; constructor <;> linarith
+      · have hφeq : φ = Real.pi / 2 := by
+          have hge : (2 * m : ℝ) ≤ (φ + Real.pi / 2) / (2 * α) := not_lt.mp htop
+          have h1 : (2 * m : ℝ) * (2 * α) ≤ φ + Real.pi / 2 := (le_div_iff₀ (by positivity)).mp hge
+          linarith [hφI.2]
+        have hfl_ge : 2 * m - 1 ≤ Nat.floor ((φ + Real.pi / 2) / (2 * α)) := by
+          have hge : (2 * m : ℝ) ≤ (φ + Real.pi / 2) / (2 * α) := not_lt.mp htop
+          have : 2 * m ≤ Nat.floor ((φ + Real.pi / 2) / (2 * α)) :=
+            (Nat.le_floor_iff hq_nn).mpr (by push_cast; exact hge)
+          omega
+        have hqeq : q = 2 * m - 1 := min_eq_right hfl_ge
+        have hjval : (j.val : ℝ) = 2 * (m : ℝ) - 1 := by
+          change (q : ℝ) = _; rw [hqeq, Nat.cast_sub (by omega)]; push_cast; rfl
+        have hsph : spherePhi m j = Real.pi / 2 - α := by
+          dsimp only [spherePhi]; rw [hjval]; linarith
+        rw [hφeq, hsph, show Real.pi / 2 - (Real.pi / 2 - α) = α by ring, abs_of_pos hα0]
+    have hsin_prod : 0 ≤ Real.sin φ * Real.sin (spherePhi m j) := by
+      have h2m : (m : ℝ) * (2 * α) = Real.pi / 2 := by linarith
+      by_cases hqm : q < m
+      · have hqle : (q : ℝ) + 1 ≤ m := by exact_mod_cast hqm
+        have hq_fl : q = Nat.floor ((φ + Real.pi / 2) / (2 * α)) := by
+          by_contra hne
+          have : q = 2 * m - 1 := by
+            rcases min_choice (Nat.floor ((φ + Real.pi / 2) / (2 * α))) (2 * m - 1) with h | h
+            · exact absurd h hne
+            · exact h
+          omega
+        have hhi : (φ + Real.pi / 2) / (2 * α) < (q : ℝ) + 1 := hq_fl ▸ Nat.lt_floor_add_one _
+        have hφlt : φ < 0 := by
+          have h1 : φ + Real.pi / 2 < ((q : ℝ) + 1) * (2 * α) := (div_lt_iff₀ (by positivity)).mp hhi
+          nlinarith
+        have hφj_lt : spherePhi m j < 0 := by
+          dsimp only [spherePhi, j]; nlinarith
+        have hs1 : Real.sin φ ≤ 0 := by
+          have := Real.sin_nonneg_of_nonneg_of_le_pi (by linarith : 0 ≤ -φ) (by linarith [hφI.1])
+          rw [Real.sin_neg] at this; linarith
+        have hs2 : Real.sin (spherePhi m j) ≤ 0 := by
+          have hb := spherePhi_bounds hm j
+          have := Real.sin_nonneg_of_nonneg_of_le_pi (by linarith : 0 ≤ -spherePhi m j)
+            (by linarith [hb.1])
+          rw [Real.sin_neg] at this; linarith
+        nlinarith
+      · have hqge : (m : ℝ) ≤ (q : ℝ) := by exact_mod_cast (not_lt.mp hqm)
+        have hφge : 0 ≤ φ := by
+          have h1 : (q : ℝ) ≤ (φ + Real.pi / 2) / (2 * α) := by
+            refine le_trans ?_ (Nat.floor_le hq_nn)
+            exact_mod_cast min_le_left _ _
+          have h2 : (q : ℝ) * (2 * α) ≤ φ + Real.pi / 2 := (le_div_iff₀ (by positivity)).mp h1
+          nlinarith
+        have hφj_ge : 0 ≤ spherePhi m j := by
+          dsimp only [spherePhi, j]; nlinarith
+        have hb := spherePhi_bounds hm j
+        have hs1 : 0 ≤ Real.sin φ := Real.sin_nonneg_of_nonneg_of_le_pi hφge (by linarith [hφI.2])
+        have hs2 : 0 ≤ Real.sin (spherePhi m j) :=
+          Real.sin_nonneg_of_nonneg_of_le_pi hφj_ge (by linarith [hb.2])
+        exact mul_nonneg hs1 hs2
+    obtain ⟨k, hk⟩ := exists_fin_angle_close (by omega : 1 ≤ n) (x 0) (x 1)
+    have hlt := hx (finProdFinEquiv (j, k))
+    rw [inner_eq_sum_coords] at hlt
+    simp only [sphereNormal, sphereC, Equiv.symm_apply_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val] at hlt
+    have hcφj : 0 < Real.cos (spherePhi m j) := by
+      have hb := spherePhi_bounds hm j
+      exact Real.cos_pos_of_mem_Ioo ⟨by linarith [hb.1], by linarith [hb.2]⟩
+    have hx2_eq : x 2 = r * Real.sin φ := by
+      rw [hφsin, mul_div_cancel₀ _ hrpos.ne']
+    have hrt_eq : √(x 0 ^ 2 + x 1 ^ 2) = r * Real.cos φ := by
+      rw [hφcos, mul_div_cancel₀ _ hrpos.ne']
+    have hcos_diff : Real.cos α ≤ Real.cos (φ - spherePhi m j) := by
+      have hcabs : Real.cos (φ - spherePhi m j) = Real.cos |φ - spherePhi m j| := by
+        rcases le_or_gt 0 (φ - spherePhi m j) with h | h
+        · rw [abs_of_nonneg h]
+        · rw [abs_of_neg h, Real.cos_neg]
+      rw [hcabs]
+      exact Real.strictAntiOn_cos.antitoneOn ⟨abs_nonneg _, hdiff_φ.trans (by linarith)⟩
+        ⟨hα0.le, by linarith⟩ hdiff_φ
+    have hcb1 : Real.cos β ≤ 1 := Real.cos_le_one β
+    have hge : r * (Real.cos α * Real.cos β) ≤
+        x 0 * (Real.cos (spherePhi m j) * Real.cos (2 * Real.pi * k.val / n)) +
+        x 1 * (Real.cos (spherePhi m j) * Real.sin (2 * Real.pi * k.val / n)) +
+        x 2 * Real.sin (spherePhi m j) := by
+      have hlin : x 0 * (Real.cos (spherePhi m j) * Real.cos (2 * Real.pi * k.val / n)) +
+          x 1 * (Real.cos (spherePhi m j) * Real.sin (2 * Real.pi * k.val / n)) +
+          x 2 * Real.sin (spherePhi m j) =
+          Real.cos (spherePhi m j) * (Real.cos (2 * Real.pi * k.val / n) * x 0 +
+            Real.sin (2 * Real.pi * k.val / n) * x 1) +
+          r * (Real.sin φ * Real.sin (spherePhi m j)) := by rw [hx2_eq]; ring
+      rw [hlin]
+      calc r * (Real.cos α * Real.cos β)
+          ≤ r * (Real.cos (φ - spherePhi m j) * Real.cos β) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hcos_diff hcβ.le) hrpos.le
+        _ = r * Real.cos β * (Real.cos φ * Real.cos (spherePhi m j) +
+              Real.sin φ * Real.sin (spherePhi m j)) := by rw [Real.cos_sub]; ring
+        _ = Real.cos (spherePhi m j) * (r * Real.cos φ * Real.cos β) +
+              r * Real.cos β * (Real.sin φ * Real.sin (spherePhi m j)) := by ring
+        _ ≤ Real.cos (spherePhi m j) * (r * Real.cos φ * Real.cos β) +
+              r * (Real.sin φ * Real.sin (spherePhi m j)) := by
+            have h1 : Real.cos β * (r * (Real.sin φ * Real.sin (spherePhi m j))) ≤
+                1 * (r * (Real.sin φ * Real.sin (spherePhi m j))) :=
+              mul_le_mul_of_nonneg_right hcb1 (mul_nonneg hrpos.le hsin_prod)
+            linarith
+        _ ≤ Real.cos (spherePhi m j) * (Real.cos (2 * Real.pi * k.val / n) * x 0 +
+              Real.sin (2 * Real.pi * k.val / n) * x 1) +
+              r * (Real.sin φ * Real.sin (spherePhi m j)) := by
+            rw [← hrt_eq]; nlinarith
+    exact (lt_div_iff₀ (mul_pos hcα hcβ)).mpr (lt_of_le_of_lt hge hlt)
+
+private def sphereFrame (φ θ : ℝ) : Space ≃ₗᵢ[ℝ] Space where
+  toFun y := WithLp.toLp 2
+    ![-Real.sin θ * y 0 - Real.sin φ * Real.cos θ * y 1 + Real.cos φ * Real.cos θ * y 2,
+      Real.cos θ * y 0 - Real.sin φ * Real.sin θ * y 1 + Real.cos φ * Real.sin θ * y 2,
+      Real.cos φ * y 1 + Real.sin φ * y 2]
+  invFun x := WithLp.toLp 2
+    ![-Real.sin θ * x 0 + Real.cos θ * x 1,
+      -Real.sin φ * Real.cos θ * x 0 - Real.sin φ * Real.sin θ * x 1 + Real.cos φ * x 2,
+      Real.cos φ * Real.cos θ * x 0 + Real.cos φ * Real.sin θ * x 1 + Real.sin φ * x 2]
+  left_inv y := by
+    have hθ := Real.cos_sq_add_sin_sq θ
+    have hφ := Real.cos_sq_add_sin_sq φ
+    ext j; fin_cases j
+    · simp only [Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination y 0 * hθ
+    · simp only [Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination Real.sin φ ^ 2 * y 1 * hθ - Real.sin φ * Real.cos φ * y 2 * hθ + y 1 * hφ
+    · simp only [Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination -Real.sin φ * Real.cos φ * y 1 * hθ + Real.cos φ ^ 2 * y 2 * hθ + y 2 * hφ
+  right_inv x := by
+    have hθ := Real.cos_sq_add_sin_sq θ
+    have hφ := Real.cos_sq_add_sin_sq φ
+    ext j; fin_cases j
+    · simp only [Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination (Real.cos θ ^ 2 * x 0 + Real.cos θ * Real.sin θ * x 1) * hφ + x 0 * hθ
+    · simp only [Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination (Real.cos θ * Real.sin θ * x 0 + Real.sin θ ^ 2 * x 1) * hφ + x 1 * hθ
+    · simp only [Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      linear_combination x 2 * hφ
+  map_add' x y := by ext j; fin_cases j <;> simp <;> ring
+  map_smul' r x := by ext j; fin_cases j <;> simp <;> ring
+  norm_map' y := by
+    have hθ := Real.cos_sq_add_sin_sq θ
+    have hφ := Real.cos_sq_add_sin_sq φ
+    change ‖(WithLp.toLp 2
+      ![-Real.sin θ * y 0 - Real.sin φ * Real.cos θ * y 1 + Real.cos φ * Real.cos θ * y 2,
+        Real.cos θ * y 0 - Real.sin φ * Real.sin θ * y 1 + Real.cos φ * Real.sin θ * y 2,
+        Real.cos φ * y 1 + Real.sin φ * y 2] : Space)‖ = ‖y‖
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+    rw [norm_sq_eq_sum_coords, norm_sq_eq_sum_coords]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    linear_combination (y 0 ^ 2 + (Real.sin φ * y 1 - Real.cos φ * y 2) ^ 2) * hθ +
+      (y 1 ^ 2 + y 2 ^ 2) * hφ
+
+private theorem sphereFacet_area {m n : ℕ} (hm : 1 ≤ m) (hn : 3 ≤ n) {R : ℝ} (hR : 0 < R)
+    (j : Fin (2 * m)) (k : Fin n) :
+    volume.real (facet2D (sphereNormal m n) (sphereC R) (finProdFinEquiv (j, k))
+      (orthoFrame (sphereNormal m n (finProdFinEquiv (j, k))))) =
+      4 * R ^ 2 * Real.tan (Real.pi / (4 * m)) * Real.tan (Real.pi / n) *
+        Real.cos (spherePhi m j) := by
+  set α := Real.pi / (4 * m)
+  set β := Real.pi / n
+  set φ := spherePhi m j
+  set θ := 2 * Real.pi * (k.val : ℝ) / n
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+  have hα0 : 0 < α := by positivity
+  have hα : α < Real.pi / 2 := by
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    rw [show α = Real.pi / (4 * m) from rfl, div_lt_div_iff₀ (by positivity) two_pos]
+    nlinarith [Real.pi_pos]
+  have hβ0 : 0 < β := by positivity
+  have hβ : β < Real.pi / 2 := by
+    have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [show β = Real.pi / n from rfl, div_lt_div_iff₀ hnR two_pos]
+    nlinarith [Real.pi_pos]
+  have hsα : 0 < Real.sin α := Real.sin_pos_of_pos_of_lt_pi hα0 (by linarith)
+  have hcα : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith, hα⟩
+  have htα : 0 < Real.tan α := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsα hcα
+  have hsβ : 0 < Real.sin β := Real.sin_pos_of_pos_of_lt_pi hβ0 (by linarith)
+  have hcβ : 0 < Real.cos β := Real.cos_pos_of_mem_Ioo ⟨by linarith, hβ⟩
+  have htβ : 0 < Real.tan β := by rw [Real.tan_eq_sin_div_cos]; exact div_pos hsβ hcβ
+  have hbφ := spherePhi_bounds hm j
+  have hcφ : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo ⟨by linarith [hbφ.1], by linarith [hbφ.2]⟩
+  have hR2 : sphereFrame φ θ (EuclideanSpace.single 2 1) =
+      sphereNormal m n (finProdFinEquiv (j, k)) := by
+    ext l; fin_cases l <;> simp [sphereFrame, sphereNormal, φ, θ]
+  rw [facet2D_measure_eq_of_apply_two _ _ _
+    (orthoFrame_apply_two (sphereNormal_unit m n _)) hR2]
+  have hdot (y : Fin 2 → ℝ) (j' : Fin (2 * m)) (k' : Fin n) :
+      inner ℝ (sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]))
+        (sphereNormal m n (finProdFinEquiv (j', k'))) =
+      Real.cos (spherePhi m j') *
+        ((R * Real.cos φ - y 1 * Real.sin φ) *
+          Real.cos (2 * Real.pi * k'.val / n - θ) +
+         y 0 * Real.sin (2 * Real.pi * k'.val / n - θ)) +
+      (R * Real.sin φ + y 1 * Real.cos φ) * Real.sin (spherePhi m j') := by
+    have hsf : sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]) =
+        WithLp.toLp 2
+          ![-Real.sin θ * y 0 - Real.sin φ * Real.cos θ * y 1 + Real.cos φ * Real.cos θ * R,
+            Real.cos θ * y 0 - Real.sin φ * Real.sin θ * y 1 + Real.cos φ * Real.sin θ * R,
+            Real.cos φ * y 1 + Real.sin φ * R] := rfl
+    rw [hsf, inner_eq_sum_coords]
+    simp only [sphereNormal, Equiv.symm_apply_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val, Real.cos_sub, Real.sin_sub]
+    ring
+  have hdot_samek (y : Fin 2 → ℝ) (j' : Fin (2 * m)) :
+      inner ℝ (sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]))
+        (sphereNormal m n (finProdFinEquiv (j', k))) =
+      R * Real.cos (spherePhi m j' - φ) + y 1 * Real.sin (spherePhi m j' - φ) := by
+    rw [hdot, sub_self, Real.cos_zero, Real.sin_zero, mul_one, mul_zero, add_zero,
+      Real.cos_sub, Real.sin_sub]
+    ring
+  have hdot_samej (y : Fin 2 → ℝ) (k' : Fin n) :
+      inner ℝ (sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]))
+        (sphereNormal m n (finProdFinEquiv (j, k'))) - R =
+      Real.cos φ *
+        ((R * Real.cos φ - y 1 * Real.sin φ) * (Real.cos (2 * Real.pi * k'.val / n - θ) - 1) +
+         y 0 * Real.sin (2 * Real.pi * k'.val / n - θ)) := by
+    rw [hdot]
+    have hcs : Real.cos φ ^ 2 + Real.sin φ ^ 2 = 1 := Real.cos_sq_add_sin_sq φ
+    dsimp only [φ] at hcs ⊢
+    linear_combination R * hcs
+  have hfac : facet2D (sphereNormal m n) (sphereC R) (finProdFinEquiv (j, k))
+      (sphereFrame φ θ) =
+      {y : Fin 2 → ℝ | -(R * Real.tan α) < y 1 ∧ y 1 < R * Real.tan α ∧
+        -((R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β) < y 0 ∧
+        y 0 < (R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β} := by
+    ext y
+    simp only [facet2D, sphereC, mem_ofPred_eq]
+    constructor
+    · intro hy
+      let hkp : Fin n := ⟨(k.val + 1) % n, Nat.mod_lt _ (by omega)⟩
+      let hkm : Fin n := ⟨(k.val + n - 1) % n, Nat.mod_lt _ (by omega)⟩
+      have hkp_ne : finProdFinEquiv (j, hkp) ≠ finProdFinEquiv (j, k) := by
+        intro heq
+        have hv : (k.val + 1) % n = k.val := congrArg (fun p => p.2.val) (finProdFinEquiv.injective heq)
+        by_cases hkn : k.val + 1 < n
+        · rw [Nat.mod_eq_of_lt hkn] at hv; omega
+        · have hk1 : k.val + 1 = n := by omega
+          rw [hk1, Nat.mod_self] at hv; omega
+      have hkm_ne : finProdFinEquiv (j, hkm) ≠ finProdFinEquiv (j, k) := by
+        intro heq
+        have hv : (k.val + n - 1) % n = k.val := congrArg (fun p => p.2.val) (finProdFinEquiv.injective heq)
+        by_cases hk0 : k.val = 0
+        · rw [hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)] at hv; omega
+        · have heqm : (k.val + n - 1) % n = k.val - 1 := by
+            rw [show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega)]
+          rw [heqm] at hv; omega
+      have hdiff_p : Real.cos (2 * Real.pi * hkp.val / n - θ) = Real.cos (2 * β) ∧
+          Real.sin (2 * Real.pi * hkp.val / n - θ) = Real.sin (2 * β) := by
+        by_cases hkn : k.val + 1 < n
+        · have heq : 2 * Real.pi * (hkp.val : ℝ) / n - θ = 2 * β := by
+            simp only [hkp, Nat.mod_eq_of_lt hkn]; dsimp only [θ, β]; push_cast; ring
+          rw [heq]; exact ⟨rfl, rfl⟩
+        · have hk1 : k.val + 1 = n := by omega
+          have heq : 2 * Real.pi * (hkp.val : ℝ) / n - θ = 2 * β - 2 * Real.pi := by
+            simp only [hkp, hk1, Nat.mod_self, Nat.cast_zero]
+            have hkR : (k.val : ℝ) + 1 = (n : ℝ) := by exact_mod_cast hk1
+            dsimp only [θ, β]; rw [show (k.val : ℝ) = (n : ℝ) - 1 by linarith]
+            field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_sub_two_pi, Real.sin_sub_two_pi]; exact ⟨rfl, rfl⟩
+      have hdiff_m : Real.cos (2 * Real.pi * hkm.val / n - θ) = Real.cos (2 * β) ∧
+          Real.sin (2 * Real.pi * hkm.val / n - θ) = -Real.sin (2 * β) := by
+        by_cases hk0 : k.val = 0
+        · have heq : 2 * Real.pi * (hkm.val : ℝ) / n - θ = 2 * Real.pi - 2 * β := by
+            dsimp only [hkm, θ, β]
+            rw [hk0, zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)]
+            have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            rw [hn1]; simp only [Nat.cast_zero, mul_zero, zero_div, sub_zero]
+            field_simp [hnR.ne']
+          rw [heq, Real.cos_two_pi_sub, Real.sin_two_pi_sub]; exact ⟨rfl, rfl⟩
+        · have hklt := k.isLt
+          have heqm : hkm.val = k.val - 1 := by
+            rw [show hkm.val = (k.val + n - 1) % n from rfl,
+              show k.val + n - 1 = (k.val - 1) + n by omega, Nat.add_mod_right,
+              Nat.mod_eq_of_lt (by omega : k.val - 1 < n)]
+          have heq : 2 * Real.pi * (hkm.val : ℝ) / n - θ = -(2 * β) := by
+            rw [heqm]
+            have hk1 : ((k.val - 1 : ℕ) : ℝ) = (k.val : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [θ, β]; rw [hk1]; field_simp [hnR.ne']; ring
+          rw [heq, Real.cos_neg, Real.sin_neg]; exact ⟨rfl, rfl⟩
+      have hy0_hi : y 0 < (R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β := by
+        have hlt := hy (finProdFinEquiv (j, hkp)) hkp_ne
+        have hsub : inner ℝ (sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]))
+            (sphereNormal m n (finProdFinEquiv (j, hkp))) - R < 0 := sub_lt_zero.mpr hlt
+        rw [hdot_samej, hdiff_p.1, hdiff_p.2, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hsub
+        have hneg : (R * Real.cos φ - y 1 * Real.sin φ) * (1 - 2 * Real.sin β ^ 2 - 1) +
+            y 0 * (2 * Real.sin β * Real.cos β) < 0 :=
+          (mul_neg_iff.mp hsub).resolve_right (fun ⟨h1, _⟩ => not_lt.mpr hcφ.le h1) |>.2
+        have h1 : 2 * Real.sin β * Real.cos β * y 0 <
+            2 * Real.sin β * Real.cos β * ((R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β) := by
+          rw [Real.tan_eq_sin_div_cos]
+          have h2 : 2 * Real.sin β * Real.cos β *
+              ((R * Real.cos φ - y 1 * Real.sin φ) * (Real.sin β / Real.cos β)) =
+              2 * Real.sin β ^ 2 * (R * Real.cos φ - y 1 * Real.sin φ) := by
+            field_simp [hcβ.ne']
+          rw [h2]; linarith
+        exact lt_of_mul_lt_mul_left h1 (by positivity)
+      have hy0_lo : -((R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β) < y 0 := by
+        have hlt := hy (finProdFinEquiv (j, hkm)) hkm_ne
+        have hsub : inner ℝ (sphereFrame φ θ (WithLp.toLp 2 ![y 0, y 1, R]))
+            (sphereNormal m n (finProdFinEquiv (j, hkm))) - R < 0 := sub_lt_zero.mpr hlt
+        rw [hdot_samej, hdiff_m.1, hdiff_m.2, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hsub
+        have hneg : (R * Real.cos φ - y 1 * Real.sin φ) * (1 - 2 * Real.sin β ^ 2 - 1) +
+            y 0 * -(2 * Real.sin β * Real.cos β) < 0 :=
+          (mul_neg_iff.mp hsub).resolve_right (fun ⟨h1, _⟩ => not_lt.mpr hcφ.le h1) |>.2
+        have h1 : 2 * Real.sin β * Real.cos β * (-y 0) <
+            2 * Real.sin β * Real.cos β * ((R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β) := by
+          rw [Real.tan_eq_sin_div_cos]
+          have h2 : 2 * Real.sin β * Real.cos β *
+              ((R * Real.cos φ - y 1 * Real.sin φ) * (Real.sin β / Real.cos β)) =
+              2 * Real.sin β ^ 2 * (R * Real.cos φ - y 1 * Real.sin φ) := by
+            field_simp [hcβ.ne']
+          rw [h2]; linarith
+        linarith [lt_of_mul_lt_mul_left h1 (by positivity)]
+      have hApos : 0 < R * Real.cos φ - y 1 * Real.sin φ := by nlinarith
+      have hy1_lo : -(R * Real.tan α) < y 1 := by
+        by_cases hj0 : j.val = 0
+        · have hφ0 : φ = -Real.pi / 2 + α := by dsimp only [φ, spherePhi, α]; rw [hj0]; simp
+          rw [hφ0, show -Real.pi / 2 + α = -(Real.pi / 2 - α) by ring, Real.cos_neg,
+            Real.cos_pi_div_two_sub, Real.sin_neg, Real.sin_pi_div_two_sub] at hApos
+          rw [Real.tan_eq_sin_div_cos]
+          have h1 : -(R * Real.sin α) < y 1 * Real.cos α := by linarith
+          have h2 : -(R * (Real.sin α / Real.cos α)) * Real.cos α < y 1 * Real.cos α := by
+            have heq : -(R * (Real.sin α / Real.cos α)) * Real.cos α = -(R * Real.sin α) := by
+              field_simp [hcα.ne']
+            rwa [heq]
+          exact lt_of_mul_lt_mul_right h2 hcα.le
+        · let jm : Fin (2 * m) := ⟨j.val - 1, by omega⟩
+          have hne : finProdFinEquiv (jm, k) ≠ finProdFinEquiv (j, k) := fun heq => by
+            have hv := congrArg (fun p => p.1.val) (finProdFinEquiv.injective heq)
+            simp only [jm] at hv; omega
+          have hlt := hy (finProdFinEquiv (jm, k)) hne
+          rw [hdot_samek] at hlt
+          have hdiff : spherePhi m jm - φ = -(2 * α) := by
+            have hj1 : ((j.val - 1 : ℕ) : ℝ) = (j.val : ℝ) - 1 := by
+              rw [Nat.cast_sub (by omega), Nat.cast_one]
+            dsimp only [φ, spherePhi, jm, α]; rw [hj1]; ring
+          rw [hdiff, Real.cos_neg, Real.sin_neg, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hlt
+          have h1 : 2 * Real.sin α * Real.cos α * (-y 1) <
+              2 * Real.sin α * Real.cos α * (R * Real.tan α) := by
+            rw [Real.tan_eq_sin_div_cos]
+            have h2 : 2 * Real.sin α * Real.cos α * (R * (Real.sin α / Real.cos α)) =
+                2 * Real.sin α ^ 2 * R := by field_simp [hcα.ne']
+            rw [h2]; linarith
+          linarith [lt_of_mul_lt_mul_left h1 (by positivity)]
+      have hy1_hi : y 1 < R * Real.tan α := by
+        by_cases hjtop : j.val + 1 = 2 * m
+        · have hjR : (j.val : ℝ) = 2 * (m : ℝ) - 1 := by
+            have h1 : (j.val : ℝ) + 1 = 2 * (m : ℝ) := by exact_mod_cast hjtop
+            linarith
+          have h4m : 4 * (m : ℝ) * α = Real.pi := by dsimp only [α]; field_simp [hmR.ne']
+          have hφt : φ = Real.pi / 2 - α := by
+            dsimp only [φ, spherePhi]; rw [hjR]; linarith
+          rw [hφt, Real.cos_pi_div_two_sub, Real.sin_pi_div_two_sub] at hApos
+          rw [Real.tan_eq_sin_div_cos]
+          have h1 : y 1 * Real.cos α < R * (Real.sin α / Real.cos α) * Real.cos α := by
+            have heq : R * (Real.sin α / Real.cos α) * Real.cos α = R * Real.sin α := by
+              field_simp [hcα.ne']
+            rw [heq]; linarith
+          exact lt_of_mul_lt_mul_right h1 hcα.le
+        · let jp : Fin (2 * m) := ⟨j.val + 1, by omega⟩
+          have hne : finProdFinEquiv (jp, k) ≠ finProdFinEquiv (j, k) := fun heq => by
+            have hv := congrArg (fun p => p.1.val) (finProdFinEquiv.injective heq)
+            simp only [jp] at hv; omega
+          have hlt := hy (finProdFinEquiv (jp, k)) hne
+          rw [hdot_samek] at hlt
+          have hdiff : spherePhi m jp - φ = 2 * α := by
+            dsimp only [φ, spherePhi, jp, α]; push_cast; ring
+          rw [hdiff, cos_two_mul_eq_one_sub, Real.sin_two_mul] at hlt
+          have h1 : 2 * Real.sin α * Real.cos α * y 1 <
+              2 * Real.sin α * Real.cos α * (R * Real.tan α) := by
+            rw [Real.tan_eq_sin_div_cos]
+            have h2 : 2 * Real.sin α * Real.cos α * (R * (Real.sin α / Real.cos α)) =
+                2 * Real.sin α ^ 2 * R := by field_simp [hcα.ne']
+            rw [h2]; linarith
+          exact lt_of_mul_lt_mul_left h1 (by positivity)
+      exact ⟨hy1_lo, hy1_hi, hy0_lo, hy0_hi⟩
+    · rintro ⟨hy1lo, hy1hi, hy0lo, hy0hi⟩ idx hidx
+      obtain ⟨⟨j', k'⟩, rfl⟩ := finProdFinEquiv.surjective idx
+      have hne_pair : j' ≠ j ∨ k' ≠ k := by
+        by_contra hboth; push Not at hboth
+        exact hidx (by rw [hboth.1, hboth.2])
+      have hApos : 0 < R * Real.cos φ - y 1 * Real.sin φ := by nlinarith
+      have hlat : ∀ (hjj : j' ≠ j),
+          R * Real.cos (spherePhi m j' - φ) + y 1 * Real.sin (spherePhi m j' - φ) < R := by
+        intro hjj
+        set δ := spherePhi m j' - φ
+        have hne : j'.val ≠ j.val := fun h => hjj (Fin.ext h)
+        have hfb := fin_sub_abs_bounds j'.isLt j.isLt hne
+        have heqδ : |δ| = 2 * α * |(j'.val : ℝ) - (j.val : ℝ)| := by
+          rw [show δ = 2 * α * ((j'.val : ℝ) - (j.val : ℝ)) by dsimp only [δ, φ, spherePhi, α]; ring,
+            abs_mul, abs_of_pos (by positivity)]
+        have hδlo : 2 * α ≤ |δ| := by rw [heqδ]; nlinarith [hfb.1]
+        have hδhi : |δ| ≤ 2 * Real.pi - 2 * α := by
+          have hb' := spherePhi_bounds hm j'
+          rw [abs_le]
+          constructor <;> linarith [hbφ.1, hbφ.2, hb'.1, hb'.2, Real.pi_pos]
+        exact linear_cos_sin_lt_of_abs_lt_tan hα0 hα hδlo hδhi hR (abs_lt.mpr ⟨hy1lo, hy1hi⟩)
+      by_cases hkk : k' = k
+      · subst hkk
+        rw [hdot_samek]
+        exact hlat (hne_pair.resolve_right (not_not.mpr rfl))
+      · rw [hdot]
+        set δ := 2 * Real.pi * (k'.val : ℝ) / n - θ
+        have hne : k'.val ≠ k.val := fun h => hkk (Fin.ext h)
+        have hfb := fin_sub_abs_bounds k'.isLt k.isLt hne
+        have heqδ : |δ| = 2 * β * |(k'.val : ℝ) - (k.val : ℝ)| := by
+          rw [show δ = 2 * β * ((k'.val : ℝ) - (k.val : ℝ)) by dsimp only [δ, θ, β]; ring,
+            abs_mul, abs_of_pos (by positivity)]
+        have hδlo : 2 * β ≤ |δ| := by rw [heqδ]; nlinarith [hfb.1]
+        have hδhi : |δ| ≤ 2 * Real.pi - 2 * β := by
+          rw [heqδ]
+          have h2 : 2 * β * ((n : ℝ) - 1) = 2 * Real.pi - 2 * β := by
+            dsimp only [β]; field_simp [hnR.ne']
+          nlinarith [hfb.2]
+        have hstep1 : (R * Real.cos φ - y 1 * Real.sin φ) * Real.cos δ + y 0 * Real.sin δ <
+            R * Real.cos φ - y 1 * Real.sin φ :=
+          linear_cos_sin_lt_of_abs_lt_tan hβ0 hβ hδlo hδhi hApos (abs_lt.mpr ⟨hy0lo, hy0hi⟩)
+        have hcφ' : 0 < Real.cos (spherePhi m j') := by
+          have hb' := spherePhi_bounds hm j'
+          exact Real.cos_pos_of_mem_Ioo ⟨by linarith [hb'.1], by linarith [hb'.2]⟩
+        have hstep2 : Real.cos (spherePhi m j') *
+            ((R * Real.cos φ - y 1 * Real.sin φ) * Real.cos δ + y 0 * Real.sin δ) +
+            (R * Real.sin φ + y 1 * Real.cos φ) * Real.sin (spherePhi m j') <
+            R * Real.cos (spherePhi m j' - φ) + y 1 * Real.sin (spherePhi m j' - φ) := by
+          have hident : Real.cos (spherePhi m j') * (R * Real.cos φ - y 1 * Real.sin φ) +
+              (R * Real.sin φ + y 1 * Real.cos φ) * Real.sin (spherePhi m j') =
+              R * Real.cos (spherePhi m j' - φ) + y 1 * Real.sin (spherePhi m j' - φ) := by
+            rw [Real.cos_sub, Real.sin_sub]; ring
+          nlinarith
+        by_cases hjj : j' = j
+        · subst hjj
+          rw [sub_self, Real.cos_zero, Real.sin_zero, mul_one, mul_zero, add_zero] at hstep2
+          exact hstep2
+        · exact hstep2.trans (hlat hjj)
+  rw [hfac]
+  let swIso : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) :=
+    { toFun := fun y => WithLp.toLp 2 ![y 1, y 0]
+      invFun := fun y => WithLp.toLp 2 ![y 1, y 0]
+      left_inv := fun y => by ext l; fin_cases l <;> rfl
+      right_inv := fun y => by ext l; fin_cases l <;> rfl
+      map_add' := fun _ _ => by ext l; fin_cases l <;> rfl
+      map_smul' := fun _ _ => by ext l; fin_cases l <;> rfl
+      norm_map' := fun y => by
+        change ‖(WithLp.toLp 2 ![y 1, y 0] : EuclideanSpace ℝ (Fin 2))‖ = ‖y‖
+        refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two]
+        simp only [Real.norm_eq_abs, sq_abs, Matrix.cons_val_zero, Matrix.cons_val_one]; ring }
+  set Trap : Set (Fin 2 → ℝ) :=
+    {y | -(R * Real.tan α) < y 0 ∧ y 0 < R * Real.tan α ∧
+      -(R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * y 0) < y 1 ∧
+      y 1 < R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * y 0}
+  have hpre : {y : Fin 2 → ℝ | -(R * Real.tan α) < y 1 ∧ y 1 < R * Real.tan α ∧
+      -((R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β) < y 0 ∧
+      y 0 < (R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β} =
+      (fun y : Fin 2 → ℝ => (swIso (WithLp.toLp 2 y)).ofLp) ⁻¹' Trap := by
+    ext y
+    have hsw : (swIso (WithLp.toLp 2 y)).ofLp = ![y 1, y 0] := rfl
+    simp only [Trap, mem_preimage, mem_ofPred_eq, hsw, Matrix.cons_val_zero, Matrix.cons_val_one]
+    have heq : R * Real.cos φ * Real.tan β + -Real.sin φ * Real.tan β * y 1 =
+        (R * Real.cos φ - y 1 * Real.sin φ) * Real.tan β := by ring
+    rw [heq]
+  have hpa : 0 ≤ R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * (-(R * Real.tan α)) := by
+    have h1 : R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * (-(R * Real.tan α)) =
+        R * Real.tan β / Real.cos α * Real.cos (φ - α) := by
+      rw [Real.cos_sub, Real.tan_eq_sin_div_cos α]; field_simp [hcα.ne']
+    rw [h1]
+    have hc : 0 ≤ Real.cos (φ - α) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [hbφ.1], by linarith [hbφ.2]⟩
+    exact mul_nonneg (div_nonneg (mul_nonneg hR.le htβ.le) hcα.le) hc
+  have hpb : 0 ≤ R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * (R * Real.tan α) := by
+    have h1 : R * Real.cos φ * Real.tan β + (-Real.sin φ * Real.tan β) * (R * Real.tan α) =
+        R * Real.tan β / Real.cos α * Real.cos (φ + α) := by
+      rw [Real.cos_add, Real.tan_eq_sin_div_cos α]; field_simp [hcα.ne']; ring
+    rw [h1]
+    have hc : 0 ≤ Real.cos (φ + α) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith [hbφ.1], by linarith [hbφ.2]⟩
+    exact mul_nonneg (div_nonneg (mul_nonneg hR.le htβ.le) hcα.le) hc
+  rw [hpre, Measure.real, volume_preimage_iso2D swIso]
+  change volume.real Trap = _
+  rw [volume_real_trapezoid2D (by nlinarith) hpa hpb]
+  ring
+
+private theorem sum_cos_spherePhi {m : ℕ} (hm : 1 ≤ m) :
+    Real.sin (Real.pi / (4 * m)) * ∑ j : Fin (2 * m), Real.cos (spherePhi m j) = 1 := by
+  set α := Real.pi / (4 * m)
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have htele : ∀ k : ℕ,
+      ∑ j ∈ Finset.range k,
+        (Real.sin (-Real.pi / 2 + 2 * ((j : ℝ) + 1) * α) -
+         Real.sin (-Real.pi / 2 + 2 * (j : ℝ) * α)) =
+      Real.sin (-Real.pi / 2 + 2 * (k : ℝ) * α) - Real.sin (-Real.pi / 2) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.sum_range_succ, ih]
+      push_cast
+      ring
+  have h2mul : 2 * Real.sin α * ∑ j : Fin (2 * m), Real.cos (spherePhi m j) = 2 := by
+    simp only [spherePhi]
+    rw [Finset.mul_sum, Fin.sum_univ_eq_sum_range
+      (fun j => 2 * Real.sin α * Real.cos (-Real.pi / 2 + (2 * (j : ℝ) + 1) * α)) (2 * m)]
+    have hterm (j : ℕ) :
+        2 * Real.sin α * Real.cos (-Real.pi / 2 + (2 * (j : ℝ) + 1) * α) =
+        Real.sin (-Real.pi / 2 + 2 * ((j : ℝ) + 1) * α) -
+          Real.sin (-Real.pi / 2 + 2 * (j : ℝ) * α) := by
+      have h1 : -Real.pi / 2 + 2 * ((j : ℝ) + 1) * α =
+          (-Real.pi / 2 + (2 * (j : ℝ) + 1) * α) + α := by ring
+      have h2 : -Real.pi / 2 + 2 * (j : ℝ) * α =
+          (-Real.pi / 2 + (2 * (j : ℝ) + 1) * α) - α := by ring
+      rw [h1, h2, Real.sin_add, Real.sin_sub]; ring
+    simp_rw [hterm]
+    rw [htele (2 * m)]
+    have h4m : 2 * ((2 * m : ℕ) : ℝ) * α = Real.pi := by
+      dsimp only [α]; push_cast; field_simp [hmR.ne']; ring
+    rw [h4m, show -Real.pi / 2 + Real.pi = Real.pi / 2 by ring,
+      show -Real.pi / 2 = -(Real.pi / 2) by ring, Real.sin_neg, Real.sin_pi_div_two]
+    ring
+  linarith
+
+private theorem polyWallArea_spherePoly {m n : ℕ} (hm : 1 ≤ m) (hn : 3 ≤ n) {R : ℝ} (hR : 0 < R) :
+    Real.cos (Real.pi / (4 * m)) * polyWallArea (sphereNormal m n) (sphereC R) =
+      4 * R ^ 2 * ((n : ℝ) * Real.tan (Real.pi / n)) := by
+  set α := Real.pi / (4 * m)
+  have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hα0 : 0 < α := by positivity
+  have hα : α < Real.pi / 2 := by
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    rw [show α = Real.pi / (4 * m) from rfl, div_lt_div_iff₀ (by positivity) two_pos]
+    nlinarith [Real.pi_pos]
+  have hcα : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith, hα⟩
+  rw [polyWallArea, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
+  simp_rw [sphereFacet_area hm hn hR]
+  simp_rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hpull : (∑ j : Fin (2 * m), (n : ℝ) * (4 * R ^ 2 * Real.tan α *
+      Real.tan (Real.pi / n) * Real.cos (spherePhi m j))) =
+      ((n : ℝ) * (4 * R ^ 2 * Real.tan α * Real.tan (Real.pi / n))) *
+      ∑ j : Fin (2 * m), Real.cos (spherePhi m j) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => by ring
+  rw [hpull, Real.tan_eq_sin_div_cos α]
+  have hsum := sum_cos_spherePhi hm
+  dsimp only [α] at hcα ⊢
+  have h1 : Real.cos (Real.pi / (4 * m)) *
+      ((n : ℝ) * (4 * R ^ 2 * (Real.sin (Real.pi / (4 * m)) / Real.cos (Real.pi / (4 * m))) *
+        Real.tan (Real.pi / n)) * ∑ j : Fin (2 * m), Real.cos (spherePhi m j)) =
+      4 * R ^ 2 * ((n : ℝ) * Real.tan (Real.pi / n)) *
+        (Real.sin (Real.pi / (4 * m)) * ∑ j : Fin (2 * m), Real.cos (spherePhi m j)) := by
+    field_simp [hcα.ne']
+  rw [h1, hsum, mul_one]
+
+theorem ball_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
+    (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hblk : HasBlockSurfaceFactor s σ) (hmono : ConvexMonotone s)
+    {R : ℝ} (hR : 0 < R) (v : Space) :
+    Tendsto (perSquare s (Metric.ball v R)) atTop (𝓝 (σ * ballWallArea R)) := by
+  have hsh : Metric.ball v R = (· + v) '' ((LinearIsometryEquiv.refl ℝ Space) '' Metric.ball (0 : Space) R) := by
+    ext x
+    simp only [mem_image, Metric.mem_ball, dist_eq_norm, sub_zero]
+    constructor
+    · intro hx; exact ⟨x - v, ⟨x - v, hx, rfl⟩, sub_add_cancel x v⟩
+    · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩; simpa using hy
+  suffices h0 : Tendsto (perSquare s (Metric.ball (0 : Space) R)) atTop (𝓝 (σ * ballWallArea R)) by
+    refine h0.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    rw [hsh]
+    exact (perSquare_shift_rot hs hrot Metric.isOpen_ball.measurableSet Metric.isBounded_ball
+      (LinearIsometryEquiv.refl ℝ Space) v ht).symm
+  have hcosα_pos (n : ℕ) (hn : 3 ≤ n) : 0 < Real.cos (Real.pi / (4 * n)) := by
+    have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
+    · have : 0 < Real.pi / (4 * n) := by positivity
+      linarith [Real.pi_pos]
+    · rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < 4 * n) two_pos]
+      nlinarith [Real.pi_pos]
+  have hcosβ_pos (n : ℕ) (hn : 3 ≤ n) : 0 < Real.cos (Real.pi / n) := by
+    have hnR : (3 : ℝ) ≤ n := by exact_mod_cast hn
+    refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
+    · have : 0 < Real.pi / n := by positivity
+      linarith [Real.pi_pos]
+    · rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < n) two_pos]
+      nlinarith [Real.pi_pos]
+  have hcosβ_ten : Tendsto (fun n : ℕ => Real.cos (Real.pi / n)) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, Real.cos_zero] using
+      (Real.continuous_cos.tendsto 0).comp
+        (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop :
+          Tendsto (fun n : ℕ => Real.pi / (n : ℝ)) atTop (𝓝 0))
+  have hcosα_ten : Tendsto (fun n : ℕ => Real.cos (Real.pi / (4 * n))) atTop (𝓝 1) := by
+    have hdiv : Tendsto (fun n : ℕ => Real.pi / (4 * (n : ℝ))) atTop (𝓝 0) :=
+      (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop :
+        Tendsto (fun n : ℕ => (Real.pi / 4) / (n : ℝ)) atTop (𝓝 0)).congr fun n => by ring
+    simpa only [Function.comp_def, Real.cos_zero] using (Real.continuous_cos.tendsto 0).comp hdiv
+  have hntan : Tendsto (fun n : ℕ => (n : ℝ) * Real.tan (Real.pi / n)) atTop (𝓝 Real.pi) := by
+    have h1 := (tendsto_nat_mul_sin_div Real.pi).div hcosβ_ten one_ne_zero
+    rw [div_one] at h1
+    refine h1.congr fun n => ?_
+    simp only [Pi.div_apply, mulSinDiv, Real.tan_eq_sin_div_cos]; ring
+  let rIn (n : ℕ) : ℝ := R * Real.cos (Real.pi / (4 * n)) * Real.cos (Real.pi / n)
+  have hrIn_ten : Tendsto rIn atTop (𝓝 R) := by
+    have h1 := ((hcosα_ten.const_mul R).mul hcosβ_ten)
+    simpa [rIn] using h1
+  have ha : Tendsto (fun n : ℕ => σ * polyWallArea (sphereNormal n n) (sphereC (rIn n)))
+      atTop (𝓝 (σ * ballWallArea R)) := by
+    have h1 : Tendsto (fun n : ℕ =>
+        4 * (rIn n) ^ 2 * ((n : ℝ) * Real.tan (Real.pi / n)) / Real.cos (Real.pi / (4 * n)))
+        atTop (𝓝 (4 * R ^ 2 * Real.pi / 1)) :=
+      (((hrIn_ten.pow 2).const_mul 4).mul hntan).div hcosα_ten one_ne_zero
+    have h2 : Tendsto (fun n : ℕ => polyWallArea (sphereNormal n n) (sphereC (rIn n)))
+        atTop (𝓝 (ballWallArea R)) := by
+      refine (h1.congr' ?_).trans_eq (by rw [ballWallArea]; ring)
+      filter_upwards [eventually_ge_atTop 3] with n hn
+      have hca := hcosα_pos n hn
+      have hr : 0 < rIn n := mul_pos (mul_pos hR hca) (hcosβ_pos n hn)
+      exact ((eq_div_iff hca.ne').mpr (by
+        rw [mul_comm]; exact polyWallArea_spherePoly (by omega) hn hr)).symm
+    exact h2.const_mul σ
+  have hb : Tendsto (fun n : ℕ => σ * polyWallArea (sphereNormal n n) (sphereC R))
+      atTop (𝓝 (σ * ballWallArea R)) := by
+    have h1 : Tendsto (fun n : ℕ =>
+        4 * R ^ 2 * ((n : ℝ) * Real.tan (Real.pi / n)) / Real.cos (Real.pi / (4 * n)))
+        atTop (𝓝 (4 * R ^ 2 * Real.pi / 1)) :=
+      (hntan.const_mul (4 * R ^ 2)).div hcosα_ten one_ne_zero
+    have h2 : Tendsto (fun n : ℕ => polyWallArea (sphereNormal n n) (sphereC R))
+        atTop (𝓝 (ballWallArea R)) := by
+      refine (h1.congr' ?_).trans_eq (by rw [ballWallArea]; ring)
+      filter_upwards [eventually_ge_atTop 3] with n hn
+      have hca := hcosα_pos n hn
+      exact ((eq_div_iff hca.ne').mpr (by
+        rw [mul_comm]; exact polyWallArea_spherePoly (by omega) hn hR)).symm
+    exact h2.const_mul σ
+  have hfg : ∀ᶠ n in atTop, ∀ᶠ t in atTop,
+      perSquare s (polySet (sphereNormal n n) (sphereC (rIn n))) t ≤
+      perSquare s (Metric.ball (0 : Space) R) t := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hca := hcosα_pos n hn
+    have hcb := hcosβ_pos n hn
+    have hr : 0 < rIn n := mul_pos (mul_pos hR hca) hcb
+    have hsub : polySet (sphereNormal n n) (sphereC (rIn n)) ⊆ Metric.ball (0 : Space) R :=
+      spherePoly_subset_ball (m := n) (n := n) (by omega) hn hr (by dsimp only [rIn]; ring)
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg t)
+    exact hmono _ _ ((polySet_convex _ _).smul t) ((convex_ball (0 : Space) R).smul t)
+      (measurableSet_grown' ht (polySet_measurable _ _))
+      (isBounded_grown' t (Metric.isBounded_ball.subset hsub))
+      (measurableSet_grown' ht Metric.isOpen_ball.measurableSet)
+      (isBounded_grown' t Metric.isBounded_ball)
+      (image_mono hsub)
+  have hfh : ∀ᶠ n in atTop, ∀ᶠ t in atTop,
+      perSquare s (Metric.ball (0 : Space) R) t ≤
+      perSquare s (polySet (sphereNormal n n) (sphereC R)) t := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hbdd : Bornology.IsBounded (polySet (sphereNormal n n) (sphereC R)) :=
+      Metric.isBounded_ball.subset
+        (spherePoly_subset_ball (by omega) hn hR
+          (div_mul_cancel₀ R (mul_pos (hcosα_pos n hn) (hcosβ_pos n hn)).ne'))
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg t)
+    exact hmono _ _ ((convex_ball (0 : Space) R).smul t) ((polySet_convex _ _).smul t)
+      (measurableSet_grown' ht Metric.isOpen_ball.measurableSet)
+      (isBounded_grown' t Metric.isBounded_ball)
+      (measurableSet_grown' ht (polySet_measurable _ _))
+      (isBounded_grown' t hbdd)
+      (image_mono (ball_subset_spherePoly n n R))
+  have hg : ∀ᶠ n in atTop,
+      Tendsto (perSquare s (polySet (sphereNormal n n) (sphereC (rIn n)))) atTop
+        (𝓝 (σ * polyWallArea (sphereNormal n n) (sphereC (rIn n)))) := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hca := hcosα_pos n hn
+    have hcb := hcosβ_pos n hn
+    have hr : 0 < rIn n := mul_pos (mul_pos hR hca) hcb
+    have hbdd : Bornology.IsBounded (polySet (sphereNormal n n) (sphereC (rIn n))) :=
+      Metric.isBounded_ball.subset
+        (spherePoly_subset_ball (by omega) hn hr (by dsimp only [rIn]; ring))
+    exact polytope_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk
+      (sphereNormal_unit n n) (sphereNormal_inj (by omega) (by omega)) hbdd
+  have hh_ten : ∀ᶠ n in atTop,
+      Tendsto (perSquare s (polySet (sphereNormal n n) (sphereC R))) atTop
+        (𝓝 (σ * polyWallArea (sphereNormal n n) (sphereC R))) := by
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    have hbdd : Bornology.IsBounded (polySet (sphereNormal n n) (sphereC R)) :=
+      Metric.isBounded_ball.subset
+        (spherePoly_subset_ball (by omega) hn hR
+          (div_mul_cancel₀ R (mul_pos (hcosα_pos n hn) (hcosβ_pos n hn)).ne'))
+    exact polytope_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk
+      (sphereNormal_unit n n) (sphereNormal_inj (by omega) (by omega)) hbdd
+  exact tendsto_of_sandwich ha hb hfg hfh hg hh_ten
+
+theorem entropy_has_roundBody_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
+    {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
+    (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hreg : IsRegionEntropy (atRest S))
+    (hrot : RotationInvariant (atRest S)) (hnull : NullInsensitive (atRest S))
+    (hshare : ShareFadesAcross (atRest S) ε η) (hη : Tendsto η atTop (𝓝 0))
+    (hmono : ConvexMonotone (atRest S)) :
+    ∃ σ, 0 ≤ σ ∧ HasBlockSurfaceFactor (atRest S) σ ∧
+      (0 < σ ↔ ∃ X ∈ blocks, 0 < atRest S X) ∧
+      (∀ {R h : ℝ}, 0 < R → 0 < h → ∀ (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space),
+        Tendsto (perSquare (atRest S) ((· + v) '' (Q '' cyl R h))) atTop
+          (𝓝 (σ * cylWallArea R h))) ∧
+      ∀ {R : ℝ}, 0 < R → ∀ (v : Space),
+        Tendsto (perSquare (atRest S) (Metric.ball v R)) atTop (𝓝 (σ * ballWallArea R)) := by
+  have hturn := sameInAllDirections_of_rotationInvariant hrot
+  obtain ⟨σ, hσ0, -, hblk, hpos⟩ :=
+    entropy_has_block_factor hε hS₀ hcell hreg.toIsBlockEntropy hshare hη hturn
+  exact ⟨σ, hσ0, hblk, hpos,
+    fun {R h} hR hh Q v => cyl_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+      hR hh Q v,
+    fun {R} hR v => ball_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+      hR v⟩
 
 theorem isotropic_witness_meets_all_convex {ε : ℝ} (hε : 0 < ε) :
     ∃ S₀ : ℝ≥0∞, S₀ ≠ ⊤ ∧
@@ -4324,7 +6529,46 @@ theorem axis_rules_fail_on_round_bodies {ε R h : ℝ} (hε : 0 < ε) (hR : 0 < 
 assert_pure_kernel regPrismWallArea_smul
 assert_pure_kernel cylWallArea_smul
 assert_pure_kernel ballWallArea_smul
+assert_pure_kernel regPrismWallArea_tendsto_cylWallArea
 assert_pure_kernel cylWallArea_lt_axisStaircase
 assert_pure_kernel ballWallArea_lt_axisStaircase
+assert_pure_kernel polytope_has_surface_factor_of_factor
+assert_pure_kernel regPrism_has_surface_factor_of_factor
+assert_pure_kernel entropy_has_regPrism_and_polytope_factor
+assert_pure_kernel cyl_has_surface_factor_of_factor
+assert_pure_kernel ball_has_surface_factor_of_factor
+assert_pure_kernel entropy_has_roundBody_factor
+assert_pure_kernel isotropic_witness_meets_all_convex
+assert_pure_kernel axis_rules_fail_on_round_bodies
+
+assert_statement_coupled polytope_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, perSquare, polySet, polyWallArea]
+assert_statement_coupled regPrism_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, perSquare, regPrism, regPrismWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled entropy_has_regPrism_and_polytope_factor
+  [IsCellEntropyUpTo, IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    atRest, HasBlockSurfaceFactor, blocks, perSquare, polySet, polyWallArea,
+    regPrism, regPrismWallArea]
+assert_statement_coupled cyl_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, cyl, cylWallArea]
+assert_statement_coupled ball_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, ballWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled entropy_has_roundBody_factor
+  [IsCellEntropyUpTo, IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    atRest, HasBlockSurfaceFactor, ConvexMonotone, blocks, perSquare, cyl, cylWallArea,
+    ballWallArea]
+assert_statement_coupled isotropic_witness_meets_all_convex
+  [repairedIso, IsCellEntropyUpTo, IsRegionEntropy, RotationInvariant, NullInsensitive,
+    ShareFadesAcross, ConvexMonotone, atRest, blocks]
+assert_statement_coupled axis_rules_fail_on_round_bodies
+  [repairedAxisRegion, IsCellEntropyUpTo, IsRegionEntropy, NullInsensitive, ShareFadesAcross,
+    SameInAllDirections, ConvexMonotone, HasBlockSurfaceFactor, RotationInvariant, atRest,
+    perSquare, cyl, cylWallArea, ballWallArea]
 
 end PhysProof.Gravity.RoundBodySurfaceFactor
