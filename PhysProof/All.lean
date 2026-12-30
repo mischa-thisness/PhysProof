@@ -957,6 +957,7 @@ import PhysProof.Physics.Gravity.BentSlices
 import PhysProof.Physics.Gravity.BirkhoffTheorem
 import PhysProof.Physics.Gravity.BoxEntropy
 import PhysProof.Physics.Gravity.BoxEntropyExamples
+import PhysProof.Physics.Gravity.BoxEntropyGrid
 import PhysProof.Physics.Gravity.BoxEntropyNoEdges
 import PhysProof.Physics.Gravity.CellEntropyBound
 import PhysProof.Physics.Gravity.CellEntropyExamples
@@ -1004,6 +1005,7 @@ import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
 import PhysProof.Physics.Gravity.PlateEntropy
 import PhysProof.Physics.Gravity.PlateEntropyExample
+import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import PhysProof.Physics.Gravity.RaychaudhuriFocusing
 import PhysProof.Physics.Gravity.SameFactorEverywhere
@@ -1014,6 +1016,7 @@ import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
 import PhysProof.Physics.Gravity.SpacetimePointDictionary
 import PhysProof.Physics.Gravity.SurfaceFactorExample
+import PhysProof.Physics.Gravity.ZeroFactorExamples
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
 import PhysProof.Physics.QFT.Antiparticles.EqualMass

@@ -211,6 +211,7 @@ import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
 import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
+import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5299,6 +5300,12 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.OneSurfaceFa
 add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
 add_to_lit_ref BIB "Casini2004" "exact rules, area law" PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
 assert_premises_not_refutable PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
+
+add_to_phys_tag "PP-0498" "Factor above zero" PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+add_to_lit_ref BIB "HollandsSanders2018" "cubes along a wall" PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+assert_premises_not_refutable PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
 
 add_to_phys_tag "PP-0496" "Same factor, all matter" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange

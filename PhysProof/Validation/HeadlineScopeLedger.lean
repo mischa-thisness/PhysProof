@@ -293,8 +293,9 @@ import PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity
 import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
+import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 369 root headlines (408 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 370 root headlines (409 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2978,9 +2979,16 @@ headline_scope PhysProof.Physics.QFT.FreeField.RelativeEntropyMonotonicity.araki
 headline_scope PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
   (pillar := "gravity-holography")
   (source := "Casini (2002) for the limit by the walls. The rule that shared information fades with distance, in place of his exact rules of 2004, and the step to one factor are ours.")
-  (grade := clauses "cell limit in all frames, sharing fades, equal directions")
+  (grade := clauses "limited cells, quantum rules, alike places+axes, fading")
   (axioms := [])
-  (not_verified := "That nature meets the assumptions. Boxes along the axes in flat space only. The factor may be 0; no link to horizons, to gravity or to 1/4G.")
+  (not_verified := "That nature meets the assumptions. Boxes along the axes in flat space only. The factor can be 0; no link to horizons, to gravity or to 1/4G.")
+
+headline_scope PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+  (pillar := "gravity-holography")
+  (source := "Casini (2002) for the limit by the walls. The step from a factor of zero to no entropy anywhere is ours; Hollands and Sanders (2018) pack cubes along a wall in a related way.")
+  (grade := clauses "limited cells, quantum rules, alike places+axes, fading")
+  (axioms := [])
+  (not_verified := "That nature meets the assumptions. Boxes along the axes in flat space only. No size of the factor; no link to horizons, to gravity or to 1/4G.")
 
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
@@ -3051,7 +3059,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 369
+assert_headline_scope_count 370
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

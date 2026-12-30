@@ -2535,7 +2535,7 @@ alignment:
       lean: PhysProof.Gravity.OneSurfaceFactor.entropy_has_factor
       module: PhysProof.Physics.Gravity.OneSurfaceFactor
       status: clauses
-      note: "PP-0495; gravity-holography; cell limit in all frames, sharing fades, equal directions"
+      note: "PP-0495; gravity-holography; limited cells, quantum rules, alike places+axes, fading"
     - source: "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours."
       lean: PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
       module: PhysProof.Physics.Gravity.SameFactorForMatter
@@ -2561,4 +2561,9 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
       status: special_case
       note: "PP-0482; gravity-holography; any 2D diamond, smooth factor, mean over random points"
+    - source: "Casini (2002) for the limit by the walls. The step from a factor of zero to no entropy anywhere is ours; Hollands and Sanders (2018) pack cubes along a wall in a related way."
+      lean: PhysProof.Gravity.PositiveSurfaceFactor.factor_positive_iff_some_entropy
+      module: PhysProof.Physics.Gravity.PositiveSurfaceFactor
+      status: clauses
+      note: "PP-0498; gravity-holography; limited cells, quantum rules, alike places+axes, fading"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
