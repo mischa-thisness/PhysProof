@@ -51,15 +51,15 @@ def productCountToExpThreeLayerRatio (d n : ℕ) (r : ℝ) : ℝ :=
 def minkowskiTwoCountToExpThreeLayerRatio (n : ℕ) (r : ℝ) : ℝ :=
   (ThreeLayer.minkowskiTwoOrderCount n : ℝ) / (r ^ n * (ThreeLayer.threeLayerCount n : ℝ))
 
-def productCountToSubQuadThreeLayerRatio (d n : ℕ) (c : ℝ) : ℝ :=
+def productCountToQuadExpThreeLayerRatio (d n : ℕ) (c : ℝ) : ℝ :=
   (ThreeLayer.productOrderCount d n : ℝ) /
     ((2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ))
 
-def minkowskiTwoCountToSubQuadThreeLayerRatio (n : ℕ) (c : ℝ) : ℝ :=
+def minkowskiTwoCountToQuadExpThreeLayerRatio (n : ℕ) (c : ℝ) : ℝ :=
   (ThreeLayer.minkowskiTwoOrderCount n : ℝ) /
     ((2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ))
 
-def subQuadThreeLayerToMinkowskiTwoRatio (n : ℕ) (c : ℝ) : ℝ :=
+def quadExpThreeLayerToMinkowskiTwoRatio (n : ℕ) (c : ℝ) : ℝ :=
   ((2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ)) /
     (ThreeLayer.minkowskiTwoOrderCount n : ℝ)
 
@@ -180,36 +180,37 @@ theorem superexponential_necessary_against_minkowskiTwoOrderCount {u : ℕ → �
     Tendsto (fun n : ℕ => u n / r ^ n) atTop (𝓝 0) := by
   sorry
 
-theorem productCountToSubQuadThreeLayerRatio_tendsto_zero (d : ℕ) {c : ℝ} (hc : c < (1 : ℝ) / 4) :
-    Tendsto (fun n : ℕ => productCountToSubQuadThreeLayerRatio d n c) atTop (𝓝 0) := by
+theorem productCountToQuadExpThreeLayerRatio_tendsto_zero (d : ℕ) {c : ℝ}
+    (hc : c < (1 : ℝ) / 4) :
+    Tendsto (fun n : ℕ => productCountToQuadExpThreeLayerRatio d n c) atTop (𝓝 0) := by
   sorry
 
-theorem minkowskiTwoCountToSubQuadThreeLayerRatio_tendsto_zero {c : ℝ} (hc : c < (1 : ℝ) / 4) :
-    Tendsto (fun n : ℕ => minkowskiTwoCountToSubQuadThreeLayerRatio n c) atTop (𝓝 0) := by
+theorem minkowskiTwoCountToQuadExpThreeLayerRatio_tendsto_zero {c : ℝ} (hc : c < (1 : ℝ) / 4) :
+    Tendsto (fun n : ℕ => minkowskiTwoCountToQuadExpThreeLayerRatio n c) atTop (𝓝 0) := by
   sorry
 
-theorem not_eventually_subQuad_mul_threeLayerCount_le_productOrderCount (d : ℕ) {c : ℝ}
+theorem not_eventually_quadExp_mul_threeLayerCount_le_productOrderCount (d : ℕ) {c : ℝ}
     (hc : c < (1 : ℝ) / 4) (C : ℝ) :
     ¬ ∀ᶠ n : ℕ in atTop,
       (2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ) ≤
         C * (ThreeLayer.productOrderCount d n : ℝ) := by
   sorry
 
-theorem not_eventually_subQuad_mul_threeLayerCount_le_minkowskiTwoOrderCount {c : ℝ}
+theorem not_eventually_quadExp_mul_threeLayerCount_le_minkowskiTwoOrderCount {c : ℝ}
     (hc : c < (1 : ℝ) / 4) (C : ℝ) :
     ¬ ∀ᶠ n : ℕ in atTop,
       (2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ) ≤
         C * (ThreeLayer.minkowskiTwoOrderCount n : ℝ) := by
   sorry
 
-theorem superQuad_mul_threeLayerCount_tendsto_zero {c : ℝ} (hc : (1 : ℝ) / 4 < c) :
+theorem quadExp_mul_threeLayerCount_tendsto_zero_of_quarter_lt {c : ℝ} (hc : (1 : ℝ) / 4 < c) :
     Tendsto (fun n : ℕ => (2 : ℝ) ^ (-(c * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ))
       atTop (𝓝 0) := by
   sorry
 
-theorem subQuadThreeLayerToMinkowskiTwoRatio_tendsto_zero_of_quarter_lt {c : ℝ}
+theorem quadExpThreeLayerToMinkowskiTwoRatio_tendsto_zero_of_quarter_lt {c : ℝ}
     (hc : (1 : ℝ) / 4 < c) :
-    Tendsto (fun n : ℕ => subQuadThreeLayerToMinkowskiTwoRatio n c) atTop (𝓝 0) := by
+    Tendsto (fun n : ℕ => quadExpThreeLayerToMinkowskiTwoRatio n c) atTop (𝓝 0) := by
   sorry
 
 theorem witness_resonant_couplings_threeLayer_outweighs_minkowskiTwo :
@@ -233,7 +234,7 @@ theorem witness_thirtyNineFortieths_and_quarter_threshold :
     (¬ ∀ᶠ n : ℕ in atTop,
       ((39 : ℝ) / 40) ^ n * (ThreeLayer.threeLayerCount n : ℝ) ≤
         (1 : ℝ) * (ThreeLayer.minkowskiTwoOrderCount n : ℝ)) ∧
-    Tendsto (fun n : ℕ => minkowskiTwoCountToSubQuadThreeLayerRatio n ((1 : ℝ) / 8)) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => minkowskiTwoCountToQuadExpThreeLayerRatio n ((1 : ℝ) / 8)) atTop (𝓝 0) ∧
     (¬ ∀ᶠ n : ℕ in atTop,
       (2 : ℝ) ^ (-((1 : ℝ) / 8 * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ) ≤
         (1 : ℝ) * (ThreeLayer.minkowskiTwoOrderCount n : ℝ)) ∧
@@ -244,7 +245,7 @@ theorem witness_thirtyNineFortieths_and_quarter_threshold :
     (∀ᶠ n : ℕ in atTop,
       (2 : ℝ) ^ (-((3 : ℝ) / 8 * (n : ℝ) ^ 2)) * (ThreeLayer.threeLayerCount n : ℝ) ≤
         (1 : ℝ) * (ThreeLayer.productOrderCount 2 n : ℝ)) ∧
-    Tendsto (fun n : ℕ => subQuadThreeLayerToMinkowskiTwoRatio n ((3 : ℝ) / 8)) atTop (𝓝 0) ∧
+    Tendsto (fun n : ℕ => quadExpThreeLayerToMinkowskiTwoRatio n ((3 : ℝ) / 8)) atTop (𝓝 0) ∧
     Tendsto (fun n : ℕ => (2 : ℝ) ^ (-((3 : ℝ) / 8 * (n : ℝ) ^ 2)) / ((39 : ℝ) / 40) ^ n)
       atTop (𝓝 0) := by
   sorry
@@ -259,8 +260,8 @@ assert_pure_kernel productOscillatingToFullSumRatio
 assert_pure_kernel minkowskiTwoOscillatingToFullSumRatio
 assert_pure_kernel productCountToExpThreeLayerRatio
 assert_pure_kernel minkowskiTwoCountToExpThreeLayerRatio
-assert_pure_kernel productCountToSubQuadThreeLayerRatio
-assert_pure_kernel minkowskiTwoCountToSubQuadThreeLayerRatio
-assert_pure_kernel subQuadThreeLayerToMinkowskiTwoRatio
+assert_pure_kernel productCountToQuadExpThreeLayerRatio
+assert_pure_kernel minkowskiTwoCountToQuadExpThreeLayerRatio
+assert_pure_kernel quadExpThreeLayerToMinkowskiTwoRatio
 
 end PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound
