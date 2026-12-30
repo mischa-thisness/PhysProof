@@ -1,7 +1,7 @@
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import PhysProof.Physics.Gravity.CellEntropyBound
 
-/-! Two Test Cases for the Wall Bound — Counting the moving cells that every observer must cross meets all assumptions and grows like the wall, so no smaller power works. Dropping only the change of moving frame allows growth like the volume. -/
+/-! Two Test Cases for the Wall Bound — Counting the moving cells that every observer must cross meets all assumptions and grows like the wall. Dropping only the change of moving frame allows growth like the volume. -/
 
 open Set MeasureTheory PhysProof.Gravity.BentSlices PhysProof.Gravity.CellEntropyBound
 open scoped ENNReal
