@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.CellEntropyBound
 
-/-! Volume, Surface, Edges and Corners — If separate bodies share nothing, and entropy obeys the quantum rules and is the same everywhere, all assumed, a box's entropy is a volume, surface, edge and corner term; without fast growth, surface. -/
+/-! Volume, Surface, Edges and Corners — If separate bodies share nothing and entropy obeys the quantum rules everywhere alike, all assumed, a box's entropy is a volume, surface, edge and corner term; without fast growth, only surface. -/
 
 open Set Filter Topology PhysProof.Gravity.CellEntropyBound
 
@@ -138,11 +138,12 @@ theorem affine_of_cuts {f : ℝ → ℝ} (h0 : ∀ x, 0 < x → 0 ≤ f x)
     have h3 := hwe z hz (min_le_left _ _)
     linarith
   refine ⟨c, f 1 - c, fun x hx => ?_⟩
-  have h1 : f x - c = (f 1 - c) * x := linear_of_additive (h := fun x => f x - c) (fun x hx => sub_nonneg.mpr (hcle x hx))
+  have h1 : f x - c = (f 1 - c) * x := linear_of_additive (h := fun x => f x - c)
+    (fun x hx => sub_nonneg.mpr (hcle x hx))
     (fun x y hx hy => by
       have h2 := hup x y hx hy
       have h3 := hlo x y hx hy
-      show f (x + y) - c = f x - c + (f y - c)
+      change f (x + y) - c = f x - c + (f y - c)
       linarith) hx
   linarith
 
@@ -172,11 +173,16 @@ theorem polynomial_of_affine {G : ℝ → ℝ → ℝ → ℝ}
   refine ⟨-G 1 1 1 + G 1 1 2 + G 1 2 1 - G 1 2 2 + G 2 1 1 - G 2 1 2 - G 2 2 1 + G 2 2 2,
     ![2 * G 1 1 1 - 2 * G 1 1 2 - 2 * G 1 2 1 + 2 * G 1 2 2 - G 2 1 1 + G 2 1 2 + G 2 2 1 - G 2 2 2,
       2 * G 1 1 1 - 2 * G 1 1 2 - G 1 2 1 + G 1 2 2 - 2 * G 2 1 1 + 2 * G 2 1 2 + G 2 2 1 - G 2 2 2,
-      2 * G 1 1 1 - G 1 1 2 - 2 * G 1 2 1 + G 1 2 2 - 2 * G 2 1 1 + G 2 1 2 + 2 * G 2 2 1 - G 2 2 2],
-    ![-4 * G 1 1 1 + 2 * G 1 1 2 + 2 * G 1 2 1 - G 1 2 2 + 4 * G 2 1 1 - 2 * G 2 1 2 - 2 * G 2 2 1 + G 2 2 2,
-      -4 * G 1 1 1 + 2 * G 1 1 2 + 4 * G 1 2 1 - 2 * G 1 2 2 + 2 * G 2 1 1 - G 2 1 2 - 2 * G 2 2 1 + G 2 2 2,
-      -4 * G 1 1 1 + 4 * G 1 1 2 + 2 * G 1 2 1 - 2 * G 1 2 2 + 2 * G 2 1 1 - 2 * G 2 1 2 - G 2 2 1 + G 2 2 2],
-    8 * G 1 1 1 - 4 * G 1 1 2 - 4 * G 1 2 1 + 2 * G 1 2 2 - 4 * G 2 1 1 + 2 * G 2 1 2 + 2 * G 2 2 1 - G 2 2 2, fun x y z h0 h0' h0'' => ?_⟩
+      2 * G 1 1 1 - G 1 1 2 - 2 * G 1 2 1 + G 1 2 2 - 2 * G 2 1 1 + G 2 1 2 + 2 * G 2 2 1 -
+        G 2 2 2],
+    ![-4 * G 1 1 1 + 2 * G 1 1 2 + 2 * G 1 2 1 - G 1 2 2 + 4 * G 2 1 1 - 2 * G 2 1 2 -
+        2 * G 2 2 1 + G 2 2 2,
+      -4 * G 1 1 1 + 2 * G 1 1 2 + 4 * G 1 2 1 - 2 * G 1 2 2 + 2 * G 2 1 1 - G 2 1 2 -
+        2 * G 2 2 1 + G 2 2 2,
+      -4 * G 1 1 1 + 4 * G 1 1 2 + 2 * G 1 2 1 - 2 * G 1 2 2 + 2 * G 2 1 1 - 2 * G 2 1 2 -
+        G 2 2 1 + G 2 2 2],
+    8 * G 1 1 1 - 4 * G 1 1 2 - 4 * G 1 2 1 + 2 * G 1 2 2 - 4 * G 2 1 1 + 2 * G 2 1 2 +
+        2 * G 2 2 1 - G 2 2 2, fun x y z h0 h0' h0'' => ?_⟩
   rw [h1 x y z h0 h0' h0'', h2 1 y z one_pos h0' h0'', h2 2 y z two h0' h0'',
     h3 1 1 z one_pos one_pos h0'', h3 1 2 z one_pos two h0'', h3 2 1 z two one_pos h0'',
     h3 2 2 z two two h0'']
