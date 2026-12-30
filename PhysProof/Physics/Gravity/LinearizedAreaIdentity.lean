@@ -428,11 +428,15 @@ private theorem tendsto_norm_mul_inv_one_add_sq :
   have : (1 + ‖y‖)⁻¹ * (1 + ‖y‖) ^ 2 = 1 + ‖y‖ := by field_simp
   linarith
 
+private def inducedAreaDensityDeriv (h : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ)
+    (ε : ℝ) (x : Fin 4 → ℝ) : ℝ :=
+  ((h x 2 2 + h x 3 3) + 2 * ε * (h x 2 2 * h x 3 3 - h x 2 3 * h x 3 2)) /
+    (2 * Real.sqrt (inducedPlaneMetric h ε x).det)
+
 private theorem hasDerivAt_inducedAreaDensity_at (h : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ)
     (x : Fin 4 → ℝ) {ε : ℝ} (hdet : 0 < (inducedPlaneMetric h ε x).det) :
-    HasDerivAt (fun t => inducedAreaDensity h t x)
-      (((h x 2 2 + h x 3 3) + 2 * ε * (h x 2 2 * h x 3 3 - h x 2 3 * h x 3 2)) /
-        (2 * Real.sqrt (inducedPlaneMetric h ε x).det)) ε := by
+    HasDerivAt (fun t => inducedAreaDensity h t x) (inducedAreaDensityDeriv h ε x) ε := by
+  unfold inducedAreaDensityDeriv
   have hpoly : ∀ t : ℝ, (inducedPlaneMetric h t x).det =
       1 + t * (h x 2 2 + h x 3 3) + t ^ 2 * (h x 2 2 * h x 3 3 - h x 2 3 * h x 3 2) := fun t => by
     simp only [inducedPlaneMetric, perturbedMetric, Matrix.det_fin_two, Matrix.of_apply,
@@ -525,6 +529,7 @@ theorem hasDerivAt_inducedAreaDensity (h : (Fin 4 → ℝ) → Matrix (Fin 4) (F
   have hdet0 : (inducedPlaneMetric h 0 x).det = 1 := by
     rw [inducedPlaneMetric_det]; ring
   have hd := hasDerivAt_inducedAreaDensity_at h x (ε := 0) (by rw [hdet0]; norm_num)
+  unfold inducedAreaDensityDeriv at hd
   rw [hdet0, Real.sqrt_one] at hd
   convert hd using 1
   ring
@@ -2338,7 +2343,9 @@ private theorem contDiff_newtR2 : ContDiff ℝ ∞ newtR2 := by
     (ContinuousLinearMap.proj (3 : Fin 4) : (Fin 4 → ℝ) →L[ℝ] ℝ).contDiff
   exact ((contDiff_const.add (p1.pow 2)).add (p2.pow 2)).add (p3.pow 2)
 
-private theorem contDiff_sqrt_newtR2 : ContDiff ℝ ∞ (fun x => Real.sqrt (newtR2 x)) :=
+private def newtR (x : Fin 4 → ℝ) : ℝ := Real.sqrt (newtR2 x)
+
+private theorem contDiff_sqrt_newtR2 : ContDiff ℝ ∞ newtR :=
   contDiff_iff_contDiffAt.2 fun x =>
     (Real.contDiffAt_sqrt (newtR2_pos x).ne').comp x contDiff_newtR2.contDiffAt
 
@@ -2373,8 +2380,12 @@ private theorem hasDerivAt_newtR2_line (c : Fin 4) (x : Fin 4 → ℝ) :
   rw [hderiv] at hsum
   exact hsum
 
+private def newtUGrad (c : Fin 4) (x : Fin 4 → ℝ) : ℝ :=
+  if c = 0 then 0 else -2 * x c / (newtR2 x * Real.sqrt (newtR2 x))
+
 private theorem pd_newtU (c : Fin 4) (x : Fin 4 → ℝ) :
-    pd c newtU x = if c = 0 then 0 else -2 * x c / (newtR2 x * Real.sqrt (newtR2 x)) := by
+    pd c newtU x = newtUGrad c x := by
+  unfold newtUGrad
   rw [pd_eq_deriv_line (contDiff_newtU.differentiable (by simp) x) c]
   have hr := hasDerivAt_newtR2_line c x
   have hpos : 0 < newtR2 x := newtR2_pos x
@@ -2405,14 +2416,17 @@ private theorem pd_newtU (c : Fin 4) (x : Fin 4 → ℝ) :
   · simp
   · field_simp
 
+private def newtUHess (c d : Fin 4) (x : Fin 4 → ℝ) : ℝ :=
+  if d = 0 ∨ c = 0 then 0
+  else (if c = d then -2 / (newtR2 x * Real.sqrt (newtR2 x)) else 0) +
+    6 * x c * x d / (newtR2 x ^ 2 * Real.sqrt (newtR2 x))
+
 private theorem pd_pd_newtU (c d : Fin 4) (x : Fin 4 → ℝ) :
-    pd c (pd d newtU) x =
-      if d = 0 ∨ c = 0 then 0
-      else (if c = d then -2 / (newtR2 x * Real.sqrt (newtR2 x)) else 0) +
-        6 * x c * x d / (newtR2 x ^ 2 * Real.sqrt (newtR2 x)) := by
+    pd c (pd d newtU) x = newtUHess c d x := by
+  unfold newtUHess
   have hpd_eq : pd d newtU = fun z =>
       if d = 0 then 0 else -2 * z d / (newtR2 z * Real.sqrt (newtR2 z)) :=
-    funext fun z => pd_newtU d z
+    funext fun z => by rw [pd_newtU, newtUGrad]
   by_cases hd0 : d = 0
   · subst hd0
     have hz : pd 0 newtU = fun _ => 0 := by rw [hpd_eq]; ext z; simp
@@ -2491,9 +2505,12 @@ private theorem smoothedNewtonian_symm (x : Fin 4 → ℝ) :
     (smoothedNewtonianPerturbation x)ᵀ = smoothedNewtonianPerturbation x := by
   simp [smoothedNewtonianPerturbation]
 
+private def newtRicciVal (b d : Fin 4) (x : Fin 4 → ℝ) : ℝ :=
+  if b = d then 3 / (newtR2 x ^ 2 * Real.sqrt (newtR2 x)) else 0
+
 private theorem linRicci_smoothedNewtonian (b d : Fin 4) (x : Fin 4 → ℝ) :
-    linRicci smoothedNewtonianPerturbation b d x =
-      if b = d then 3 / (newtR2 x ^ 2 * Real.sqrt (newtR2 x)) else 0 := by
+    linRicci smoothedNewtonianPerturbation b d x = newtRicciVal b d x := by
+  unfold newtRicciVal
   have htr : ∀ z : Fin 4 → ℝ, metricTraceFlat smoothedNewtonianPerturbation z = 2 * newtU z := by
     intro z
     rw [metricTraceFlat_eq_diag]
@@ -2517,7 +2534,8 @@ private theorem linRicci_smoothedNewtonian (b d : Fin 4) (x : Fin 4 → ℝ) :
       · subst hμ0
         have heq : (fun y => traceReversed smoothedNewtonianPerturbation y 0 0) =
             fun y => 2 * newtU y := funext fun y => by rw [htrev]; simp
-        rw [heq, pd_const_mul 2 (contDiff_newtU.differentiable (by simp) z) 0, pd_newtU 0 z]
+        rw [heq, pd_const_mul 2 (contDiff_newtU.differentiable (by simp) z) 0, pd_newtU 0 z,
+          newtUGrad]
         simp
       · have heq : (fun y => traceReversed smoothedNewtonianPerturbation y 0 μ) = fun _ => 0 :=
           funext fun y => by rw [htrev]; simp [hμ0]
@@ -2538,7 +2556,8 @@ private theorem linRicci_smoothedNewtonian (b d : Fin 4) (x : Fin 4 → ℝ) :
       ext y; simp [smoothedNewtonianPerturbation, newtU, newtR2]
     rw [hfun]
     unfold flatDalembertian
-    simp only [Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag, pd_pd_newtU]
+    simp only [Fin.sum_univ_four, minkowskiMat, Matrix.of_apply, minkowskiDiag, pd_pd_newtU,
+      newtUHess]
     norm_num
     have hpos : 0 < newtR2 x := newtR2_pos x
     have hs0 : Real.sqrt (newtR2 x) ≠ 0 := (Real.sqrt_pos.2 hpos).ne'
@@ -2624,7 +2643,7 @@ private theorem smoothedNewtonian_plane_decay (g : PoincareCover) (s : ℝ) :
       · change w 3 ^ 2 ≤ 1 + w 1 ^ 2 + w 2 ^ 2 + w 3 ^ 2; linarith [sq_nonneg (w 1), sq_nonneg (w 2)]
     rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hsq
   have hpd1_u : |pd c newtU w| ≤ 2 / newtR2 w := by
-    rw [pd_newtU]
+    rw [pd_newtU, newtUGrad]
     split_ifs with hc0
     · rw [abs_zero]; positivity
     · rw [abs_div, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2),
@@ -2632,7 +2651,7 @@ private theorem smoothedNewtonian_plane_decay (g : PoincareCover) (s : ℝ) :
       have hx := hxc_le c hc0
       nlinarith
   have hpd2_u : |pd c (pd d newtU) w| ≤ 8 / (newtR2 w * Real.sqrt (newtR2 w)) := by
-    rw [pd_pd_newtU]
+    rw [pd_pd_newtU, newtUHess]
     by_cases h0 : d = 0 ∨ c = 0
     · simp only [h0, ↓reduceIte, abs_zero]; positivity
     · simp only [h0, ↓reduceIte]
@@ -2713,7 +2732,7 @@ private theorem smoothedNewtonian_ricci_integrable (g : PoincareCover) :
           Real.sqrt (newtR2 (poincareEdgeParam g z.1 z.2)))) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
       ext b d
       simp only [linRicciMatrix, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply,
-        smul_eq_mul, linRicci_smoothedNewtonian]
+        smul_eq_mul, linRicci_smoothedNewtonian, newtRicciVal]
       split_ifs <;> ring
     rw [hdiag]
     simp only [quad, dotProduct, Matrix.mulVec, Matrix.smul_apply, Matrix.one_apply,
@@ -2925,7 +2944,7 @@ private theorem smoothedNewtonian_areaAccel_neg :
         smoothedNewtonianPerturbation z 3 3) = fun z => 2 * pd 1 newtU z := by
       ext z; rw [hfun]; unfold nullDeriv
       rw [pd_const_mul 2 (contDiff_newtU.differentiable (by simp) z) 0,
-        pd_const_mul 2 (contDiff_newtU.differentiable (by simp) z) 1, pd_newtU 0 z]
+        pd_const_mul 2 (contDiff_newtU.differentiable (by simp) z) 1, pd_newtU 0 z, newtUGrad]
       simp
     change pd 0 (nullDeriv (fun z => smoothedNewtonianPerturbation z 2 2 +
         smoothedNewtonianPerturbation z 3 3)) (edgePoint 0 0 y) +
@@ -2934,7 +2953,8 @@ private theorem smoothedNewtonian_areaAccel_neg :
     rw [hnd1]
     have d1 := differentiableAt_of_smoothOn isOpen_univ
       (smooth_pd isOpen_univ contDiff_newtU.contDiffOn 1) (mem_univ (edgePoint 0 0 y))
-    rw [pd_const_mul 2 d1 0, pd_const_mul 2 d1 1, pd_pd_newtU 0 1, pd_pd_newtU 1 1]
+    rw [pd_const_mul 2 d1 0, pd_const_mul 2 d1 1, pd_pd_newtU 0 1, pd_pd_newtU 1 1,
+      newtUHess, newtUHess]
     simp only [edgePoint, newtR2, Pi.zero_apply, zero_add,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     norm_num
