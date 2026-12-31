@@ -1744,7 +1744,7 @@ assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 410 headlines probed: 0 refutable, 0 bumped-universe, 393/393 project premise heads witnessed
+info: 410 headlines probed: 0 refutable, 0 bumped-universe, 396/396 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

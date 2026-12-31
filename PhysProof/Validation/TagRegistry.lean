@@ -6105,24 +6105,28 @@ register_nontrivial_witness
   "the same two waves, with energy, and the weak gravity that they cause"
 
 open PhysProof.Foundations.Pregeometry.CausalSetGrainTension in
-theorem grain_count_witness : HorizonMoleculeMatchesBH (1 / 8) (1 / Real.sqrt 2) 1 :=
-  added_grain_identifications_sharpness_witness.2.1
+theorem grain_count_witness : HorizonMoleculeMatchesBH (1 / 4) 1 1 := by
+  refine ⟨one_pos, one_pos, fun A _ => ?_⟩
+  simp only [horizonMoleculeEntropy,
+    PhysProof.Foundations.Pregeometry.CausalSetGrainTension.bekensteinHawkingEntropy]
+  ring
 
 open PhysProof.Foundations.Pregeometry.CausalSetGrainTension in
-theorem grain_noise_witness : NoiseStrengthGrainReading 1 (1 / Real.sqrt 2) 1 :=
-  added_grain_identifications_sharpness_witness.2.2.1
+theorem grain_noise_witness : NoiseStrengthGrainReading (1 / 2) 1 1 := by
+  refine ⟨one_pos, one_pos, ?_⟩
+  norm_num
 
 register_nontrivial_witness
   PhysProof.Foundations.Pregeometry.CausalSetGrainTension.HorizonMoleculeMatchesBH
   PhysProof.TagRegistry.grain_count_witness
   PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_sharpness_witness
-  "count factor 1/8 and a grain of 1/√2 Planck lengths"
+  "count factor 1/4 and a grain of one Planck length"
 
 register_nontrivial_witness
   PhysProof.Foundations.Pregeometry.CausalSetGrainTension.NoiseStrengthGrainReading
   PhysProof.TagRegistry.grain_noise_witness
   PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_sharpness_witness
-  "the same grain of 1/√2 Planck lengths, with noise strength 1"
+  "the same grain of one Planck length, with noise strength 1/2"
 
 register_nontrivial_witness
   PhysProof.Physics.QFT.HalfSidedModularTranslation.HalfSidedModularInclusion
