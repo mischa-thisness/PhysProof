@@ -1478,14 +1478,14 @@ theorem levelTheory_system2_ball {V : ℕ → Type*}
     (hRuleS : Θ.RuleSAt 1)
     (hClosed2 : IsClosed (Θ.system 2).states)
     (hTurns : (Θ.system 2).Turns) :
-    0 < (Θ.system 2).count - 1 ∧
-      Nonempty (SameStates (Θ.system 2) (ball ((Θ.system 2).count - 1))) := by
+    ∃ k : ℕ, 0 < k ∧ k + 1 = (Θ.system 2).count ∧
+      Nonempty (SameStates (Θ.system 2) (ball k)) := by
   obtain ⟨r, -, hpow⟩ := Θ.exists_count_eq_pow
   have hcnt1 : (Θ.system 1).count = 1 := by simpa using hpow 1
   have hgrow : (Θ.system 1).count < (Θ.system 2).count := Θ.grows 1 2 one_lt_two
   set k : ℕ := (Θ.system 2).count - 1 with hkdef
   have hk_pos : 0 < k := by omega
-  refine ⟨hk_pos, ?_⟩
+  refine ⟨k, hk_pos, by omega, ?_⟩
   let W := vectorSpan ℝ (Θ.system 2).states
   have hW_fin := levelTheory_vectorSpan_finrank Θ 2
   have : FiniteDimensional ℝ W := hW_fin.1
@@ -1677,7 +1677,7 @@ theorem levelTheory_system2_ball_three {V : ℕ → Type*}
     (h₁ : (Θ.pair 2 2).TurnsFirst)
     (h₂ : (Θ.pair 2 2).TurnsSecond)
     (hInt : (Θ.pair 2 2).Interacts) :
-    (Θ.system 2).count - 1 = 3 ∧
+    (Θ.system 2).count = 4 ∧
       Nonempty (SameStates (Θ.system 2) (ball 3)) ∧
       ∃ (φ : (Θ.system 2).states ≃ MState (Fin 2))
         (ψ : Question (Θ.system 2) ≃ QubitEffect),
@@ -1688,9 +1688,9 @@ theorem levelTheory_system2_ball_three {V : ℕ → Type*}
   have hTurns : (Θ.system 2).Turns := fun ω ω' hω hω' => by
     obtain ⟨φ, -, t, ht, -⟩ := h₁ ω ω' hω hω'
     exact ⟨φ, t, ht⟩
-  obtain ⟨-, ⟨e⟩⟩ := levelTheory_system2_ball Θ hRuleS hClosed2 hTurns
+  obtain ⟨k, -, hk_cnt, ⟨e⟩⟩ := levelTheory_system2_ball Θ hRuleS hClosed2 hTurns
   obtain ⟨hk, φ, ψ, hmix, hprob⟩ := levelTheory_ball_isomorphic_to_qubit_mState Θ e h₁ h₂ hInt
-  refine ⟨hk, ⟨?_⟩, φ, ψ, hmix, hprob⟩
+  refine ⟨by omega, ⟨?_⟩, φ, ψ, hmix, hprob⟩
   rw [← hk]
   exact e
 
@@ -1823,13 +1823,13 @@ theorem quantumTheory_turns : (quantumTheory.system 2).Turns := fun ω ω' hω h
   exact ⟨φ, t, ht⟩
 
 theorem levelTheory_system2_ball_nonvacuous :
-    0 < (quantumTheory.system 2).count - 1 ∧
-      Nonempty (SameStates (quantumTheory.system 2) (ball ((quantumTheory.system 2).count - 1))) :=
+    ∃ k : ℕ, 0 < k ∧ k + 1 = (quantumTheory.system 2).count ∧
+      Nonempty (SameStates (quantumTheory.system 2) (ball k)) :=
   levelTheory_system2_ball quantumTheory quantumTheory_ruleSAt_one
     (quantumTheory_isClosed 2) quantumTheory_turns
 
 theorem levelTheory_system2_ball_three_nonvacuous :
-    (quantumTheory.system 2).count - 1 = 3 ∧
+    (quantumTheory.system 2).count = 4 ∧
       Nonempty (SameStates (quantumTheory.system 2) (ball 3)) ∧
       ∃ (φ : (quantumTheory.system 2).states ≃ MState (Fin 2))
         (ψ : Question (quantumTheory.system 2) ≃ QubitEffect),
