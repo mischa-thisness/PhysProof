@@ -235,6 +235,7 @@ import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
 import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
+import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5455,6 +5456,13 @@ add_to_lit_ref BIB "Witten2018QFTEntanglement" "regions in field theory" PhysPro
 add_to_lit_ref BIB "BisognanoWichmann1975" "boosts as modular flow" PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
 assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
 
+add_to_phys_tag "PP-0515" "States at every level" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+add_to_lit_ref BIB "Hardy2001FiveAxioms" "five axioms" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+add_to_lit_ref BIB "Masanes2011DerivationQM" "rule for subspaces" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+add_to_lit_ref BIB "Chiribella2011InformationalQM" "other axioms" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+assert_premises_not_refutable PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -5929,5 +5937,29 @@ register_nontrivial_witness
   PhysProof.TagRegistry.geometricChances_countablyAdditive
   PhysProof.ItFromBit.infinite_gleason_normal_witness
   "the same chances; they add up over countably many outcomes"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.LevelTheory.RuleS
+  PhysProof.ItFromBit.quantumTheory_ruleS
+  PhysProof.ItFromBit.quantumTheory_satisfies_all_rules
+  "quantum theory: rule out one of N answers and a system with one level less is left"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.StateSpace.Turns
+  PhysProof.ItFromBit.quantumTheory_turns
+  PhysProof.ItFromBit.quantumTheory_satisfies_all_rules
+  "a qubit, turned from any pure state to any other"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.LevelTheory.PairAssoc
+  PhysProof.ItFromBit.quantumTheory_pairAssoc
+  PhysProof.ItFromBit.quantumTheory_satisfies_all_rules
+  "three quantum systems; it makes no difference which two are grouped first"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.LevelTheory.PairExtendsMotion
+  PhysProof.ItFromBit.quantumTheory_pairExtendsMotion
+  PhysProof.ItFromBit.quantumTheory_satisfies_all_rules
+  "quantum theory: turn one part and leave the other alone"
 
 end PhysProof.TagRegistry

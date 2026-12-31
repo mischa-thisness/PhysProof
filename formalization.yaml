@@ -2676,4 +2676,9 @@ alignment:
       module: PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
       status: special_case
       note: "PP-0514; qft-gauge-geometry; vacuum on one wedge, massive free scalar, flat 4D"
+    - source: "After Hardy (2001), Masanes and Müller (2011) and Chiribella et al. (2011): six rules about systems with N levels make the states at every N exactly the density matrices"
+      lean: PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+      module: PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
+      status: special_case
+      note: "PP-0515; quantum-info; every finite number of levels, six rules assumed"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

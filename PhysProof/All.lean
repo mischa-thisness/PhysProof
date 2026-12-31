@@ -518,6 +518,7 @@ import PhysProof.Foundations.Interpretability.ParetoMDL
 import PhysProof.Foundations.Interpretability.StarvationBound
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
 import PhysProof.Foundations.ItFromBit.AnswerLimit
+import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
 import PhysProof.Foundations.ItFromBit.BallMotions
 import PhysProof.Foundations.ItFromBit.BallPairGenerators
 import PhysProof.Foundations.ItFromBit.BlochBallQuantumEquiv
@@ -547,6 +548,7 @@ import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
 import PhysProof.Foundations.ItFromBit.ManyQubitsConnectedGraph
 import PhysProof.Foundations.ItFromBit.ManyQubitsFromBalls
+import PhysProof.Foundations.ItFromBit.ManyQubitsFromLevelTheory
 import PhysProof.Foundations.ItFromBit.NestedMemory
 import PhysProof.Foundations.ItFromBit.OneBitRule
 import PhysProof.Foundations.ItFromBit.OnlyThree
@@ -563,6 +565,7 @@ import PhysProof.Foundations.ItFromBit.RandomAccess
 import PhysProof.Foundations.ItFromBit.RandomAccessBound
 import PhysProof.Foundations.ItFromBit.RegisterMachine
 import PhysProof.Foundations.ItFromBit.ReversibleFlows
+import PhysProof.Foundations.ItFromBit.RuleSBall
 import PhysProof.Foundations.ItFromBit.SeparablePairs
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import PhysProof.Foundations.ItFromBit.StoredBitTable

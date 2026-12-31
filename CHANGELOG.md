@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, second landing, 30 December 2026)
+- **3 Modules, 1 Headline `PP-0515` (no axioms of the project, no `sorry`):**
+  - *Density matrices at every number of levels (`RuleSBall.lean`, `ManyQubitsFromLevelTheory.lean`, `ArbitraryLevelDensityMatrices.lean`):* a theory has one system for every number of levels. If it keeps six rules, then at every level N its states are exactly the density matrices `MState (Fin N)`, its questions are exactly the quantum effects, and all chances agree. The rules: ruling out one of N answers leaves the system with one level less; the sets of states are closed; a two-level system can be turned from any pure state to any other; one pair of two-level systems interacts; the grouping of parts makes no difference; a motion of a part extends to the whole. That the states of two levels form a ball with three directions now follows and is no longer put in.
+  - *What is assumed:* the rules are not derived from anything simpler. The definition of a theory also contains finite dimension, that a pair is fixed by questions on its parts, that more levels need more independent questions, and that every question allowed mathematically can be asked. Infinitely many levels are not covered. The idea goes back to Hardy (2001), Masanes and Müller (2011) and Chiribella, D'Ariano and Perinotti (2011).
+  - *Examples:* quantum theory keeps all six rules. Classical theory keeps all but the turning and the interaction, and fails both.
+
 ### Added (information to gravity, round six, first landing, 30 December 2026)
 - **2 Modules, 2 Headlines `PP-0513`–`PP-0514` (no axioms of the project, no `sorry`):**
   - *Gleason's theorem for infinitely many levels (`InfiniteGleasonTheorem.lean`):* on a separable complex Hilbert space with infinitely many levels, chances that depend on the projection alone and add up over countably many outcomes come from exactly one density operator, as tr(ρP). If they add up over finitely many outcomes only, this is false; the file builds an example. Both rules are assumed, not derived. This is not the first formalization: Mark J. Soares published one in July 2026 (`gleason-theorem-lean`, Apache-2.0) that is more general, for real and complex spaces and every separable dimension from three on. No code was taken from it.
