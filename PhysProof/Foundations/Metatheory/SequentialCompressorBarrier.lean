@@ -37,29 +37,23 @@ theorem no_computable_universal_sublinear_compressor :
         ∀ n : ℕ, (n : ℝ) ≤ seqKLBits μ q n := by
   sorry
 
-theorem uniform_coin_predictor_example :
-    ∃ q : CompRatSeqMeasure,
+theorem sequential_compressor_example_and_controls :
+    (∃ q : CompRatSeqMeasure,
       (∀ w : List Bool, q.num w = 1 ∧ q.den w = 2 ^ w.length) ∧
       (∀ w : List Bool, 0 < q.prob w) ∧
       ∃ μ : CompRatSeqMeasure,
         (∀ n : ℕ, ∃ w : List.Vector Bool n, μ.prob w.1 = 1) ∧
-        ∀ n : ℕ, seqKLBits μ q n = (n : ℝ) := by
-  sorry
-
-theorem fixed_deterministic_source_bounded_kl_control :
-    ∃ μ : CompRatSeqMeasure,
+        ∀ n : ℕ, seqKLBits μ q n = (n : ℝ)) ∧
+    (∃ μ : CompRatSeqMeasure,
       (∀ n : ℕ, ∃ w : List.Vector Bool n, μ.prob w.1 = 1) ∧
       ∃ q : CompRatSeqMeasure,
         (∀ w : List Bool, 0 < q.prob w) ∧
-        ∀ n : ℕ, seqKLBits μ q n < 1 := by
-  sorry
-
-theorem nonpositive_predictor_degenerate_kl_control :
-    ∃ q : CompRatSeqMeasure,
+        ∀ n : ℕ, seqKLBits μ q n < 1) ∧
+    (∃ q : CompRatSeqMeasure,
       (¬ ∀ w : List Bool, 0 < q.prob w) ∧
       ∀ μ : CompRatSeqMeasure,
         (∀ n : ℕ, ∃ w : List.Vector Bool n, μ.prob w.1 = 1) →
-        ∀ n : ℕ, seqKLBits μ q n = 0 := by
+        ∀ n : ℕ, seqKLBits μ q n = 0) := by
   sorry
 
 end PhysProof.Metatheory.SequentialCompressorBarrier

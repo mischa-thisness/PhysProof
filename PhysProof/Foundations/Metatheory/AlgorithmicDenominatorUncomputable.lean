@@ -34,8 +34,8 @@ theorem finite_probe_denominator_unbounded
       ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ B < K_plain tbl := by
   sorry
 
-theorem half_factor_denominator_example :
-    (¬ ∃ (estNum estDen : ℕ → ℕ),
+theorem denominator_examples_and_controls :
+    ((¬ ∃ (estNum estDen : ℕ → ℕ),
       Computable estNum ∧ Computable estDen ∧
       ∀ x : ℕ,
         0 < estDen x ∧
@@ -47,35 +47,26 @@ theorem half_factor_denominator_example :
         0 < estDen x ∧
         ((1 : ℝ) / (1 : ℝ)) * ((K_plain x + 1 : ℕ) : ℝ) ≤
           (estNum x : ℝ) / (estDen x : ℝ) ∧
-        (estNum x : ℝ) / (estDen x : ℝ) ≤ ((K_plain x + 1 : ℕ) : ℝ)) := by
-  sorry
-
-theorem resource_bounded_KT_computable_control :
-    ∃ (estNum estDen : ℕ → ℕ),
+        (estNum x : ℝ) / (estDen x : ℝ) ≤ ((K_plain x + 1 : ℕ) : ℝ))) ∧
+    (∃ (estNum estDen : ℕ → ℕ),
       Computable estNum ∧ Computable estDen ∧
       ∀ x : ℕ,
         0 < estDen x ∧
         ((1 : ℝ) / (1 : ℝ)) * ((KT x + 1 : ℕ) : ℝ) ≤
           (estNum x : ℝ) / (estDen x : ℝ) ∧
-        (estNum x : ℝ) / (estDen x : ℝ) ≤ ((KT x + 1 : ℕ) : ℝ) := by
-  sorry
-
-theorem finite_probe_example_succ_on_three_inputs :
-    let S : Finset ℕ := {0, 1, 2}
-    (∀ n ∈ S, (Code.succ.eval n).Dom) ∧
-    encodesTable Code.succ 3 (Encodable.encode ([1, 2, 3] : List ℕ)) ∧
-    ∃ (M : ℕ) (c₁ : Code),
-      (∀ n ∈ S, n < M ∧ c₁.eval n = Code.succ.eval n) ∧
-      (∀ n < M, (c₁.eval n).Dom) ∧
-      ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ 10 < K_plain tbl := by
-  sorry
-
-theorem finite_probe_control_diverging_code_blocks_totality :
-    ∃ c_div : Code,
+        (estNum x : ℝ) / (estDen x : ℝ) ≤ ((KT x + 1 : ℕ) : ℝ)) ∧
+    (let S : Finset ℕ := {0, 1, 2};
+      (∀ n ∈ S, (Code.succ.eval n).Dom) ∧
+      encodesTable Code.succ 3 (Encodable.encode ([1, 2, 3] : List ℕ)) ∧
+      ∃ (M : ℕ) (c₁ : Code),
+        (∀ n ∈ S, n < M ∧ c₁.eval n = Code.succ.eval n) ∧
+        (∀ n < M, (c₁.eval n).Dom) ∧
+        ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ 10 < K_plain tbl) ∧
+    (∃ c_div : Code,
       ¬ (c_div.eval 0).Dom ∧
       ¬ ∃ (M : ℕ) (c₁ : Code),
         (0 < M ∧ c₁.eval 0 = c_div.eval 0) ∧
-        (∀ n < M, (c₁.eval n).Dom) := by
+        (∀ n < M, (c₁.eval n).Dom)) := by
   sorry
 
 end PhysProof.Metatheory.AlgorithmicDenominatorUncomputable
