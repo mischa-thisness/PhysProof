@@ -141,7 +141,7 @@ theorem modularVariance_le_of_uniformEntropyGap {d : ℕ} (ρ : MState (Fin d)) 
         Real.sqrt (uniformEntropyGap ρ / 2) := by
   sorry
 
-theorem quiet_horizon_fluctuation_asymptotics
+theorem nearUniform_fluctuation_asymptotics
     (d : ℕ → ℕ) (ρ : ∀ n : ℕ, MState (Fin (d n)))
     (hd_top : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop) :
     ((∃ δ < (1 / 2 : ℝ), ∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
