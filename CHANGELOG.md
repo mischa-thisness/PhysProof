@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, sixth landing, 31 December 2026)
+- **4 Modules, 5 Headlines `PP-0524` to `PP-0528` (no axioms of the project, no `sorry`):**
+  - *Layered sums that keep growing (`ThreeLayerIndepPolyLowerBound4D.lean`):* all orders made of three layers with 3, `b` and 3 points, each counted as a wave whose phase is the 4D layer action times a coupling. At every coupling the size of this sum is at least `2^b` once `b` is large, and at least `3^b` for the orders in which every middle point has a bottom point below it and a top point above it. For fixed outer layers the sum is written out exactly.
+  - *What is not shown:* anything about all layer sizes together, where sums of different sizes may still cancel each other. So it stays open whether such orders drop out of the full sum.
+  - *Light cones don't feel a rescaling (`ConformalCausalAndSprinklingFaithfulness.lean`):* if the flat metric on 4D spacetime is multiplied by any factor above zero, the order made by future-directed causal curves stays the flat light cone order. With the factor −1 this fails, and the file shows it. For random points the mean of the number in an interval gives its volume, with a spread that falls as the density grows. This takes the place of the flawed rule `VolumeFaithfulEmbedding`.
+  - *What is not shown:* spacetimes that aren't flat up to a factor, and the way back from an order to a metric.
+  - *A star of even density (`InteriorSchwarzschildStar.lean`):* a round star at rest with the same density everywhere solves Einstein's equation with its pressure, and joins the empty space outside without a jump in the metric or in the extrinsic curvature of the surface, if `2GM/(Rc²) < 8/9`. The same limit holds for every round body at rest whose pressure is equal in all directions and whose mean density doesn't grow outwards (Buchdahl 1959).
+  - *What is not shown:* rotation, real matter, stability, and collapse.
+  - *Two readings of one grain (`CausalSetGrainTension.lean`):* suppose the count of horizon molecules gives the black hole entropy, and the strength of vacuum noise is set by the same grain size. Then `8 · c · α = 1`, so a small noise strength `α` rules the pair out. Both readings are assumptions that we added. Dropping either one removes the conflict, and random points in flat spacetime treat all observers alike at every grain size.
+  - *What is not shown:* that spacetime has grains, which value the noise has, and anything against causal sets. A plan for a test against sky data is written down, and the test has not been run.
+
 ### Added (information to gravity, round six, fifth landing, 31 December 2026)
 - **3 Modules, 3 Headlines `PP-0521` to `PP-0523` (no axioms of the project, no `sorry`):**
   - *An area in the action of random points (`FlatFourDimDiamondActionLimit.lean`):* points thrown at random with even density `ρ` into a double cone between two events in flat 4D spacetime. The mean of the 4D layer action of Benincasa and Dowker is worked out exactly at every density. Divided by `√ρ` it stays below `πT²` and tends to it as the density grows, with `T` the time between the events. This is the known formula for the area of the sphere at the waist, entered as a definition.

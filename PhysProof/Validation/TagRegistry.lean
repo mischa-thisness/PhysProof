@@ -244,6 +244,10 @@ import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
 import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
+import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
+import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
+import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
+import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5516,6 +5520,34 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.ChainObservationalEq
 add_to_lit_ref BIB "Jacobson1995" "heat rule, horizons" PhysProof.ChainObservationalEquivalence.nonlinear_chain_solutions_eq_gr_solutions
 assert_premises_not_refutable PhysProof.ChainObservationalEquivalence.nonlinear_chain_solutions_eq_gr_solutions
 
+add_to_phys_tag "PP-0524" "Layered sum grows" PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+add_to_lit_ref BIB "BenincasaDowker2010" "4D layer action" PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+assert_premises_not_refutable PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+
+add_to_phys_tag "PP-0525" "Order of light cones" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+add_to_lit_ref BIB "Malament1977" "causal order and metric" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+add_to_lit_ref BIB "HawkingKingMcCarthy1976" "causal order and conformal metric" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+assert_premises_not_refutable PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+
+add_to_phys_tag "PP-0526" "Star of even density" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+add_to_lit_ref BIB "Schwarzschild1916Interior" "star of even density" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+assert_premises_not_refutable PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+
+add_to_phys_tag "PP-0527" "Smallest star" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+add_to_lit_ref BIB "Buchdahl1959" "limit 8/9" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+assert_premises_not_refutable PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+
+add_to_phys_tag "PP-0528" "Two readings of a grain" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+add_to_lit_ref BIB "BartonEtAl2019" "horizon molecules" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+add_to_lit_ref BIB "HomsakVeroni2024" "count factor, Schwarzschild" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+add_to_lit_ref BIB "Ahmed2004Everpresent" "noise strength" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+assert_premises_not_refutable PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6044,5 +6076,25 @@ register_nontrivial_witness
   PhysProof.TagRegistry.twoWaves_balance_witness
   PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.nonzero_two_mode_field_coupled_witness
   "the same two waves, with energy, and the weak gravity that they cause"
+
+open PhysProof.Foundations.Pregeometry.CausalSetGrainTension in
+theorem grain_count_witness : HorizonMoleculeMatchesBH (1 / 8) (1 / Real.sqrt 2) 1 :=
+  added_grain_identifications_sharpness_witness.2.1
+
+open PhysProof.Foundations.Pregeometry.CausalSetGrainTension in
+theorem grain_noise_witness : NoiseStrengthGrainReading 1 (1 / Real.sqrt 2) 1 :=
+  added_grain_identifications_sharpness_witness.2.2.1
+
+register_nontrivial_witness
+  PhysProof.Foundations.Pregeometry.CausalSetGrainTension.HorizonMoleculeMatchesBH
+  PhysProof.TagRegistry.grain_count_witness
+  PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_sharpness_witness
+  "count factor 1/8 and a grain of 1/√2 Planck lengths"
+
+register_nontrivial_witness
+  PhysProof.Foundations.Pregeometry.CausalSetGrainTension.NoiseStrengthGrainReading
+  PhysProof.TagRegistry.grain_noise_witness
+  PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_sharpness_witness
+  "the same grain of 1/√2 Planck lengths, with noise strength 1"
 
 end PhysProof.TagRegistry

@@ -2721,4 +2721,29 @@ alignment:
       module: PhysProof.Physics.Gravity.ChainObservationalEquivalence
       status: special_case
       note: "PP-0523; gravity-holography; Clausius relation assumed, classical, no prediction beyond general relativity"
+    - source: "Own proof about the 4D layer action of Benincasa and Dowker (2010): the oscillating sum over all orders with three layers of 3, b and 3 points is at least 2^b in size for large b, at every coupling"
+      lean: PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+      module: PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
+      status: special_case
+      note: "PP-0524; gravity-holography; outer layers fixed at 3 points, no sum over layer sizes"
+    - source: "After Hawking, King and McCarthy (1976) and Malament (1977), own proof of the simple direction: for every positive factor on the flat 4D metric, the order made by causal curves is the flat light cone order"
+      lean: PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+      module: PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
+      status: special_case
+      note: "PP-0525; gravity-holography; conformally flat metrics on R^4 only"
+    - source: "Schwarzschild (1916), sphere of incompressible fluid: interior solution with pressure, exterior vacuum, equal metric and extrinsic curvature at the surface, for 2GM/(Rc²) < 8/9"
+      lean: PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+      module: PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+      status: special_case
+      note: "PP-0526; gravity-holography; static, round, constant density, no statement on stability"
+    - source: "Buchdahl (1959): static round body with isotropic pressure and non-increasing mean density has 2GM/(Rc²) < 8/9"
+      lean: PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+      module: PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+      status: special_case
+      note: "PP-0527; gravity-holography; assumes a positive lapse, 2GM/(Rc²) < 1 and no negative pressure at the surface"
+    - source: "Own arithmetic: if the count of horizon molecules and the strength of vacuum noise both fix the same grain size, then 8 * c * alpha = 1"
+      lean: PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+      module: PhysProof.Foundations.Pregeometry.CausalSetGrainTension
+      status: special_case
+      note: "PP-0528; gravity-holography; both assumptions are added by us; dropping either removes the tie"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

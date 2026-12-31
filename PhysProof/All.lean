@@ -653,6 +653,7 @@ import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
+import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopology
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyCausal
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyContinuity
@@ -662,6 +663,7 @@ import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyMinkowski
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologyMinkowskiFour
 import PhysProof.Foundations.Pregeometry.ChronologyDeterminesTopologySeparation
 import PhysProof.Foundations.Pregeometry.ClassicalSequentialGrowth
+import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ConformallyFlatDAlembertian
 import PhysProof.Foundations.Pregeometry.ConformallyFlatGeometry
 import PhysProof.Foundations.Pregeometry.ConformallyFlatHeadline
@@ -745,6 +747,7 @@ import PhysProof.Foundations.Pregeometry.SpinfoamModel
 import PhysProof.Foundations.Pregeometry.Sprinkling
 import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
 import PhysProof.Foundations.Pregeometry.TensorNetwork
+import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrders
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersCount
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
@@ -1005,6 +1008,7 @@ import PhysProof.Physics.Gravity.ExactEntropyNoAreaExamples
 import PhysProof.Physics.Gravity.ExactEntropyOneDimension
 import PhysProof.Physics.Gravity.GravitationalEntanglementLimits
 import PhysProof.Physics.Gravity.HolographicInterferometerNoise
+import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
 import PhysProof.Physics.Gravity.KerrCauchyHorizon
 import PhysProof.Physics.Gravity.KerrGeodesics
 import PhysProof.Physics.Gravity.KerrNewmanMechanics

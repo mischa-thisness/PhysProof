@@ -325,8 +325,12 @@ import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
 import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
+import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
+import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
+import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
+import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 401 root headlines (440 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 406 root headlines (445 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3238,6 +3242,41 @@ headline_scope PhysProof.ChainObservationalEquivalence.nonlinear_chain_solutions
   (axioms := [])
   (not_verified := "The heat rule and its rate (assumed), quantum effects near the horizon, and any prediction of our own: the result says that there is none here.")
 
+headline_scope PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D.stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+  (pillar := "gravity-holography")
+  (source := "Own proof about the 4D layer action of Benincasa and Dowker (2010): all orders with three layers of 3, b and 3 points, each as a wave of size 1. At every coupling the sum is at least 2^b for large b")
+  (grade := special_case "three layers, outer ones fixed at 3 points")
+  (axioms := [])
+  (not_verified := "All layer sizes together, where the sums may still cancel each other, more than three layers, and orders without layers.")
+
+headline_scope PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+  (pillar := "gravity-holography")
+  (source := "After Hawking, King and McCarthy (1976) and Malament (1977), own proof for one direction in flat 4D: any positive rescaling of the flat metric leaves the order of cause and effect as it is")
+  (grade := special_case "metrics on R^4 that are flat up to a positive factor")
+  (axioms := [])
+  (not_verified := "Curved spacetimes that are not flat up to a factor, other global shapes, and the way back from an order to a metric.")
+
+headline_scope PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
+  (pillar := "gravity-holography")
+  (source := "Schwarzschild (1916), second paper: a round star at rest with the same density everywhere solves Einstein’s equation with its pressure and joins the empty space outside, if 2GM/(Rc²) < 8/9")
+  (grade := special_case "static, round, even density, classical")
+  (axioms := [])
+  (not_verified := "Rotation, real matter, whether the star is stable, how it forms, and the second derivatives of the metric at the surface.")
+
+headline_scope PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
+  (pillar := "gravity-holography")
+  (source := "Buchdahl (1959): a round body at rest, with equal pressure in all directions and a mean density that doesn’t grow outwards, has 2GM/(Rc²) < 8/9")
+  (grade := special_case "static, round, equal pressure in all directions")
+  (axioms := [])
+  (not_verified := "Rotation, pressure that differs with direction, density that grows outwards, and what happens to a body that is squeezed further.")
+
+headline_scope PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+  (pillar := "gravity-holography")
+  (source := "Own arithmetic on two assumptions of ours: if horizon counts (Barton et al. 2019) and vacuum noise both fix the same grain of spacetime, then 8 times count factor times noise strength is 1")
+  (grade := special_case "arithmetic on two added assumptions")
+  (axioms := [])
+  (not_verified := "Both assumptions, that spacetime has grains, any measured noise strength, and a verdict on causal sets: dropping one assumption removes the tie.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3307,7 +3346,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 401
+assert_headline_scope_count 406
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
