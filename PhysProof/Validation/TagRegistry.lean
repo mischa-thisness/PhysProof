@@ -6159,7 +6159,7 @@ register_nontrivial_witness
   PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_coherent_nonzero_witness
   "a smooth bump around 2 whose entropy on the half-line is above zero and finite"
 
-def masslessScalarFamily : PhysProof.OSSchwartz.Family Unit :=
+noncomputable def masslessScalarFamily : PhysProof.OSSchwartz.Family Unit :=
   PhysProof.FermionPCTAndMasslessOS.masslessHierarchy.toFamily
 
 theorem masslessScalarFamily_osAxioms :
