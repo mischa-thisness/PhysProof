@@ -6533,7 +6533,7 @@ theorem interval_coherent_pair_arakiRelativeEntropy (R : ℝ) (hR : 0 < R)
     rw [hd, neg_sq]
   exact ⟨hfg, by rw [hfg, hgf, hsymm], hlt⟩
 
-theorem interval_exterior_support_arakiRelativeEntropy_zero (R : ℝ) (hR : 0 < R)
+theorem interval_coherent_exterior_support_arakiRelativeEntropy_zero (R : ℝ) (hR : 0 < R)
     (f : ChiralTestFn) (hext : ∀ x ∈ Ioo (-R) R, f x = 0) :
     arakiRelativeEntropy (intervalCutRelativeData R hR f) = 0 ∧
     intervalModularEnergy R f = 0 := by
@@ -6551,7 +6551,7 @@ theorem interval_exterior_support_arakiRelativeEntropy_zero (R : ℝ) (hR : 0 < 
     simp [chiralEnergyDensity, hd0 x hx]
   rw [hzero, integral_zero, mul_zero]
 
-theorem interval_arakiRelativeEntropy_mono {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (hR₁₂ : R₁ ≤ R₂)
+theorem interval_coherent_arakiRelativeEntropy_mono {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (hR₁₂ : R₁ ≤ R₂)
     (f : ChiralTestFn) :
     arakiRelativeEntropy (intervalCutRelativeData R₁ hR₁ f) ≤
       arakiRelativeEntropy (intervalCutRelativeData R₂ (lt_of_lt_of_le hR₁ hR₁₂) f) := by
@@ -6560,7 +6560,7 @@ theorem interval_arakiRelativeEntropy_mono {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) 
     (intervalCutRelativeData R₂ (lt_of_lt_of_le hR₁ hR₁₂) f)
     (chiralRegionVN_isotony (Set.Ioo_subset_Ioo (by linarith) hR₁₂)) rfl rfl
 
-theorem interval_arakiRelativeEntropy_strictMono {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (hR₁₂ : R₁ < R₂)
+theorem interval_coherent_arakiRelativeEntropy_strictMono {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (hR₁₂ : R₁ < R₂)
     (f : ChiralTestFn) (hne : ∃ x ∈ Ioo (-R₂) R₂, deriv (f : ℝ → ℝ) x ≠ 0) :
     arakiRelativeEntropy (intervalCutRelativeData R₁ hR₁ f) <
       arakiRelativeEntropy (intervalCutRelativeData R₂ (lt_trans hR₁ hR₁₂) f) := by
@@ -6654,7 +6654,7 @@ theorem interval_arakiRelativeEntropy_strictMono {R₁ R₂ : ℝ} (hR₁ : 0 < 
     linarith
   exact (ENNReal.ofReal_lt_ofReal_iff (lt_of_le_of_lt hnn₁ hlt)).mpr hlt
 
-theorem interval_bekenstein_energy_bound (R : ℝ) (hR : 0 < R) (f : ChiralTestFn) :
+theorem interval_coherent_bekenstein_energy_bound (R : ℝ) (hR : 0 < R) (f : ChiralTestFn) :
     (arakiRelativeEntropy (intervalCutRelativeData R hR f)).toReal ≤
       Real.pi * R * ∫ x in Ioo (-R) R, chiralEnergyDensity f x ∧
     Real.pi * R * ∫ x in Ioo (-R) R, chiralEnergyDensity f x ≤
@@ -6685,7 +6685,7 @@ theorem interval_bekenstein_energy_bound (R : ℝ) (hR : 0 < R) (f : ChiralTestF
   · refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     exact setIntegral_le_integral hintT (ae_of_all _ fun x => by unfold chiralEnergyDensity; positivity)
 
-theorem interval_to_halfLine_limit (f : ChiralTestFn) (L : ℕ → ℝ)
+theorem interval_coherent_to_halfLine_limit (f : ChiralTestFn) (L : ℕ → ℝ)
     (hLpos : ∀ n : ℕ, 0 < L n) (hLtop : Tendsto L atTop atTop) :
     Tendsto
       (fun n : ℕ => (arakiRelativeEntropy
@@ -6778,7 +6778,7 @@ theorem interval_compact_wave_nonzero_witness :
   have hne0 : arakiRelativeEntropy (intervalCutRelativeData 1 one_pos f) ≠ 0 := by
     intro h0
     exact hdc_ne ((interval_cut_coherent_arakiRelativeEntropy 1 one_pos f).2.2.2.mp h0 c hc1)
-  have hstrict := interval_arakiRelativeEntropy_strictMono one_pos (by norm_num : (1 : ℝ) < 2) f
+  have hstrict := interval_coherent_arakiRelativeEntropy_strictMono one_pos (by norm_num : (1 : ℝ) < 2) f
     ⟨c, hc2, hdc_ne⟩
   have hlt := (interval_cut_coherent_arakiRelativeEntropy 2 (by norm_num) f).2.2.1
   exact ⟨f, hcs, hts, pos_iff_ne_zero.mpr hne0, hstrict, hlt⟩
@@ -6967,7 +6967,7 @@ theorem interval_exterior_wave_zero_entropy_witness :
     rw [Metric.mem_closedBall, Real.dist_eq, abs_le] at hx
     exact ⟨by linarith, by linarith⟩
   have hent1 : arakiRelativeEntropy (intervalCutRelativeData 1 one_pos f) = 0 :=
-    (interval_exterior_support_arakiRelativeEntropy_zero 1 one_pos f fun x hx =>
+    (interval_coherent_exterior_support_arakiRelativeEntropy_zero 1 one_pos f fun x hx =>
       image_eq_zero_of_notMem_tsupport fun hm => by linarith [hx.2, (hts hm).1]).1
   have hf3 : f 3 = 1 := b.one_of_mem_closedBall (by simp [b])
   have hf72 : f (7 / 2) = 0 := b.zero_of_le_dist (by
@@ -7014,11 +7014,11 @@ assert_pure_kernel interval_coherent_arakiRelativeEntropy
 assert_pure_kernel interval_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel boundedInterval_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel interval_coherent_pair_arakiRelativeEntropy
-assert_pure_kernel interval_exterior_support_arakiRelativeEntropy_zero
-assert_pure_kernel interval_arakiRelativeEntropy_mono
-assert_pure_kernel interval_arakiRelativeEntropy_strictMono
-assert_pure_kernel interval_bekenstein_energy_bound
-assert_pure_kernel interval_to_halfLine_limit
+assert_pure_kernel interval_coherent_exterior_support_arakiRelativeEntropy_zero
+assert_pure_kernel interval_coherent_arakiRelativeEntropy_mono
+assert_pure_kernel interval_coherent_arakiRelativeEntropy_strictMono
+assert_pure_kernel interval_coherent_bekenstein_energy_bound
+assert_pure_kernel interval_coherent_to_halfLine_limit
 assert_pure_kernel interval_compact_wave_nonzero_witness
 assert_pure_kernel interval_gaussian_boundary_cutting_witness
 assert_pure_kernel interval_constant_plateau_zero_entropy_control
@@ -7041,15 +7041,15 @@ assert_statement_coupled boundedInterval_cut_coherent_arakiRelativeEntropy
     chiralEnergyDensity]
 assert_statement_coupled interval_coherent_pair_arakiRelativeEntropy
   [arakiRelativeEntropy, intervalPairRelativeData, intervalModularEnergy]
-assert_statement_coupled interval_exterior_support_arakiRelativeEntropy_zero
+assert_statement_coupled interval_coherent_exterior_support_arakiRelativeEntropy_zero
   [arakiRelativeEntropy, intervalCutRelativeData, intervalModularEnergy]
-assert_statement_coupled interval_arakiRelativeEntropy_mono
+assert_statement_coupled interval_coherent_arakiRelativeEntropy_mono
   [arakiRelativeEntropy, intervalCutRelativeData]
-assert_statement_coupled interval_arakiRelativeEntropy_strictMono
+assert_statement_coupled interval_coherent_arakiRelativeEntropy_strictMono
   [arakiRelativeEntropy, intervalCutRelativeData]
-assert_statement_coupled interval_bekenstein_energy_bound
+assert_statement_coupled interval_coherent_bekenstein_energy_bound
   [arakiRelativeEntropy, intervalCutRelativeData, chiralEnergyDensity]
-assert_statement_coupled interval_to_halfLine_limit
+assert_statement_coupled interval_coherent_to_halfLine_limit
   [arakiRelativeEntropy, boundedIntervalCutRelativeData, chiralHalfLineModularEnergy]
 assert_statement_coupled interval_compact_wave_nonzero_witness
   [arakiRelativeEntropy, intervalCutRelativeData]

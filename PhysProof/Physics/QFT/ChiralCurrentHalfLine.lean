@@ -10576,7 +10576,7 @@ private theorem hasDerivAt_setIntegral_Ioi {h : ℝ → ℝ} (hc : Continuous h)
     (hasDerivAt_const a (∫ x in Ioi a, h x)).sub hftc
   simpa only [zero_sub] using hsub
 
-theorem shiftedHalfLine_qnec_derivatives (f : ChiralTestFn) (a : ℝ) :
+theorem shiftedHalfLine_coherent_qnec_derivatives (f : ChiralTestFn) (a : ℝ) :
     HasDerivAt (fun s : ℝ => (arakiRelativeEntropy (shiftedHalfLineCutRelativeData s f)).toReal)
       (-2 * Real.pi * ∫ x in Ioi a, chiralEnergyDensity f x) a ∧
     HasDerivAt (fun s : ℝ => -2 * Real.pi * ∫ x in Ioi s, chiralEnergyDensity f x)
@@ -10737,7 +10737,7 @@ assert_pure_kernel halfLine_coherent_arakiRelativeEntropy
 assert_pure_kernel halfLine_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel shiftedHalfLine_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel leftHalfLine_cut_coherent_arakiRelativeEntropy
-assert_pure_kernel shiftedHalfLine_qnec_derivatives
+assert_pure_kernel shiftedHalfLine_coherent_qnec_derivatives
 assert_pure_kernel halfLine_coherent_nonzero_witness
 assert_pure_kernel leftHalfLine_excitation_zero_right_araki_witness
 
@@ -10769,7 +10769,7 @@ assert_statement_coupled shiftedHalfLine_cut_coherent_arakiRelativeEntropy
   [chiralHalfLineModularEnergy, arakiRelativeEntropy, shiftedHalfLineCutRelativeData]
 assert_statement_coupled leftHalfLine_cut_coherent_arakiRelativeEntropy
   [chiralLeftHalfLineModularEnergy, arakiRelativeEntropy, leftHalfLineCutRelativeData]
-assert_statement_coupled shiftedHalfLine_qnec_derivatives
+assert_statement_coupled shiftedHalfLine_coherent_qnec_derivatives
   [arakiRelativeEntropy, shiftedHalfLineCutRelativeData, chiralEnergyDensity]
 assert_statement_coupled halfLine_coherent_nonzero_witness
   [arakiRelativeEntropy, halfLineCutRelativeData]
