@@ -366,7 +366,7 @@ private theorem chiralOneParticle_inner_eq (u v : ChiralOneParticleSpace) :
   refine setIntegral_congr_fun measurableSet_Ioi fun ξ hξ => ?_
   have hξpos : 0 < ξ := hξ
   rw [ENNReal.toReal_ofReal (by positivity), Complex.real_smul]
-  simp only [RCLike.inner_apply, Complex.star_def, mul_comm]
+  simp only [RCLike.inner_apply, mul_comm]
 
 private theorem inner_chiralKernelVec (w₁ w₂ : UpperHalfPoint) :
     2 * (Real.pi : ℂ) * (w₁.val - starRingEnd ℂ w₂.val) ^ 2 *
@@ -641,7 +641,7 @@ private theorem mobiusKernelDenom_ne_zero (M : SL2R) (w : UpperHalfPoint) :
   have him := congrArg Complex.im h0
   simp only [mobiusKernelDenom, Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
     Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, Complex.zero_re,
-    Complex.zero_im, zero_mul, sub_zero, add_zero] at hre him
+    Complex.zero_im, add_zero] at hre him
   have hc0 : M.val 1 0 = 0 := by
     have : -(M.val 1 0) * w.val.im = 0 := by linarith
     exact neg_eq_zero.mp ((mul_eq_zero.mp this).resolve_right w.property.ne')
@@ -1010,7 +1010,7 @@ private theorem chiralMomentumFn_neg_arg (f : ChiralTestFn) (ξ : ℝ) :
   simp only [RCLike.inner_apply, conj_trivial, smul_eq_mul, map_mul, toComplexSchwartz1D_apply,
     Complex.conj_ofReal, ← Complex.exp_conj]
   congr 1
-  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+  simp only [Complex.conj_I]
   push_cast
   ring
 
@@ -1127,8 +1127,7 @@ private theorem im_inner_eq_half_integral (f g : ChiralTestFn) :
   rw [hsplit, hneg_eq, hIoi_eq, integral_complex_ofReal] at hplanch
   have hre := congrArg Complex.re hplanch
   simp only [Complex.ofReal_re, Complex.add_re, Complex.conj_re, Complex.mul_re, Complex.neg_re,
-    Complex.neg_im, Complex.I_re, Complex.I_im, zero_mul, one_mul, neg_zero, zero_sub,
-    neg_neg] at hre
+    Complex.neg_im, Complex.I_re, Complex.I_im, zero_mul, neg_zero, zero_sub] at hre
   linarith
 
 private theorem im_inner_zero_of_disjoint {f g : ChiralTestFn}
@@ -1463,7 +1462,7 @@ private theorem fourier_half_analytic_zero_of_interval_zero {w : ℝ → ℂ}
         atTop (𝓝[{z : ℂ | 0 ≤ z.im}] (t : ℂ)) := by
       rw [tendsto_nhdsWithin_iff]
       refine ⟨?_, Eventually.of_forall fun n => by
-        show 0 ≤ ((t : ℂ) + (((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)).im
+        change 0 ≤ ((t : ℂ) + (((1 / ((n : ℝ) + 1) : ℝ) : ℂ) * Complex.I)).im
         rw [him_seq n]; positivity⟩
       have h1 : Tendsto (fun n : ℕ => ((1 / ((n : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝 0) :=
         (Complex.continuous_ofReal.tendsto 0).comp tendsto_one_div_add_atTop_nhds_zero_nat
@@ -1943,7 +1942,7 @@ private theorem chiralWeylUnitary_star_normalizes_regionVN (O : Set ℝ) (f : Ch
         ((segalUnitaryGroup (chiralOneParticleMap (-f))).U 1).toClm (expVec w)
       rw [hmap_neg, segalUnitaryGroup_expVec, segalUnitaryGroup_expVec]
       simp only [norm_neg, inner_neg_left, smul_neg, neg_smul, Complex.ofReal_neg,
-        Complex.ofReal_one, neg_sq, mul_neg, neg_mul, mul_one, one_mul]
+        Complex.ofReal_one, neg_sq, mul_neg, neg_mul, mul_one]
     | zero => simp
     | add a b _ _ iha ihb => rw [map_add, map_add, iha, ihb]
     | smul c a _ ih => rw [map_smul, map_smul, ih]
@@ -4092,8 +4091,8 @@ private theorem dilationSL2R_add (s t : ℝ) :
   change (dilationSL2R (s + t)).val i j = ((dilationSL2R s).val * (dilationSL2R t).val) i j
   fin_cases i <;> fin_cases j <;>
     simp [dilationSL2R, Matrix.mul_apply, Fin.sum_univ_two, ← Real.exp_add]
-  · congr 1; ring
-  · congr 1; ring
+  · ring
+  · ring
 
 private theorem dilationSL2R_inv (s : ℝ) : (dilationSL2R s)⁻¹ = dilationSL2R (-s) := by
   apply inv_eq_of_mul_eq_one_right
@@ -4992,7 +4991,7 @@ private theorem chiralDilationTransform_ibp {g : ℝ → ℂ} (hg : ContDiff ℝ
     _ = -(Complex.exp z * ∫ x : ℝ, Complex.exp (α * (x : ℂ)) * deriv g x) := by ring
 
 private theorem chiralDilationTransform_norm_bound {g : ℝ → ℂ} (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g)
-    (hcs : HasCompactSupport g) (hW : tsupport g ⊆ Ioi (0 : ℝ)) {R : ℝ} (hR : 0 ≤ R) :
+    (hcs : HasCompactSupport g) (hW : tsupport g ⊆ Ioi (0 : ℝ)) (R : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (z : ℂ), |z.re| ≤ R → 0 ≤ z.im → z.im ≤ Real.pi →
       ∀ ξ : ℝ, 0 < ξ → (1 + (2 * Real.pi * ξ) ^ 2) * ‖chiralDilationTransform g z ξ‖ ≤ C := by
   have hg1 : ContDiff ℝ (↑(⊤ : ℕ∞)) (deriv g) := (contDiff_infty_iff_deriv.mp hg).2
@@ -5342,7 +5341,7 @@ private theorem chiralDilationTransform_memLp {g : ℝ → ℂ} (hg : ContDiff �
     MemLp (chiralDilationTransform g z) 2 chiralMomentumMeasure := by
   have hcont := chiralDilationTransform_continuous_xi hg.continuous hcs z
   refine memLp_chiral_of_integrableOn hcont.aestronglyMeasurable ?_
-  obtain ⟨C, hC0, hC⟩ := chiralDilationTransform_norm_bound hg hcs hW (abs_nonneg z.re)
+  obtain ⟨C, hC0, hC⟩ := chiralDilationTransform_norm_bound hg hcs hW |z.re|
   refine (integrableOn_chiralWeight_inv_sq_poly.const_mul (C ^ 2)).mono'
     ((continuous_const.mul continuous_id).mul (hcont.norm.pow 2)).aestronglyMeasurable ?_
   rw [ae_restrict_iff' measurableSet_Ioi]
@@ -5455,7 +5454,7 @@ private theorem continuousOn_chiralDilationStripVec (f : ChiralTestFn)
   intro z₀ hz₀
   rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
   let R : ℝ := |z₀.re| + 1
-  obtain ⟨C, hC0, hC⟩ := chiralDilationTransform_norm_bound hg hcs hWg (by positivity : 0 ≤ R)
+  obtain ⟨C, hC0, hC⟩ := chiralDilationTransform_norm_bound hg hcs hWg R
   have hsq : Tendsto (fun z : ℂ =>
       ∫ ξ in Ioi (0 : ℝ), 2 * Real.pi * ξ *
         ‖chiralDilationTransform g z ξ - chiralDilationTransform g z₀ ξ‖ ^ 2)
@@ -5569,7 +5568,7 @@ private theorem differentiableAt_chiralDilationStripVec (f : ChiralTestFn)
   let r : ℝ := min 1 (min (z₀.im / 2) ((Real.pi - z₀.im) / 2))
   have hr : 0 < r := lt_min zero_lt_one (lt_min (half_pos hz0) (half_pos (sub_pos.mpr hzp)))
   let R : ℝ := |z₀.re| + 1
-  obtain ⟨D, hD0, hD⟩ := chiralDilationTransform_norm_bound hg1 hcs1 hWg1 (by positivity : 0 ≤ R)
+  obtain ⟨D, hD0, hD⟩ := chiralDilationTransform_norm_bound hg1 hcs1 hWg1 R
   have hball_sub : ∀ w ∈ Metric.ball z₀ r, |w.re| ≤ R ∧ 0 ≤ w.im ∧ w.im ≤ Real.pi := by
     intro w hw
     have hd : ‖w - z₀‖ < r := by simpa [Metric.mem_ball, dist_eq_norm] using hw
@@ -7558,7 +7557,7 @@ private theorem chiralGraphProj_orth {H : Type*} [NormedAddCommGroup H] [InnerPr
   rintro ⟨qx, qy⟩ hq
   have h0 : inner ℝ (HilbertPair.pair qx qy)
       (HilbertPair.pair x y - S.graph.starProjection (HilbertPair.pair x y)) = 0 :=
-    Submodule.mem_orthogonal.mp
+    (Submodule.mem_orthogonal S.graph _).mp
       (Submodule.sub_starProjection_mem_orthogonal (K := S.graph) (HilbertPair.pair x y))
       (HilbertPair.pair qx qy) hq
   rw [S.projection_pair] at h0
@@ -9104,10 +9103,10 @@ private theorem chiralWeylUnitary_mem_regionVN_of_tsupport_subset (U : Set ℝ) 
             (∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2)) / 4)
         (fun _ => sq_nonneg _) (fun n => ?_) ?_
       · rw [← chiralOneParticleMap_sub]
-        have hb := chiralOneParticleMap_norm_sq_le_add (irCutoffTestFn u n - u)
-        change ‖chiralOneParticleMap (irCutoffTestFn u n - u)‖ ^ 2 ≤
-          ((∫ x : ℝ, (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) +
-            (∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2)) / 4
+        have hb : 4 * ‖chiralOneParticleMap (irCutoffTestFn u n - u)‖ ^ 2 ≤
+            (∫ x : ℝ, (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) +
+              (∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2) :=
+          chiralOneParticleMap_norm_sq_le_add (irCutoffTestFn u n - u)
         linarith
       · have hs := (hder_tend.add hval_tend).div_const 4
         simpa only [add_zero, zero_div] using hs
