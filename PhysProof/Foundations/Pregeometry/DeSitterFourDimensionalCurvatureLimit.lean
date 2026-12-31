@@ -8,7 +8,7 @@ import Mathlib.Util.AssertNoSorry
 
 noncomputable section
 
-open MeasureTheory Set Filter Topology Metric
+open MeasureTheory Set Filter Topology Metric ProbabilityTheory
 open scoped ContDiff NNReal ENNReal
 open PhysProof.Pregeometry.BenincasaDowkerFourDimensional
 open PhysProof.Pregeometry.PoissonSpatial
@@ -1269,6 +1269,1026 @@ theorem covariantDalembertian_deSitter4Metric {H : ℝ} (hH : 0 < H)
   field_simp [hx0]
   ring
 
+private theorem openInterval_subset_chronologicalPast (p x : Event4) :
+    openInterval p x ⊆ chronologicalPast x := fun _ hz => hz.2
+
+private theorem openInterval_subset_of_mem_openInterval {p x y : Event4}
+    (hy : y ∈ openInterval p x) : openInterval y x ⊆ openInterval p x := by
+  intro z hz
+  have h1 : ‖z.2 - p.2‖ ≤ ‖z.2 - y.2‖ + ‖y.2 - p.2‖ := by
+    have := norm_add_le (z.2 - y.2) (y.2 - p.2)
+    simpa [sub_add_sub_cancel] using this
+  exact ⟨by linarith [hy.1, hz.1], hz.2⟩
+
+private theorem openInterval_inter_chronologicalPast {p x₀ y : Event4}
+    (hy : y ∈ openInterval p x₀) :
+    openInterval p x₀ ∩ chronologicalPast y = openInterval p y := by
+  ext z
+  simp only [mem_inter_iff, openInterval, chronologicalPast, mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨h1, _⟩, h3⟩
+    exact ⟨h1, h3⟩
+  · rintro ⟨h1, h2⟩
+    have htri : ‖x₀.2 - z.2‖ ≤ ‖x₀.2 - y.2‖ + ‖y.2 - z.2‖ := by
+      have := norm_add_le (x₀.2 - y.2) (y.2 - z.2)
+      simpa [sub_add_sub_cancel] using this
+    exact ⟨⟨h1, by linarith [hy.2, h2]⟩, h2⟩
+
+private theorem openInterval_subset_of_mem_left {p x₀ y z : Event4}
+    (hy : y ∈ openInterval p x₀) (hz : z ∈ openInterval p y) :
+    openInterval z y ⊆ openInterval p x₀ := by
+  intro w hw
+  have h1 : ‖w.2 - p.2‖ ≤ ‖w.2 - z.2‖ + ‖z.2 - p.2‖ := by
+    have := norm_add_le (w.2 - z.2) (z.2 - p.2)
+    simpa [sub_add_sub_cancel] using this
+  have h2 : ‖x₀.2 - w.2‖ ≤ ‖x₀.2 - y.2‖ + ‖y.2 - w.2‖ := by
+    have := norm_add_le (x₀.2 - y.2) (y.2 - w.2)
+    simpa [sub_add_sub_cancel] using this
+  exact ⟨by linarith [hz.1, hw.1], by linarith [hy.2, hw.2]⟩
+
+private theorem deSitter4Measure_openInterval_finite_eq_toReal {H : ℝ} (hH : 0 < H)
+    {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x) :
+    (deSitter4Measure H).real (openInterval p x) = deSitter4DiamondVolume H p x := by
+  exact deSitter4Measure_openInterval_eq hH hx hpx
+
+private theorem ae_forall_mem_of_restrict {μ : Measure Event4} {D : Set Event4}
+    (hD : MeasurableSet D) [IsFiniteMeasure (μ.restrict D)] [NeZero (μ.restrict D)] (ρ : ℝ≥0) :
+    ∀ᵐ s ∂finiteVolumeLaw ρ (μ.restrict D), ∀ i : ℕ, s.2 i ∈ D := by
+  let μD : Measure Event4 := μ.restrict D
+  let m : ENNReal := μD Set.univ
+  let P : Measure Event4 := m⁻¹ • μD
+  have hPprob : IsProbabilityMeasure P := by
+    refine ⟨?_⟩
+    simp only [P, smul_apply, smul_eq_mul]
+    exact ENNReal.inv_mul_cancel
+      (fun h => NeZero.ne μD (Measure.measure_univ_eq_zero.mp h)) (measure_ne_top _ _)
+  have hPc : P Dᶜ = 0 := by
+    simp only [P, μD, smul_apply, smul_eq_mul, Measure.restrict_apply hD.compl,
+      compl_inter_self, measure_empty, mul_zero]
+  have hpi : ∀ i : ℕ, ∀ᵐ seq ∂placementLaw P, seq i ∈ D := by
+    intro i
+    have hmap : (placementLaw P).map (fun seq : ℕ → Event4 => seq i) = P :=
+      (measurePreserving_eval_infinitePi (fun _ : ℕ => P) i).map_eq
+    rw [ae_iff]
+    have hpre : {seq : ℕ → Event4 | ¬ seq i ∈ D} = (fun seq : ℕ → Event4 => seq i) ⁻¹' Dᶜ := rfl
+    rw [hpre, ← Measure.map_apply (measurable_pi_apply i) hD.compl, hmap, hPc]
+  have hall : ∀ᵐ seq ∂placementLaw P, ∀ i : ℕ, seq i ∈ D := ae_all_iff.mpr hpi
+  have hsnd : Measure.map Prod.snd (finiteVolumeLaw ρ μD) = placementLaw P := by
+    unfold finiteVolumeLaw spatialLaw
+    rw [Measure.map_snd_prod, measure_univ, one_smul]
+  have hmeas : MeasurableSet {seq : ℕ → Event4 | ∀ i : ℕ, seq i ∈ D} := by
+    have : {seq : ℕ → Event4 | ∀ i : ℕ, seq i ∈ D} =
+        ⋂ i : ℕ, (fun seq : ℕ → Event4 => seq i) ⁻¹' D := by
+      ext seq; simp
+    rw [this]
+    exact MeasurableSet.iInter fun i => hD.preimage (measurable_pi_apply i)
+  rw [ae_iff] at hall ⊢
+  change (finiteVolumeLaw ρ μD) (Prod.snd ⁻¹' {seq : ℕ → Event4 | ∀ i : ℕ, seq i ∈ D}ᶜ) = 0
+  rw [← Measure.map_apply measurable_snd hmeas.compl, hsnd]
+  exact hall
+
+private theorem expected_sprinkledOperator_deSitter4_eq_integral
+    {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x)
+    {φ : Event4 → ℝ} (hφm : Measurable φ) {C : ℝ} (hC : ∀ y ∈ openInterval p x, |φ y| ≤ C)
+    (ρ : ℝ≥0) :
+    letI : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x)) :=
+      isFiniteMeasure_deSitter4Measure_openInterval hH hx
+    letI : NeZero ((deSitter4Measure H).restrict (openInterval p x)) :=
+      neZero_deSitter4Measure_openInterval hH hx hpx
+    ∫ s, sprinkledOperator (ρ : ℝ) φ x s
+      ∂finiteVolumeLaw ρ ((deSitter4Measure H).restrict (openInterval p x)) =
+      4 / Real.sqrt 6 * Real.sqrt (ρ : ℝ) *
+        ((ρ : ℝ) * ∫ y in openInterval p x,
+            layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H -
+          φ x) := by
+  have hfin : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x)) :=
+    isFiniteMeasure_deSitter4Measure_openInterval hH hx
+  have hne : NeZero ((deSitter4Measure H).restrict (openInterval p x)) :=
+    neZero_deSitter4Measure_openInterval hH hx hpx
+  let D : Set Event4 := openInterval p x
+  have hDm : MeasurableSet D := (isOpen_openInterval p x).measurableSet
+  let μD : Measure Event4 := (deSitter4Measure H).restrict D
+  let φD : Event4 → ℝ := D.indicator φ
+  let C0 : ℝ := max C 0
+  have hφDm : Measurable φD := hφm.indicator hDm
+  have hC0 : ∀ y, |φD y| ≤ C0 := fun y => by
+    by_cases hy : y ∈ D
+    · simp only [φD, indicator_of_mem hy]
+      exact (hC y hy).trans (le_max_left _ _)
+    · simp only [φD, indicator_of_notMem hy, abs_zero]
+      exact le_max_right _ _
+  have hae_mem := ae_forall_mem_of_restrict (μ := deSitter4Measure H) hDm ρ
+  have hcongr_op : (fun s => sprinkledOperator (ρ : ℝ) φ x s) =ᵐ[finiteVolumeLaw ρ μD]
+      fun s => -(Real.sqrt (ρ : ℝ) * (bdElementCoefficient 4 * φ x +
+        ∑ k ∈ Finset.range 4, bdCoefficient 4 k *
+          sprinkledLayerSum (fun y => openInterval y x) k φD s)) := by
+    filter_upwards [hae_mem] with s hs
+    unfold sprinkledOperator
+    congr 2
+    congr 1
+    refine Finset.sum_congr rfl fun k _ => ?_
+    congr 1
+    unfold sprinkledLayerSum
+    refine Finset.sum_congr rfl fun i _ => ?_
+    unfold layerWeight
+    have hsi : s.2 i ∈ D := hs i
+    have hsp : s.2 i ∈ chronologicalPast x := openInterval_subset_chronologicalPast p x hsi
+    simp only [φD, indicator_of_mem hsi, indicator_of_mem hsp]
+  rw [integral_congr_ae hcongr_op]
+  have hint_k : ∀ k : ℕ, Integrable (fun s => bdCoefficient 4 k *
+      sprinkledLayerSum (fun y => openInterval y x) k φD s) (finiteVolumeLaw ρ μD) := fun k =>
+    (integrable_sprinkledLayerSum _ _ (measurableSet_openInterval_pair x) k hφDm hC0).const_mul _
+  rw [integral_neg, integral_const_mul,
+    integral_add (integrable_const _) (integrable_finsetSum _ fun k _ => hint_k k),
+    integral_const, probReal_univ, one_smul, integral_finsetSum _ fun k _ => hint_k k]
+  let m : ENNReal := μD Set.univ
+  have hm0 : m ≠ 0 := fun h => NeZero.ne μD (Measure.measure_univ_eq_zero.mp h)
+  have hmt : m ≠ ⊤ := measure_ne_top _ _
+  have hmr : m.toReal ≠ 0 := (ENNReal.toReal_pos hm0 hmt).ne'
+  have hfac : ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹).toReal = (ρ : ℝ) := by
+    have hrate : ((ρ * m.toNNReal : ℝ≥0) : ℝ) = (ρ : ℝ) * m.toReal := by
+      rw [NNReal.coe_mul]; rfl
+    rw [hrate, ENNReal.toReal_inv, mul_assoc, mul_inv_cancel₀ hmr, mul_one]
+  have hlayer : ∀ k : ℕ,
+      ∫ s, sprinkledLayerSum (fun y => openInterval y x) k φD s ∂finiteVolumeLaw ρ μD =
+        (ρ : ℝ) * ∫ y in D,
+          ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+            Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y ∂deSitter4Measure H := by
+    intro k
+    rw [finiteVolumeLaw, expected_sprinkledLayerSum _ _ (measurableSet_openInterval_pair x)
+      (notMem_openInterval_self x) k hφDm hC0, integral_smul_measure, smul_eq_mul, ← mul_assoc]
+    change ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹).toReal * _ = _
+    rw [hfac]
+    congr 1
+    refine setIntegral_congr_fun hDm fun y hy => ?_
+    have hsub : openInterval y x ⊆ D := openInterval_subset_of_mem_openInterval hy
+    have hvol : ((ρ * (μD Set.univ).toNNReal : ℝ≥0) : ℝ) *
+        ((μD Set.univ)⁻¹ • μD).real (openInterval y x) =
+        (ρ : ℝ) * deSitter4DiamondVolume H y x := by
+      change ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval y x) = _
+      rw [measureReal_ennreal_smul_apply, ← mul_assoc, hfac, Measure.real,
+        Measure.restrict_eq_self _ hsub, deSitter4Measure_openInterval_eq hH hx hy.2]
+    simp only [φD, indicator_of_mem hy]
+    rw [hvol]
+    ring
+  simp_rw [integral_const_mul, hlayer]
+  have hV_nonneg : ∀ y ∈ D, 0 ≤ deSitter4DiamondVolume H y x := fun y hy => by
+    rw [← deSitter4Measure_openInterval_eq hH hx hy.2]
+    exact ENNReal.toReal_nonneg
+  have hV_meas : Measurable (fun y : Event4 => deSitter4DiamondVolume H y x) := by
+    unfold deSitter4DiamondVolume
+    fun_prop
+  have hint_y : ∀ k : ℕ, IntegrableOn (fun y : Event4 =>
+      ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+        Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y) D (deSitter4Measure H) := by
+    intro k
+    refine Integrable.of_bound ?_ C0 ?_
+    · exact (((((measurable_const.mul hV_meas).pow_const k).div_const _).mul
+        (Real.continuous_exp.measurable.comp (measurable_const.mul hV_meas).neg)).mul
+        hφm).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem hDm] with y hy
+      rw [Real.norm_eq_abs, abs_mul, abs_mul]
+      have hw : 0 ≤ (ρ : ℝ) * deSitter4DiamondVolume H y x :=
+        mul_nonneg ρ.coe_nonneg (hV_nonneg y hy)
+      have hexp_le : ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) ≤ 1 := by
+        have h1 := Real.pow_div_factorial_le_exp ((ρ : ℝ) * deSitter4DiamondVolume H y x) hw k
+        rw [Real.exp_neg, ← div_eq_mul_inv]
+        exact (div_le_one (Real.exp_pos _)).mpr h1
+      have hterm_nn : 0 ≤ ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) := by positivity
+      have h1 : |((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ)| *
+          |Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x))| ≤ 1 := by
+        rw [← abs_mul, abs_of_nonneg hterm_nn]
+        exact hexp_le
+      calc |((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ)| *
+            |Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x))| * |φ y|
+          ≤ 1 * C0 := mul_le_mul h1 ((hC y hy).trans (le_max_left _ _)) (abs_nonneg _) zero_le_one
+        _ = C0 := one_mul C0
+  have hsum : ∑ k ∈ Finset.range 4, bdCoefficient 4 k * ((ρ : ℝ) * ∫ y in D,
+      ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+        Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y ∂deSitter4Measure H) =
+      -(4 / Real.sqrt 6 * ((ρ : ℝ) * ∫ y in D,
+        layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H)) := by
+    have h1 : ∀ k ∈ Finset.range 4, bdCoefficient 4 k * ((ρ : ℝ) * ∫ y in D,
+        ((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y ∂deSitter4Measure H) =
+        ∫ y in D, (ρ : ℝ) * (bdCoefficient 4 k * (((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k /
+          (k.factorial : ℝ) * Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y))
+          ∂deSitter4Measure H := by
+      intro k _
+      rw [integral_const_mul, integral_const_mul]
+      ring
+    rw [Finset.sum_congr rfl h1, ← integral_finsetSum _ fun k _ =>
+      ((hint_y k).const_mul (bdCoefficient 4 k)).const_mul (ρ : ℝ),
+      ← integral_const_mul, ← integral_const_mul, ← integral_neg]
+    refine setIntegral_congr_fun hDm fun y _ => ?_
+    have h2 := layerKernel_eq_sum_bdCoefficient ((ρ : ℝ) * deSitter4DiamondVolume H y x)
+    rw [← Finset.mul_sum]
+    have h4 : ∑ k ∈ Finset.range 4, bdCoefficient 4 k *
+        (((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)) * φ y) =
+        (∑ k ∈ Finset.range 4, bdCoefficient 4 k *
+          (((ρ : ℝ) * deSitter4DiamondVolume H y x) ^ k / (k.factorial : ℝ) *
+            Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H y x)))) * φ y := by
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    rw [h4]
+    linear_combination ((ρ : ℝ) * φ y) * h2
+  rw [hsum, bdElementCoefficient_four]
+  ring
+
+private theorem expected_sprinkledOperator_deSitter4_interior_eq_integral
+    {H : ℝ} (hH : 0 < H) {p x₀ y : Event4} (hx₀ : x₀.1 < 0) (hpx₀ : p ∈ chronologicalPast x₀)
+    (hy : y ∈ openInterval p x₀) (ρ : ℝ≥0) :
+    letI : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x₀)) :=
+      isFiniteMeasure_deSitter4Measure_openInterval hH hx₀
+    letI : NeZero ((deSitter4Measure H).restrict (openInterval p x₀)) :=
+      neZero_deSitter4Measure_openInterval hH hx₀ hpx₀
+    ∫ s, sprinkledOperator (ρ : ℝ) ((openInterval p x₀).indicator (fun _ => (1 : ℝ))) y s
+      ∂finiteVolumeLaw ρ ((deSitter4Measure H).restrict (openInterval p x₀)) =
+      4 / Real.sqrt 6 * Real.sqrt (ρ : ℝ) *
+        ((ρ : ℝ) * ∫ z in openInterval p y,
+            layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z y) ∂deSitter4Measure H - 1) := by
+  have hfin : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x₀)) :=
+    isFiniteMeasure_deSitter4Measure_openInterval hH hx₀
+  have hne : NeZero ((deSitter4Measure H).restrict (openInterval p x₀)) :=
+    neZero_deSitter4Measure_openInterval hH hx₀ hpx₀
+  have hy_neg : y.1 < 0 := by
+    have hn : 0 ≤ ‖x₀.2 - y.2‖ := norm_nonneg _
+    linarith [hy.2, hx₀]
+  let D : Set Event4 := openInterval p x₀
+  have hDm : MeasurableSet D := (isOpen_openInterval p x₀).measurableSet
+  have hpm : MeasurableSet (chronologicalPast y) := (isOpen_chronologicalPast y).measurableSet
+  have hpym : MeasurableSet (openInterval p y) := (isOpen_openInterval p y).measurableSet
+  let μD : Measure Event4 := (deSitter4Measure H).restrict D
+  let φ0 : Event4 → ℝ := D.indicator (fun _ => (1 : ℝ))
+  have hφ0m : Measurable ((chronologicalPast y).indicator φ0) :=
+    (measurable_const.indicator hDm).indicator hpm
+  have hC1 : ∀ z, |(chronologicalPast y).indicator φ0 z| ≤ 1 := fun z => by
+    by_cases hz1 : z ∈ chronologicalPast y
+    · rw [indicator_of_mem hz1]
+      by_cases hz2 : z ∈ D
+      · simp [φ0, hz2]
+      · simp [φ0, hz2]
+    · simp [hz1]
+  have hint_k : ∀ k : ℕ, Integrable (fun s => bdCoefficient 4 k *
+      sprinkledLayerSum (fun z => openInterval z y) k ((chronologicalPast y).indicator φ0) s)
+      (finiteVolumeLaw ρ μD) := fun k =>
+    (integrable_sprinkledLayerSum _ _ (measurableSet_openInterval_pair y) k hφ0m hC1).const_mul _
+  unfold sprinkledOperator
+  rw [integral_neg, integral_const_mul,
+    integral_add (integrable_const _) (integrable_finsetSum _ fun k _ => hint_k k),
+    integral_const, probReal_univ, one_smul, integral_finsetSum _ fun k _ => hint_k k]
+  let m : ENNReal := μD Set.univ
+  have hm0 : m ≠ 0 := fun h => NeZero.ne μD (Measure.measure_univ_eq_zero.mp h)
+  have hmt : m ≠ ⊤ := measure_ne_top _ _
+  have hmr : m.toReal ≠ 0 := (ENNReal.toReal_pos hm0 hmt).ne'
+  have hfac : ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹).toReal = (ρ : ℝ) := by
+    have hrate : ((ρ * m.toNNReal : ℝ≥0) : ℝ) = (ρ : ℝ) * m.toReal := by
+      rw [NNReal.coe_mul]; rfl
+    rw [hrate, ENNReal.toReal_inv, mul_assoc, mul_inv_cancel₀ hmr, mul_one]
+  have hsub_py : openInterval p y ⊆ D := by
+    rw [← openInterval_inter_chronologicalPast hy]
+    exact Set.inter_subset_left
+  have hlayer : ∀ k : ℕ,
+      ∫ s, sprinkledLayerSum (fun z => openInterval z y) k ((chronologicalPast y).indicator φ0) s
+          ∂finiteVolumeLaw ρ μD =
+        (ρ : ℝ) * ∫ z in openInterval p y,
+          ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+            Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y)) ∂deSitter4Measure H := by
+    intro k
+    rw [finiteVolumeLaw, expected_sprinkledLayerSum _ _ (measurableSet_openInterval_pair y)
+      (notMem_openInterval_self y) k hφ0m hC1, integral_smul_measure, smul_eq_mul, ← mul_assoc]
+    change ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹).toReal * _ = _
+    rw [hfac]
+    congr 1
+    rw [← integral_indicator hpym]
+    have hzero : ∀ z ∈ D, z ∉ openInterval p y →
+        (chronologicalPast y).indicator φ0 z *
+          (((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval z y)) ^ k /
+            (k.factorial : ℝ) *
+          Real.exp (-(((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval z y))) = 0 := by
+      intro z hzD hznot
+      have hnotp : z ∉ chronologicalPast y := fun hp =>
+        hznot (by rw [← openInterval_inter_chronologicalPast hy]; exact ⟨hzD, hp⟩)
+      simp [indicator_of_notMem hnotp]
+    have hEqOn : EqOn
+        (fun z => (chronologicalPast y).indicator φ0 z *
+          ((((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval z y)) ^ k /
+            (k.factorial : ℝ) *
+          Real.exp (-(((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval z y)))))
+        ((openInterval p y).indicator fun z =>
+          ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+            Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y))) D := by
+      intro z hzD
+      by_cases hzy : z ∈ openInterval p y
+      · have hsub : openInterval z y ⊆ D := openInterval_subset_of_mem_left hy hzy
+        have hvol : ((ρ * m.toNNReal : ℝ≥0) : ℝ) * (m⁻¹ • μD).real (openInterval z y) =
+            (ρ : ℝ) * deSitter4DiamondVolume H z y := by
+          rw [measureReal_ennreal_smul_apply, ← mul_assoc, hfac, Measure.real,
+            Measure.restrict_eq_self _ hsub, deSitter4Measure_openInterval_eq hH hy_neg hzy.2]
+        have hzyp : z ∈ chronologicalPast y := hzy.2
+        have hφ0z : φ0 z = 1 := indicator_of_mem hzD _
+        dsimp only
+        rw [indicator_of_mem hzy, indicator_of_mem hzyp, hφ0z, one_mul, hvol]
+      · have hnotp : z ∉ chronologicalPast y := fun hp =>
+          hzy (by rw [← openInterval_inter_chronologicalPast hy]; exact ⟨hzD, hp⟩)
+        simp only [indicator_of_notMem hzy, indicator_of_notMem hnotp, zero_mul]
+    rw [setIntegral_congr_fun hDm hEqOn, setIntegral_indicator hpym,
+      Set.inter_eq_right.mpr hsub_py, integral_indicator hpym]
+  simp_rw [integral_const_mul, hlayer]
+  have hfin_py : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p y)) :=
+    isFiniteMeasure_deSitter4Measure_openInterval hH hy_neg
+  have hV_nonneg : ∀ z ∈ openInterval p y, 0 ≤ deSitter4DiamondVolume H z y := fun z hz => by
+    rw [← deSitter4Measure_openInterval_eq hH hy_neg hz.2]
+    exact ENNReal.toReal_nonneg
+  have hV_meas : Measurable (fun z : Event4 => deSitter4DiamondVolume H z y) := by
+    unfold deSitter4DiamondVolume
+    fun_prop
+  have hint_z : ∀ k : ℕ, IntegrableOn (fun z : Event4 =>
+      ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+        Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y))) (openInterval p y)
+      (deSitter4Measure H) := by
+    intro k
+    refine Integrable.of_bound ?_ 1 ?_
+    · exact ((((measurable_const.mul hV_meas).pow_const k).div_const _).mul
+        (Real.continuous_exp.measurable.comp
+          (measurable_const.mul hV_meas).neg)).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem hpym] with z hz
+      rw [Real.norm_eq_abs]
+      have hw : 0 ≤ (ρ : ℝ) * deSitter4DiamondVolume H z y :=
+        mul_nonneg ρ.coe_nonneg (hV_nonneg z hz)
+      have hnn : 0 ≤ ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y)) := by positivity
+      rw [abs_of_nonneg hnn, Real.exp_neg, ← div_eq_mul_inv]
+      exact (div_le_one (Real.exp_pos _)).mpr
+        (Real.pow_div_factorial_le_exp ((ρ : ℝ) * deSitter4DiamondVolume H z y) hw k)
+  have hsum : ∑ k ∈ Finset.range 4, bdCoefficient 4 k * ((ρ : ℝ) * ∫ z in openInterval p y,
+      ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+        Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y)) ∂deSitter4Measure H) =
+      -(4 / Real.sqrt 6 * ((ρ : ℝ) * ∫ z in openInterval p y,
+        layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z y) ∂deSitter4Measure H)) := by
+    have h1 : ∀ k ∈ Finset.range 4, bdCoefficient 4 k * ((ρ : ℝ) * ∫ z in openInterval p y,
+        ((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+          Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y)) ∂deSitter4Measure H) =
+        ∫ z in openInterval p y, (ρ : ℝ) * (bdCoefficient 4 k *
+          (((ρ : ℝ) * deSitter4DiamondVolume H z y) ^ k / (k.factorial : ℝ) *
+            Real.exp (-((ρ : ℝ) * deSitter4DiamondVolume H z y)))) ∂deSitter4Measure H := by
+      intro k _
+      rw [integral_const_mul, integral_const_mul]
+      ring
+    rw [Finset.sum_congr rfl h1, ← integral_finsetSum _ fun k _ =>
+      ((hint_z k).const_mul (bdCoefficient 4 k)).const_mul (ρ : ℝ),
+      ← integral_const_mul, ← integral_const_mul, ← integral_neg]
+    refine setIntegral_congr_fun hpym fun z _ => ?_
+    have h2 := layerKernel_eq_sum_bdCoefficient ((ρ : ℝ) * deSitter4DiamondVolume H z y)
+    rw [← Finset.mul_sum]
+    linear_combination (ρ : ℝ) * h2
+  have hφy : φ0 y = 1 := indicator_of_mem hy _
+  rw [hsum, bdElementCoefficient_four]
+  change -(Real.sqrt (ρ : ℝ) * (4 / Real.sqrt 6 * φ0 y +
+    -(4 / Real.sqrt 6 * ((ρ : ℝ) * ∫ z in openInterval p y,
+      layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z y) ∂deSitter4Measure H)))) = _
+  rw [hφy]
+  ring
+
+private def ds4ScaleTranslateHomeo {lam : ℝ} (hlam : 0 < lam) (a : Space3) :
+    Event4 ≃ₜ Event4 where
+  toFun := ds4ScaleTranslate lam a
+  invFun w := (lam⁻¹ * w.1, lam⁻¹ • (w.2 - a))
+  left_inv z := by
+    refine Prod.ext (inv_mul_cancel_left₀ hlam.ne' z.1) ?_
+    change lam⁻¹ • (a + lam • z.2 - a) = z.2
+    rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hlam.ne', one_smul]
+  right_inv w := by
+    refine Prod.ext (mul_inv_cancel_left₀ hlam.ne' w.1) ?_
+    change a + lam • (lam⁻¹ • (w.2 - a)) = w.2
+    rw [smul_smul, mul_inv_cancel₀ hlam.ne', one_smul, add_sub_cancel]
+  continuous_toFun := by unfold ds4ScaleTranslate; fun_prop
+  continuous_invFun := by fun_prop
+
+private theorem measurableEmbedding_ds4ScaleTranslate {lam : ℝ} (hlam : 0 < lam) (a : Space3) :
+    MeasurableEmbedding (ds4ScaleTranslate lam a) :=
+  (ds4ScaleTranslateHomeo hlam a).measurableEmbedding
+
+private theorem deSitter4Measure_scaleTranslate_measurePreserving {lam : ℝ} (hlam : 0 < lam)
+    (a : Space3) :
+    MeasurePreserving (ds4ScaleTranslate lam a) (deSitter4Measure 1) (deSitter4Measure 1) := by
+  let he := ds4ScaleTranslateHomeo hlam a
+  refine ⟨he.continuous.measurable, ?_⟩
+  refine Measure.ext fun S hS => ?_
+  change (Measure.map he (deSitter4Measure 1)) S = deSitter4Measure 1 S
+  rw [Measure.map_apply he.continuous.measurable hS]
+  have hpre : ds4ScaleTranslate lam a '' (ds4ScaleTranslate lam a ⁻¹' S) = S :=
+    Set.image_preimage_eq S he.surjective
+  have hpre_meas : MeasurableSet (ds4ScaleTranslate lam a ⁻¹' S) :=
+    hS.preimage he.continuous.measurable
+  change (deSitter4Measure 1) (ds4ScaleTranslate lam a ⁻¹' S) = deSitter4Measure 1 S
+  rw [← deSitter4Measure_scaleTranslate_image hlam a hpre_meas, hpre]
+
+private theorem deSitter4DiamondVolume_scaleTranslate {lam : ℝ} (hlam : 0 < lam) (a : Space3)
+    (y x : Event4) :
+    deSitter4DiamondVolume 1 (ds4ScaleTranslate lam a y) (ds4ScaleTranslate lam a x) =
+      deSitter4DiamondVolume 1 y x := by
+  unfold deSitter4DiamondVolume ds4ScaleTranslate
+  have hsig : ((lam * x.1 - lam * y.1) ^ 2 - ‖a + lam • x.2 - (a + lam • y.2)‖ ^ 2) /
+      (4 * (lam * y.1) * (lam * x.1)) =
+      ((x.1 - y.1) ^ 2 - ‖x.2 - y.2‖ ^ 2) / (4 * y.1 * x.1) := by
+    have hs : a + lam • x.2 - (a + lam • y.2) = lam • (x.2 - y.2) := by
+      rw [add_sub_add_left_eq_sub, ← smul_sub]
+    rw [hs, norm_smul, Real.norm_of_nonneg hlam.le, mul_pow, ← mul_sub, mul_pow, ← mul_sub]
+    by_cases hyx : y.1 * x.1 = 0
+    · rcases mul_eq_zero.mp hyx with hy0 | hx0
+      · simp [hy0]
+      · simp [hx0]
+    · have hy0 : y.1 ≠ 0 := left_ne_zero_of_mul hyx
+      have hx0 : x.1 ≠ 0 := right_ne_zero_of_mul hyx
+      field_simp [hlam.ne', hy0, hx0]
+  rw [hsig]
+
+private theorem deSitter4_bd_integral_rescale {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0)
+    (φ : Event4 → ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
+    let lam : ℝ := -x.1
+    let p1 : Event4 := (-1 - (x.1 - p.1) / lam, lam⁻¹ • (p.2 - x.2))
+    let x1 : Event4 := (-1, 0)
+    let ρ1 : ℝ := ρ / H ^ 4
+    let ψ : Event4 → ℝ := fun z => φ (ds4ScaleTranslate lam x.2 z)
+    4 / Real.sqrt 6 * Real.sqrt ρ *
+      (ρ * ∫ y in openInterval p x,
+          layerKernel (ρ * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H - φ x) =
+      H ^ 2 * (4 / Real.sqrt 6 * Real.sqrt ρ1 *
+        (ρ1 * ∫ z in openInterval p1 x1,
+            layerKernel (ρ1 * deSitter4DiamondVolume 1 z x1) * ψ z ∂deSitter4Measure 1 -
+          ψ x1)) := by
+  intro lam p1 x1 ρ1 ψ
+  have hlam : 0 < lam := neg_pos.mpr hx
+  have hmap_p : ds4ScaleTranslate lam x.2 p1 = p := by
+    refine Prod.ext ?_ ?_
+    · change lam * (-1 - (x.1 - p.1) / lam) = p.1
+      field_simp [hlam.ne']
+      simp only [lam]; ring
+    · change x.2 + lam • (lam⁻¹ • (p.2 - x.2)) = p.2
+      rw [smul_smul, mul_inv_cancel₀ hlam.ne', one_smul, add_sub_cancel]
+  have hmap_x : ds4ScaleTranslate lam x.2 x1 = x := by
+    refine Prod.ext ?_ ?_
+    · change lam * (-1) = x.1
+      simp only [lam]; ring
+    · change x.2 + lam • (0 : Space3) = x.2
+      simp
+  have hψx1 : ψ x1 = φ x := by simp only [ψ, hmap_x]
+  have hmeas_H : deSitter4Measure H = ENNReal.ofReal (H ^ 4)⁻¹ • deSitter4Measure 1 := by
+    refine Measure.ext fun S hS => ?_
+    simp only [smul_apply, smul_eq_mul, deSitter4Measure, withDensity_apply _ hS]
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine setLIntegral_congr_fun hS fun z _ => ?_
+    rw [← ENNReal.ofReal_mul (inv_nonneg.mpr (pow_nonneg hH.le 4))]
+    congr 1
+    rw [one_mul, mul_pow, mul_inv]
+  have himg : ds4ScaleTranslate lam x.2 '' openInterval p1 x1 = openInterval p x := by
+    rw [ds4ScaleTranslate_image_openInterval hlam x.2 p1 x1, hmap_p, hmap_x]
+  have hemb : MeasurableEmbedding (ds4ScaleTranslate lam x.2) :=
+    measurableEmbedding_ds4ScaleTranslate hlam x.2
+  have hmp := deSitter4Measure_scaleTranslate_measurePreserving hlam x.2
+  have hint_eq : ∫ y in openInterval p x,
+      layerKernel (ρ * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H =
+      (H ^ 4)⁻¹ * ∫ z in openInterval p1 x1,
+        layerKernel (ρ1 * deSitter4DiamondVolume 1 z x1) * ψ z ∂deSitter4Measure 1 := by
+    have hcomp_eq : (fun z : Event4 =>
+        (openInterval p x).indicator
+          (fun y => layerKernel (ρ * deSitter4DiamondVolume H y x) * φ y)
+          (ds4ScaleTranslate lam x.2 z)) =
+        (openInterval p1 x1).indicator
+          (fun z => layerKernel (ρ1 * deSitter4DiamondVolume 1 z x1) * ψ z) := by
+      funext z
+      have hiff : ds4ScaleTranslate lam x.2 z ∈ openInterval p x ↔ z ∈ openInterval p1 x1 := by
+        rw [← himg, hemb.injective.mem_set_image]
+      by_cases hz : z ∈ openInterval p1 x1
+      · rw [indicator_of_mem (hiff.mpr hz), indicator_of_mem hz]
+        have hH_vol : deSitter4DiamondVolume H (ds4ScaleTranslate lam x.2 z) x =
+            (H ^ 4)⁻¹ * deSitter4DiamondVolume 1 (ds4ScaleTranslate lam x.2 z) x := by
+          unfold deSitter4DiamondVolume
+          field_simp [hH.ne']
+        have hV : ρ * deSitter4DiamondVolume H (ds4ScaleTranslate lam x.2 z) x =
+            ρ1 * deSitter4DiamondVolume 1 z x1 := by
+          have hvol_eq := deSitter4DiamondVolume_scaleTranslate hlam x.2 z x1
+          rw [hmap_x] at hvol_eq
+          rw [hH_vol, hvol_eq]
+          simp only [ρ1]
+          field_simp [hH.ne']
+        rw [hV]
+      · rw [indicator_of_notMem (mt hiff.mp hz), indicator_of_notMem hz]
+    rw [← integral_indicator (isOpen_openInterval p x).measurableSet,
+      ← integral_indicator (isOpen_openInterval p1 x1).measurableSet,
+      hmeas_H, integral_smul_measure,
+      ENNReal.toReal_ofReal (inv_nonneg.mpr (pow_nonneg hH.le 4)), smul_eq_mul, ← hcomp_eq]
+    congr 1
+    exact (hmp.integral_comp hemb _).symm
+  rw [hint_eq, hψx1]
+  have hsqrt : Real.sqrt ρ1 = Real.sqrt ρ / H ^ 2 := by
+    simp only [ρ1]
+    rw [Real.sqrt_div hρ, show H ^ 4 = (H ^ 2) ^ 2 by ring, Real.sqrt_sq (sq_nonneg H)]
+  rw [hsqrt]
+  simp only [ρ1]
+  field_simp [hH.ne']
+
+private theorem covariantDalembertian_rescale {H : ℝ} (hH : 0 < H) {x : Event4} (hx : x.1 < 0)
+    {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    let lam : ℝ := -x.1
+    let x1 : Event4 := (-1, 0)
+    let ψ : Event4 → ℝ := fun z => φ (ds4ScaleTranslate lam x.2 z)
+    H ^ 2 * (PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric 1)
+        (fun q => ψ (event4ToCoordinates.symm q)) (event4ToCoordinates x1) - 6 * ψ x1) =
+      PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric H)
+        (fun q => φ (event4ToCoordinates.symm q)) (event4ToCoordinates x) -
+        PhysProof.CoordinateCurvature.scalarCurvature (deSitter4Metric H)
+          (event4ToCoordinates x) / 2 * φ x := by
+  intro lam x1 ψ
+  have hlam : 0 < lam := neg_pos.mpr hx
+  have hx1_coord : event4ToCoordinates x1 0 = -1 := event4ToCoordinates_zero x1
+  have hx_coord : event4ToCoordinates x 0 = x.1 := event4ToCoordinates_zero x
+  have hmap_x : ds4ScaleTranslate lam x.2 x1 = x := by
+    refine Prod.ext ?_ ?_
+    · change lam * (-1) = x.1
+      simp only [lam]; ring
+    · change x.2 + lam • (0 : Space3) = x.2
+      simp
+  have hψx1 : ψ x1 = φ x := by simp only [ψ, hmap_x]
+  let Φ : PhysProof.EinsteinFromClausius.Coordinates → ℝ :=
+    fun q => φ (event4ToCoordinates.symm q)
+  let Ψ : PhysProof.EinsteinFromClausius.Coordinates → ℝ :=
+    fun q => ψ (event4ToCoordinates.symm q)
+  have hΦ_smooth : ContDiff ℝ ∞ Φ := hφ.comp event4ToCoordinates.symm.contDiff
+  let A : PhysProof.EinsteinFromClausius.Coordinates →
+      PhysProof.EinsteinFromClausius.Coordinates :=
+    fun q => (fun i => if i = 0 then (0 : ℝ) else event4ToCoordinates x i) + lam • q
+  have hΨ_eq : Ψ = fun q => Φ (A q) := by
+    funext q
+    simp only [Ψ, Φ, ψ]
+    congr 1
+    apply event4ToCoordinates.injective
+    rw [event4ToCoordinates.apply_symm_apply]
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · change (ds4ScaleTranslate lam x.2 (event4ToCoordinates.symm q)).1 =
+        (0 : ℝ) + lam * q 0
+      rw [zero_add, ds4ScaleTranslate]
+      congr 1
+    · change (ds4ScaleTranslate lam x.2 (event4ToCoordinates.symm q)).2 j =
+        (if j.succ = 0 then (0 : ℝ) else event4ToCoordinates x j.succ) + lam * q j.succ
+      rw [ite_eq_right (fun h => absurd h (Fin.succ_ne_zero j)), event4ToCoordinates_succ,
+        ds4ScaleTranslate]
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      congr 2
+  have hAx1 : A (event4ToCoordinates x1) = event4ToCoordinates x := by
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [A, x1, event4ToCoordinates_zero, lam]
+    · change (if j.succ = 0 then (0 : ℝ) else event4ToCoordinates x j.succ) +
+          lam * event4ToCoordinates x1 j.succ = event4ToCoordinates x j.succ
+      rw [ite_eq_right (fun h => absurd h (Fin.succ_ne_zero j)), event4ToCoordinates_succ]
+      simp [x1, event4ToCoordinates_succ]
+  have hA_deriv : ∀ q, HasFDerivAt A (lam • ContinuousLinearMap.id ℝ _) q := fun q =>
+    ((hasFDerivAt_id q).const_smul lam).const_add _
+  have hpd1 : ∀ (c : Fin 4) (q : PhysProof.EinsteinFromClausius.Coordinates),
+      PhysProof.CoordinateCurvature.pd c Ψ q =
+        lam * PhysProof.CoordinateCurvature.pd c Φ (A q) := by
+    intro c q
+    rw [hΨ_eq]
+    have hΦd : HasFDerivAt Φ (fderiv ℝ Φ (A q)) (A q) :=
+      ((contDiff_infty_iff_fderiv.mp hΦ_smooth).1 (A q)).hasFDerivAt
+    have hcomp := hΦd.comp q (hA_deriv q)
+    rw [PhysProof.CoordinateCurvature.pd, PhysProof.CoordinateCurvature.pd]
+    change fderiv ℝ (Φ ∘ A) q (Pi.single c 1) = lam * fderiv ℝ Φ (A q) (Pi.single c 1)
+    rw [hcomp.fderiv]
+    change fderiv ℝ Φ (A q) (lam • Pi.single c 1) = lam * fderiv ℝ Φ (A q) (Pi.single c 1)
+    rw [map_smul, smul_eq_mul]
+  have hpd2 : ∀ (c : Fin 4),
+      PhysProof.CoordinateCurvature.pd c (PhysProof.CoordinateCurvature.pd c Ψ)
+          (event4ToCoordinates x1) =
+        lam ^ 2 * PhysProof.CoordinateCurvature.pd c (PhysProof.CoordinateCurvature.pd c Φ)
+          (event4ToCoordinates x) := by
+    intro c
+    have hfun : PhysProof.CoordinateCurvature.pd c Ψ =
+        fun q => lam * (PhysProof.CoordinateCurvature.pd c Φ ∘ A) q := funext (hpd1 c)
+    rw [hfun]
+    have hΦc_smooth : ContDiff ℝ ∞ (PhysProof.CoordinateCurvature.pd c Φ) :=
+      (contDiff_infty_iff_fderiv.mp hΦ_smooth).2.clm_apply contDiff_const
+    have hΦcd : HasFDerivAt (PhysProof.CoordinateCurvature.pd c Φ)
+        (fderiv ℝ (PhysProof.CoordinateCurvature.pd c Φ) (event4ToCoordinates x))
+        (event4ToCoordinates x) :=
+      ((contDiff_infty_iff_fderiv.mp hΦc_smooth).1 _).hasFDerivAt
+    have hcomp := ((hAx1 ▸ hΦcd).comp (event4ToCoordinates x1)
+      (hA_deriv (event4ToCoordinates x1))).const_mul lam
+    rw [PhysProof.CoordinateCurvature.pd, PhysProof.CoordinateCurvature.pd, hcomp.fderiv]
+    change lam * (fderiv ℝ (PhysProof.CoordinateCurvature.pd c Φ) (A (event4ToCoordinates x1))
+      (lam • Pi.single c 1)) = _
+    rw [hAx1, map_smul, smul_eq_mul]
+    ring
+  rw [covariantDalembertian_deSitter4Metric one_pos Ψ (by rw [hx1_coord]; norm_num),
+    covariantDalembertian_deSitter4Metric hH Φ (by rw [hx_coord]; exact hx),
+    scalarCurvature_deSitter4Metric hH (by rw [hx_coord]; exact hx),
+    hx1_coord, hx_coord, hψx1]
+  simp_rw [hpd2, hpd1 0, hAx1]
+  rw [← Finset.mul_sum]
+  simp only [lam]
+  ring
+
+private def ds4PointST (dir : Space3) (s t : ℝ) : Event4 :=
+  (-(1 + s / (1 - s) + t / (1 - t)), (t / (1 - t) - s / (1 - s)) • dir)
+
+private def ds4VolP (p : ℝ) : ℝ :=
+  (4 * Real.pi / 3) * (-Real.log (1 - p) - p)
+
+private theorem ds4PointST_fst_eq (dir : Space3) {s t : ℝ} (hs : s ≠ 1) (ht : t ≠ 1) :
+    (ds4PointST dir s t).1 = -((1 - s * t) / ((1 - s) * (1 - t))) := by
+  unfold ds4PointST
+  have hs' : 1 - s ≠ 0 := sub_ne_zero.mpr hs.symm
+  have ht' : 1 - t ≠ 0 := sub_ne_zero.mpr ht.symm
+  field_simp [hs', ht']
+  ring
+
+private theorem ds4PointST_mem_past (dir : Sphere2) {s t : ℝ}
+    (hs : s ∈ Set.Ioo (0 : ℝ) 1) (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    ds4PointST (dir : Space3) s t ∈ chronologicalPast ((-1 : ℝ), (0 : Space3)) := by
+  have hs1 : 0 < 1 - s := sub_pos.mpr hs.2
+  have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
+  have ha : 0 < s / (1 - s) := div_pos hs.1 hs1
+  have hb : 0 < t / (1 - t) := div_pos ht.1 ht1
+  change ‖(0 : Space3) - (t / (1 - t) - s / (1 - s)) • (dir : Space3)‖ <
+    (-1 : ℝ) - (-(1 + s / (1 - s) + t / (1 - t)))
+  rw [zero_sub, norm_neg, norm_smul_sphere, abs_lt]
+  constructor <;> linarith
+
+private theorem deSitter4DiamondVolume_ds4PointST (dir : Sphere2) {s t : ℝ}
+    (hs : s ∈ Set.Ioo (0 : ℝ) 1) (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    deSitter4DiamondVolume 1 (ds4PointST (dir : Space3) s t) ((-1 : ℝ), (0 : Space3)) =
+      ds4VolP (s * t) := by
+  have hs1 : 0 < 1 - s := sub_pos.mpr hs.2
+  have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
+  have hp1 : 0 < 1 - s * t := by nlinarith [hs.1, hs.2, ht.1, ht.2]
+  have hnorm : ‖(0 : Space3) - (t / (1 - t) - s / (1 - s)) • (dir : Space3)‖ =
+      |t / (1 - t) - s / (1 - s)| := by
+    rw [zero_sub, norm_neg, norm_smul_sphere]
+  have hfst : (ds4PointST (dir : Space3) s t).1 = -((1 - s * t) / ((1 - s) * (1 - t))) :=
+    ds4PointST_fst_eq (dir : Space3) hs.2.ne ht.2.ne
+  have hsig : (((-1 : ℝ) - (ds4PointST (dir : Space3) s t).1) ^ 2 -
+      ‖(0 : Space3) - (ds4PointST (dir : Space3) s t).2‖ ^ 2) /
+      (4 * (ds4PointST (dir : Space3) s t).1 * (-1)) = s * t / (1 - s * t) := by
+    have hdiff : (-1 : ℝ) - (ds4PointST (dir : Space3) s t).1 = s / (1 - s) + t / (1 - t) := by
+      unfold ds4PointST; ring
+    have h2 : (ds4PointST (dir : Space3) s t).2 =
+        (t / (1 - t) - s / (1 - s)) • (dir : Space3) := rfl
+    rw [hdiff, h2, hnorm, sq_abs, hfst]
+    field_simp [hs1.ne', ht1.ne', hp1.ne']
+    ring
+  unfold deSitter4DiamondVolume ds4VolP
+  dsimp only
+  rw [hsig]
+  have h1p : 1 + s * t / (1 - s * t) = (1 - s * t)⁻¹ := by
+    field_simp [hp1.ne']
+    ring
+  have hfrac : s * t / (1 - s * t) / (1 + s * t / (1 - s * t)) = s * t := by
+    rw [h1p]
+    field_simp [hp1.ne']
+  rw [hfrac, h1p, Real.log_inv]
+  ring
+
+private theorem cone_integral_of_bound {H : Event4 → ℝ} (hHm : Measurable H) {C R : ℝ}
+    (hHb : ∀ z, |H z| ≤ C) (hHz : ∀ z : Event4, (R < |z.1| ∨ R < ‖z.2‖) → H z = 0) :
+    2 * ∫ z in pastCone, H z =
+      ∫ dir : Sphere2, (∫ u in Set.Ioi (0 : ℝ), ∫ v in Set.Ioi (0 : ℝ),
+        (v - u) ^ 2 / 2 * H (nullPoint (dir : Space3) (u, v))) ∂sphereMeasure := by
+  let C0 : ℝ := max C 0
+  have hC0 : ∀ z, |H z| ≤ C0 := fun z => (hHb z).trans (le_max_left _ _)
+  have hcone_m : Measurable (coneIntegrand H) := hHm.indicator isOpen_pastCone.measurableSet
+  have hbox_int : ∀ {α : Type} [TopologicalSpace α] [T2Space α] [MeasurableSpace α]
+      [OpensMeasurableSpace α] {μ : Measure α} [IsFiniteMeasureOnCompacts μ]
+      {e : α → Event4} (he : Continuous e) {w : α → ℝ} (hw : Continuous w)
+      {K : Set α} (hK : IsCompact K) (hKm : MeasurableSet K) (hz : ∀ a, a ∉ K → H (e a) = 0),
+      Integrable (fun a => w a * coneIntegrand H (e a)) μ := by
+    intro α _ _ _ _ μ _ e he w hw K hK hKm hz
+    obtain ⟨W, hW⟩ := hK.exists_bound_of_continuousOn hw.continuousOn
+    let M : ℝ := max W 0 * C0
+    have hmeas : Measurable fun a => w a * coneIntegrand H (e a) :=
+      hw.measurable.mul (hcone_m.comp he.measurable)
+    have hind : (fun a => w a * coneIntegrand H (e a)) =
+        K.indicator fun a => w a * coneIntegrand H (e a) := by
+      funext a
+      by_cases ha : a ∈ K
+      · rw [indicator_of_mem ha]
+      · rw [indicator_of_notMem ha, coneIntegrand]
+        by_cases hp : e a ∈ pastCone
+        · rw [indicator_of_mem hp, hz a ha, mul_zero]
+        · rw [indicator_of_notMem hp, mul_zero]
+    rw [hind]
+    have : IsFiniteMeasure (μ.restrict K) :=
+      ⟨by rw [Measure.restrict_apply_univ]; exact hK.measure_lt_top⟩
+    have hsub : Integrable (fun a => w a * coneIntegrand H (e a)) (μ.restrict K) := by
+      refine Integrable.of_bound hmeas.aestronglyMeasurable M ?_
+      filter_upwards [ae_restrict_mem hKm] with a ha
+      rw [Real.norm_eq_abs, abs_mul]
+      have hwa : |w a| ≤ max W 0 := (hW a ha).trans (le_max_left _ _)
+      have hca : |coneIntegrand H (e a)| ≤ C0 := by
+        unfold coneIntegrand
+        by_cases hp : e a ∈ pastCone
+        · rw [indicator_of_mem hp]; exact hC0 (e a)
+        · rw [indicator_of_notMem hp, abs_zero]; exact le_max_right _ _
+      exact mul_le_mul hwa hca (abs_nonneg _) (le_max_right _ _)
+    exact (integrable_indicator_iff hKm).mpr hsub
+  have i1 : Integrable (coneIntegrand H) := by
+    have h := hbox_int (μ := (volume : Measure Event4)) continuous_id (w := fun _ => 1)
+      continuous_const
+      ((isCompact_Icc (a := -R) (b := R)).prod (isCompact_closedBall (0 : Space3) R))
+      (measurableSet_Icc.prod measurableSet_closedBall) fun z hzK => by
+        refine hHz _ ?_
+        by_contra hcon
+        rw [not_or, not_lt, not_lt] at hcon
+        exact hzK ⟨abs_le.mp hcon.1, mem_closedBall_zero_iff.mpr hcon.2⟩
+    simpa only [one_mul, id] using h
+  have i2 : ∀ t : ℝ, Integrable (fun y : Space3 => coneIntegrand H (t, y)) := fun t => by
+    have h := hbox_int (μ := (volume : Measure Space3))
+      (e := fun y : Space3 => (t, y)) (by fun_prop) (w := fun _ => 1) continuous_const
+      (isCompact_closedBall (0 : Space3) R) measurableSet_closedBall fun y hy => by
+        refine hHz _ (Or.inr ?_)
+        by_contra hcon
+        exact hy (mem_closedBall_zero_iff.mpr (not_lt.mp hcon))
+    simpa only [one_mul] using h
+  have i3 : ∀ (t : ℝ) (dir : Sphere2),
+      Integrable (fun r : ℝ => r ^ 2 * coneIntegrand H (t, r • (dir : Space3))) := fun t dir =>
+    hbox_int (e := fun r : ℝ => (t, r • (dir : Space3))) (by fun_prop) (w := fun r => r ^ 2)
+      (by fun_prop) (isCompact_Icc (a := -R) (b := R)) measurableSet_Icc fun r hr => by
+        refine hHz _ (Or.inr ?_)
+        by_contra hcon
+        rw [not_lt, norm_smul_sphere] at hcon
+        exact hr (abs_le.mp hcon)
+  have i4 : Integrable (fun q : (ℝ × Sphere2) × ℝ =>
+      q.2 ^ 2 * coneIntegrand H (q.1.1, q.2 • (q.1.2 : Space3)))
+      (((volume : Measure ℝ).prod sphereMeasure).prod volume) :=
+    hbox_int (e := fun q : (ℝ × Sphere2) × ℝ => (q.1.1, q.2 • (q.1.2 : Space3))) (by fun_prop)
+      (w := fun q => q.2 ^ 2) (by fun_prop)
+      (((isCompact_Icc (a := -R) (b := R)).prod isCompact_univ).prod
+        (isCompact_Icc (a := -R) (b := R)))
+      ((measurableSet_Icc.prod MeasurableSet.univ).prod measurableSet_Icc) fun q hq => by
+        refine hHz _ ?_
+        by_contra hcon
+        rw [not_or, not_lt, not_lt, norm_smul_sphere] at hcon
+        exact hq ⟨⟨abs_le.mp hcon.1, mem_univ _⟩, abs_le.mp hcon.2⟩
+  have i5 : ∀ dir : Sphere2, Integrable (fun p : ℝ × ℝ =>
+      p.2 ^ 2 * coneIntegrand H (p.1, p.2 • (dir : Space3)))
+      ((volume : Measure ℝ).prod volume) := fun dir =>
+    hbox_int (e := fun p : ℝ × ℝ => (p.1, p.2 • (dir : Space3))) (by fun_prop)
+      (w := fun p => p.2 ^ 2) (by fun_prop)
+      ((isCompact_Icc (a := -R) (b := R)).prod (isCompact_Icc (a := -R) (b := R)))
+      (measurableSet_Icc.prod measurableSet_Icc) fun p hp => by
+        refine hHz _ ?_
+        by_contra hcon
+        rw [not_or, not_lt, not_lt, norm_smul_sphere] at hcon
+        exact hp ⟨abs_le.mp hcon.1, abs_le.mp hcon.2⟩
+  have hplane : ∀ dir : Sphere2,
+      ∫ p : ℝ × ℝ, p.2 ^ 2 * coneIntegrand H (p.1, p.2 • (dir : Space3)) =
+        ∫ u in Set.Ioi (0 : ℝ), ∫ v in Set.Ioi (0 : ℝ),
+          (v - u) ^ 2 / 2 * H (nullPoint (dir : Space3) (u, v)) := by
+    intro dir
+    have hint : Integrable (fun p : ℝ × ℝ =>
+        p.2 ^ 2 * coneIntegrand H (p.1, p.2 • (dir : Space3))) := by
+      rw [Measure.volume_eq_prod]
+      exact i5 dir
+    have hint' : Integrable (fun p : ℝ × ℝ => (nullMap p).2 ^ 2 *
+        coneIntegrand H ((nullMap p).1, (nullMap p).2 • (dir : Space3))) := by
+      have h := hint
+      rw [← map_nullMap_volume] at h
+      exact h.comp_measurable continuous_nullMap.measurable
+    have hchange : ∫ p : ℝ × ℝ, p.2 ^ 2 * coneIntegrand H (p.1, p.2 • (dir : Space3)) =
+        ∫ p : ℝ × ℝ, (nullMap p).2 ^ 2 *
+          coneIntegrand H ((nullMap p).1, (nullMap p).2 • (dir : Space3)) := by
+      conv_lhs => rw [← map_nullMap_volume]
+      refine integral_map continuous_nullMap.measurable.aemeasurable ?_
+      rw [map_nullMap_volume]
+      exact hint.aestronglyMeasurable
+    have hind : (fun p : ℝ × ℝ => (nullMap p).2 ^ 2 *
+        coneIntegrand H ((nullMap p).1, (nullMap p).2 • (dir : Space3))) =
+        (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ)).indicator fun p => (p.2 - p.1) ^ 2 / 2 *
+          H (nullPoint (dir : Space3) p) := by
+      funext p
+      by_cases hp : p ∈ Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ)
+      · rw [indicator_of_mem hp, coneIntegrand,
+          indicator_of_mem ((nullMap_mem_pastCone dir p).mpr hp)]
+        congr 1
+        simp only [nullMap]
+        rw [mul_pow, invSqrtTwo_sq]
+        ring
+      · rw [indicator_of_notMem hp, coneIntegrand,
+          indicator_of_notMem (fun h => hp ((nullMap_mem_pastCone dir p).mp h)), mul_zero]
+    have hms : MeasurableSet (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ)) :=
+      measurableSet_Ioi.prod measurableSet_Ioi
+    rw [hind] at hint'
+    rw [hchange, hind, integral_indicator hms, Measure.volume_eq_prod]
+    refine setIntegral_prod _ ?_
+    rw [← Measure.volume_eq_prod]
+    exact (integrable_indicator_iff hms).mp hint'
+  calc 2 * ∫ z in pastCone, H z
+      = 2 * ∫ z, coneIntegrand H z := by
+        rw [coneIntegrand, integral_indicator isOpen_pastCone.measurableSet]
+    _ = 2 * ∫ t : ℝ, ∫ y : Space3, coneIntegrand H (t, y) := by
+        rw [Measure.volume_eq_prod, integral_prod _ (by rw [← Measure.volume_eq_prod]; exact i1)]
+    _ = ∫ t : ℝ, ∫ dir : Sphere2, (∫ r : ℝ, r ^ 2 * coneIntegrand H (t, r • (dir : Space3)))
+          ∂sphereMeasure := by
+        rw [← integral_const_mul]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+        exact (integral_polar_signed (i2 t) (i3 t)).symm
+    _ = ∫ dir : Sphere2, (∫ t : ℝ, ∫ r : ℝ, r ^ 2 * coneIntegrand H (t, r • (dir : Space3)))
+          ∂sphereMeasure :=
+        integral_integral_swap (f := fun (t : ℝ) (dir : Sphere2) =>
+          ∫ r : ℝ, r ^ 2 * coneIntegrand H (t, r • (dir : Space3))) i4.integral_prod_left
+    _ = _ := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun dir => ?_)
+        simp only
+        rw [← hplane dir, Measure.volume_eq_prod]
+        exact (integral_prod _ (i5 dir)).symm
+
+private theorem integral_Ioi_eq_Ioo_frac (F : ℝ → ℝ) :
+    ∫ u in Set.Ioi (0 : ℝ), F u =
+      ∫ s in Set.Ioo (0 : ℝ) 1, (Real.sqrt 2 / (1 - s) ^ 2) *
+        F (Real.sqrt 2 * (s / (1 - s))) := by
+  let g : ℝ → ℝ := fun s => Real.sqrt 2 * (s / (1 - s))
+  let g' : ℝ → ℝ := fun s => Real.sqrt 2 / (1 - s) ^ 2
+  have himg : g '' Set.Ioo (0 : ℝ) 1 = Set.Ioi (0 : ℝ) := by
+    ext u
+    simp only [Set.mem_image, Set.mem_Ioo, Set.mem_Ioi, g]
+    constructor
+    · rintro ⟨s, ⟨hs0, hs1⟩, rfl⟩
+      exact mul_pos (Real.sqrt_pos.mpr two_pos) (div_pos hs0 (sub_pos.mpr hs1))
+    · intro hu
+      let a : ℝ := u / Real.sqrt 2
+      have ha : 0 < a := div_pos hu (Real.sqrt_pos.mpr two_pos)
+      refine ⟨a / (1 + a),
+        ⟨div_pos ha (by linarith), (div_lt_one (by linarith)).mpr (by linarith)⟩, ?_⟩
+      have h1a : 1 + a ≠ 0 := by linarith
+      have hsub : 1 - a / (1 + a) = (1 + a)⁻¹ := by field_simp [h1a]; ring
+      rw [hsub, div_inv_eq_mul, div_mul_cancel₀ _ h1a]
+      simp only [a]
+      exact mul_div_cancel₀ u (Real.sqrt_pos.mpr two_pos).ne'
+  have hinj : Set.InjOn g (Set.Ioo (0 : ℝ) 1) := by
+    intro s hs t ht hst
+    have hsqrt : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr two_pos).ne'
+    have hs1 : 1 - s ≠ 0 := (sub_pos.mpr hs.2).ne'
+    have ht1 : 1 - t ≠ 0 := (sub_pos.mpr ht.2).ne'
+    have h1 : s / (1 - s) = t / (1 - t) := mul_left_cancel₀ hsqrt hst
+    rw [div_eq_div_iff hs1 ht1] at h1
+    linarith
+  have hderiv : ∀ s ∈ Set.Ioo (0 : ℝ) 1, HasDerivWithinAt g (g' s) (Set.Ioo (0 : ℝ) 1) s := by
+    intro s hs
+    have hs1 : 1 - s ≠ 0 := (sub_pos.mpr hs.2).ne'
+    have hd : HasDerivAt (fun x : ℝ => x / (1 - x)) (1 / (1 - s) ^ 2) s := by
+      have h1 := (hasDerivAt_id s).div ((hasDerivAt_const s (1 : ℝ)).sub (hasDerivAt_id s)) hs1
+      exact h1.congr_deriv (by simp only [id_eq, Pi.sub_apply]; field_simp [hs1]; ring)
+    exact ((hd.const_mul (Real.sqrt 2)).congr_deriv (by simp only [g']; ring)).hasDerivWithinAt
+  rw [← himg, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj]
+  refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
+  have hpos : 0 < g' s := div_pos (Real.sqrt_pos.mpr two_pos) (sq_pos_of_pos (sub_pos.mpr hs.2))
+  rw [abs_of_pos hpos, smul_eq_mul]
+
+private theorem integral_openInterval_deSitter4_eq_st {T : ℝ} {dvec : Space3}
+    (hd : ‖dvec‖ < T) {G : Event4 → ℝ} (hGm : Measurable G) {C : ℝ}
+    (hGb : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |G y| ≤ C) :
+    ∫ y in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)), G y ∂deSitter4Measure 1 =
+      ∫ dir : Sphere2, (∫ s in Set.Ioo (0 : ℝ) 1, ∫ t in Set.Ioo (0 : ℝ) 1,
+        (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))).indicator G
+          (ds4PointST (dir : Space3) s t) *
+          ((t - s) ^ 2 / (1 - s * t) ^ 4)) ∂sphereMeasure := by
+  let p1 : Event4 := ((-1 - T : ℝ), dvec)
+  let x1 : Event4 := ((-1 : ℝ), (0 : Space3))
+  let D : Set Event4 := openInterval p1 x1
+  have hDm : MeasurableSet D := (isOpen_openInterval p1 x1).measurableSet
+  have hT : 0 < T := (norm_nonneg dvec).trans_lt hd
+  let H : Event4 → ℝ := fun z => D.indicator (fun y => (y.1 ^ 4)⁻¹ * G y) (x1 + z)
+  have hHm : Measurable H := by
+    have h1 : Measurable fun y : Event4 => (y.1 ^ 4)⁻¹ * G y :=
+      ((measurable_fst.pow_const 4).inv).mul hGm
+    exact (h1.indicator hDm).comp (measurable_const.add measurable_id)
+  have hHb : ∀ z, |H z| ≤ max C 0 := fun z => by
+    unfold H
+    by_cases hz : x1 + z ∈ D
+    · rw [indicator_of_mem hz, abs_mul]
+      have hy1 : (x1 + z).1 < -1 := by
+        have hn : 0 ≤ ‖x1.2 - (x1 + z).2‖ := norm_nonneg _
+        linarith [hz.2]
+      have hpow : 1 ≤ ((x1 + z).1) ^ 4 := by
+        have hneg : 1 ≤ -((x1 + z).1) := by linarith
+        have h4 : (1 : ℝ) ^ 4 ≤ (-((x1 + z).1)) ^ 4 := pow_le_pow_left₀ zero_le_one hneg 4
+        linarith [show (-((x1 + z).1)) ^ 4 = ((x1 + z).1) ^ 4 by ring]
+      have hinv_le : |((x1 + z).1 ^ 4)⁻¹| ≤ 1 := by
+        rw [abs_of_nonneg (inv_nonneg.mpr (by positivity))]
+        exact inv_le_one_of_one_le₀ hpow
+      calc |((x1 + z).1 ^ 4)⁻¹| * |G (x1 + z)|
+          ≤ 1 * max C 0 := mul_le_mul hinv_le ((hGb _ hz).trans (le_max_left _ _))
+            (abs_nonneg _) zero_le_one
+        _ = max C 0 := one_mul _
+    · rw [indicator_of_notMem hz, abs_zero]
+      exact le_max_right _ _
+  have hHz : ∀ z : Event4, (T < |z.1| ∨ T < ‖z.2‖) → H z = 0 := by
+    intro z hz
+    unfold H
+    refine indicator_of_notMem (fun hmem => ?_) _
+    have h1 : ‖(x1 + z).2 - p1.2‖ < (x1 + z).1 - p1.1 := hmem.1
+    have h2 : ‖x1.2 - (x1 + z).2‖ < x1.1 - (x1 + z).1 := hmem.2
+    have hn1 : 0 ≤ ‖(x1 + z).2 - p1.2‖ := norm_nonneg _
+    have hn2 : 0 ≤ ‖x1.2 - (x1 + z).2‖ := norm_nonneg _
+    have hz1 : -T < z.1 ∧ z.1 < 0 := by
+      simp only [x1, p1, Prod.fst_add] at h1 h2
+      constructor <;> linarith
+    have hz2 : ‖z.2‖ < T := by
+      simp only [x1, Prod.fst_add, Prod.snd_add, sub_add_cancel_left, norm_neg] at h2
+      linarith
+    rcases hz with hz | hz
+    · rw [abs_of_neg hz1.2] at hz; linarith
+    · linarith
+  have hLHS : ∫ y in D, G y ∂deSitter4Measure 1 = ∫ z in pastCone, H z := by
+    rw [← integral_indicator hDm, deSitter4Measure,
+      integral_withDensity_eq_integral_toReal_smul
+        (Measurable.ennreal_ofReal (by fun_prop))
+        (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+    have hcongr : (fun y : Event4 =>
+        (ENNReal.ofReal ((1 * y.1) ^ 4)⁻¹).toReal • D.indicator G y) =
+        D.indicator (fun y => (y.1 ^ 4)⁻¹ * G y) := by
+      funext y
+      by_cases hy : y ∈ D
+      · rw [indicator_of_mem hy, indicator_of_mem hy, one_mul,
+          ENNReal.toReal_ofReal (inv_nonneg.mpr (by positivity)), smul_eq_mul]
+      · rw [indicator_of_notMem hy, indicator_of_notMem hy, smul_zero]
+    rw [hcongr]
+    have hh := volume_event_isAddHaar
+    rw [← integral_add_left_eq_self _ x1, ← integral_indicator isOpen_pastCone.measurableSet]
+    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+    by_cases hp : z ∈ pastCone
+    · rw [indicator_of_mem hp]
+    · rw [indicator_of_notMem hp]
+      refine indicator_of_notMem (fun hmem => hp ?_) _
+      have h2 : ‖x1.2 - (x1 + z).2‖ < x1.1 - (x1 + z).1 := hmem.2
+      simp only [Prod.fst_add, Prod.snd_add, sub_add_cancel_left, norm_neg] at h2
+      exact h2
+  have hcone := cone_integral_of_bound hHm hHb hHz
+  rw [hLHS]
+  have h2eq : 2 * ∫ z in pastCone, H z =
+      2 * ∫ dir : Sphere2, (∫ s in Set.Ioo (0 : ℝ) 1, ∫ t in Set.Ioo (0 : ℝ) 1,
+        D.indicator G (ds4PointST (dir : Space3) s t) *
+          ((t - s) ^ 2 / (1 - s * t) ^ 4)) ∂sphereMeasure := by
+    rw [hcone, ← integral_const_mul]
+    refine integral_congr_ae (Eventually.of_forall fun dir => ?_)
+    dsimp only
+    rw [integral_Ioi_eq_Ioo_frac, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
+    rw [integral_Ioi_eq_Ioo_frac, ← integral_const_mul, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
+    have hs1 : 0 < 1 - s := sub_pos.mpr hs.2
+    have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
+    have hp1 : 0 < 1 - s * t := by nlinarith [hs.1, hs.2, ht.1, ht.2]
+    have hpt : x1 + nullPoint (dir : Space3)
+        (Real.sqrt 2 * (s / (1 - s)), Real.sqrt 2 * (t / (1 - t))) =
+        ds4PointST (dir : Space3) s t := by
+      have hi : invSqrtTwo * Real.sqrt 2 = 1 :=
+        inv_mul_cancel₀ (Real.sqrt_pos.mpr two_pos).ne'
+      refine Prod.ext ?_ ?_
+      · simp only [x1, nullPoint, nullMap, ds4PointST, Prod.fst_add]
+        have h1 : invSqrtTwo * (Real.sqrt 2 * (s / (1 - s)) + Real.sqrt 2 * (t / (1 - t))) =
+            s / (1 - s) + t / (1 - t) := by
+          rw [← mul_add, ← mul_assoc, hi, one_mul]
+        rw [h1]
+        ring
+      · simp only [x1, nullPoint, nullMap, ds4PointST, Prod.snd_add, zero_add]
+        congr 1
+        rw [← mul_sub, ← mul_assoc, hi, one_mul]
+    simp only [H, hpt]
+    by_cases hmem : ds4PointST (dir : Space3) s t ∈ D
+    · rw [indicator_of_mem hmem, indicator_of_mem hmem,
+        ds4PointST_fst_eq _ hs.2.ne ht.2.ne]
+      have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt two_pos.le
+      have hnum : (Real.sqrt 2 * (t / (1 - t)) - Real.sqrt 2 * (s / (1 - s))) ^ 2 =
+          2 * ((t - s) / ((1 - s) * (1 - t))) ^ 2 := by
+        have hsub : Real.sqrt 2 * (t / (1 - t)) - Real.sqrt 2 * (s / (1 - s)) =
+            Real.sqrt 2 * ((t - s) / ((1 - s) * (1 - t))) := by
+          field_simp [hs1.ne', ht1.ne']
+          ring
+        rw [hsub, mul_pow, hsq2]
+      rw [hnum]
+      have hprod : Real.sqrt 2 / (1 - s) ^ 2 * (Real.sqrt 2 / (1 - t) ^ 2) =
+          2 / ((1 - s) ^ 2 * (1 - t) ^ 2) := by
+        rw [div_mul_div_comm, ← sq, hsq2]
+      have hlhs : Real.sqrt 2 / (1 - s) ^ 2 *
+          (Real.sqrt 2 / (1 - t) ^ 2 *
+            (2 * ((t - s) / ((1 - s) * (1 - t))) ^ 2 / 2 *
+              (((-((1 - s * t) / ((1 - s) * (1 - t)))) ^ 4)⁻¹ *
+                G (ds4PointST (dir : Space3) s t)))) =
+          (Real.sqrt 2 / (1 - s) ^ 2 * (Real.sqrt 2 / (1 - t) ^ 2)) *
+            ((t - s) / ((1 - s) * (1 - t))) ^ 2 *
+            ((-((1 - s * t) / ((1 - s) * (1 - t)))) ^ 4)⁻¹ *
+            G (ds4PointST (dir : Space3) s t) := by ring
+      rw [hlhs, hprod]
+      field_simp [hs1.ne', ht1.ne', hp1.ne']
+    · simp only [indicator_of_notMem hmem, mul_zero, zero_mul]
+  linarith
+
 theorem expected_sprinkledOperator_deSitter4_const_one_tendsto
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x) :
     letI : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x)) :=
@@ -1296,7 +2316,12 @@ theorem expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
         ∂finiteVolumeLaw ρ ((deSitter4Measure H).restrict (openInterval p x)))
       atTop
       (𝓝 (-(6 * H ^ 2))) := by
-  sorry
+  have h := expected_sprinkledOperator_deSitter4_const_one_tendsto hH hx hpx
+  have hR : PhysProof.CoordinateCurvature.scalarCurvature (deSitter4Metric H)
+      (event4ToCoordinates x) = 12 * H ^ 2 :=
+    scalarCurvature_deSitter4Metric hH (by rwa [event4ToCoordinates_zero])
+  rw [hR, show -(12 * H ^ 2 / 2) = -(6 * H ^ 2) by ring] at h
+  exact h
 
 theorem expected_sprinkledOperator_deSitter4_tendsto
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x)
