@@ -80,10 +80,10 @@ private theorem hasDerivAt_kernelAntideriv2 (u : ℝ) :
   simp only [layerKernel, layerPolynomial]
   norm_num; ring
 
-private theorem hasDerivAt_kernelLogAntideriv1 {u : ℝ} (hu : u ≠ 0) :
+private theorem hasDerivAt_kernelLogAntideriv1 {u : ℝ} (hu : 0 < u) :
     HasDerivAt kernelLogAntideriv1 (u * Real.log u * layerKernel (u ^ 2)) u := by
   have h1 : HasDerivAt (fun x : ℝ => kernelAntideriv1 x * Real.log x) _ u :=
-    (hasDerivAt_kernelAntideriv1 u).mul (Real.hasDerivAt_log hu)
+    (hasDerivAt_kernelAntideriv1 u).mul (Real.hasDerivAt_log hu.ne')
   have hp : HasDerivAt (fun x : ℝ => 1 / 12 + 1 / 3 * x ^ 2 - 1 / 3 * x ^ 4) _ u :=
     ((hasDerivAt_const u (1 / 12 : ℝ)).add ((hasDerivAt_pow 2 u).const_mul (1 / 3 : ℝ))).sub
       ((hasDerivAt_pow 4 u).const_mul (1 / 3 : ℝ))
@@ -91,14 +91,14 @@ private theorem hasDerivAt_kernelLogAntideriv1 {u : ℝ} (hu : u ≠ 0) :
   convert h using 1
   simp only [kernelAntideriv1]
   norm_num
-  field_simp [hu]
+  field_simp [hu.ne']
   ring
 
-private theorem hasDerivAt_kernelLogAntideriv2 {u : ℝ} (hu : u ≠ 0) :
+private theorem hasDerivAt_kernelLogAntideriv2 {u : ℝ} (hu : 0 < u) :
     HasDerivAt kernelLogAntideriv2
       (u ^ 2 * Real.log u * layerKernel (u ^ 2) + 1 / 6 * Real.exp (-u ^ 2)) u := by
   have h1 : HasDerivAt (fun x : ℝ => kernelAntideriv2 x * Real.log x) _ u :=
-    (hasDerivAt_kernelAntideriv2 u).mul (Real.hasDerivAt_log hu)
+    (hasDerivAt_kernelAntideriv2 u).mul (Real.hasDerivAt_log hu.ne')
   have hp : HasDerivAt (fun x : ℝ => -(1 / 6) * x - 1 / 3 * x ^ 5) _ u :=
     ((hasDerivAt_id u).const_mul (-(1 / 6) : ℝ)).sub
       ((hasDerivAt_pow 5 u).const_mul (1 / 3 : ℝ))
@@ -106,7 +106,7 @@ private theorem hasDerivAt_kernelLogAntideriv2 {u : ℝ} (hu : u ≠ 0) :
   convert h using 1
   simp only [kernelAntideriv2]
   norm_num
-  field_simp [hu]
+  field_simp [hu.ne']
   ring
 
 private theorem exp_half_sq_ge_sum (u : ℝ) :
@@ -453,8 +453,35 @@ private theorem abs_layerKernel_sq_le_64 (u : ℝ) : |layerKernel (u ^ 2)| ≤ 6
     have h1 : Real.exp (-u ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg u])
     linarith)
 
+private def uLogKernel (u : ℝ) : ℝ := u * Real.log u * layerKernel (u ^ 2)
+
+private def uSqLogKernel (u : ℝ) : ℝ := u ^ 2 * Real.log u * layerKernel (u ^ 2)
+
+private def uLogInvKernel (u : ℝ) : ℝ := u * Real.log (1 / u) * layerKernel (u ^ 2)
+
+private def uSqLogInvKernel (u : ℝ) : ℝ := u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2)
+
+private def absLogFn (ξ : ℝ) : ℝ := |Real.log ξ|
+
+private def w52ExpUnit (u : ℝ) : ℝ := u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2)
+
+private def w52ExpScaled (C_E β w : ℝ) : ℝ :=
+  C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))
+
+private def wLogInvKernel (β w : ℝ) : ℝ := w * Real.log (1 / w) * layerKernel (β * w ^ 2)
+
+private def wSqLogInvKernel (β w : ℝ) : ℝ := w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2)
+
+private def twoMulPsi (x : ℝ) : ℝ := 2 * (-Real.log (1 - x) - x)
+
+private def deSitterVolScaleDeriv (q : ℝ) : ℝ := q / ((1 - q) * deSitterVolScale q)
+
+private def pwPoly (A₀ A₁ A₂ B₁ B₂ w : ℝ) : ℝ :=
+  A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)
+
 private theorem integrableOn_Ioo_mul_log_layerKernel_sq (M : ℝ) (hM : 0 < M) :
-    IntegrableOn (fun u : ℝ => u * Real.log u * layerKernel (u ^ 2)) (Ioo (0 : ℝ) M) := by
+    IntegrableOn uLogKernel (Ioo (0 : ℝ) M) := by
+  unfold uLogKernel
   have hmeas : Measurable fun u : ℝ => u * Real.log u * layerKernel (u ^ 2) :=
     (measurable_id.mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
   refine Integrable.of_bound hmeas.aestronglyMeasurable (64 * (1 + M ^ 2)) ?_
@@ -468,7 +495,8 @@ private theorem integrableOn_Ioo_mul_log_layerKernel_sq (M : ℝ) (hM : 0 < M) :
     _ = 64 * (1 + M ^ 2) := by ring
 
 private theorem integrableOn_Ioo_sq_log_layerKernel_sq (M : ℝ) (hM : 0 < M) :
-    IntegrableOn (fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2)) (Ioo (0 : ℝ) M) := by
+    IntegrableOn uSqLogKernel (Ioo (0 : ℝ) M) := by
+  unfold uSqLogKernel
   have hmeas : Measurable fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2) :=
     ((measurable_id.pow_const 2).mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
   refine Integrable.of_bound hmeas.aestronglyMeasurable (64 * M * (1 + M ^ 2)) ?_
@@ -526,8 +554,8 @@ private theorem tendsto_kernelLogAntideriv2_zero :
   ring
 
 private theorem integral_Ioo_mul_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
-    ∫ u in Ioo (0 : ℝ) M, u * Real.log (1 / u) * layerKernel (u ^ 2) =
-      -(1 / 12) - kernelLogAntideriv1 M := by
+    ∫ u in Ioo (0 : ℝ) M, uLogInvKernel u = -(1 / 12) - kernelLogAntideriv1 M := by
+  unfold uLogInvKernel
   have hcongr : EqOn (fun u : ℝ => u * Real.log (1 / u) * layerKernel (u ^ 2))
       (fun u : ℝ => -(u * Real.log u * layerKernel (u ^ 2))) (Ioo 0 M) := by
     intro u _
@@ -536,6 +564,7 @@ private theorem integral_Ioo_mul_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
     ring
   rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_neg]
   have hlim1 := tendsto_integral_Ioo_left hM (integrableOn_Ioo_mul_log_layerKernel_sq M hM)
+  dsimp only [uLogKernel] at hlim1
   have hlim2 : Tendsto (fun ε : ℝ => kernelLogAntideriv1 M - kernelLogAntideriv1 ε)
       (𝓝[>] 0) (𝓝 (kernelLogAntideriv1 M - -(1 / 12))) :=
     tendsto_const_nhds.sub tendsto_kernelLogAntideriv1_zero
@@ -551,14 +580,15 @@ private theorem integral_Ioo_mul_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
     refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u hu => ?_)
       hcont.intervalIntegrable
     rw [uIcc_of_le hε.2.le] at hu
-    exact hasDerivAt_kernelLogAntideriv1 (hε.1.trans_le hu.1).ne'
+    exact hasDerivAt_kernelLogAntideriv1 (hε.1.trans_le hu.1)
   have hval := tendsto_nhds_unique (hlim1.congr' heq) hlim2
   linarith
 
 private theorem integral_Ioo_sq_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
-    ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2) =
+    ∫ u in Ioo (0 : ℝ) M, uSqLogInvKernel u =
       Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
         kernelLogAntideriv2 M := by
+  unfold uSqLogInvKernel
   have hcongr : EqOn (fun u : ℝ => u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2))
       (fun u : ℝ => -(u ^ 2 * Real.log u * layerKernel (u ^ 2))) (Ioo 0 M) := by
     intro u _
@@ -588,11 +618,12 @@ private theorem integral_Ioo_sq_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
     refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u hu => ?_)
       hcont.intervalIntegrable
     rw [uIcc_of_le hε.2.le] at hu
-    exact hasDerivAt_kernelLogAntideriv2 (hε.1.trans_le hu.1).ne'
+    exact hasDerivAt_kernelLogAntideriv2 (hε.1.trans_le hu.1)
   have hval := tendsto_nhds_unique (hlim1.congr' heq) hlim2
   simp only [Pi.add_apply] at hval
   rw [sub_zero, integral_add (integrableOn_Ioo_sq_log_layerKernel_sq M hM) hint_exp,
     integral_const_mul] at hval
+  dsimp only [uSqLogKernel] at hval
   have hgauss_full : ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2) = Real.sqrt Real.pi / 2 := by
     have h := gaussMoment_zero
     simpa only [gaussMoment, pow_zero, one_mul] using h
@@ -626,7 +657,8 @@ private theorem integrableOn_Ioi_pow_mul_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) (
   rw [Real.rpow_natCast]
 
 private theorem integrableOn_Ioo_abs_log {b : ℝ} (hb : 0 < b) :
-    IntegrableOn (fun ξ : ℝ => |Real.log ξ|) (Ioo (0 : ℝ) b) := by
+    IntegrableOn absLogFn (Ioo (0 : ℝ) b) := by
+  unfold absLogFn
   have hdom : IntegrableOn (fun ξ : ℝ => 2 / Real.sqrt ξ + ξ) (Ioc (0 : ℝ) b) := by
     refine integrableOn_Ioc_of_intervalIntegral_norm_bounded_left
       (I := 4 * Real.sqrt b + b ^ 2 / 2)
@@ -831,7 +863,8 @@ private theorem sq_mul_sqrt_le_one_add_cube {u : ℝ} (hu : 0 ≤ u) :
     linarith
 
 private theorem integral_Ioi_w52_exp_le :
-    ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2) ≤ 4 := by
+    ∫ u in Ioi (0 : ℝ), w52ExpUnit u ≤ 4 := by
+  unfold w52ExpUnit
   have i0 : IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) :=
     integrableOn_Ioi_exp_neg_half_sq
   have i3 : IntegrableOn (fun u : ℝ => u ^ 3 * Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) := by
@@ -860,8 +893,16 @@ private theorem integral_Ioi_w52_exp_le :
   linarith [integral_Ioi_exp_neg_half_sq_le, integral_Ioi_cube_exp_neg_half_sq]
 
 private theorem integral_Ioo_w52_exp_scaled_le {C_E w₀ β : ℝ} (hCE : 0 ≤ C_E) (hβ : 0 < β) :
-    ∫ w in Ioo (0 : ℝ) w₀, C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) ≤
+    ∫ w in Ioo (0 : ℝ) w₀, w52ExpScaled C_E β w ≤
+      256 * C_E / β * Real.sqrt β⁻¹ * Real.sqrt (Real.sqrt β⁻¹) := by
+  unfold w52ExpScaled
+  rw [Real.sqrt_inv, Real.sqrt_inv]
+  have hrhs_eq : 256 * C_E / β * (Real.sqrt β)⁻¹ * (Real.sqrt (Real.sqrt β))⁻¹ =
       256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+    have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+    have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
+    field_simp [hβ.ne', hsβ.ne', hssβ.ne']
+  rw [hrhs_eq]
   have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
   have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
   have hint_full : IntegrableOn (fun w : ℝ =>
@@ -910,14 +951,14 @@ private theorem integral_Ioo_w52_exp_scaled_le {C_E w₀ β : ℝ} (hCE : 0 ≤ 
   calc ∫ w in Ioo (0 : ℝ) w₀,
           C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))
       ≤ (64 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) * 4 :=
-        hext.trans (mul_le_mul_of_nonneg_left integral_Ioi_w52_exp_le (by positivity))
+        hext.trans (mul_le_mul_of_nonneg_left (by simpa only [w52ExpUnit] using integral_Ioi_w52_exp_le) (by positivity))
     _ = 256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by ring
 
 private theorem integral_Ioo_remainder_le {E : ℝ → ℝ} {C_E w₀ β : ℝ}
     (hCE : 0 ≤ C_E) (hβ : 0 < β)
     (hE : ∀ w ∈ Ioo (0 : ℝ) w₀, |E w| ≤ C_E * (w ^ 2 * Real.sqrt w)) :
     |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)| ≤
-      256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+      256 * C_E / β * Real.sqrt β⁻¹ * Real.sqrt (Real.sqrt β⁻¹) := by
   have hdom_int : IntegrableOn (fun w : ℝ =>
       C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))) (Ioo (0 : ℝ) w₀) :=
     ((by fun_prop : Continuous fun w : ℝ =>
@@ -934,8 +975,11 @@ private theorem integral_Ioo_remainder_le {E : ℝ → ℝ} {C_E w₀ β : ℝ}
     exact mul_le_mul (hE w hw) hk (abs_nonneg _) (by positivity)
   exact hnorm.trans (integral_Ioo_w52_exp_scaled_le hCE hβ)
 
+def layerKernelLog (ξ : ℝ) : ℝ := layerKernel ξ * Real.log ξ
+
 theorem integral_layerKernel_mul_log :
-    ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.log ξ = 1 / 3 := by
+    ∫ ξ in Ioi (0 : ℝ), layerKernelLog ξ = 1 / 3 := by
+  unfold layerKernelLog
   have hint_u : IntegrableOn (fun u : ℝ => u * Real.log u * layerKernel (u ^ 2)) (Ioi (0 : ℝ)) := by
     have hdom : IntegrableOn (fun u : ℝ => 64 * ((1 + u ^ 2) * Real.exp (-u ^ 2 / 2)))
         (Ioi (0 : ℝ)) := by
@@ -994,6 +1038,7 @@ theorem integral_layerKernel_mul_log :
         fun M => 1 / 12 + kernelLogAntideriv1 M := by
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
       have h := integral_Ioo_mul_log_inv_layerKernel_sq M hM
+      dsimp only [uLogInvKernel] at h
       have hc : ∫ u in Ioo (0 : ℝ) M, u * Real.log (1 / u) * layerKernel (u ^ 2) =
           -(∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2)) := by
         rw [← integral_neg]
@@ -1127,8 +1172,11 @@ theorem integral_layerKernel_mul_log :
   rw [hchg, hlim_u]
   ring
 
+def layerKernelSqrtLog (ξ : ℝ) : ℝ := layerKernel ξ * Real.sqrt ξ * Real.log ξ
+
 theorem integral_layerKernel_mul_sqrt_mul_log :
-    ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.sqrt ξ * Real.log ξ = -(Real.sqrt Real.pi / 3) := by
+    ∫ ξ in Ioi (0 : ℝ), layerKernelSqrtLog ξ = -(Real.sqrt Real.pi / 3) := by
+  unfold layerKernelSqrtLog
   have hint_u : IntegrableOn (fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2))
       (Ioi (0 : ℝ)) := by
     have hdom : IntegrableOn (fun u : ℝ => 64 * ((u + u ^ 3) * Real.exp (-u ^ 2 / 2)))
@@ -1199,6 +1247,7 @@ theorem integral_layerKernel_mul_sqrt_mul_log :
           1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) + kernelLogAntideriv2 M := by
       filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
       have h := integral_Ioo_sq_log_inv_layerKernel_sq M hM
+      dsimp only [uSqLogInvKernel] at h
       have hc : ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2) =
           -(∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log u * layerKernel (u ^ 2)) := by
         rw [← integral_neg]
@@ -1364,7 +1413,8 @@ theorem integral_layerKernel_mul_sqrt_mul_log :
 
 private theorem integral_Ioo_scale {g : ℝ → ℝ} {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
     ∫ w in Ioo (0 : ℝ) w₀, g (Real.sqrt β * w) =
-      (Real.sqrt β)⁻¹ * ∫ u in Ioo (0 : ℝ) (Real.sqrt β * w₀), g u := by
+      Real.sqrt β⁻¹ * ∫ u in Ioo (0 : ℝ) (Real.sqrt β * w₀), g u := by
+  rw [Real.sqrt_inv]
   have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
   rw [← integral_Ioc_eq_integral_Ioo, ← integral_Ioc_eq_integral_Ioo,
     ← intervalIntegral.integral_of_le hw₀.le,
@@ -1372,8 +1422,8 @@ private theorem integral_Ioo_scale {g : ℝ → ℝ} {w₀ β : ℝ} (hw₀ : 0 
     intervalIntegral.integral_comp_mul_left g hsβ.ne', mul_zero, smul_eq_mul]
 
 private theorem integrableOn_Ioo_w_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
-    IntegrableOn (fun w : ℝ => w * Real.log (1 / w) * layerKernel (β * w ^ 2))
-      (Ioo (0 : ℝ) w₀) := by
+    IntegrableOn (wLogInvKernel β) (Ioo (0 : ℝ) w₀) := by
+  unfold wLogInvKernel
   have hm : Measurable fun w : ℝ => w * Real.log (1 / w) * layerKernel (β * w ^ 2) := by
     have hk : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
       unfold layerKernel layerPolynomial; fun_prop
@@ -1396,8 +1446,8 @@ private theorem integrableOn_Ioo_w_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w₀)
     _ = 64 * (1 + w₀ ^ 2) := by ring
 
 private theorem integrableOn_Ioo_wsq_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
-    IntegrableOn (fun w : ℝ => w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2))
-      (Ioo (0 : ℝ) w₀) := by
+    IntegrableOn (wSqLogInvKernel β) (Ioo (0 : ℝ) w₀) := by
+  unfold wSqLogInvKernel
   have hm : Measurable fun w : ℝ => w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2) := by
     have hk : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
       unfold layerKernel layerPolynomial; fun_prop
@@ -1424,29 +1474,31 @@ private theorem integrableOn_Ioo_wsq_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w�
 
 private theorem scaled_basis_integrals {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
     let M := Real.sqrt β * w₀
-    (∫ w in Ioo (0 : ℝ) w₀, layerKernel (β * w ^ 2)) = (Real.sqrt β)⁻¹ * kernelAntideriv0 M ∧
+    (∫ w in Ioo (0 : ℝ) w₀, layerKernel (β * w ^ 2)) = Real.sqrt β⁻¹ * kernelAntideriv0 M ∧
     (∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2)) = β⁻¹ * kernelAntideriv1 M ∧
     (∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2)) =
-      (β * Real.sqrt β)⁻¹ * kernelAntideriv2 M ∧
-    (∫ w in Ioo (0 : ℝ) w₀, w * Real.log (1 / w) * layerKernel (β * w ^ 2)) =
-      β⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv1 M - 1 / 12 - kernelLogAntideriv1 M) ∧
-    (∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2)) =
-      (β * Real.sqrt β)⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv2 M +
+      β⁻¹ * Real.sqrt β⁻¹ * kernelAntideriv2 M ∧
+    (∫ w in Ioo (0 : ℝ) w₀, wLogInvKernel β w) =
+      β⁻¹ * (Real.log β / 2 * kernelAntideriv1 M - 1 / 12 - kernelLogAntideriv1 M) ∧
+    (∫ w in Ioo (0 : ℝ) w₀, wSqLogInvKernel β w) =
+      β⁻¹ * Real.sqrt β⁻¹ * (Real.log β / 2 * kernelAntideriv2 M +
         Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
         kernelLogAntideriv2 M) := by
   intro M
+  unfold wLogInvKernel wSqLogInvKernel
+  rw [← Real.log_sqrt hβ.le, Real.sqrt_inv, ← mul_inv]
   have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
   have hM : 0 < M := mul_pos hsβ hw₀
   have h0 : ∫ w in Ioo (0 : ℝ) w₀, layerKernel (β * w ^ 2) =
       (Real.sqrt β)⁻¹ * kernelAntideriv0 M := by
     have h := integral_Ioo_scale (g := fun u => layerKernel (u ^ 2)) hw₀ hβ
-    rw [integral_Ioo_layerKernel_sq M hM] at h
+    rw [Real.sqrt_inv, integral_Ioo_layerKernel_sq M hM] at h
     rw [← h]
     refine setIntegral_congr_fun measurableSet_Ioo fun w _ => ?_
     rw [mul_pow, Real.sq_sqrt hβ.le]
   have h1 : ∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2) = β⁻¹ * kernelAntideriv1 M := by
     have h := integral_Ioo_scale (g := fun u => u * layerKernel (u ^ 2)) hw₀ hβ
-    rw [integral_Ioo_mul_layerKernel_sq M hM] at h
+    rw [Real.sqrt_inv, integral_Ioo_mul_layerKernel_sq M hM] at h
     have hcongr : ∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2) =
         (Real.sqrt β)⁻¹ * ∫ w in Ioo (0 : ℝ) w₀,
           (Real.sqrt β * w) * layerKernel ((Real.sqrt β * w) ^ 2) := by
@@ -1458,7 +1510,7 @@ private theorem scaled_basis_integrals {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ :
   have h2 : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2) =
       (β * Real.sqrt β)⁻¹ * kernelAntideriv2 M := by
     have h := integral_Ioo_scale (g := fun u => u ^ 2 * layerKernel (u ^ 2)) hw₀ hβ
-    rw [integral_Ioo_sq_mul_layerKernel_sq M hM] at h
+    rw [Real.sqrt_inv, integral_Ioo_sq_mul_layerKernel_sq M hM] at h
     have hcongr : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2) =
         β⁻¹ * ∫ w in Ioo (0 : ℝ) w₀,
           (Real.sqrt β * w) ^ 2 * layerKernel ((Real.sqrt β * w) ^ 2) := by
@@ -1489,12 +1541,13 @@ private theorem scaled_basis_integrals {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ :
           layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo (0 : ℝ) w₀) := by
       refine ((integrableOn_Ioo_w_log_kernel hw₀ hβ).sub hintA).congr_fun (fun w hw => ?_)
         measurableSet_Ioo
-      simp only [Pi.sub_apply]
+      simp only [Pi.sub_apply, wLogInvKernel]
       linarith [hsplit hw]
+    have hsc := integral_Ioo_scale (g := uLogInvKernel) hw₀ hβ
+    rw [Real.sqrt_inv, integral_Ioo_mul_log_inv_layerKernel_sq M hM] at hsc
+    dsimp only [uLogInvKernel] at hsc
     rw [setIntegral_congr_fun measurableSet_Ioo hsplit, integral_add hintA hintB,
-      integral_const_mul, integral_const_mul, h1,
-      integral_Ioo_scale (g := fun u => u * Real.log (1 / u) * layerKernel (u ^ 2)) hw₀ hβ,
-      integral_Ioo_mul_log_inv_layerKernel_sq M hM, ← mul_assoc (Real.sqrt β)⁻¹, ← mul_inv,
+      integral_const_mul, integral_const_mul, h1, hsc, ← mul_assoc (Real.sqrt β)⁻¹, ← mul_inv,
       Real.mul_self_sqrt hβ.le]
     ring
   have hL2 : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2) =
@@ -1522,12 +1575,13 @@ private theorem scaled_basis_integrals {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ :
           layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo (0 : ℝ) w₀) := by
       refine ((integrableOn_Ioo_wsq_log_kernel hw₀ hβ).sub hintA).congr_fun (fun w hw => ?_)
         measurableSet_Ioo
-      simp only [Pi.sub_apply]
+      simp only [Pi.sub_apply, wSqLogInvKernel]
       linarith [hsplit hw]
+    have hsc := integral_Ioo_scale (g := uSqLogInvKernel) hw₀ hβ
+    rw [Real.sqrt_inv, integral_Ioo_sq_log_inv_layerKernel_sq M hM] at hsc
+    dsimp only [uSqLogInvKernel] at hsc
     rw [setIntegral_congr_fun measurableSet_Ioo hsplit, integral_add hintA hintB,
-      integral_const_mul, integral_const_mul, h2,
-      integral_Ioo_scale (g := fun u => u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2)) hw₀ hβ,
-      integral_Ioo_sq_log_inv_layerKernel_sq M hM, ← mul_assoc β⁻¹, ← mul_inv]
+      integral_const_mul, integral_const_mul, h2, hsc, ← mul_assoc β⁻¹, ← mul_inv]
     ring
   exact ⟨h0, h1, h2, hL1, hL2⟩
 
@@ -1540,9 +1594,10 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
     |Real.sqrt β * (12 * β * (∫ w in Ioo (0 : ℝ) w₀, F w * layerKernel (β * w ^ 2)) + B₁) -
         Real.sqrt Real.pi * B₂| ≤
       48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
-        |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-        |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
-      3072 * C_E / Real.sqrt (Real.sqrt β) := by
+        |B₁| * (Real.sqrt β * (|Real.log β / 2| + 1)) +
+        |B₂| * (|Real.log β / 2| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
+      3072 * C_E * Real.sqrt (Real.sqrt β⁻¹) := by
+  rw [← Real.log_sqrt hβ.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv]
   have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
   have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
   let M : ℝ := Real.sqrt β * w₀
@@ -1552,6 +1607,11 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
     A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)
   let E : ℝ → ℝ := fun w => F w - P w
   obtain ⟨hI0, hI1, hI2, hIL1, hIL2⟩ := scaled_basis_integrals hw₀ hβ
+  dsimp only [wLogInvKernel, wSqLogInvKernel] at hIL1 hIL2
+  rw [Real.sqrt_inv] at hI0
+  rw [Real.sqrt_inv, ← mul_inv] at hI2
+  rw [← Real.log_sqrt hβ.le] at hIL1
+  rw [← Real.log_sqrt hβ.le, Real.sqrt_inv, ← mul_inv] at hIL2
   have hk_cont : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
     unfold layerKernel layerPolynomial; fun_prop
   have hint0 : IntegrableOn (fun w : ℝ => A₀ * layerKernel (β * w ^ 2)) (Ioo (0 : ℝ) w₀) :=
@@ -1565,6 +1625,8 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
       Ioo_subset_Icc_self
   have hintL1 := (integrableOn_Ioo_w_log_kernel hw₀ hβ).const_mul B₁
   have hintL2 := (integrableOn_Ioo_wsq_log_kernel hw₀ hβ).const_mul B₂
+  dsimp only [wLogInvKernel] at hintL1
+  dsimp only [wSqLogInvKernel] at hintL2
   have hPmeas : Measurable P := by
     unfold P
     exact (((measurable_const.add (measurable_const.mul measurable_id)).add
@@ -1661,6 +1723,11 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
   have bg0 : 0 ≤ ∫ u in Ioi M, Real.exp (-u ^ 2) :=
     setIntegral_nonneg measurableSet_Ioi fun _ _ => (Real.exp_pos _).le
   have bE := integral_Ioo_remainder_le hCE hβ hF
+  rw [Real.sqrt_inv, Real.sqrt_inv] at bE
+  have bE' : |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)| ≤
+      256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+    refine bE.trans (le_of_eq ?_)
+    field_simp [hβ.ne', hsβ.ne', hssβ.ne']
   have ht0 : |12 * β * A₀ * kernelAntideriv0 M| ≤ 48000 * (|A₀| * β) * E_exp := by
     rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12), abs_of_pos hβ]
     have hm := mul_le_mul_of_nonneg_left b0 (by positivity : 0 ≤ 12 * β * |A₀|)
@@ -1711,7 +1778,7 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
     calc 12 * (β * Real.sqrt β) * |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)|
         ≤ 12 * (β * Real.sqrt β) *
           (256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) :=
-          mul_le_mul_of_nonneg_left bE (by positivity)
+          mul_le_mul_of_nonneg_left bE' (by positivity)
       _ = 3072 * C_E / Real.sqrt (Real.sqrt β) := by
           field_simp [hβ.ne', hsβ.ne', hssβ.ne']
           ring
@@ -1743,7 +1810,8 @@ theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E 
   linarith
 
 private theorem hasDerivAt_two_mul_psi {t : ℝ} (ht : t < 1) :
-    HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (2 * t / (1 - t)) t := by
+    HasDerivAt twoMulPsi (2 * t / (1 - t)) t := by
+  unfold twoMulPsi
   have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith)
   have hsub : HasDerivAt (fun x : ℝ => 1 - x) (-1) t := by
     have h : HasDerivAt (fun x : ℝ => 1 - x) _ t :=
@@ -1792,7 +1860,8 @@ private theorem deSitterVolScale_ge {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     _ ≤ Real.sqrt (2 * (-Real.log (1 - q) - q)) := Real.sqrt_le_sqrt (two_mul_psi_pos hq0 hq1)
 
 private theorem deSitterVolScale_le {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q ≤ q₀) (hq₀1 : q₀ < 1) :
-    deSitterVolScale q ≤ q / Real.sqrt (1 - q₀) := by
+    deSitterVolScale q ≤ q * Real.sqrt (1 - q₀)⁻¹ := by
+  rw [Real.sqrt_inv, ← div_eq_mul_inv]
   have h1q₀ : 0 < 1 - q₀ := by linarith
   have hder : ∀ t ∈ Icc (0 : ℝ) q,
       HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (2 * t / (1 - t)) t :=
@@ -1835,6 +1904,7 @@ private theorem deSitterVolScale_mono {q₁ q₂ : ℝ} (hq1 : 0 ≤ q₁) (h12 
       exact (hasDerivAt_two_mul_psi (ht'.2.trans_lt hq2)).differentiableAt.differentiableWithinAt
     · intro t ht
       have ht' : t ∈ Icc 0 q₂ := interior_subset ht
+      change 0 ≤ deriv twoMulPsi t
       rw [(hasDerivAt_two_mul_psi (ht'.2.trans_lt hq2)).deriv]
       have : 0 < 1 - t := by linarith [ht'.2]
       have : 0 ≤ t := ht'.1
@@ -1842,13 +1912,14 @@ private theorem deSitterVolScale_mono {q₁ q₂ : ℝ} (hq1 : 0 ≤ q₁) (h12 
   exact hmono ⟨hq1, h12⟩ ⟨hq1.trans h12, le_rfl⟩ h12
 
 private theorem hasDerivAt_deSitterVolScale {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
-    HasDerivAt deSitterVolScale (q / ((1 - q) * deSitterVolScale q)) q := by
+    HasDerivAt deSitterVolScale (deSitterVolScaleDeriv q) q := by
+  unfold deSitterVolScaleDeriv
   have hpos : 0 < 2 * (-Real.log (1 - q) - q) :=
     lt_of_lt_of_le (sq_pos_of_pos hq0) (two_mul_psi_pos hq0 hq1)
   have h1q : 1 - q ≠ 0 := ne_of_gt (by linarith)
   have h : HasDerivAt deSitterVolScale _ q := (hasDerivAt_two_mul_psi hq1).sqrt hpos.ne'
   convert h using 1
-  simp only [deSitterVolScale]
+  simp only [deSitterVolScale, twoMulPsi]
   have hwne : Real.sqrt (2 * (-Real.log (1 - q) - q)) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
   field_simp [h1q, hwne]
 
@@ -1932,8 +2003,9 @@ private theorem deSitterVolScale_approx {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q
 
 private theorem deSitterVolScale_deriv_approx {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q ≤ q₀)
     (hq₀1 : q₀ < 1) :
-    |q / ((1 - q) * deSitterVolScale q) - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)| ≤
+    |deSitterVolScaleDeriv q - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)| ≤
       20 * q ^ 3 / (1 - q₀) ^ 2 := by
+  unfold deSitterVolScaleDeriv
   have h1q₀ : 0 < 1 - q₀ := by linarith
   have h1q : 0 < 1 - q := by linarith
   have hge := deSitterVolScale_ge hq0 (hqq₀.trans_lt hq₀1)
@@ -2066,27 +2138,24 @@ private theorem deSitterVolScale_deriv_approx {q q₀ : ℝ} (hq0 : 0 < q) (hqq�
         div_le_div₀ (by positivity) hnum_bound (by positivity) hden
     _ = 20 * q ^ 3 / (1 - q₀) ^ 2 := by field_simp [h1q₀.ne', hq0.ne']
 
-private theorem div_le_div_of_inv_le {x a b : ℝ} (hx : 0 ≤ x) (h : 1 / a ≤ 1 / b) :
-    x / a ≤ x / b := by
-  simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h hx
-
-private theorem le_div_of_one_le_inv {x a : ℝ} (hx : 0 ≤ x) (h : 1 ≤ 1 / a) :
-    x ≤ x / a := by
-  simpa only [mul_one, mul_one_div] using mul_le_mul_of_nonneg_left h hx
-
 private theorem pullback_pointwise_diff {q q₀ a₀ a₁ a₂ b₁ b₂ : ℝ}
     (hq0 : 0 < q) (hqq₀ : q ≤ q₀) (hq₀1 : q₀ < 1) :
-    let w := deSitterVolScale q
-    let wp := q / ((1 - q) * w)
     let A₀ := a₀
     let A₁ := a₁ - 2 / 3 * a₀
     let B₁ := b₁
     let B₂ := b₂ - b₁
     let A₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
-    |(A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)) * wp -
-        (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))| ≤
+    |pwPoly A₀ A₁ A₂ B₁ B₂ (deSitterVolScale q) * deSitterVolScaleDeriv q -
+        pwPoly a₀ a₁ a₂ b₁ b₂ q| ≤
       60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3 * (q ^ 2 * Real.sqrt q) := by
-  intro w wp A₀ A₁ B₁ B₂ A₂
+  intro A₀ A₁ B₁ B₂ A₂
+  unfold pwPoly deSitterVolScaleDeriv
+  let w := deSitterVolScale q
+  let wp := q / ((1 - q) * w)
+  have div_le_div_of_inv_le : ∀ {x a b : ℝ}, 0 ≤ x → 1 / a ≤ 1 / b → x / a ≤ x / b :=
+    fun hx h => by simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h hx
+  have le_div_of_one_le_inv : ∀ {x a : ℝ}, 0 ≤ x → 1 ≤ 1 / a → x ≤ x / a :=
+    fun hx h => by simpa only [mul_one, mul_one_div] using mul_le_mul_of_nonneg_left h hx
   have h1q₀ : 0 < 1 - q₀ := by linarith
   have hq1 : q < 1 := hqq₀.trans_lt hq₀1
   have h1q : 0 < 1 - q := by linarith
@@ -2095,6 +2164,7 @@ private theorem pullback_pointwise_diff {q q₀ a₀ a₁ a₂ b₁ b₂ : ℝ}
   have hw1 : w * wp = q / (1 - q) := by simp only [wp]; field_simp [h1q.ne', hwpos.ne']
   have hdw := deSitterVolScale_approx hq0 hqq₀ hq₀1
   have hdwp := deSitterVolScale_deriv_approx hq0 hqq₀ hq₀1
+  dsimp only [deSitterVolScaleDeriv] at hdwp
   have hqsq : q ^ 3 ≤ q ^ 2 * Real.sqrt q := by
     have hsq : q ≤ Real.sqrt q := by
       have : q ^ 2 ≤ q := by nlinarith
@@ -2357,11 +2427,12 @@ private theorem pullback_pointwise_diff {q q₀ a₀ a₁ a₂ b₁ b₂ : ℝ}
 private theorem integral_comp_deSitterVolScale {g : ℝ → ℝ} {q₀ : ℝ}
     (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1)
     (hg_cont : ContinuousOn g (Ioi (0 : ℝ)))
-    (hL_int : IntegrableOn (fun q : ℝ => g (deSitterVolScale q) *
-      (q / ((1 - q) * deSitterVolScale q))) (Ioo (0 : ℝ) q₀))
+    (hL_int : IntegrableOn (fun q : ℝ => g (deSitterVolScale q) * deSitterVolScaleDeriv q)
+      (Ioo (0 : ℝ) q₀))
     (hR_int : IntegrableOn g (Ioo (0 : ℝ) (deSitterVolScale q₀))) :
-    ∫ q in Ioo (0 : ℝ) q₀, g (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q)) =
+    ∫ q in Ioo (0 : ℝ) q₀, g (deSitterVolScale q) * deSitterVolScaleDeriv q =
       ∫ w in Ioo (0 : ℝ) (deSitterVolScale q₀), g w := by
+  unfold deSitterVolScaleDeriv at hL_int ⊢
   have hw₀ : 0 < deSitterVolScale q₀ := lt_of_lt_of_le hq₀ (deSitterVolScale_ge hq₀ hq₀1)
   have hPhi0 : Tendsto deSitterVolScale (𝓝[>] 0) (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]
@@ -2415,9 +2486,8 @@ private theorem measurable_deSitterVolScale : Measurable deSitterVolScale := by
   unfold deSitterVolScale; fun_prop
 
 private theorem measurable_Pw (A₀ A₁ A₂ B₁ B₂ : ℝ) :
-    Measurable fun w : ℝ =>
-      A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w) := by
-  fun_prop
+    Measurable (pwPoly A₀ A₁ A₂ B₁ B₂) := by
+  unfold pwPoly; fun_prop
 
 theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E ρ : ℝ}
     (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) (hCE : 0 ≤ C_E) (hρ : 0 < ρ)
@@ -2425,7 +2495,6 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
     (hG : ∀ q ∈ Ioo (0 : ℝ) q₀,
       |G q - (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))| ≤
         C_E * (q ^ 2 * Real.sqrt q)) :
-    let β := ρ * (2 * Real.pi / 3)
     let w₀ := deSitterVolScale q₀
     let A₀ := a₀
     let A₁ := a₁ - 2 / 3 * a₀
@@ -2433,18 +2502,24 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
     let B₂ := b₂ - b₁
     let A₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
     let C_pull := (C_E + 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3) / (1 - q₀)
-    |4 * Real.sqrt ρ / Real.sqrt 6 *
+    |4 * Real.sqrt (ρ / 6) *
         (ρ * (8 * Real.pi * ∫ q in Ioo (0 : ℝ) q₀,
           G q * layerKernel (ρ * ds4VolP q)) + b₁) -
         2 * (b₂ - b₁)| ≤
-      (2 / Real.sqrt Real.pi) *
-        (48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
-          |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-          |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
-        3072 * C_pull / Real.sqrt (Real.sqrt β)) := by
-  intro β w₀ A₀ A₁ B₁ B₂ A₂ C_pull
+      2 * Real.sqrt Real.pi⁻¹ *
+        (48000 * (|A₀| * (ρ * (2 * Real.pi / 3)) +
+          |A₁| * Real.sqrt (ρ * (2 * Real.pi / 3)) + |A₂| +
+          |B₁| * (Real.sqrt (ρ * (2 * Real.pi / 3)) *
+            (|Real.log (ρ * (2 * Real.pi / 3)) / 2| + 1)) +
+          |B₂| * (|Real.log (ρ * (2 * Real.pi / 3)) / 2| + 2)) *
+          Real.exp (-(ρ * (2 * Real.pi / 3) * w₀ ^ 2) / 2) +
+        3072 * C_pull * Real.sqrt (Real.sqrt (ρ * (2 * Real.pi / 3))⁻¹)) := by
+  intro w₀ A₀ A₁ B₁ B₂ A₂ C_pull
+  set β := ρ * (2 * Real.pi / 3)
   have h1q₀ : 0 < 1 - q₀ := by linarith
   have hβ : 0 < β := by positivity
+  rw [Real.sqrt_div hρ.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt hβ.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv]
   have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
   have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
   have hw₀ : 0 < w₀ := lt_of_lt_of_le hq₀ (deSitterVolScale_ge hq₀ hq₀1)
@@ -2551,6 +2626,7 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
     exact mul_le_mul (mul_le_mul (hPw_bd _ ⟨hwpos, hwlt⟩) hk (abs_nonneg _) (by positivity))
       hder (abs_nonneg _) (by positivity)
   have hpull_eq := integral_comp_deSitterVolScale hq₀ hq₀1 hPw_cont hIntPL hIntPR
+  dsimp only [deSitterVolScaleDeriv] at hpull_eq
   let R : ℝ → ℝ := fun q => G q - P_w (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q))
   have hR_pt : ∀ q ∈ Ioo (0 : ℝ) q₀,
       |R q| ≤ C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
@@ -2561,7 +2637,7 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
     have h1q : 0 < 1 - q := by linarith [hq.2]
     have hpd := pullback_pointwise_diff (a₀ := a₀) (a₁ := a₁) (a₂ := a₂) (b₁ := b₁) (b₂ := b₂)
       hq.1 hq.2.le hq₀1
-    dsimp only at hpd
+    dsimp only [pwPoly, deSitterVolScaleDeriv] at hpd
     have hRq : |R q| ≤ (C_E + 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3) *
         (q ^ 2 * Real.sqrt q) := by
       have htri := abs_sub (G q - (a₀ + a₁ * q + a₂ * q ^ 2 +
@@ -2576,6 +2652,7 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
       linarith [hG q hq, hpd]
     have hwp_ge : 1 - q₀ ≤ q / ((1 - q) * deSitterVolScale q) := by
       have hle := deSitterVolScale_le hq.1 hq.2.le hq₀1
+      rw [Real.sqrt_inv, ← div_eq_mul_inv] at hle
       have hs : 1 - q₀ ≤ Real.sqrt (1 - q₀) := by
         have : (1 - q₀) ^ 2 ≤ 1 - q₀ := by nlinarith
         calc 1 - q₀ = Real.sqrt ((1 - q₀) ^ 2) := (Real.sqrt_sq h1q₀.le).symm
@@ -2671,8 +2748,13 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
       (by fun_prop : Continuous fun w : ℝ =>
         C_pull * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))).continuousOn
       hMajL_int hMajR_int
+    dsimp only [deSitterVolScaleDeriv] at hmaj_eq
     rw [hmaj_eq] at hnorm
-    exact hnorm.trans (integral_Ioo_w52_exp_scaled_le hC_pull_nn hβ)
+    have hsc := integral_Ioo_w52_exp_scaled_le (w₀ := w₀) hC_pull_nn hβ
+    dsimp only [w52ExpScaled] at hsc
+    rw [Real.sqrt_inv, Real.sqrt_inv] at hsc
+    refine hnorm.trans (hsc.trans (le_of_eq ?_))
+    field_simp [hβ.ne', hsβ.ne', hssβ.ne']
   have hIntR : IntegrableOn (fun q : ℝ => R q * layerKernel (β * (deSitterVolScale q) ^ 2))
       (Ioo (0 : ℝ) q₀) := by
     have hRmeas : AEStronglyMeasurable R (volume.restrict (Ioo (0 : ℝ) q₀)) :=
@@ -2749,6 +2831,7 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
   have hPbound := asymptotic_w_bound (F := P_w) (w₀ := w₀) (A₀ := A₀) (A₁ := A₁) (A₂ := A₂)
     (B₁ := B₁) (B₂ := B₂) (C_E := 0) (β := β) hw₀ le_rfl hβ hPw_meas.aestronglyMeasurable
     (fun w _ => by simp only [P_w, sub_self, abs_zero, zero_mul, le_refl])
+  rw [← Real.log_sqrt hβ.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv] at hPbound
   simp only [mul_zero, zero_div, add_zero] at hPbound
   have hR_scaled : |12 * (β * Real.sqrt β) *
         (∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2))| ≤
@@ -2764,12 +2847,12 @@ theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E 
   exact (abs_add_le _ _).trans (add_le_add hPbound hR_scaled)
 
 theorem ds4_master_bound {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C ρ : ℝ}
-    (hp₀ : 0 < p₀) (hp₀max : p₀ ≤ pmax) (hpmax1 : pmax < 1) (hC : 0 ≤ C) (hρ : 0 < ρ)
+    (hp₀ : 0 < p₀) (hp₀1 : p₀ < 1) (hp₀max : p₀ ≤ pmax) (hpmax1 : pmax < 1)
+    (hC : 0 ≤ C) (hρ : 0 < ρ)
     (hFint : IntegrableOn F (Ioo (0 : ℝ) pmax))
     (hF : ∀ p ∈ Ioo (0 : ℝ) p₀,
       |F p - (A₀ + A₁ * p + A₂ * p ^ 2 + (B₁ * p + B₂ * p ^ 2) * Real.log p)| ≤
         C * (p ^ 2 * Real.sqrt p)) :
-    let β := ρ * (2 * Real.pi / 3)
     let w₀ := deSitterVolScale p₀
     let a₀ := A₀ / (8 * Real.pi)
     let a₁ := A₁ / (8 * Real.pi)
@@ -2783,21 +2866,26 @@ theorem ds4_master_bound {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C
     let c₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
     let C_pull := (C / (8 * Real.pi) + 60 * (|c₀| + |c₁| + |c₂| + |d₁| + |d₂|) / (1 - p₀) ^ 3) /
       (1 - p₀)
-    |4 * Real.sqrt ρ / Real.sqrt 6 *
+    |4 * Real.sqrt (ρ / 6) *
         (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
           B₁ / (8 * Real.pi)) -
         (B₁ - B₂) / (4 * Real.pi)| ≤
-      (2 / Real.sqrt Real.pi) *
-        (48000 * (|c₀| * β + |c₁| * Real.sqrt β + |c₂| +
-          |d₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-          |d₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
-        3072 * C_pull / Real.sqrt (Real.sqrt β)) +
-      256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) *
+      2 * Real.sqrt Real.pi⁻¹ *
+        (48000 * (|c₀| * (ρ * (2 * Real.pi / 3)) +
+          |c₁| * Real.sqrt (ρ * (2 * Real.pi / 3)) + |c₂| +
+          |d₁| * (Real.sqrt (ρ * (2 * Real.pi / 3)) *
+            (|Real.log (ρ * (2 * Real.pi / 3)) / 2| + 1)) +
+          |d₂| * (|Real.log (ρ * (2 * Real.pi / 3)) / 2| + 2)) *
+          Real.exp (-(ρ * (2 * Real.pi / 3) * w₀ ^ 2) / 2) +
+        3072 * C_pull * Real.sqrt (Real.sqrt (ρ * (2 * Real.pi / 3))⁻¹)) +
+      256 * ρ * Real.sqrt ρ * Real.exp (-(ρ * (2 * Real.pi / 3) * w₀ ^ 2) / 2) *
         ∫ p in Ico p₀ pmax, |F p| := by
-  intro β w₀ a₀ a₁ a₂ b₁ b₂ c₀ c₁ d₁ d₂ c₂ C_pull
+  intro w₀ a₀ a₁ a₂ b₁ b₂ c₀ c₁ d₁ d₂ c₂ C_pull
+  set β := ρ * (2 * Real.pi / 3)
   have h8pi : 0 < 8 * Real.pi := by positivity
-  have hp₀1 : p₀ < 1 := hp₀max.trans_lt hpmax1
   have hβ : 0 < β := by positivity
+  rw [Real.sqrt_div hρ.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt hβ.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv]
   have hw₀ : 0 < w₀ := lt_of_lt_of_le hp₀ (deSitterVolScale_ge hp₀ hp₀1)
   have hk_bd : ∀ p ∈ Ioo (0 : ℝ) pmax, |layerKernel (ρ * ds4VolP p)| ≤ 64 := by
     intro p hp
@@ -2852,6 +2940,8 @@ theorem ds4_master_bound {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C
     ((hFint.mono_set (Ioo_subset_Ioo_right hp₀max)).div_const (8 * Real.pi)).aestronglyMeasurable
   have hmain := asymptotic_q_bound hp₀ hp₀1 (div_nonneg hC h8pi.le) hρ hG_meas hG_hyp
   dsimp only at hmain
+  rw [Real.sqrt_div hρ.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt hβ.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv] at hmain
   have htail : |4 * Real.sqrt ρ / Real.sqrt 6 *
       (ρ * ∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p)| ≤
       256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) * ∫ p in Ico p₀ pmax, |F p| := by
@@ -2914,17 +3004,18 @@ theorem ds4_master_bound {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C
   rw [hgoal_split]
   exact (abs_add_le _ _).trans (add_le_add hmain htail)
 
+def ds4MasterOp (F : ℝ → ℝ) (pmax B₁ ρ : ℝ) : ℝ :=
+  4 * Real.sqrt ρ / Real.sqrt 6 *
+    (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) - B₁ / (8 * Real.pi))
+
 theorem ds4_master_tendsto {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C : ℝ}
     (hp₀ : 0 < p₀) (hp₀max : p₀ ≤ pmax) (hpmax1 : pmax < 1) (hC : 0 ≤ C)
     (hFint : IntegrableOn F (Ioo (0 : ℝ) pmax))
     (hF : ∀ p ∈ Ioo (0 : ℝ) p₀,
       |F p - (A₀ + A₁ * p + A₂ * p ^ 2 + (B₁ * p + B₂ * p ^ 2) * Real.log p)| ≤
         C * (p ^ 2 * Real.sqrt p)) :
-    Tendsto (fun ρ : ℝ =>
-        4 * Real.sqrt ρ / Real.sqrt 6 *
-          (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
-            B₁ / (8 * Real.pi)))
-      atTop (𝓝 ((B₁ - B₂) / (4 * Real.pi))) := by
+    Tendsto (ds4MasterOp F pmax B₁) atTop (𝓝 ((B₁ - B₂) / (4 * Real.pi))) := by
+  unfold ds4MasterOp
   let w₀ := deSitterVolScale p₀
   let a₀ := A₀ / (8 * Real.pi)
   let a₁ := A₁ / (8 * Real.pi)
@@ -3006,7 +3097,10 @@ theorem ds4_master_tendsto {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂
     have hsq : Real.sqrt β * Real.sqrt β = β := Real.mul_self_sqrt hβ0.le
     nlinarith
   have hlog2 : |Real.log (Real.sqrt β)| + 2 ≤ 3 * β := by linarith
-  have hb := ds4_master_bound hp₀ hp₀max hpmax1 hC hρ0 hFint hF
+  have hb := ds4_master_bound hp₀ hp₀1 hp₀max hpmax1 hC hρ0 hFint hF
+  dsimp only at hb
+  rw [Real.sqrt_div hρ0.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt hβ0.le, Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv] at hb
   have hb' : |4 * Real.sqrt ρ / Real.sqrt 6 *
         (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
           B₁ / (8 * Real.pi)) - (B₁ - B₂) / (4 * Real.pi)| ≤
@@ -3193,10 +3287,9 @@ private theorem p_cube_mul_abs_log_le {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
   linarith [show p ^ 2 * (p * -Real.log p) = p ^ 3 * -Real.log p by ring]
 
 private theorem inv_one_sub_pow_four_approx {p p₀ : ℝ}
-    (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hp₀1 : p₀ < 1) :
+    (hp0 : 0 < p) (hp1 : p < 1) (hpp₀ : p ≤ p₀) (hp₀1 : p₀ < 1) :
     |(1 - p)⁻¹ ^ 4 - (1 + 4 * p + 10 * p ^ 2)| ≤ 111 / (1 - p₀) ^ 4 * p ^ 3 := by
-  have hp1 : p < 1 := hpp₀.trans_lt hp₀1
-  have h1p : 0 < 1 - p := by linarith
+  have h1p : 0 < 1 - p := sub_pos.mpr hp1
   have h1p₀ : 0 < 1 - p₀ := by linarith
   have heq : (1 - p)⁻¹ ^ 4 - (1 + 4 * p + 10 * p ^ 2) =
       (20 * p ^ 3 - 45 * p ^ 4 + 36 * p ^ 5 - 10 * p ^ 6) / (1 - p) ^ 4 := by
@@ -3230,10 +3323,10 @@ private theorem inv_one_sub_pow_four_approx {p p₀ : ℝ}
     _ = 111 / (1 - p₀) ^ 4 * p ^ 3 := by ring
 
 private theorem inv_one_sub_mul_approx {c p p₀ : ℝ}
-    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp₀ : c * p₀ < 1) :
+    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp : c * p < 1) (hcp₀ : c * p₀ < 1) :
     |(1 - c * p)⁻¹ - (1 + c * p + c ^ 2 * p ^ 2)| ≤ c ^ 3 / (1 - c * p₀) * p ^ 3 := by
   have h1 : 0 < 1 - c * p₀ := by linarith
-  have h2 : 0 < 1 - c * p := by nlinarith
+  have h2 : 0 < 1 - c * p := sub_pos.mpr hcp
   have heq : (1 - c * p)⁻¹ - (1 + c * p + c ^ 2 * p ^ 2) = c ^ 3 * p ^ 3 / (1 - c * p) := by
     field_simp [h2.ne']; ring
   rw [heq, abs_of_nonneg (by positivity)]
@@ -3243,23 +3336,23 @@ private theorem inv_one_sub_mul_approx {c p p₀ : ℝ}
     _ = c ^ 3 / (1 - c * p₀) * p ^ 3 := by ring
 
 private theorem log_one_sub_mul_approx {c p p₀ : ℝ}
-    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp₀ : c * p₀ < 1) :
+    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp : c * p < 1) (hcp₀ : c * p₀ < 1) :
     |Real.log (1 - c * p) - (-(c * p) - c ^ 2 / 2 * p ^ 2)| ≤
       c ^ 3 / (3 * (1 - c * p₀) ^ 3) * p ^ 3 := by
   have h1 : 0 < 1 - c * p₀ := by linarith
-  have hd1 : ∀ x ∈ Icc (0 : ℝ) p₀,
+  have hd1 : ∀ x ∈ Icc (0 : ℝ) p,
       HasDerivAt (fun t : ℝ => Real.log (1 - c * t)) (-c / (1 - c * x)) x := by
     intro x hx
-    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2, hcp])
     have hs : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
       have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
         (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul c)
       convert h using 1; ring
     exact hs.log hcx
-  have hd2 : ∀ x ∈ Icc (0 : ℝ) p₀,
+  have hd2 : ∀ x ∈ Icc (0 : ℝ) p,
       HasDerivAt (fun t : ℝ => -c / (1 - c * t)) (-(c ^ 2) / (1 - c * x) ^ 2) x := by
     intro x hx
-    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2, hcp])
     have hs : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
       have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
         (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul c)
@@ -3267,11 +3360,11 @@ private theorem log_one_sub_mul_approx {c p p₀ : ℝ}
     have h : HasDerivAt (fun t : ℝ => -c / (1 - c * t)) _ x :=
       (hasDerivAt_const x (-c)).div hs hcx
     convert h using 1; field_simp [hcx]; ring
-  have hd3 : ∀ x ∈ Icc (0 : ℝ) p₀,
+  have hd3 : ∀ x ∈ Icc (0 : ℝ) p,
       HasDerivAt (fun t : ℝ => -(c ^ 2) / (1 - c * t) ^ 2)
         (-(2 * c ^ 3) / (1 - c * x) ^ 3) x := by
     intro x hx
-    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2, hcp])
     have hs : HasDerivAt (fun t : ℝ => (1 - c * t) ^ 2) (-(2 * c) * (1 - c * x)) x := by
       have h1' : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
         have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
@@ -3282,14 +3375,14 @@ private theorem log_one_sub_mul_approx {c p p₀ : ℝ}
     have h : HasDerivAt (fun t : ℝ => -(c ^ 2) / (1 - c * t) ^ 2) _ x :=
       (hasDerivAt_const x (-(c ^ 2))).div hs (pow_ne_zero 2 hcx)
     convert h using 1; field_simp [hcx]; ring
-  have hM : ∀ x ∈ Icc (0 : ℝ) p₀,
+  have hM : ∀ x ∈ Icc (0 : ℝ) p,
       |-(2 * c ^ 3) / (1 - c * x) ^ 3| ≤ 2 * c ^ 3 / (1 - c * p₀) ^ 3 := by
     intro x hx
-    have hcx : 0 < 1 - c * x := by nlinarith [hx.2]
+    have hcx : 0 < 1 - c * x := by nlinarith [hx.2, hcp]
     rw [neg_div, abs_neg, abs_of_nonneg (by positivity)]
     exact div_le_div_of_nonneg_left (by positivity) (pow_pos h1 3)
-      (pow_le_pow_left₀ h1.le (by nlinarith [hx.2]) 3)
-  have ht := taylor3_bound (hp0.le.trans hpp₀) hd1 hd2 hd3 hM p ⟨hp0.le, hpp₀⟩
+      (pow_le_pow_left₀ h1.le (by nlinarith [hx.2, hpp₀]) 3)
+  have ht := taylor3_bound hp0.le hd1 hd2 hd3 hM p ⟨hp0.le, le_rfl⟩
   simp only [mul_zero, sub_zero, Real.log_one, div_one, one_pow, zero_add] at ht
   have heq1 : Real.log (1 - c * p) - (-(c * p) - c ^ 2 / 2 * p ^ 2) =
       Real.log (1 - c * p) - (-c * p + -(c ^ 2) / 2 * p ^ 2) := by ring
@@ -3303,7 +3396,7 @@ private theorem mul_inv_one_sub_pow_four_approx {f : ℝ → ℝ}
     (hf : ∀ p ∈ Ioo (0 : ℝ) p₀,
       |f p - (u₀ + u₁ * p + u₂ * p ^ 2 + (v₁ * p + v₂ * p ^ 2) * Real.log p)| ≤
         C_f * (p ^ 2 * Real.sqrt p)) :
-    ∀ p ∈ Ioo (0 : ℝ) p₀,
+    ∀ p ∈ Ioo (0 : ℝ) p₀, p < 1 →
       |4 * Real.pi * (1 - p)⁻¹ ^ 4 * f p -
           (4 * Real.pi * u₀ + 4 * Real.pi * (u₁ + 4 * u₀) * p +
             4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀) * p ^ 2 +
@@ -3311,10 +3404,9 @@ private theorem mul_inv_one_sub_pow_four_approx {f : ℝ → ℝ}
         4 * Real.pi *
           (C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 *
             (p ^ 2 * Real.sqrt p) := by
-  intro p hp
+  intro p hp hp1
   have hp0 : 0 < p := hp.1
-  have hp1 : p < 1 := hp.2.trans hp₀1
-  have h1p : 0 < 1 - p := by linarith
+  have h1p : 0 < 1 - p := sub_pos.mpr hp1
   have h1p₀ : 0 < 1 - p₀ := by linarith
   have hinv1 : 1 ≤ 1 / (1 - p₀) ^ 4 := by
     rw [one_le_div (pow_pos h1p₀ 4)]
@@ -3391,7 +3483,7 @@ private theorem mul_inv_one_sub_pow_four_approx {f : ℝ → ℝ}
   have h2 : |((1 - p)⁻¹ ^ 4 - Q) * P| ≤
       111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
     rw [abs_mul]
-    have hq4' := inv_one_sub_pow_four_approx hp0 hp.2.le hp₀1
+    have hq4' := inv_one_sub_pow_four_approx hp0 hp1 hp.2.le hp₀1
     calc |(1 - p)⁻¹ ^ 4 - Q| * |P|
         ≤ (111 / (1 - p₀) ^ 4 * p ^ 3) * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) :=
           mul_le_mul hq4' hPbd (abs_nonneg _) (by positivity)
@@ -3528,8 +3620,17 @@ private theorem integral_Ioo_one_val {a b : ℝ} (hab : a < b) :
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le,
     intervalIntegral.integral_const, smul_eq_mul, mul_one]
 
+private def invFn (t : ℝ) : ℝ := 1 / t
+
+private def invPowFn (n : ℕ) (t : ℝ) : ℝ := 1 / t ^ n
+
+private def poleSumFn (p t : ℝ) : ℝ := 1 / (1 - t) + 1 / (t - p)
+
+private def poleSqSumFn (p t : ℝ) : ℝ := 1 / (1 - t) ^ 2 + p / (t - p) ^ 2
+
 private theorem integral_Ioo_inv_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    ∫ t in Ioo a b, (1 / t : ℝ) = Real.log b - Real.log a := by
+    ∫ t in Ioo a b, invFn t = Real.log b - Real.log a := by
+  unfold invFn
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
   have hcont : ContinuousOn (fun t : ℝ => 1 / t) (uIcc a b) := by
     rw [uIcc_of_le hab.le]
@@ -3541,7 +3642,8 @@ private theorem integral_Ioo_inv_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   rwa [← one_div] at h
 
 private theorem integral_Ioo_inv_sq_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    ∫ t in Ioo a b, (1 / t ^ 2 : ℝ) = 1 / a - 1 / b := by
+    ∫ t in Ioo a b, invPowFn 2 t = 1 / a - 1 / b := by
+  unfold invPowFn
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
   have hcont : ContinuousOn (fun t : ℝ => 1 / t ^ 2) (uIcc a b) := by
     rw [uIcc_of_le hab.le]
@@ -3558,7 +3660,8 @@ private theorem integral_Ioo_inv_sq_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   ring
 
 private theorem integral_Ioo_inv_cube_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
-    ∫ t in Ioo a b, (1 / t ^ 3 : ℝ) = (1 / a ^ 2 - 1 / b ^ 2) / 2 := by
+    ∫ t in Ioo a b, invPowFn 3 t = (1 / a ^ 2 - 1 / b ^ 2) / 2 := by
+  unfold invPowFn
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
   have hcont : ContinuousOn (fun t : ℝ => 1 / t ^ 3) (uIcc a b) := by
     rw [uIcc_of_le hab.le]
@@ -3576,10 +3679,11 @@ private theorem integral_Ioo_inv_cube_val {a b : ℝ} (ha : 0 < a) (hab : a < b)
   ring
 
 private theorem integral_Ioo_pole_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
-    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
-    ∫ t in Ioo (p / S₀) S₀, (1 / (1 - t) + 1 / (t - p)) =
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) (hpS : p / S₀ < 1) :
+    ∫ t in Ioo (p / S₀) S₀, poleSumFn p t =
       -Real.log p + 2 * Real.log (S₀ / (1 - S₀)) + 2 * Real.log (1 - p / S₀) := by
-  obtain ⟨hpa, hab, ha2, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  unfold poleSumFn
+  obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
   have hcont : ContinuousOn (fun t : ℝ => 1 / (1 - t) + 1 / (t - p)) (uIcc (p / S₀) S₀) := by
     rw [uIcc_of_le hab.le]
@@ -3609,7 +3713,7 @@ private theorem integral_Ioo_pole_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS�
     convert h using 1; field_simp [h1t, htp]; ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
   have h1S : 0 < 1 - S₀ := by linarith
-  have h1a : 0 < 1 - p / S₀ := by linarith
+  have h1a : 0 < 1 - p / S₀ := sub_pos.mpr hpS
   have hSp : S₀ - p = S₀ * (1 - p / S₀) := by field_simp [hS₀.ne']
   have hap : p / S₀ - p = p * ((1 - S₀) / S₀) := by field_simp [hS₀.ne']
   rw [hSp, hap, Real.log_mul hS₀.ne' h1a.ne', Real.log_mul hp0.ne' (div_pos h1S hS₀).ne',
@@ -3617,10 +3721,11 @@ private theorem integral_Ioo_pole_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS�
   ring
 
 private theorem integral_Ioo_pole_sq_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
-    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
-    ∫ t in Ioo (p / S₀) S₀, (1 / (1 - t) ^ 2 + p / (t - p) ^ 2) =
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) (hpS : p / S₀ < 1) :
+    ∫ t in Ioo (p / S₀) S₀, poleSqSumFn p t =
       (1 + S₀) / (1 - S₀) - (1 + p / S₀) * (1 - p / S₀)⁻¹ := by
-  obtain ⟨hpa, hab, ha2, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  unfold poleSqSumFn
+  obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
   have hcont : ContinuousOn (fun t : ℝ => 1 / (1 - t) ^ 2 + p / (t - p) ^ 2)
       (uIcc (p / S₀) S₀) := by
@@ -3653,9 +3758,10 @@ private theorem integral_Ioo_pole_sq_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (
     convert h using 1; field_simp [h1t, htp]; ring
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
   have h1S : 1 - S₀ ≠ 0 := ne_of_gt (by linarith)
-  have h1a : 1 - p / S₀ ≠ 0 := ne_of_gt (by linarith)
+  have h1a : 1 - p / S₀ ≠ 0 := (sub_pos.mpr hpS).ne'
   have hSp : S₀ - p ≠ 0 := ne_of_gt (by linarith)
   have hap : p / S₀ - p ≠ 0 := ne_of_gt (by linarith)
+  refine mul_right_cancel₀ h1a ?_
   field_simp [hS₀.ne', h1S, h1a, hSp, hap, hp0.ne']
   ring
 
@@ -3664,20 +3770,20 @@ private theorem integrableOn_Ioo_of_cont {f : ℝ → ℝ} {a b : ℝ}
   hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
 
 private theorem integrableOn_Ioo_inv {a b : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun t : ℝ => 1 / t) (Ioo a b) :=
+    IntegrableOn invFn (Ioo a b) :=
   integrableOn_Ioo_of_cont <|
     ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := id)
-      continuousOn_const continuousOn_id fun t ht => (ha.trans_le ht.1).ne'
+      continuousOn_const continuousOn_id fun _ ht => (ha.trans_le ht.1).ne'
 
 private theorem integrableOn_Ioo_inv_pow {a b : ℝ} (ha : 0 < a) (n : ℕ) :
-    IntegrableOn (fun t : ℝ => 1 / t ^ n) (Ioo a b) :=
+    IntegrableOn (invPowFn n) (Ioo a b) :=
   integrableOn_Ioo_of_cont <|
     ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t ^ n)
       continuousOn_const (continuousOn_id.pow n)
-      fun t ht => pow_ne_zero n (ha.trans_le ht.1).ne'
+      fun _ ht => pow_ne_zero n (ha.trans_le ht.1).ne'
 
 private theorem integrableOn_Ioo_pole_sum {a b p : ℝ} (hpa : p < a) (hb1 : b < 1) :
-    IntegrableOn (fun t : ℝ => 1 / (1 - t) + 1 / (t - p)) (Ioo a b) :=
+    IntegrableOn (poleSumFn p) (Ioo a b) :=
   integrableOn_Ioo_of_cont <|
     (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => 1 - t)
       continuousOn_const (continuousOn_const.sub continuousOn_id)
@@ -3687,7 +3793,7 @@ private theorem integrableOn_Ioo_pole_sum {a b p : ℝ} (hpa : p < a) (hb1 : b <
       fun _ ht => ne_of_gt (by linarith [ht.1]))
 
 private theorem integrableOn_Ioo_pole_sq_sum {a b p : ℝ} (hpa : p < a) (hb1 : b < 1) :
-    IntegrableOn (fun t : ℝ => 1 / (1 - t) ^ 2 + p / (t - p) ^ 2) (Ioo a b) :=
+    IntegrableOn (poleSqSumFn p) (Ioo a b) :=
   integrableOn_Ioo_of_cont <|
     (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => (1 - t) ^ 2)
       continuousOn_const ((continuousOn_const.sub continuousOn_id).pow 2)
@@ -3696,44 +3802,42 @@ private theorem integrableOn_Ioo_pole_sq_sum {a b p : ℝ} (hpa : p < a) (hb1 : 
       continuousOn_const ((continuousOn_id.sub continuousOn_const).pow 2)
       fun _ ht => pow_ne_zero 2 (ne_of_gt (by linarith [ht.1])))
 
-theorem ds4SquareMonomial0_eq {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+private theorem ds4SquareMonomial0_integral_eq {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
     (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
-    ds4SquareMonomial0 S₀ p =
-      4 * Real.pi * (1 - p)⁻¹ ^ 4 *
-        (S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p) := by
+    ∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t =
+      S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p := by
   obtain ⟨_, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
   have ha : 0 < p / S₀ := div_pos hp0 hS₀
   have hsplit : EqOn (ds4RadialKernel p)
-      (fun t => t + (-(2 * p)) * (1 / t) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := by
+      (fun t => t + (-(2 * p)) * invFn t + p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) := by
     intro t ht
     have ht0 : t ≠ 0 := (ha.trans ht.1).ne'
-    dsimp only [ds4RadialKernel]; field_simp [ht0]; ring
+    dsimp only [ds4RadialKernel, invFn, invPowFn]; field_simp [ht0]; ring
   have i1 : IntegrableOn (fun t : ℝ => t) (Ioo (p / S₀) S₀) :=
     integrableOn_Ioo_of_cont continuousOn_id
-  have i2 : IntegrableOn (fun t : ℝ => -(2 * p) * (1 / t)) (Ioo (p / S₀) S₀) :=
+  have i2 : IntegrableOn (fun t : ℝ => -(2 * p) * invFn t) (Ioo (p / S₀) S₀) :=
     (integrableOn_Ioo_inv ha).const_mul _
-  have i3 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+  have i3 : IntegrableOn (fun t : ℝ => p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) :=
     (integrableOn_Ioo_inv_pow ha 3).const_mul _
-  have i12 : IntegrableOn (fun t : ℝ => t + -(2 * p) * (1 / t)) (Ioo (p / S₀) S₀) := i1.add i2
-  rw [ds4SquareMonomial0, setIntegral_congr_fun measurableSet_Ioo hsplit,
+  have i12 : IntegrableOn (fun t : ℝ => t + -(2 * p) * invFn t) (Ioo (p / S₀) S₀) := i1.add i2
+  rw [setIntegral_congr_fun measurableSet_Ioo hsplit,
     integral_add i12 i3, integral_add i1 i2, integral_const_mul, integral_const_mul,
     integral_Ioo_t hab, integral_Ioo_inv_val ha hab, integral_Ioo_inv_cube_val ha hab,
     Real.log_div hp0.ne' hS₀.ne']
-  congr 1
   field_simp [hS₀.ne', hp0.ne']
   ring
 
 theorem ds4SquareMonomial0_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
-    ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
       |ds4SquareMonomial0 S₀ p -
           (4 * Real.pi * S₀ ^ 2 +
             4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
             4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
             (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)| ≤
-        4 * Real.pi * (250 * (S₀ ^ 2 + 4 * |Real.log S₀| + 1 / S₀ ^ 2 + 2)) /
-          (1 - S₀ ^ 2 / 2) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+        C * (p ^ 2 * Real.sqrt p) := by
   have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
   have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have h1s : 0 < 1 - S₀ ^ 2 / 2 := by linarith
   have hm := mul_inv_one_sub_pow_four_approx
     (f := fun p => S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p)
     (p₀ := S₀ ^ 2 / 2) (u₀ := S₀ ^ 2) (u₁ := -(4 * Real.log S₀)) (u₂ := -(1 / S₀ ^ 2))
@@ -3742,9 +3846,13 @@ theorem ds4SquareMonomial0_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
           (S₀ ^ 2 + -(4 * Real.log S₀) * p + -(1 / S₀ ^ 2) * p ^ 2 +
             (2 * p + 0 * p ^ 2) * Real.log p) = 0 := by ring
       rw [this, abs_zero, zero_mul])
-  intro p hp
-  have h1 := hm p hp
-  rw [ds4SquareMonomial0_eq hS₀ hS₀1 hp.1 hp.2]
+  refine ⟨4 * Real.pi * (250 * (S₀ ^ 2 + 4 * |Real.log S₀| + 1 / S₀ ^ 2 + 2)) /
+      (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
+  have h1 := hm p hp (hp.2.trans hp₀1)
+  have h0eq : ds4SquareMonomial0 S₀ p = 4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+      (S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p) := by
+    rw [ds4SquareMonomial0, ds4SquareMonomial0_integral_eq hS₀ hS₀1 hp.1 hp.2]
+  rw [h0eq]
   have heq : 4 * Real.pi * S₀ ^ 2 + 4 * Real.pi * (-(4 * Real.log S₀) + 4 * S₀ ^ 2) * p +
       4 * Real.pi * (-(1 / S₀ ^ 2) + 4 * -(4 * Real.log S₀) + 10 * S₀ ^ 2) * p ^ 2 +
       (4 * Real.pi * 2 * p + 4 * Real.pi * (0 + 4 * 2) * p ^ 2) * Real.log p =
@@ -3800,31 +3908,38 @@ theorem ds4SquareMonomial1_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
       integrableOn_Ioo_of_cont continuousOn_id
     have i2 : IntegrableOn (fun _ : ℝ => (1 - p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
       integrableOn_Ioo_of_cont continuousOn_const
-    have i3 : IntegrableOn (fun t : ℝ => (1 - 2 * p - p ^ 2) * (1 / t)) (Ioo (p / S₀) S₀) :=
+    have i3 : IntegrableOn (fun t : ℝ => (1 - 2 * p - p ^ 2) * invFn t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv ha).const_mul _
-    have i4 : IntegrableOn (fun t : ℝ => p * (1 - p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+    have i4 : IntegrableOn (fun t : ℝ => p * (1 - p) * invPowFn 2 t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv_pow ha 2).const_mul _
-    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv_pow ha 3).const_mul _
-    have i6 : IntegrableOn (fun t : ℝ => -(1 - p) ^ 2 * (1 / (1 - t) + 1 / (t - p)))
+    have i6 : IntegrableOn (fun t : ℝ => -(1 - p) ^ 2 * poleSumFn p t)
         (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
     have i12 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1) (Ioo (p / S₀) S₀) := i1.add i2
-    have i123 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t))
+    have i123 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * invFn t)
         (Ioo (p / S₀) S₀) := i12.add i3
-    have i1234 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t) +
-        p * (1 - p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i123.add i4
-    have i12345 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t) +
-        p * (1 - p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := i1234.add i5
-    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+    have i1234 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * invFn t +
+        p * (1 - p) * invPowFn 2 t) (Ioo (p / S₀) S₀) := i123.add i4
+    have i12345 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * invFn t +
+        p * (1 - p) * invPowFn 2 t + p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) := i1234.add i5
+    have hpf' : EqOn (fun t => ds4RadialKernel p t * (-(p / t / (1 - p / t) + t / (1 - t))))
+        (fun t => t + (1 - p) * (1 : ℝ) + (1 - 2 * p - p ^ 2) * invFn t +
+          p * (1 - p) * invPowFn 2 t + p ^ 2 * invPowFn 3 t +
+          -(1 - p) ^ 2 * poleSumFn p t) (Ioo (p / S₀) S₀) := hpf
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf',
       integral_add i12345 i6, integral_add i1234 i5, integral_add i123 i4,
       integral_add i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
       integral_const_mul, integral_Ioo_t hab, integral_Ioo_one_val hab,
       integral_Ioo_inv_val ha hab, integral_Ioo_inv_sq_val ha hab,
-      integral_Ioo_inv_cube_val ha hab, integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2,
+      integral_Ioo_inv_cube_val ha hab,
+      integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2 (by linarith),
       Real.log_div hp.1.ne' hS₀.ne']
-    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    have hcp1 : 1 / S₀ * p < 1 := by
+      rw [show 1 / S₀ * p = p / S₀ by ring]; linarith
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hcp1 hc_lt
     rw [show 1 / S₀ * p = p / S₀ by ring,
       show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog
     have hrem : (S₀ ^ 2 - (p / S₀) ^ 2) / 2 + (1 - p) * (S₀ - p / S₀) +
@@ -3912,7 +4027,7 @@ theorem ds4SquareMonomial1_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
     4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
     4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(2 : ℝ)|)) /
       (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
-  have h1 := hm p hp
+  have h1 := hm p hp (hp.2.trans hp₀1)
   have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((2 : ℝ) + 4 * 0) * p ^ 2 =
       8 * Real.pi * p ^ 2 := by ring
   simpa only [ds4SquareMonomial1, heq] using h1
@@ -3956,24 +4071,31 @@ theorem ds4SquareMonomial2Diff_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : 
       ring
     have i1 : IntegrableOn (fun _ : ℝ => -(4 * p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
       integrableOn_Ioo_of_cont continuousOn_const
-    have i2 : IntegrableOn (fun t : ℝ => -(4 * p * (1 + p)) * (1 / t)) (Ioo (p / S₀) S₀) :=
+    have i2 : IntegrableOn (fun t : ℝ => -(4 * p * (1 + p)) * invFn t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv ha).const_mul _
-    have i3 : IntegrableOn (fun t : ℝ => -(4 * p ^ 2) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+    have i3 : IntegrableOn (fun t : ℝ => -(4 * p ^ 2) * invPowFn 2 t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv_pow ha 2).const_mul _
-    have i4 : IntegrableOn (fun t : ℝ => 4 * p * (1 - p) * (1 / (1 - t) + 1 / (t - p)))
+    have i4 : IntegrableOn (fun t : ℝ => 4 * p * (1 - p) * poleSumFn p t)
         (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
-    have i12 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * (1 / t))
+    have i12 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * invFn t)
         (Ioo (p / S₀) S₀) := i1.add i2
-    have i123 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * (1 / t) +
-        -(4 * p ^ 2) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i12.add i3
-    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+    have i123 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * invFn t +
+        -(4 * p ^ 2) * invPowFn 2 t) (Ioo (p / S₀) S₀) := i12.add i3
+    have hpf' : EqOn (fun t => ds4RadialKernel p t * (4 * (p / t / (1 - p / t)) * (t / (1 - t))))
+        (fun t => -(4 * p) * (1 : ℝ) + -(4 * p * (1 + p)) * invFn t +
+          -(4 * p ^ 2) * invPowFn 2 t + 4 * p * (1 - p) * poleSumFn p t)
+        (Ioo (p / S₀) S₀) := hpf
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf',
       integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
       integral_Ioo_one_val hab, integral_Ioo_inv_val ha hab,
-      integral_Ioo_inv_sq_val ha hab, integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2,
+      integral_Ioo_inv_sq_val ha hab,
+      integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2 (by linarith),
       Real.log_div hp.1.ne' hS₀.ne']
-    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    have hcp1 : 1 / S₀ * p < 1 := by
+      rw [show 1 / S₀ * p = p / S₀ by ring]; linarith
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hcp1 hc_lt
     rw [show 1 / S₀ * p = p / S₀ by ring,
       show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog
     have hrem : -(4 * p) * (S₀ - p / S₀) +
@@ -4052,7 +4174,7 @@ theorem ds4SquareMonomial2Diff_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : 
     4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
     4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(8 : ℝ)|)) /
       (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
-  have h1 := hm p hp
+  have h1 := hm p hp (hp.2.trans hp₀1)
   have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((8 : ℝ) + 4 * 0) * p ^ 2 =
       32 * Real.pi * p ^ 2 := by ring
   simpa only [ds4SquareMonomial2Diff, heq] using h1
@@ -4102,38 +4224,47 @@ theorem ds4SquareMonomial3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
       integrableOn_Ioo_of_cont continuousOn_id
     have i2 : IntegrableOn (fun _ : ℝ => 2 * (1 + p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
       integrableOn_Ioo_of_cont continuousOn_const
-    have i3 : IntegrableOn (fun t : ℝ => 3 * (1 + p ^ 2) * (1 / t)) (Ioo (p / S₀) S₀) :=
+    have i3 : IntegrableOn (fun t : ℝ => 3 * (1 + p ^ 2) * invFn t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv ha).const_mul _
-    have i4 : IntegrableOn (fun t : ℝ => 2 * p * (1 + p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+    have i4 : IntegrableOn (fun t : ℝ => 2 * p * (1 + p) * invPowFn 2 t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv_pow ha 2).const_mul _
-    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_inv_pow ha 3).const_mul _
-    have i6 : IntegrableOn (fun t : ℝ => (1 - p) ^ 2 * (1 / (1 - t) ^ 2 + p / (t - p) ^ 2))
+    have i6 : IntegrableOn (fun t : ℝ => (1 - p) ^ 2 * poleSqSumFn p t)
         (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_pole_sq_sum hpa hS₀1).const_mul _
-    have i7 : IntegrableOn (fun t : ℝ => -(3 * (1 - p ^ 2)) * (1 / (1 - t) + 1 / (t - p)))
+    have i7 : IntegrableOn (fun t : ℝ => -(3 * (1 - p ^ 2)) * poleSumFn p t)
         (Ioo (p / S₀) S₀) :=
       (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
     have i12 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1) (Ioo (p / S₀) S₀) := i1.add i2
-    have i123 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t))
+    have i123 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * invFn t)
         (Ioo (p / S₀) S₀) := i12.add i3
-    have i1234 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
-        2 * p * (1 + p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i123.add i4
-    have i12345 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
-        2 * p * (1 + p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := i1234.add i5
-    have i123456 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
-        2 * p * (1 + p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3) +
-        (1 - p) ^ 2 * (1 / (1 - t) ^ 2 + p / (t - p) ^ 2)) (Ioo (p / S₀) S₀) := i12345.add i6
-    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+    have i1234 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * invFn t +
+        2 * p * (1 + p) * invPowFn 2 t) (Ioo (p / S₀) S₀) := i123.add i4
+    have i12345 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * invFn t +
+        2 * p * (1 + p) * invPowFn 2 t + p ^ 2 * invPowFn 3 t) (Ioo (p / S₀) S₀) := i1234.add i5
+    have i123456 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * invFn t +
+        2 * p * (1 + p) * invPowFn 2 t + p ^ 2 * invPowFn 3 t +
+        (1 - p) ^ 2 * poleSqSumFn p t) (Ioo (p / S₀) S₀) := i12345.add i6
+    have hpf' : EqOn (fun t => ds4RadialKernel p t * (t / (1 - t) - p / t / (1 - p / t)) ^ 2)
+        (fun t => t + (2 * (1 + p)) * (1 : ℝ) + (3 * (1 + p ^ 2)) * invFn t +
+          (2 * p * (1 + p)) * invPowFn 2 t + p ^ 2 * invPowFn 3 t +
+          (1 - p) ^ 2 * poleSqSumFn p t +
+          (-(3 * (1 - p ^ 2))) * poleSumFn p t) (Ioo (p / S₀) S₀) := hpf
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf',
       integral_add i123456 i7, integral_add i12345 i6, integral_add i1234 i5,
       integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
       integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
       integral_const_mul, integral_const_mul, integral_Ioo_t hab, integral_Ioo_one_val hab,
       integral_Ioo_inv_val ha hab, integral_Ioo_inv_sq_val ha hab,
-      integral_Ioo_inv_cube_val ha hab, integral_Ioo_pole_sq_sum_val hS₀ hS₀1 hp.1 hp.2,
-      integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2, Real.log_div hp.1.ne' hS₀.ne']
-    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
-    have hinv := inv_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+      integral_Ioo_inv_cube_val ha hab,
+      integral_Ioo_pole_sq_sum_val hS₀ hS₀1 hp.1 hp.2 (by linarith),
+      integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2 (by linarith),
+      Real.log_div hp.1.ne' hS₀.ne']
+    have hcp1 : 1 / S₀ * p < 1 := by
+      rw [show 1 / S₀ * p = p / S₀ by ring]; linarith
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hcp1 hc_lt
+    have hinv := inv_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hcp1 hc_lt
     rw [show 1 / S₀ * p = p / S₀ by ring,
       show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog hinv
     have hrem : (S₀ ^ 2 - (p / S₀) ^ 2) / 2 + 2 * (1 + p) * (S₀ - p / S₀) +
@@ -4248,7 +4379,7 @@ theorem ds4SquareMonomial3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
     4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
     4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(-6 : ℝ)|)) /
       (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
-  have h1 := hm p hp
+  have h1 := hm p hp (hp.2.trans hp₀1)
   have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((-6 : ℝ) + 4 * 0) * p ^ 2 =
       -(24 * Real.pi) * p ^ 2 := by ring
   simpa only [ds4SquareMonomial3, heq] using h1
@@ -4317,9 +4448,11 @@ def ds4TaylorRem3 (φ : Event4 → ℝ) (y : Event4) : ℝ :=
 
 section InnerSquareSmooth
 
+private def divFun {X : Type*} (f g : X → ℝ) (x : X) : ℝ := f x / g x
+
 private theorem continuousOn_div_real {X : Type*} [TopologicalSpace X] {s : Set X}
     {f g : X → ℝ} (hf : ContinuousOn f s) (hg : ContinuousOn g s)
-    (h0 : ∀ x ∈ s, g x ≠ 0) : ContinuousOn (fun x => f x / g x) s :=
+    (h0 : ∀ x ∈ s, g x ≠ 0) : ContinuousOn (divFun f g) s :=
   (hf.mul (hg.inv₀ h0)).congr fun x _ => (div_eq_mul_inv (f x) (g x)).symm
 
 private theorem continuousOn_prod_left {α β γ : Type*} [TopologicalSpace α] [TopologicalSpace β]
@@ -4596,12 +4729,8 @@ private theorem hasDerivAt_ray_snd {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞
 private def rayPoint (dir : Space3) (u v : ℝ) : Event4 :=
   (-1, 0) + u • (-1, -dir) + v • (-1, dir)
 
-private theorem ds4PointST_eq_rayPoint (dir : Space3) (s t : ℝ) :
-    ds4PointST dir s t = rayPoint dir (s / (1 - s)) (t / (1 - t)) := by
-  refine Prod.ext ?_ ?_
-  · simp only [ds4PointST, rayPoint, Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
-  · simp only [ds4PointST, rayPoint, Prod.snd_add, Prod.smul_snd, zero_add, smul_neg, sub_smul]
-    abel
+private def ds4PointQT (p : ℝ) (dir : Space3) (t : ℝ) : Event4 :=
+  ds4PointST dir (p / t) t
 
 private theorem ds4PointST_swap (dir : Sphere2) (s t : ℝ) :
     ds4PointST (dir : Space3) s t = ds4PointST (negSphere dir : Space3) t s := by
@@ -4617,8 +4746,9 @@ private theorem norm_null_vec (dir : Sphere2) :
   · rw [Prod.norm_def, Real.norm_eq_abs, abs_neg, abs_one, norm_neg, hd, max_self]
 
 private theorem continuousOn_ds4PointST {a b p : ℝ} (hp0 : 0 < p) (hpa : p < a) (hb1 : b < 1) :
-    ContinuousOn (fun q : Sphere2 × ℝ => ds4PointST (q.1 : Space3) (p / q.2) q.2)
+    ContinuousOn (fun q : Sphere2 × ℝ => ds4PointQT p (q.1 : Space3) q.2)
       (univ ×ˢ Icc a b) := by
+  unfold ds4PointQT
   have ha : 0 < a := hp0.trans hpa
   have hsnd : ContinuousOn (fun q : Sphere2 × ℝ => q.2) (univ ×ˢ Icc a b) :=
     continuous_snd.continuousOn
@@ -4907,9 +5037,10 @@ theorem ds4SquareProfile_decomp {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀
 private theorem ds4SquareProfile_fold {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
     (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) {ψ : Event4 → ℝ} (hψ : Continuous ψ) :
     ∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
-      ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure =
+      ds4RadialKernel p t * ψ (ds4PointQT p (dir : Space3) t)) ∂sphereMeasure =
     2 * ∫ dir : Sphere2, (∫ t in Ioo (Real.sqrt p) S₀,
-      ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure := by
+      ds4RadialKernel p t * ψ (ds4PointQT p (dir : Space3) t)) ∂sphereMeasure := by
+  unfold ds4PointQT
   obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
   have ha : 0 < p / S₀ := div_pos hp0 hS₀
   have hsq_pos : 0 < Real.sqrt p := Real.sqrt_pos.mpr hp0
@@ -5400,7 +5531,13 @@ theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS�
         (fun x hx => by rw [← hray_u x]; exact hT3 dir x v hx hv_m a a a hnv.2 hnv.2 hnv.2)
         u hu_mem
       have hR3_eq : R₃ (ds4PointST (dir : Space3) (p / t) t) = R₃ (yv + u • a) := by
-        rw [ds4PointST_eq_rayPoint, hray_u u]
+        rw [← hray_u u]
+        congr 1
+        refine Prod.ext ?_ ?_
+        · simp only [ds4PointST, rayPoint, Prod.fst_add, Prod.smul_fst, smul_eq_mul, u, v]; ring
+        · simp only [ds4PointST, rayPoint, Prod.snd_add, Prod.smul_snd, zero_add, smul_neg,
+            sub_smul, u, v]
+          abel
       have h0_u : R₃ (yv + (0 : ℝ) • a) = g₀ dir t := by simp only [zero_smul, add_zero, yv, g₀, v]
       have h1_u : fderiv ℝ R₃ (yv + (0 : ℝ) • a) a = g₁ dir t := by
         simp only [zero_smul, add_zero, yv, g₁, v, a]
@@ -5666,7 +5803,7 @@ theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS�
           (ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
             (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t))| ≤
           10 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
-        have hint_dom : IntegrableOn (fun t : ℝ => 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2))
+        have hint_dom : IntegrableOn (fun t : ℝ => 10 * M * K ^ 3 * p ^ 3 * invPowFn 2 t)
             (Ioo (Real.sqrt p) S₀) :=
           (integrableOn_Ioo_inv_pow hsq_pos 2).const_mul _
         have hint_lhs : IntegrableOn (fun t =>
@@ -5680,10 +5817,10 @@ theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS�
               |ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
                 (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)| :=
               abs_integral_le_integral_abs
-          _ ≤ ∫ t in Ioo (Real.sqrt p) S₀, 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2) := by
+          _ ≤ ∫ t in Ioo (Real.sqrt p) S₀, 10 * M * K ^ 3 * p ^ 3 * invPowFn 2 t := by
               refine setIntegral_mono_on hint_lhs hint_dom measurableSet_Ioo fun t ht => ?_
-              rw [show 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2) =
-                10 * M * K ^ 3 * (p ^ 3 / t ^ 2) by ring]
+              rw [show 10 * M * K ^ 3 * p ^ 3 * invPowFn 2 t =
+                10 * M * K ^ 3 * (p ^ 3 / t ^ 2) by dsimp only [invPowFn]; ring]
               exact hpt_err dir ht
           _ = 10 * M * K ^ 3 * p ^ 3 * (1 / Real.sqrt p - 1 / S₀) := by
               rw [integral_const_mul, integral_Ioo_inv_sq_val hsq_pos hsq_lt_S₀]
@@ -5710,7 +5847,9 @@ theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS�
       have s3 := abs_add_le (∫ t in Ioo 0 (Real.sqrt p), P₀ dir t)
         (p * (∫ t in Ioo 0 (Real.sqrt p), P₁ dir t))
       linarith
-    rw [ds4SquareProfile_fold hS₀ hS₀1 hp0 hp.2 hR₃.continuous]
+    have hfold := ds4SquareProfile_fold hS₀ hS₀1 hp0 hp.2 hR₃.continuous
+    dsimp only [ds4PointQT] at hfold
+    rw [hfold]
     have h4pi : 0 < 4 * Real.pi := by positivity
     have hsub_sp :
         (2 * ∫ dir : Sphere2, (∫ t in Ioo (Real.sqrt p) S₀,
@@ -5784,7 +5923,7 @@ theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS�
     4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
     4 * Real.pi * (30 * M * K ^ 3 + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(0 : ℝ)|)) /
       (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
-  have h1 := hm p hp
+  have h1 := hm p hp (hp.2.trans hp₀1)
   have heq_lhs : 4 * Real.pi * (1 - p)⁻¹ ^ 4 *
       ((∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
         ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure) /
@@ -5805,7 +5944,7 @@ theorem ds4SquareProfile_smooth_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 :
             (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * p ^ 2) * Real.log p)| ≤
         C * (p ^ 2 * Real.sqrt p) := by
   intro box_val
-  have h0 := ds4SquareMonomial0_approx hS₀ hS₀1
+  obtain ⟨C₀, hC₀, h0⟩ := ds4SquareMonomial0_approx hS₀ hS₀1
   obtain ⟨b₁0, b₁1, b₁2, C₁, hC₁, h1⟩ := ds4SquareMonomial1_approx hS₀ hS₀1
   obtain ⟨b₂0, b₂1, b₂2, C₂, hC₂, h2⟩ := ds4SquareMonomial2_approx hS₀ hS₀1
   obtain ⟨b₃0, b₃1, b₃2, C₃, hC₃, h3⟩ := ds4SquareMonomial3_approx hS₀ hS₀1
@@ -5815,11 +5954,6 @@ theorem ds4SquareProfile_smooth_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 :
   let c2 : ℝ := (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0)
   let c3 : ℝ := (1 / 6) * ∑ i : Fin 3,
     secondDerivative φ (-1, 0) (0, EuclideanSpace.single i 1) (0, EuclideanSpace.single i 1)
-  let C₀ : ℝ := 4 * Real.pi * (250 * (S₀ ^ 2 + 4 * |Real.log S₀| + 1 / S₀ ^ 2 + 2)) /
-    (1 - S₀ ^ 2 / 2) ^ 4
-  have hC₀ : 0 ≤ C₀ := by
-    have : 0 < 1 - S₀ ^ 2 / 2 := by nlinarith
-    simp only [C₀]; positivity
   refine ⟨c0 * (4 * Real.pi * S₀ ^ 2) + c1 * b₁0 + c2 * b₂0 + c3 * b₃0 + bᵣ0,
     c0 * (4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀)) + c1 * b₁1 + c2 * b₂1 + c3 * b₃1 + bᵣ1,
     c0 * (4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2)) +
@@ -5904,6 +6038,22 @@ theorem ds4SquareProfile_smooth_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 :
     Cᵣ * (p ^ 2 * Real.sqrt p) by ring]
 
 end InnerSquareSmooth
+
+assert_pure_kernel ds4PointST
+assert_pure_kernel ds4VolP
+assert_pure_kernel deSitterVolScale
+assert_pure_kernel layerKernelLog
+assert_pure_kernel layerKernelSqrtLog
+assert_pure_kernel ds4MasterOp
+assert_pure_kernel ds4RadialKernel
+assert_pure_kernel ds4SquareProfile
+assert_pure_kernel ds4SquareMonomial0
+assert_pure_kernel ds4SquareMonomial1
+assert_pure_kernel ds4SquareMonomial2Diff
+assert_pure_kernel ds4SquareMonomial3
+assert_pure_kernel ds4SquareMonomial2
+assert_pure_kernel ds4TaylorPoly2
+assert_pure_kernel ds4TaylorRem3
 
 assert_no_sorry ds4SquareProfile_decomp
 assert_pure_kernel ds4SquareProfile_decomp
