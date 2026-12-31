@@ -8,7 +8,7 @@ import PhysProof.Physics.QFT.FreeField.PCTScalarVectorControl
 import PhysProof.Physics.QFT.PCT.Examples
 import PhysProof.Physics.QFT.Reconstruction.Theorem
 
-/-! Fermion PCT and Massless OS Reconstruction — Graded-local spinor PCT (entire boosts, Θ²=U(0,-1)) and massless 4D OS reconstruction (spatial clustering, no gap); Phase-1 typed-sorry statements with controls and witnesses. -/
+/-! Fermion PCT and Massless OS Reconstruction — Graded-local spinor PCT (entire boosts, Θ²=U(0,-1), free Majorana witness) and massless 4D OS reconstruction (spatial clustering, no mass gap, free scalar witness) with controls. -/
 
 noncomputable section
 
@@ -536,8 +536,8 @@ private def revSign : List Bool → ℂ
   | [] => 1
   | b :: bs => (if b then (-1 : ℂ) ^ fermiCount bs else 1) * revSign bs
 
-private theorem revSign_eq_pow (bs : List Bool) :
-    revSign bs = (-1 : ℂ) ^ (fermiCount bs * (fermiCount bs - 1) / 2) := by
+private theorem revSign_eq_choose (bs : List Bool) :
+    revSign bs = (-1 : ℂ) ^ (Nat.choose (fermiCount bs) 2) := by
   induction bs with
   | nil => simp [revSign, fermiCount]
   | cons b bs ih =>
@@ -545,33 +545,26 @@ private theorem revSign_eq_pow (bs : List Bool) :
     · simp [revSign, fermiCount, ih]
     · simp only [revSign, fermiCount, ite_true, ih, ← pow_add]
       congr 1
-      set k := fermiCount bs
-      have h2 : k + k * (k - 1) / 2 = (1 + k) * (1 + k - 1) / 2 := by
-        cases k with
-        | zero => rfl
-        | succ m =>
-          change (m + 1) + (m + 1) * m / 2 = (1 + (m + 1)) * (1 + (m + 1) - 1) / 2
-          rw [show 1 + (m + 1) - 1 = m + 1 by omega,
-            show (1 + (m + 1)) * (m + 1) = (m + 1) * m + (m + 1) * 2 by ring,
-            Nat.add_mul_div_right _ _ two_pos, add_comm]
-      exact h2
+      rw [Nat.add_comm 1, Nat.choose_succ_succ, Nat.choose_one_right, Nat.add_comm]
 
 private theorem revSign_even {bs : List Bool} {k : ℕ} (hk : fermiCount bs = 2 * k) :
     revSign bs = (-1 : ℂ) ^ k := by
-  rw [revSign_eq_pow, hk]
-  cases k with
+  rw [revSign_eq_choose, hk]
+  clear hk
+  induction k with
   | zero => simp
-  | succ m =>
-    have hdiv : 2 * (m + 1) * (2 * (m + 1) - 1) / 2 = (m + 1) * (2 * m + 1) := by
-      rw [show 2 * (m + 1) - 1 = 2 * m + 1 by omega, mul_assoc, Nat.mul_div_cancel_left _ two_pos]
-    rw [hdiv, pow_mul]
-    have hodd : ((-1 : ℂ) ^ (m + 1)) ^ (2 * m + 1) = (-1 : ℂ) ^ (m + 1) := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      have h2 : (-1 : ℂ) ^ (2 * m + 1) = -1 := by
-        rw [pow_succ, pow_mul]
-        norm_num
-      rw [h2]
-    exact hodd
+  | succ m ih =>
+    have hch : Nat.choose (2 * (m + 1)) 2 = Nat.choose (2 * m) 2 + 2 * (2 * m) + 1 := by
+      have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
+      have h2 : (2 * m + 1).choose 2 = (2 * m).choose 1 + (2 * m).choose 2 :=
+        Nat.choose_succ_succ (2 * m) 1
+      rw [h1, Nat.choose_succ_succ, Nat.choose_one_right]
+      change (2 * m + 1) + (2 * m + 1).choose 2 = _
+      rw [h2, Nat.choose_one_right]
+      omega
+    rw [hch, pow_add, pow_add, ih, pow_mul, pow_succ]
+    norm_num
+    ring
 
 private theorem sl2c_to_lorentz_neg_one : sl2c_to_lorentz (-1 : SL2C) = 1 := by
   apply Subtype.ext
@@ -3345,13 +3338,3020 @@ theorem graded_pct_theorem (qft : GradedWightmanTheory FI H)
     simp only [gFieldC_toPt]
     rfl
 
+private def mjSpinRep (A : SL2C) : (Bool × Fin 2) → (Bool × Fin 2) → ℂ
+  | (false, i), (false, j) => A.val.transpose i j
+  | (true, i), (true, j) => A.val.conjTranspose i j
+  | _, _ => 0
+
+private def mjStarIndex : (Bool × Fin 2) → (Bool × Fin 2) := fun p => (!p.1, p.2)
+
+private def mjComplexBoost (z : ℂ) : Matrix (Bool × Fin 2) (Bool × Fin 2) ℂ :=
+  Matrix.of fun α β => if α.1 = β.1 then PCTExamples.spinorBoost z α.2 β.2 else 0
+
+private def mjShell (p : MassShellLorentz.Momentum) : MassShellLorentz.FourMomentum :=
+  MassShellLorentz.shell 1 p
+
+private theorem mjShell_zero (p : MassShellLorentz.Momentum) :
+    mjShell p 0 = MassShellLorentz.energy 1 p := rfl
+
+private theorem mjShell_one (p : MassShellLorentz.Momentum) : mjShell p 1 = p 0 := rfl
+
+private theorem mjShell_two (p : MassShellLorentz.Momentum) : mjShell p 2 = p 1 := rfl
+
+private theorem mjShell_three (p : MassShellLorentz.Momentum) : mjShell p 3 = p 2 := rfl
+
+private def mjFlip (x : MinkowskiSpace) : MinkowskiSpace :=
+  fun μ => if μ = 0 then x 0 else -x μ
+
+private def mjP (p : MassShellLorentz.Momentum) : Matrix (Fin 2) (Fin 2) ℂ :=
+  toHermitian2 (mjFlip (WithLp.ofLp (mjShell p)))
+
+private def mjPInv (p : MassShellLorentz.Momentum) : Matrix (Fin 2) (Fin 2) ℂ :=
+  toHermitian2 (WithLp.ofLp (mjShell p))
+
+private theorem mjP_entries (p : MassShellLorentz.Momentum) :
+    mjP p 0 0 = (MassShellLorentz.energy 1 p : ℂ) - (p 2 : ℂ) ∧
+    mjP p 0 1 = -(p 0 : ℂ) + (p 1 : ℂ) * Complex.I ∧
+    mjP p 1 0 = -(p 0 : ℂ) - (p 1 : ℂ) * Complex.I ∧
+    mjP p 1 1 = (MassShellLorentz.energy 1 p : ℂ) + (p 2 : ℂ) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (simp only [mjP, mjFlip, toHermitian2, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Fin.isValue];
+     simp only [mjShell_zero, mjShell_one, mjShell_two, mjShell_three];
+     push_cast; ring)
+
+private theorem mjPInv_entries (p : MassShellLorentz.Momentum) :
+    mjPInv p 0 0 = (MassShellLorentz.energy 1 p : ℂ) + (p 2 : ℂ) ∧
+    mjPInv p 0 1 = (p 0 : ℂ) - (p 1 : ℂ) * Complex.I ∧
+    mjPInv p 1 0 = (p 0 : ℂ) + (p 1 : ℂ) * Complex.I ∧
+    mjPInv p 1 1 = (MassShellLorentz.energy 1 p : ℂ) - (p 2 : ℂ) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (simp only [mjPInv, toHermitian2, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Fin.isValue];
+     simp only [mjShell_zero, mjShell_one, mjShell_two, mjShell_three])
+
+private def mjScale (p : MassShellLorentz.Momentum) : ℝ :=
+  (Real.sqrt (2 * (MassShellLorentz.energy 1 p + 1)))⁻¹
+
+private def mjR (p : MassShellLorentz.Momentum) : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((mjScale p : ℝ) : ℂ) • (mjP p + 1)
+
+private def mjRInv (p : MassShellLorentz.Momentum) : Matrix (Fin 2) (Fin 2) ℂ :=
+  ((mjScale p : ℝ) : ℂ) • (mjPInv p + 1)
+
+private def mjEps : Matrix (Fin 2) (Fin 2) ℂ := !![(0 : ℂ), 1; -1, 0]
+
+private def mjShellAct (A : SL2C) (p : MassShellLorentz.Momentum) : MassShellLorentz.Momentum :=
+  MassShellLorentz.shellMap 1 (MassShellLorentz.transposeLorentz (sl2c_to_lorentz A)) p
+
+private def mjW (A : SL2C) (p : MassShellLorentz.Momentum) : Matrix (Fin 2) (Fin 2) ℂ :=
+  mjRInv p * A.val * mjR (mjShellAct A p)
+
+private theorem mjEnergy_ge_one (p : MassShellLorentz.Momentum) :
+    1 ≤ MassShellLorentz.energy 1 p := by
+  have h1 : (1 : ℝ) ≤ MassShellLorentz.energy 1 p ^ 2 := by
+    rw [MassShellLorentz.energy_sq one_pos]
+    nlinarith [sq_nonneg ‖p‖]
+  nlinarith [MassShellLorentz.energy_pos one_pos p]
+
+private theorem mjEnergy_sq_coords (p : MassShellLorentz.Momentum) :
+    MassShellLorentz.energy 1 p ^ 2 = p 0 ^ 2 + p 1 ^ 2 + p 2 ^ 2 + 1 := by
+  rw [MassShellLorentz.energy_sq one_pos, PiLp.norm_sq_eq_of_L2]
+  simp only [Real.norm_eq_abs, sq_abs, Fin.sum_univ_three]
+  ring
+
+private theorem mjP_herm (p : MassShellLorentz.Momentum) : (mjP p).conjTranspose = mjP p := by
+  obtain ⟨h00, h01, h10, h11⟩ := mjP_entries p
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.conjTranspose_apply, h00, h01, h10, h11, Complex.conj_I, sub_eq_add_neg]
+
+private theorem mjPInv_herm (p : MassShellLorentz.Momentum) :
+    (mjPInv p).conjTranspose = mjPInv p := by
+  obtain ⟨h00, h01, h10, h11⟩ := mjPInv_entries p
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.conjTranspose_apply, h00, h01, h10, h11, Complex.conj_I, sub_eq_add_neg]
+
+private theorem mjP_mul_mjPInv (p : MassShellLorentz.Momentum) : mjP p * mjPInv p = 1 := by
+  have hsq : ((MassShellLorentz.energy 1 p : ℂ) ^ 2) =
+      (p 0 : ℂ) ^ 2 + (p 1 : ℂ) ^ 2 + (p 2 : ℂ) ^ 2 + 1 := by
+    exact_mod_cast mjEnergy_sq_coords p
+  obtain ⟨a00, a01, a10, a11⟩ := mjP_entries p
+  obtain ⟨b00, b01, b10, b11⟩ := mjPInv_entries p
+  ext i j
+  fin_cases i <;> fin_cases j
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, a00, a01, b00, b10]
+    linear_combination hsq + (p 1 : ℂ) ^ 2 * Complex.I_sq
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, a00, a01, b01, b11]; ring
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, a10, a11, b00, b10]; ring
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, a10, a11, b01, b11]
+    linear_combination hsq + (p 1 : ℂ) ^ 2 * Complex.I_sq
+
+private theorem mjPInv_mul_mjP (p : MassShellLorentz.Momentum) : mjPInv p * mjP p = 1 :=
+  mul_eq_one_comm.mp (mjP_mul_mjPInv p)
+
+private theorem mjP_add_mjPInv (p : MassShellLorentz.Momentum) :
+    mjP p + mjPInv p = (2 * (MassShellLorentz.energy 1 p : ℂ)) • 1 := by
+  obtain ⟨a00, a01, a10, a11⟩ := mjP_entries p
+  obtain ⟨b00, b01, b10, b11⟩ := mjPInv_entries p
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [a00, a01, a10, a11, b00, b01, b10, b11] <;> ring
+
+private theorem mjR_herm (p : MassShellLorentz.Momentum) : (mjR p).conjTranspose = mjR p := by
+  rw [mjR, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+    Matrix.conjTranspose_add, mjP_herm, Matrix.conjTranspose_one]
+
+private theorem mjRInv_herm (p : MassShellLorentz.Momentum) :
+    (mjRInv p).conjTranspose = mjRInv p := by
+  rw [mjRInv, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal,
+    Matrix.conjTranspose_add, mjPInv_herm, Matrix.conjTranspose_one]
+
+private theorem mjScale_sq (p : MassShellLorentz.Momentum) :
+    ((mjScale p : ℝ) : ℂ) * ((mjScale p : ℝ) : ℂ) *
+      (2 * ((MassShellLorentz.energy 1 p : ℂ) + 1)) = 1 := by
+  have hpos : 0 < 2 * (MassShellLorentz.energy 1 p + 1) := by
+    linarith [MassShellLorentz.energy_pos one_pos p]
+  have hr : mjScale p * mjScale p * (2 * (MassShellLorentz.energy 1 p + 1)) = 1 := by
+    rw [mjScale, ← mul_inv, Real.mul_self_sqrt hpos.le, inv_mul_cancel₀ hpos.ne']
+  exact_mod_cast hr
+
+private theorem mjR_mul_mjR (p : MassShellLorentz.Momentum) : mjR p * mjR p = mjP p := by
+  have hch : mjP p * mjP p = (2 * (MassShellLorentz.energy 1 p : ℂ)) • mjP p - 1 := by
+    have h1 := congrArg (fun M => M * mjP p) (mjP_add_mjPInv p)
+    rw [Matrix.add_mul, mjPInv_mul_mjP, Matrix.smul_mul, Matrix.one_mul] at h1
+    exact eq_sub_of_add_eq h1
+  have hsq : (mjP p + 1) * (mjP p + 1) = (2 * ((MassShellLorentz.energy 1 p : ℂ) + 1)) • mjP p := by
+    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hch]
+    ext i j
+    simp [Matrix.one_apply]
+    split_ifs <;> ring
+  rw [mjR, Matrix.smul_mul, Matrix.mul_smul, hsq, smul_smul, smul_smul, mjScale_sq p, one_smul]
+
+private theorem mjR_mul_mjRInv (p : MassShellLorentz.Momentum) : mjR p * mjRInv p = 1 := by
+  have hprod : (mjP p + 1) * (mjPInv p + 1) =
+      (2 * ((MassShellLorentz.energy 1 p : ℂ) + 1)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, mjP_mul_mjPInv, Matrix.one_mul,
+      Matrix.mul_one, add_assoc, ← add_assoc (mjP p), mjP_add_mjPInv]
+    ext i j
+    simp [Matrix.one_apply]
+    split_ifs <;> ring
+  rw [mjR, mjRInv, Matrix.smul_mul, Matrix.mul_smul, hprod, smul_smul, smul_smul,
+    mjScale_sq p, one_smul]
+
+private theorem mjRInv_mul_mjR (p : MassShellLorentz.Momentum) : mjRInv p * mjR p = 1 :=
+  mul_eq_one_comm.mp (mjR_mul_mjRInv p)
+
+private theorem mjRInv_mul_mjRInv (p : MassShellLorentz.Momentum) :
+    mjRInv p * mjRInv p = mjPInv p := by
+  have h7 : mjP p * mjRInv p * mjRInv p = 1 := by
+    rw [← mjR_mul_mjR, Matrix.mul_assoc (mjR p), mjR_mul_mjRInv, Matrix.mul_one, mjR_mul_mjRInv]
+  calc mjRInv p * mjRInv p = (mjPInv p * mjP p) * (mjRInv p * mjRInv p) := by
+        rw [mjPInv_mul_mjP, Matrix.one_mul]
+    _ = mjPInv p * (mjP p * mjRInv p * mjRInv p) := by simp only [Matrix.mul_assoc]
+    _ = mjPInv p := by rw [h7, Matrix.mul_one]
+
+private theorem mjToHerm_fromHerm (X : Matrix (Fin 2) (Fin 2) ℂ) (hH : X.conjTranspose = X) :
+    toHermitian2 (fromHermitian2 X) = X := by
+  have h00 : (X 0 0).im = 0 := by
+    have h := congrFun (congrFun hH 0) 0
+    simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.ext_iff,
+      Complex.conj_im] at h
+    linarith
+  have h11 : (X 1 1).im = 0 := by
+    have h := congrFun (congrFun hH 1) 1
+    simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.ext_iff,
+      Complex.conj_im] at h
+    linarith
+  have h01r : (X 0 1).re = (X 1 0).re := by
+    have h := congrFun (congrFun hH 0) 1
+    simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.ext_iff,
+      Complex.conj_re] at h
+    exact h.1.symm
+  have h01i : (X 0 1).im = -(X 1 0).im := by
+    have h := congrFun (congrFun hH 0) 1
+    simp only [Matrix.conjTranspose_apply, Complex.star_def, Complex.ext_iff,
+      Complex.conj_im] at h
+    exact h.2.symm
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    (simp only [toHermitian2, fromHermitian2, Matrix.of_apply, Fin.isValue];
+     apply Complex.ext <;> simp [h00, h11, h01r, h01i])
+
+private theorem mjSl2c_mulVec (A : SL2C) (x : MinkowskiSpace) :
+    (sl2cToLorentzMatrix A).mulVec x = fromHermitian2 (sl2cAct A (toHermitian2 x)) := by
+  have hadd_t : ∀ u v : MinkowskiSpace, toHermitian2 (u + v) = toHermitian2 u + toHermitian2 v :=
+    fun u v => by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [toHermitian2] <;> ring
+  have hsmul_t : ∀ (c : ℝ) (u : MinkowskiSpace),
+      toHermitian2 (c • u) = (c : ℂ) • toHermitian2 u := fun c u => by
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [toHermitian2] <;> ring
+  have hadd_f : ∀ X Y : Matrix (Fin 2) (Fin 2) ℂ,
+      fromHermitian2 (X + Y) = fromHermitian2 X + fromHermitian2 Y := fun X Y => by
+    ext μ; fin_cases μ <;> simp [fromHermitian2] <;> ring
+  have hsmul_f : ∀ (c : ℝ) (X : Matrix (Fin 2) (Fin 2) ℂ),
+      fromHermitian2 ((c : ℂ) • X) = c • fromHermitian2 X := fun c X => by
+    ext μ; fin_cases μ <;> simp [fromHermitian2] <;> ring
+  have hx : x = ∑ ν : Fin 4, x ν • (fun j => if j = ν then (1 : ℝ) else 0) := by
+    ext j; fin_cases j <;> simp
+  conv_rhs => rw [hx]
+  simp only [Fin.sum_univ_four, hadd_t, hsmul_t, sl2cAct, Matrix.mul_add, Matrix.add_mul,
+    Matrix.mul_smul, Matrix.smul_mul, hadd_f, hsmul_f]
+  ext μ
+  simp only [Matrix.mulVec, dotProduct, sl2cToLorentzMatrix, sl2cAct, Matrix.of_apply,
+    Fin.sum_univ_four, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
+
+private theorem mjShellAct_one (p : MassShellLorentz.Momentum) : mjShellAct 1 p = p := by
+  have h : MassShellLorentz.transposeLorentz (sl2c_to_lorentz (1 : SL2C)) = 1 :=
+    Subtype.ext (by change (sl2c_to_lorentz (1 : SL2C)).val.transpose = 1; rw [map_one]; simp)
+  rw [mjShellAct, h, MassShellLorentz.shellMap_one]
+
+private theorem mjShellAct_neg_one (p : MassShellLorentz.Momentum) : mjShellAct (-1) p = p := by
+  rw [mjShellAct, sl2c_to_lorentz_neg_one]
+  have h : MassShellLorentz.transposeLorentz (1 : RestrictedLorentzGroup) = 1 :=
+    Subtype.ext (by simp)
+  rw [h, MassShellLorentz.shellMap_one]
+
+private theorem mjShellAct_mul (A B : SL2C) (p : MassShellLorentz.Momentum) :
+    mjShellAct (A * B) p = mjShellAct B (mjShellAct A p) := by
+  have h : MassShellLorentz.transposeLorentz (sl2c_to_lorentz (A * B)) =
+      MassShellLorentz.transposeLorentz (sl2c_to_lorentz B) *
+        MassShellLorentz.transposeLorentz (sl2c_to_lorentz A) := by
+    apply Subtype.ext
+    change (sl2c_to_lorentz (A * B)).val.transpose =
+      (sl2c_to_lorentz B).val.transpose * (sl2c_to_lorentz A).val.transpose
+    rw [map_mul, RestrictedLorentzGroup.mul_val, Matrix.transpose_mul]
+  rw [mjShellAct, h, MassShellLorentz.shellMap_mul 1 one_pos]
+  rfl
+
+private theorem mjP_shellAct (A : SL2C) (p : MassShellLorentz.Momentum) :
+    mjP (mjShellAct A p) = A⁻¹.val * mjP p * A⁻¹.val.conjTranspose := by
+  have hflip : ∀ u : MinkowskiSpace, mjFlip u = (-minkowskiMetric).mulVec u := fun u => by
+    ext μ; fin_cases μ <;>
+      simp [mjFlip, minkowskiMetric, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+  have hsh : WithLp.ofLp (mjShell (mjShellAct A p)) =
+      (sl2c_to_lorentz A).val.transpose.mulVec (WithLp.ofLp (mjShell p)) :=
+    congrArg WithLp.ofLp (MassShellLorentz.shell_shellMap 1 one_pos
+      (MassShellLorentz.transposeLorentz (sl2c_to_lorentz A)) p)
+  have hvec : mjFlip (WithLp.ofLp (mjShell (mjShellAct A p))) =
+      (sl2cToLorentzMatrix A⁻¹).mulVec (mjFlip (WithLp.ofLp (mjShell p))) := by
+    rw [hflip, hflip, hsh, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    congr 1
+    have hinv : sl2cToLorentzMatrix A⁻¹ =
+        minkowskiMetric * (sl2c_to_lorentz A).val.transpose * minkowskiMetric := by
+      have h1 : sl2cToLorentzMatrix A⁻¹ * (sl2c_to_lorentz A).val = 1 := by
+        have hm := congrArg Subtype.val (map_mul sl2c_to_lorentz A⁻¹ A)
+        rw [inv_mul_cancel, map_one] at hm
+        exact hm.symm
+      calc sl2cToLorentzMatrix A⁻¹
+          = sl2cToLorentzMatrix A⁻¹ * ((sl2c_to_lorentz A).val *
+              (minkowskiMetric * (sl2c_to_lorentz A).val.transpose * minkowskiMetric)) := by
+            have hlt := MassShellLorentz.lorentz_transpose_metric (sl2c_to_lorentz A)
+            have hr : (sl2c_to_lorentz A).val *
+                (minkowskiMetric * (sl2c_to_lorentz A).val.transpose * minkowskiMetric) = 1 := by
+              rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hlt, minkowskiMetric_sq_eq_one]
+            rw [hr, Matrix.mul_one]
+        _ = (sl2cToLorentzMatrix A⁻¹ * (sl2c_to_lorentz A).val) *
+              (minkowskiMetric * (sl2c_to_lorentz A).val.transpose * minkowskiMetric) := by
+            simp only [Matrix.mul_assoc]
+        _ = minkowskiMetric * (sl2c_to_lorentz A).val.transpose * minkowskiMetric := by
+            rw [h1, Matrix.one_mul]
+    rw [hinv]
+    simp only [Matrix.neg_mul, Matrix.mul_neg, Matrix.mul_assoc, minkowskiMetric_sq_eq_one,
+      Matrix.mul_one]
+  rw [mjP, hvec, mjSl2c_mulVec]
+  exact mjToHerm_fromHerm _ (by
+    rw [sl2cAct, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    change A⁻¹.val * ((mjP p).conjTranspose * A⁻¹.val.conjTranspose) =
+      A⁻¹.val * (mjP p * A⁻¹.val.conjTranspose)
+    rw [mjP_herm])
+
+private theorem mjW_one (p : MassShellLorentz.Momentum) : mjW 1 p = 1 := by
+  rw [mjW, mjShellAct_one, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_one, mjRInv_mul_mjR]
+
+private theorem mjW_neg_one (p : MassShellLorentz.Momentum) : mjW (-1) p = -1 := by
+  rw [mjW, mjShellAct_neg_one, Matrix.SpecialLinearGroup.coe_neg,
+    Matrix.SpecialLinearGroup.coe_one, Matrix.mul_neg, Matrix.mul_one, Matrix.neg_mul,
+    mjRInv_mul_mjR]
+
+private theorem mjW_mul (A B : SL2C) (p : MassShellLorentz.Momentum) :
+    mjW (A * B) p = mjW A p * mjW B (mjShellAct A p) := by
+  simp only [mjW, mjShellAct_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_assoc]
+  rw [← Matrix.mul_assoc (mjR (mjShellAct A p)), mjR_mul_mjRInv, Matrix.one_mul]
+
+private theorem mjW_mul_conjTranspose (A : SL2C) (p : MassShellLorentz.Momentum) :
+    mjW A p * (mjW A p).conjTranspose = 1 := by
+  have h1 : A.val * mjP (mjShellAct A p) * A.val.conjTranspose = mjP p := by
+    rw [mjP_shellAct A p]
+    have hmul : A.val * A⁻¹.val = 1 := by
+      rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
+    have hmulH : A⁻¹.val.conjTranspose * A.val.conjTranspose = 1 := by
+      rw [← Matrix.conjTranspose_mul, hmul, Matrix.conjTranspose_one]
+    calc A.val * (A⁻¹.val * mjP p * A⁻¹.val.conjTranspose) * A.val.conjTranspose
+        = (A.val * A⁻¹.val) * mjP p * (A⁻¹.val.conjTranspose * A.val.conjTranspose) := by
+          simp only [Matrix.mul_assoc]
+      _ = mjP p := by rw [hmul, hmulH, Matrix.one_mul, Matrix.mul_one]
+  calc mjW A p * (mjW A p).conjTranspose
+      = mjRInv p * (A.val * (mjR (mjShellAct A p) * mjR (mjShellAct A p)) *
+          A.val.conjTranspose) * mjRInv p := by
+        simp only [mjW, Matrix.conjTranspose_mul, mjR_herm, mjRInv_herm, Matrix.mul_assoc]
+    _ = mjRInv p * mjP p * mjRInv p := by rw [mjR_mul_mjR, h1]
+    _ = mjRInv p * (mjR p * mjR p) * mjRInv p := by rw [mjR_mul_mjR]
+    _ = (mjRInv p * mjR p) * (mjR p * mjRInv p) := by simp only [Matrix.mul_assoc]
+    _ = 1 := by rw [mjRInv_mul_mjR, mjR_mul_mjRInv, Matrix.mul_one]
+
+private theorem mjW_conjTranspose_mul (A : SL2C) (p : MassShellLorentz.Momentum) :
+    (mjW A p).conjTranspose * mjW A p = 1 := mul_eq_one_comm.mp (mjW_mul_conjTranspose A p)
+
+private theorem mjSl2c_inv_conjTranspose_eps (A : SL2C) :
+    A⁻¹.val.conjTranspose * mjEps = mjEps * A.val.map conj := by
+  have hinv : A⁻¹.val = !![A.val 1 1, -A.val 0 1; -A.val 1 0, A.val 0 0] := by
+    have hdet : A.val 0 0 * A.val 1 1 - A.val 0 1 * A.val 1 0 = 1 := by
+      have h := A.prop; rw [Matrix.det_fin_two] at h; exact h
+    have hprod : A.val * !![A.val 1 1, -A.val 0 1; -A.val 1 0, A.val 0 0] = 1 := by
+      ext i j
+      fin_cases i <;> fin_cases j
+      · simp [Matrix.mul_apply, Fin.sum_univ_two]; linear_combination hdet
+      · simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+      · simp [Matrix.mul_apply, Fin.sum_univ_two]; linear_combination hdet
+    have hmul : A⁻¹.val * A.val = 1 := by
+      rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
+    calc A⁻¹.val = A⁻¹.val * (A.val * !![A.val 1 1, -A.val 0 1; -A.val 1 0, A.val 0 0]) := by
+          rw [hprod, Matrix.mul_one]
+      _ = !![A.val 1 1, -A.val 0 1; -A.val 1 0, A.val 0 0] := by
+          rw [← Matrix.mul_assoc, hmul, Matrix.one_mul]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hinv, mjEps, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two]
+
+private theorem mjW_mul_mjR_mjEps (A : SL2C) (p : MassShellLorentz.Momentum) :
+    mjW A p * (mjR (mjShellAct A p) * mjEps) = (mjR p * mjEps) * A.val.map conj := by
+  have hmul : A.val * A⁻¹.val = 1 := by
+    rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
+  calc mjW A p * (mjR (mjShellAct A p) * mjEps)
+      = mjRInv p * A.val * (mjR (mjShellAct A p) * mjR (mjShellAct A p)) * mjEps := by
+        simp only [mjW, Matrix.mul_assoc]
+    _ = mjRInv p * (A.val * mjP (mjShellAct A p)) * mjEps := by
+        rw [mjR_mul_mjR]; simp only [Matrix.mul_assoc]
+    _ = mjRInv p * ((A.val * A⁻¹.val) * mjP p * A⁻¹.val.conjTranspose) * mjEps := by
+        rw [mjP_shellAct]; simp only [Matrix.mul_assoc]
+    _ = (mjRInv p * (mjR p * mjR p)) * (A⁻¹.val.conjTranspose * mjEps) := by
+        rw [hmul, Matrix.one_mul, ← mjR_mul_mjR]; simp only [Matrix.mul_assoc]
+    _ = (mjR p * mjEps) * A.val.map conj := by
+        rw [← Matrix.mul_assoc (mjRInv p), mjRInv_mul_mjR, Matrix.one_mul,
+          mjSl2c_inv_conjTranspose_eps, Matrix.mul_assoc]
+
+private theorem mjEpsH_mjP_mjEps (p : MassShellLorentz.Momentum) :
+    mjEps.conjTranspose * mjP p * mjEps = (mjPInv p).transpose := by
+  obtain ⟨a00, a01, a10, a11⟩ := mjP_entries p
+  obtain ⟨b00, b01, b10, b11⟩ := mjPInv_entries p
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [mjEps, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
+      a00, a01, a10, a11, b00, b01, b10, b11] <;> ring
+
+private theorem mjRInv_entry_norm_le (p : MassShellLorentz.Momentum) (r c : Fin 2) :
+    ‖mjRInv p r c‖ ≤ 2 * MassShellLorentz.energy 1 p := by
+  have hω : 1 ≤ MassShellLorentz.energy 1 p := mjEnergy_ge_one p
+  have hsc : mjScale p ≤ 1 / 2 := by
+    rw [mjScale, one_div]
+    refine inv_anti₀ (by norm_num) ?_
+    have h4 : (2 : ℝ) = Real.sqrt 4 := by
+      have : (4 : ℝ) = 2 ^ 2 := by norm_num
+      rw [this, Real.sqrt_sq (by norm_num)]
+    conv_lhs => rw [h4]
+    exact Real.sqrt_le_sqrt (by linarith)
+  have hsc_nn : 0 ≤ mjScale p := by unfold mjScale; positivity
+  have hp_le : ∀ k : Fin 3, |p k| ≤ MassShellLorentz.energy 1 p := fun k => by
+    have h1 := PiLp.norm_apply_le p k
+    have h2 : ‖p‖ ≤ MassShellLorentz.energy 1 p := by
+      have hsq := MassShellLorentz.energy_sq one_pos p
+      nlinarith [norm_nonneg p, MassShellLorentz.energy_pos one_pos p]
+    simpa [Real.norm_eq_abs] using h1.trans h2
+  have hnorm_p12 : ‖(p 0 : ℂ) - (p 1 : ℂ) * Complex.I‖ ≤ MassShellLorentz.energy 1 p ∧
+      ‖(p 0 : ℂ) + (p 1 : ℂ) * Complex.I‖ ≤ MassShellLorentz.energy 1 p := by
+    have hsq := mjEnergy_sq_coords p
+    have hsub : ‖(p 0 : ℂ) - (p 1 : ℂ) * Complex.I‖ ^ 2 ≤ MassShellLorentz.energy 1 p ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+        Complex.ofReal_im, Complex.sub_im, Complex.mul_im]
+      nlinarith [sq_nonneg (p 2)]
+    have hadd : ‖(p 0 : ℂ) + (p 1 : ℂ) * Complex.I‖ ^ 2 ≤ MassShellLorentz.energy 1 p ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+        Complex.ofReal_im, Complex.add_im, Complex.mul_im]
+      nlinarith [sq_nonneg (p 2)]
+    exact ⟨by nlinarith [norm_nonneg ((p 0 : ℂ) - (p 1 : ℂ) * Complex.I),
+        MassShellLorentz.energy_pos one_pos p],
+      by nlinarith [norm_nonneg ((p 0 : ℂ) + (p 1 : ℂ) * Complex.I),
+        MassShellLorentz.energy_pos one_pos p]⟩
+  obtain ⟨b00, b01, b10, b11⟩ := mjPInv_entries p
+  have hle_ent : ‖(mjPInv p + 1) r c‖ ≤ 3 * MassShellLorentz.energy 1 p := by
+    fin_cases r <;> fin_cases c
+    · change ‖mjPInv p 0 0 + 1‖ ≤ _
+      rw [b00]
+      have hcast : (MassShellLorentz.energy 1 p : ℂ) + (p 2 : ℂ) + 1 =
+          ((MassShellLorentz.energy 1 p + p 2 + 1 : ℝ) : ℂ) := by push_cast; ring
+      rw [hcast, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by linarith [(abs_le.mp (hp_le 2)).1])]
+      linarith [(abs_le.mp (hp_le 2)).2]
+    · change ‖mjPInv p 0 1 + 0‖ ≤ _
+      rw [b01, add_zero]; linarith [hnorm_p12.1]
+    · change ‖mjPInv p 1 0 + 0‖ ≤ _
+      rw [b10, add_zero]; linarith [hnorm_p12.2]
+    · change ‖mjPInv p 1 1 + 1‖ ≤ _
+      rw [b11]
+      have hcast : (MassShellLorentz.energy 1 p : ℂ) - (p 2 : ℂ) + 1 =
+          ((MassShellLorentz.energy 1 p - p 2 + 1 : ℝ) : ℂ) := by push_cast; ring
+      rw [hcast, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (by linarith [(abs_le.mp (hp_le 2)).2])]
+      linarith [(abs_le.mp (hp_le 2)).1]
+  rw [mjRInv, Matrix.smul_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg hsc_nn]
+  nlinarith
+
+private theorem mjREps_entry_norm_le (p : MassShellLorentz.Momentum) (r c : Fin 2) :
+    ‖(mjR p * mjEps) r c‖ ≤ 2 * MassShellLorentz.energy 1 p := by
+  have hE : MassShellLorentz.energy 1 (-p) = MassShellLorentz.energy 1 p := by
+    simp [MassShellLorentz.energy]
+  have hneg : mjR p = mjRInv (-p) := by
+    have hS : mjScale (-p) = mjScale p := by simp [mjScale, hE]
+    obtain ⟨a00, a01, a10, a11⟩ := mjP_entries p
+    obtain ⟨b00, b01, b10, b11⟩ := mjPInv_entries (-p)
+    have hP : mjP p = mjPInv (-p) := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [a00, a01, a10, a11, b00, b01, b10, b11, hE] <;> ring
+    rw [mjR, mjRInv, hS, hP]
+  rw [hneg]
+  fin_cases r <;> fin_cases c
+  · simpa [mjEps, Matrix.mul_apply, Fin.sum_univ_two, hE] using mjRInv_entry_norm_le (-p) 0 1
+  · simpa [mjEps, Matrix.mul_apply, Fin.sum_univ_two, hE] using mjRInv_entry_norm_le (-p) 0 0
+  · simpa [mjEps, Matrix.mul_apply, Fin.sum_univ_two, hE] using mjRInv_entry_norm_le (-p) 1 1
+  · simpa [mjEps, Matrix.mul_apply, Fin.sum_univ_two, hE] using mjRInv_entry_norm_le (-p) 1 0
+
+private theorem mjP_continuous (r c : Fin 2) : Continuous fun p => mjP p r c := by
+  have hcE : Continuous (MassShellLorentz.energy 1) :=
+    (MassShellLorentz.energy_contDiff one_pos).continuous
+  have hcp : ∀ k : Fin 3, Continuous fun p : MassShellLorentz.Momentum => p k := fun k =>
+    PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) k
+  fin_cases r <;> fin_cases c
+  · change Continuous fun p => mjP p 0 0
+    have heq : (fun p => mjP p 0 0) = fun p => (MassShellLorentz.energy 1 p : ℂ) - (p 2 : ℂ) :=
+      funext fun p => (mjP_entries p).1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjP p 0 1
+    have heq : (fun p => mjP p 0 1) = fun p => -(p 0 : ℂ) + (p 1 : ℂ) * Complex.I :=
+      funext fun p => (mjP_entries p).2.1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjP p 1 0
+    have heq : (fun p => mjP p 1 0) = fun p => -(p 0 : ℂ) - (p 1 : ℂ) * Complex.I :=
+      funext fun p => (mjP_entries p).2.2.1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjP p 1 1
+    have heq : (fun p => mjP p 1 1) = fun p => (MassShellLorentz.energy 1 p : ℂ) + (p 2 : ℂ) :=
+      funext fun p => (mjP_entries p).2.2.2
+    rw [heq]; fun_prop
+
+private theorem mjPInv_continuous (r c : Fin 2) : Continuous fun p => mjPInv p r c := by
+  have hcE : Continuous (MassShellLorentz.energy 1) :=
+    (MassShellLorentz.energy_contDiff one_pos).continuous
+  have hcp : ∀ k : Fin 3, Continuous fun p : MassShellLorentz.Momentum => p k := fun k =>
+    PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) k
+  fin_cases r <;> fin_cases c
+  · change Continuous fun p => mjPInv p 0 0
+    have heq : (fun p => mjPInv p 0 0) = fun p => (MassShellLorentz.energy 1 p : ℂ) + (p 2 : ℂ) :=
+      funext fun p => (mjPInv_entries p).1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjPInv p 0 1
+    have heq : (fun p => mjPInv p 0 1) = fun p => (p 0 : ℂ) - (p 1 : ℂ) * Complex.I :=
+      funext fun p => (mjPInv_entries p).2.1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjPInv p 1 0
+    have heq : (fun p => mjPInv p 1 0) = fun p => (p 0 : ℂ) + (p 1 : ℂ) * Complex.I :=
+      funext fun p => (mjPInv_entries p).2.2.1
+    rw [heq]; fun_prop
+  · change Continuous fun p => mjPInv p 1 1
+    have heq : (fun p => mjPInv p 1 1) = fun p => (MassShellLorentz.energy 1 p : ℂ) - (p 2 : ℂ) :=
+      funext fun p => (mjPInv_entries p).2.2.2
+    rw [heq]; fun_prop
+
+private theorem mjScale_continuous : Continuous mjScale := by
+  have hcE : Continuous (MassShellLorentz.energy 1) :=
+    (MassShellLorentz.energy_contDiff one_pos).continuous
+  refine Continuous.inv₀
+    (Real.continuous_sqrt.comp (continuous_const.mul (hcE.add continuous_const)))
+    fun p => ne_of_gt (Real.sqrt_pos.mpr (by linarith [MassShellLorentz.energy_pos one_pos p]))
+
+private theorem mjR_continuous (r c : Fin 2) : Continuous fun p => mjR p r c := by
+  have h1 := mjP_continuous r c
+  have h2 := mjScale_continuous
+  change Continuous fun p =>
+    ((mjScale p : ℝ) : ℂ) * (mjP p r c + (1 : Matrix (Fin 2) (Fin 2) ℂ) r c)
+  fun_prop
+
+private theorem mjRInv_continuous (r c : Fin 2) : Continuous fun p => mjRInv p r c := by
+  have h1 := mjPInv_continuous r c
+  have h2 := mjScale_continuous
+  change Continuous fun p =>
+    ((mjScale p : ℝ) : ℂ) * (mjPInv p r c + (1 : Matrix (Fin 2) (Fin 2) ℂ) r c)
+  fun_prop
+
+private theorem mjW_continuous (A : SL2C) (r c : Fin 2) : Continuous fun p => mjW A p r c := by
+  have hact : Continuous (mjShellAct A) :=
+    (MassShellLorentz.shellHomeomorph 1 one_pos
+      (MassShellLorentz.transposeLorentz (sl2c_to_lorentz A))).continuous
+  have hR : ∀ i j, Continuous fun p => mjR (mjShellAct A p) i j := fun i j =>
+    (mjR_continuous i j).comp hact
+  have hRI : ∀ i j, Continuous fun p => mjRInv p i j := mjRInv_continuous
+  simp only [mjW, Matrix.mul_apply, Fin.sum_univ_two]
+  fun_prop
+
+private abbrev mjX : Type := MassShellLorentz.Momentum × Fin 2
+
+private abbrev mjNu : Measure mjX := (massShellMeasure 1 one_pos).prod Measure.count
+
+private abbrev mjH1 : Type := Lp ℂ 2 mjNu
+
+private theorem mjMeasure_sigmaFinite : SigmaFinite (massShellMeasure 1 one_pos) :=
+  massShellMeasure_sigmaFinite 1 one_pos
+
+private theorem mjNu_sigmaFinite : SigmaFinite mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  exact Measure.prod.instSigmaFinite
+
+private theorem mjShell_eq_embed : mjShell = massShellEmbed 1 one_pos :=
+  funext fun p => by ext i; exact Fin.cases rfl (fun _ => rfl) i
+
+private theorem mjNu_apply_eq_sum {A : Set mjX} (hA : MeasurableSet A) :
+    mjNu A = ∑ s : Fin 2, massShellMeasure 1 one_pos ((fun p => (p, s)) ⁻¹' A) := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  rw [Measure.prod_apply hA]
+  have hpt : ∀ p, Measure.count (Prod.mk p ⁻¹' A) =
+      ∑ s : Fin 2, ((fun q => (q, s)) ⁻¹' A).indicator (1 : MassShellLorentz.Momentum → ℝ≥0∞) p :=
+    fun p => by
+      rw [← lintegral_indicator_one (measurable_prodMk_left hA), lintegral_count, tsum_fintype]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      by_cases hs : (p, s) ∈ A <;> simp [hs]
+  simp_rw [hpt, Fin.sum_univ_two]
+  have hm0 : Measurable (fun p : MassShellLorentz.Momentum => (p, (0 : Fin 2))) :=
+    measurable_id.prodMk measurable_const
+  have hm1 : Measurable (fun p : MassShellLorentz.Momentum => (p, (1 : Fin 2))) :=
+    measurable_id.prodMk measurable_const
+  rw [lintegral_add_left (measurable_one.indicator (hA.preimage hm0)),
+    lintegral_indicator_one (hA.preimage hm0), lintegral_indicator_one (hA.preimage hm1)]
+
+private theorem mjQmp_slice (s : Fin 2) :
+    QuasiMeasurePreserving (fun p : MassShellLorentz.Momentum => (p, s))
+      (massShellMeasure 1 one_pos) mjNu := by
+  have hm : Measurable (fun p : MassShellLorentz.Momentum => (p, s)) :=
+    measurable_id.prodMk measurable_const
+  refine ⟨hm.aemeasurable, Measure.AbsolutelyContinuous.mk fun A hA h0 => ?_⟩
+  rw [mjNu_apply_eq_sum hA, Finset.sum_eq_zero_iff] at h0
+  rw [Measure.map_apply hm hA]
+  exact h0 s (Finset.mem_univ s)
+
+private def mjPhase (a : MinkowskiSpace) (p : MassShellLorentz.Momentum) : ℂ :=
+  Complex.exp ((2 * Real.pi * inner ℝ (WithLp.toLp 2 a) (mjShell p) : ℝ) * Complex.I)
+
+private theorem mjPhase_norm (a : MinkowskiSpace) (p : MassShellLorentz.Momentum) :
+    ‖mjPhase a p‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+
+private theorem mjPhase_continuous (a : MinkowskiSpace) : Continuous (mjPhase a) := by
+  have hsh : Continuous mjShell := mjShell_eq_embed.symm ▸ massShellEmbed_continuous 1 one_pos
+  unfold mjPhase
+  fun_prop
+
+private def mjU1Fn (g : PoincareCover) (ξ : mjH1) (x : mjX) : ℂ :=
+  mjPhase g.1 x.1 * ∑ r : Fin 2, mjW g.2 x.1 x.2 r * ξ (mjShellAct g.2 x.1, r)
+
+private theorem mjMeasurePreserving_shellAct (A : SL2C) :
+    MeasurePreserving (mjShellAct A)
+      (massShellMeasure 1 one_pos) (massShellMeasure 1 one_pos) :=
+  MassShellLorentz.measurePreserving_shellMap 1 one_pos
+    (MassShellLorentz.transposeLorentz (sl2c_to_lorentz A))
+
+private theorem mjMeasurePreserving_act (A : SL2C) :
+    MeasurePreserving (fun x : mjX => (mjShellAct A x.1, x.2)) mjNu mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  exact (mjMeasurePreserving_shellAct A).prod (MeasurePreserving.id _)
+
+private theorem mjQmp_spin (A : SL2C) (r : Fin 2) :
+    QuasiMeasurePreserving (fun x : mjX => (mjShellAct A x.1, r)) mjNu mjNu := by
+  have hmp := mjMeasurePreserving_shellAct A
+  have hcomp : Measurable (fun x : mjX => (mjShellAct A x.1, r)) :=
+    (hmp.measurable.comp measurable_fst).prodMk measurable_const
+  have hmr : Measurable (fun p : MassShellLorentz.Momentum => (p, r)) :=
+    measurable_id.prodMk measurable_const
+  refine ⟨hcomp.aemeasurable, Measure.AbsolutelyContinuous.mk fun A' hA' h0 => ?_⟩
+  rw [Measure.map_apply hcomp hA', mjNu_apply_eq_sum (hcomp hA')]
+  rw [mjNu_apply_eq_sum hA', Finset.sum_eq_zero_iff] at h0
+  refine Finset.sum_eq_zero fun s _ => ?_
+  have hpre : (fun p => (p, s)) ⁻¹' ((fun x : mjX => (mjShellAct A x.1, r)) ⁻¹' A') =
+      mjShellAct A ⁻¹' ((fun p => (p, r)) ⁻¹' A') := rfl
+  rw [hpre, ← Measure.map_apply hmp.measurable (hA'.preimage hmr), hmp.map_eq]
+  exact h0 r (Finset.mem_univ r)
+
+private theorem mjU1Fn_norm_sum (g : PoincareCover) (ξ : mjH1) (p : MassShellLorentz.Momentum) :
+    ∑ s : Fin 2, ‖mjU1Fn g ξ (p, s)‖ ^ 2 = ∑ r : Fin 2, ‖ξ (mjShellAct g.2 p, r)‖ ^ 2 := by
+  have hc : (∑ s : Fin 2, (‖∑ r : Fin 2, mjW g.2 p s r * ξ (mjShellAct g.2 p, r)‖ ^ 2 : ℂ)) =
+      ∑ r : Fin 2, (‖ξ (mjShellAct g.2 p, r)‖ ^ 2 : ℂ) := by
+    have h1 : ∀ z : ℂ, (‖z‖ ^ 2 : ℂ) = conj z * z := fun z => by
+      rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
+    simp_rw [h1, map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    have h2 : ∀ r₁ : Fin 2, ∑ s : Fin 2, ∑ r₂ : Fin 2,
+        conj (mjW g.2 p s r₁) * conj (ξ (mjShellAct g.2 p, r₁)) *
+          (mjW g.2 p s r₂ * ξ (mjShellAct g.2 p, r₂)) =
+        ∑ r₂ : Fin 2, ((mjW g.2 p).conjTranspose * mjW g.2 p) r₁ r₂ *
+          (conj (ξ (mjShellAct g.2 p, r₁)) * ξ (mjShellAct g.2 p, r₂)) := fun r₁ => by
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun r₂ _ => ?_
+      rw [Matrix.mul_apply, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      simp only [Matrix.conjTranspose_apply, Complex.star_def]
+      ring
+    simp_rw [h2, mjW_conjTranspose_mul, Matrix.one_apply, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [mjU1Fn, norm_mul, mjPhase_norm, one_mul]
+  exact_mod_cast hc
+
+private theorem mjU1Fn_memLp (g : PoincareCover) (ξ : mjH1) :
+    MemLp (mjU1Fn g ξ) 2 mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmp := mjMeasurePreserving_act g.2
+  have hmeas : AEStronglyMeasurable (mjU1Fn g ξ) mjNu := by
+    unfold mjU1Fn
+    refine ((mjPhase_continuous g.1).comp continuous_fst).aestronglyMeasurable.mul ?_
+    refine Finset.aestronglyMeasurable_fun_sum Finset.univ fun r _ => ?_
+    have hcW : Continuous fun x : mjX => mjW g.2 x.1 x.2 r := by
+      refine continuous_iff_continuousAt.mpr fun ⟨p, s⟩ => ?_
+      have hopen : {q : mjX | q.2 = s} ∈ 𝓝 (p, s) :=
+        ((isOpen_discrete ({s} : Set (Fin 2))).preimage continuous_snd).mem_nhds rfl
+      refine ((mjW_continuous g.2 s r).comp continuous_fst).continuousAt.congr ?_
+      filter_upwards [hopen] with q hq
+      change mjW g.2 q.1 s r = mjW g.2 q.1 q.2 r
+      rw [hq]
+    exact hcW.aestronglyMeasurable.mul
+      ((Lp.aestronglyMeasurable ξ).comp_quasiMeasurePreserving (mjQmp_spin g.2 r))
+  refine (memLp_two_iff_integrable_sq_norm hmeas).mpr ?_
+  have hint_pull : Integrable (fun x : mjX => ‖ξ (mjShellAct g.2 x.1, x.2)‖ ^ 2) mjNu :=
+    ((Lp.memLp ξ).comp_measurePreserving hmp).norm.integrable_sq
+  have hmeas_sq : AEStronglyMeasurable (fun x : mjX => ‖mjU1Fn g ξ x‖ ^ 2) mjNu :=
+    hmeas.norm.pow 2
+  have hlint : ∫⁻ x : mjX, ENNReal.ofReal (‖mjU1Fn g ξ x‖ ^ 2) ∂mjNu < ⊤ := by
+    rw [lintegral_prod _ hmeas_sq.aemeasurable.ennreal_ofReal]
+    have hpt : ∀ p, (∫⁻ s : Fin 2, ENNReal.ofReal (‖mjU1Fn g ξ (p, s)‖ ^ 2) ∂Measure.count) =
+        ∫⁻ r : Fin 2, ENNReal.ofReal (‖ξ (mjShellAct g.2 p, r)‖ ^ 2) ∂Measure.count := fun p => by
+      simp only [lintegral_count, tsum_fintype,
+        ← ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _), mjU1Fn_norm_sum g ξ p]
+    simp_rw [hpt]
+    rw [← lintegral_prod _ hint_pull.aestronglyMeasurable.aemeasurable.ennreal_ofReal]
+    refine lt_of_eq_of_lt ?_ hint_pull.hasFiniteIntegral
+    refine lintegral_congr fun x => ?_
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (sq_nonneg _)]
+  exact ⟨hmeas_sq, by
+    rw [hasFiniteIntegral_iff_norm]
+    simpa only [Real.norm_of_nonneg (sq_nonneg _)] using hlint⟩
+
+private theorem mjU1Fn_norm_sq (g : PoincareCover) (ξ : mjH1) :
+    ∫ x : mjX, ‖mjU1Fn g ξ x‖ ^ 2 ∂mjNu = ∫ x : mjX, ‖ξ x‖ ^ 2 ∂mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmem := mjU1Fn_memLp g ξ
+  have hmp := mjMeasurePreserving_act g.2
+  have hint_lhs : Integrable (fun x : mjX => ‖mjU1Fn g ξ x‖ ^ 2) mjNu :=
+    hmem.norm.integrable_sq
+  have hint_pull : Integrable (fun x : mjX => ‖ξ (mjShellAct g.2 x.1, x.2)‖ ^ 2) mjNu :=
+    ((Lp.memLp ξ).comp_measurePreserving hmp).norm.integrable_sq
+  rw [integral_prod _ hint_lhs]
+  have hpt : ∀ p, (∫ s : Fin 2, ‖mjU1Fn g ξ (p, s)‖ ^ 2 ∂Measure.count) =
+      ∫ r : Fin 2, ‖ξ (mjShellAct g.2 p, r)‖ ^ 2 ∂Measure.count := fun p => by
+    simp only [integral_fintype Integrable.of_finite, Measure.real, Measure.count_singleton,
+      ENNReal.toReal_one, one_smul]
+    exact mjU1Fn_norm_sum g ξ p
+  simp_rw [hpt]
+  rw [← integral_prod _ hint_pull]
+  have hm_ξ : AEStronglyMeasurable (fun x : mjX => ‖ξ x‖ ^ 2) (Measure.map
+      (fun x : mjX => (mjShellAct g.2 x.1, x.2)) mjNu) := by
+    rw [hmp.map_eq]
+    exact (Lp.memLp ξ).norm.integrable_sq.aestronglyMeasurable
+  rw [← integral_map hmp.measurable.aemeasurable hm_ξ, hmp.map_eq]
+
+private theorem mjInner_self_eq (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (x : E) : ⟪x, x⟫_ℂ = (‖x‖ : ℂ) ^ 2 :=
+  @inner_self_eq_norm_sq_to_K ℂ E _ _ _ x
+
+private theorem mjH1_norm_sq (ξ : mjH1) : ‖ξ‖ ^ 2 = ∫ x : mjX, ‖ξ x‖ ^ 2 ∂mjNu := by
+  have h1 : (‖ξ‖ : ℂ) ^ 2 = ⟪ξ, ξ⟫_ℂ := (mjInner_self_eq mjH1 ξ).symm
+  rw [L2.inner_def] at h1
+  have h2 : (∫ x : mjX, ⟪ξ x, ξ x⟫_ℂ ∂mjNu) = ((∫ x : mjX, ‖ξ x‖ ^ 2 ∂mjNu : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    dsimp only
+    rw [mjInner_self_eq ℂ (ξ x), Complex.ofReal_pow]
+  rw [h2, ← Complex.ofReal_pow] at h1
+  exact_mod_cast h1
+
+private def mjU1 (g : PoincareCover) : mjH1 →ₗᵢ[ℂ] mjH1 where
+  toFun ξ := (mjU1Fn_memLp g ξ).toLp (mjU1Fn g ξ)
+  map_add' ξ η := by
+    apply Lp.ext
+    have h0 := (mjQmp_spin g.2 0).ae (Lp.coeFn_add ξ η)
+    have h1 := (mjQmp_spin g.2 1).ae (Lp.coeFn_add ξ η)
+    filter_upwards [(mjU1Fn_memLp g (ξ + η)).coeFn_toLp,
+      Lp.coeFn_add ((mjU1Fn_memLp g ξ).toLp _) ((mjU1Fn_memLp g η).toLp _),
+      (mjU1Fn_memLp g ξ).coeFn_toLp, (mjU1Fn_memLp g η).coeFn_toLp, h0, h1]
+      with x hxy hadd hx hy hq0 hq1
+    rw [hxy, hadd, Pi.add_apply, hx, hy]
+    simp only [mjU1Fn, Fin.sum_univ_two, Pi.add_apply] at hq0 hq1 ⊢
+    rw [hq0, hq1]
+    ring
+  map_smul' c ξ := by
+    apply Lp.ext
+    have h0 := (mjQmp_spin g.2 0).ae (Lp.coeFn_smul c ξ)
+    have h1 := (mjQmp_spin g.2 1).ae (Lp.coeFn_smul c ξ)
+    filter_upwards [(mjU1Fn_memLp g (c • ξ)).coeFn_toLp,
+      Lp.coeFn_smul c ((mjU1Fn_memLp g ξ).toLp _), (mjU1Fn_memLp g ξ).coeFn_toLp, h0, h1]
+      with x hcx hsm hx hq0 hq1
+    change (mjU1Fn_memLp g (c • ξ)).toLp _ x = (c • (mjU1Fn_memLp g ξ).toLp _) x
+    rw [hcx, hsm, Pi.smul_apply, smul_eq_mul, hx]
+    simp only [mjU1Fn, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul] at hq0 hq1 ⊢
+    rw [hq0, hq1]
+    ring
+  norm_map' ξ := by
+    have hsq : ‖(mjU1Fn_memLp g ξ).toLp (mjU1Fn g ξ)‖ ^ 2 = ‖ξ‖ ^ 2 := by
+      rw [mjH1_norm_sq, mjH1_norm_sq, ← mjU1Fn_norm_sq g ξ]
+      refine integral_congr_ae ?_
+      filter_upwards [(mjU1Fn_memLp g ξ).coeFn_toLp] with x hx
+      rw [hx]
+    exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
+
+private theorem mjU1_coeFn (g : PoincareCover) (ξ : mjH1) :
+    (mjU1 g ξ : mjX → ℂ) =ᵐ[mjNu] mjU1Fn g ξ := (mjU1Fn_memLp g ξ).coeFn_toLp
+
+private theorem mjU1_one : mjU1 1 = LinearIsometry.id := by
+  apply LinearIsometry.ext; intro ξ
+  apply Lp.ext
+  filter_upwards [mjU1_coeFn 1 ξ] with x hx
+  rw [hx]
+  change mjPhase 0 x.1 * ∑ r : Fin 2, mjW 1 x.1 x.2 r * ξ (mjShellAct 1 x.1, r) = ξ x
+  have hp0 : mjPhase 0 x.1 = 1 := by simp [mjPhase]
+  rw [hp0, one_mul, mjW_one, mjShellAct_one]
+  simp [Matrix.one_apply]
+
+private theorem mjU1_mul (g h : PoincareCover) : mjU1 (g * h) = (mjU1 g).comp (mjU1 h) := by
+  apply LinearIsometry.ext; intro ξ
+  apply Lp.ext
+  have h0 := (mjQmp_spin g.2 0).ae (mjU1_coeFn h ξ)
+  have h1 := (mjQmp_spin g.2 1).ae (mjU1_coeFn h ξ)
+  filter_upwards [mjU1_coeFn (g * h) ξ, mjU1_coeFn g (mjU1 h ξ), h0, h1] with x hgh hg hq0 hq1
+  change (mjU1 (g * h) ξ) x = (mjU1 g (mjU1 h ξ)) x
+  rw [hgh, hg]
+  simp only [mjU1Fn, Fin.sum_univ_two] at hq0 hq1 ⊢
+  rw [hq0, hq1]
+  have hphase : mjPhase (g * h).1 x.1 = mjPhase g.1 x.1 * mjPhase h.1 (mjShellAct g.2 x.1) := by
+    rw [mjPhase, mjPhase, mjPhase, ← Complex.exp_add]
+    congr 1
+    have hmul1 : (g * h).1 = g.1 + lorentzAction (sl2c_to_lorentz g.2) h.1 := rfl
+    have hip : inner ℝ (WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz g.2) h.1)) (mjShell x.1) =
+        inner ℝ (WithLp.toLp 2 h.1) (mjShell (mjShellAct g.2 x.1)) := by
+      have hsh : mjShell (mjShellAct g.2 x.1) =
+          Matrix.toEuclideanLin (sl2c_to_lorentz g.2).val.transpose (mjShell x.1) :=
+        MassShellLorentz.shell_shellMap 1 one_pos
+          (MassShellLorentz.transposeLorentz (sl2c_to_lorentz g.2)) x.1
+      rw [hsh]
+      change ∑ μ : Fin 4, mjShell x.1 μ * ((sl2c_to_lorentz g.2).val.mulVec h.1) μ =
+        ∑ ν : Fin 4, ((sl2c_to_lorentz g.2).val.transpose.mulVec (WithLp.ofLp (mjShell x.1))) ν *
+          h.1 ν
+      simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, Finset.sum_mul, Matrix.transpose_apply]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring
+    rw [hmul1]
+    have hadd : (WithLp.toLp 2 (g.1 + lorentzAction (sl2c_to_lorentz g.2) h.1) :
+        EuclideanSpace ℝ (Fin 4)) =
+        WithLp.toLp 2 g.1 + WithLp.toLp 2 (lorentzAction (sl2c_to_lorentz g.2) h.1) := rfl
+    rw [hadd, inner_add_left, hip]
+    push_cast
+    ring
+  have hm1 : (g * h).2 = g.2 * h.2 := rfl
+  rw [hphase, hm1, mjW_mul, mjShellAct_mul]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
+  ring
+
+private def mjFreq (i : Fin 4) (x : mjX) : ℝ := 2 * Real.pi * mjShell x.1 i
+
+private theorem mjFreq_measurable (i : Fin 4) : Measurable (mjFreq i) :=
+  (ScalarJointSpectralConstruction.measurable_frequency 1 i).comp measurable_fst
+
+private theorem mjU1_shift_axis (i : Fin 4) (t : ℝ) :
+    mjU1 ((Pi.single i t : MinkowskiSpace), (1 : SL2C)) =
+      SymmetricL2Realization.phaseIsometry mjNu (mjFreq i) (mjFreq_measurable i) t := by
+  apply LinearIsometry.ext; intro ξ
+  apply Lp.ext
+  filter_upwards [mjU1_coeFn ((Pi.single i t : MinkowskiSpace), (1 : SL2C)) ξ,
+    UnboundedOperator.phaseL2_coeFn (mjFreq i) (mjFreq_measurable i) t ξ] with x hx hp
+  change (mjU1 ((Pi.single i t : MinkowskiSpace), (1 : SL2C)) ξ) x =
+    (UnboundedOperator.phaseL2 (mjFreq i) (mjFreq_measurable i) t ξ) x
+  rw [hx, hp]
+  change mjPhase (Pi.single i t) x.1 *
+      ∑ r : Fin 2, mjW 1 x.1 x.2 r * ξ (mjShellAct 1 x.1, r) =
+    UnboundedOperator.phaseSymbol (mjFreq i) t x * ξ x
+  rw [mjW_one, mjShellAct_one]
+  simp only [Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+    ite_true]
+  congr 1
+  rw [mjPhase, UnboundedOperator.phaseSymbol, mjFreq]
+  congr 1
+  have hip : inner ℝ (WithLp.toLp 2 (Pi.single i t : MinkowskiSpace)) (mjShell x.1) =
+      t * mjShell x.1 i := by
+    change ∑ μ : Fin 4, mjShell x.1 μ * (Pi.single i t : MinkowskiSpace) μ = t * mjShell x.1 i
+    simp only [Pi.single_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    ring
+  rw [hip]
+  push_cast
+  ring
+
+private theorem mjSlice_memLp (s : Fin 2) (f : mjH1) :
+    MemLp (fun p : MassShellLorentz.Momentum => f (p, s)) 2 (massShellMeasure 1 one_pos) := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  have hm : AEStronglyMeasurable (fun p : MassShellLorentz.Momentum => f (p, s))
+      (massShellMeasure 1 one_pos) :=
+    (Lp.aestronglyMeasurable f).comp_quasiMeasurePreserving (mjQmp_slice s)
+  refine (memLp_two_iff_integrable_sq_norm hm).mpr ?_
+  have hi : Integrable (fun p : MassShellLorentz.Momentum =>
+      ∫ r : Fin 2, ‖f (p, r)‖ ^ 2 ∂Measure.count) (massShellMeasure 1 one_pos) :=
+    ((Lp.memLp f).norm.integrable_sq).integral_prod_left
+  refine hi.mono' (hm.norm.pow 2) (Eventually.of_forall fun p => ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _), integral_fintype Integrable.of_finite]
+  simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul]
+  exact Finset.single_le_sum (fun r _ => sq_nonneg ‖f (p, r)‖) (Finset.mem_univ s)
+
+private def mjSlice (s : Fin 2) (f : mjH1) : Lp ℂ 2 (massShellMeasure 1 one_pos) :=
+  (mjSlice_memLp s f).toLp _
+
+private theorem mjSlice_coeFn (s : Fin 2) (f : mjH1) :
+    (mjSlice s f : MassShellLorentz.Momentum → ℂ) =ᵐ[massShellMeasure 1 one_pos]
+      fun p => f (p, s) := (mjSlice_memLp s f).coeFn_toLp
+
+private theorem mjH1_inner_eq_sum_slice (ξ φ : mjH1) :
+    ⟪ξ, φ⟫_ℂ = ∑ s : Fin 2, ⟪mjSlice s ξ, mjSlice s φ⟫_ℂ := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  rw [L2.inner_def, integral_prod _ (L2.integrable_inner ξ φ)]
+  have hpt : ∀ p, (∫ s : Fin 2, ⟪ξ (p, s), φ (p, s)⟫_ℂ ∂Measure.count) =
+      ∑ s : Fin 2, ⟪ξ (p, s), φ (p, s)⟫_ℂ := fun p => by
+    rw [integral_fintype Integrable.of_finite]
+    simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul]
+  simp_rw [hpt]
+  have hint_s : ∀ s : Fin 2, Integrable (fun p => ⟪ξ (p, s), φ (p, s)⟫_ℂ)
+      (massShellMeasure 1 one_pos) := fun s =>
+    (L2.integrable_inner (mjSlice s ξ) (mjSlice s φ)).congr (by
+      filter_upwards [mjSlice_coeFn s ξ, mjSlice_coeFn s φ] with p h1 h2
+      rw [h1, h2])
+  have hsum : ∀ s : Fin 2, (∫ p, ⟪ξ (p, s), φ (p, s)⟫_ℂ ∂massShellMeasure 1 one_pos) =
+      ⟪mjSlice s ξ, mjSlice s φ⟫_ℂ := fun s => by
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [mjSlice_coeFn s ξ, mjSlice_coeFn s φ] with p h1 h2
+    rw [h1, h2]
+  simp only [Fin.sum_univ_two]
+  rw [integral_add (hint_s 0) (hint_s 1), hsum 0, hsum 1]
+
+private theorem mjU1_weakMixing (ξ η : mjH1) :
+    Tendsto (fun t : ℝ => ⟪ξ, mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)) η⟫_ℂ)
+      atTop (𝓝 0) := by
+  let ω1 : MassShellLorentz.Momentum → ℝ := fun p =>
+    2 * Real.pi * inner ℝ p (EuclideanSpace.single 0 1)
+  have hω1 : Measurable ω1 := by unfold ω1; fun_prop
+  have hslice : ∀ (t : ℝ) (s : Fin 2),
+      mjSlice s (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)) η) =
+        UnboundedOperator.phaseL2 ω1 hω1 t (mjSlice s η) := fun t s => by
+    rw [mjU1_shift_axis 1 t]
+    apply Lp.ext
+    filter_upwards [mjSlice_coeFn s
+        (SymmetricL2Realization.phaseIsometry mjNu (mjFreq 1) (mjFreq_measurable 1) t η),
+      (mjQmp_slice s).ae
+        (UnboundedOperator.phaseL2_coeFn (mjFreq 1) (mjFreq_measurable 1) t η),
+      mjSlice_coeFn s η,
+      UnboundedOperator.phaseL2_coeFn ω1 hω1 t (mjSlice s η)] with p hp0 hp1 hp2 hp3
+    rw [hp0]
+    change (UnboundedOperator.phaseL2 (mjFreq 1) (mjFreq_measurable 1) t η) (p, s) =
+      (UnboundedOperator.phaseL2 ω1 hω1 t (mjSlice s η)) p
+    rw [hp1, hp3, hp2]
+    have hinner : inner ℝ p (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) = p 0 := by
+      rw [EuclideanSpace.inner_single_right]; simp
+    simp only [UnboundedOperator.phaseSymbol, mjFreq, ω1, hinner, mjShell_one]
+  have heq : ∀ t : ℝ, ⟪ξ, mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)) η⟫_ℂ =
+      ∑ s : Fin 2, ⟪mjSlice s ξ, UnboundedOperator.phaseL2 ω1 hω1 t (mjSlice s η)⟫_ℂ := fun t => by
+    rw [mjH1_inner_eq_sum_slice]
+    exact Finset.sum_congr rfl fun s _ => by rw [hslice t s]
+  simp_rw [heq]
+  have hterm : ∀ s : Fin 2, Tendsto
+      (fun t : ℝ => ⟪mjSlice s ξ, UnboundedOperator.phaseL2 ω1 hω1 t (mjSlice s η)⟫_ℂ)
+      atTop (𝓝 0) := fun s =>
+    UnboundedOperator.tendsto_inner_phaseL2_atTop
+      (fun p : MassShellLorentz.Momentum => ENNReal.ofReal (1 / (2 * MassShellLorentz.energy 1 p)))
+      (Measurable.ennreal_ofReal (measurable_const.div (measurable_const.mul
+        (MassShellLorentz.energy_contDiff one_pos).continuous.measurable)))
+      (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)
+      (EuclideanSpace.single 0 1) (by simp) (mjSlice s ξ) (mjSlice s η)
+  simpa only [Finset.sum_const_zero] using tendsto_finsetSum Finset.univ fun s _ => hterm s
+
+private def mjVFn (i : Fin 2) (f : SchwartzSpace4) (x : mjX) : ℂ :=
+  mjRInv x.1 x.2 i * massShellRestrictionFn 1 one_pos f x.1
+
+private def mjUFn (i : Fin 2) (f : SchwartzSpace4) (x : mjX) : ℂ :=
+  (mjR x.1 * mjEps) x.2 i * massShellRestrictionFn 1 one_pos f x.1
+
+private theorem mjDeriv0_norm (f : SchwartzSpace4) (p : MassShellLorentz.Momentum) :
+    2 * MassShellLorentz.energy 1 p * ‖massShellRestrictionFn 1 one_pos f p‖ ≤
+      (1 / Real.pi) * ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖ := by
+  have h := PauliJordan.restriction_coordinateDeriv 1 one_pos 0 f p
+  have hnorm := congrArg norm h
+  have hE : massShellEmbed 1 one_pos p 0 = MassShellLorentz.energy 1 p := rfl
+  rw [hE] at hnorm
+  simp only [norm_mul, norm_neg, Complex.norm_ofNat, Complex.norm_real,
+    Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg (MassShellLorentz.energy_pos one_pos p).le] at hnorm
+  have hpi_ne : Real.pi ≠ 0 := Real.pi_pos.ne'
+  rw [hnorm]
+  have hEq : (1 / Real.pi) * (2 * Real.pi * MassShellLorentz.energy 1 p *
+      ‖massShellRestrictionFn 1 one_pos f p‖) =
+      2 * MassShellLorentz.energy 1 p * ‖massShellRestrictionFn 1 one_pos f p‖ := by
+    field_simp
+  linarith
+
+private theorem mjVFn_memLp (i : Fin 2) (f : SchwartzSpace4) : MemLp (mjVFn i f) 2 mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmeas : AEStronglyMeasurable (mjVFn i f) mjNu := by
+    have hcR : Continuous fun x : mjX => mjRInv x.1 x.2 i := by
+      refine continuous_iff_continuousAt.mpr fun ⟨p, s⟩ => ?_
+      have hopen : {q : mjX | q.2 = s} ∈ 𝓝 (p, s) :=
+        ((isOpen_discrete ({s} : Set (Fin 2))).preimage continuous_snd).mem_nhds rfl
+      refine ((mjRInv_continuous s i).comp continuous_fst).continuousAt.congr ?_
+      filter_upwards [hopen] with q hq
+      change mjRInv q.1 s i = mjRInv q.1 q.2 i
+      rw [hq]
+    exact (hcR.mul ((massShellRestrictionFn_continuous 1 one_pos f).comp
+      continuous_fst)).aestronglyMeasurable
+  refine (memLp_two_iff_integrable_sq_norm hmeas).mpr ?_
+  have hd0 :=
+    (massShellRestrictionFn_memLp 1 one_pos (PauliJordan.coordinateDeriv 0 f)).norm.integrable_sq
+  have hdom : Integrable (fun x : mjX =>
+      ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1‖ ^ 2) mjNu :=
+    (integrable_prod_iff (by
+      exact ((massShellRestrictionFn_continuous 1 one_pos _).comp
+        continuous_fst).norm.pow 2 |>.aestronglyMeasurable)).mpr ⟨Eventually.of_forall fun _ =>
+        Integrable.of_finite, (hd0.const_mul 2).congr (Eventually.of_forall fun p => by
+          dsimp only
+          rw [integral_fintype Integrable.of_finite]
+          have hnn : 0 ≤ ‖massShellRestrictionFn 1 one_pos
+              (PauliJordan.coordinateDeriv 0 f) p‖ ^ 2 := sq_nonneg _
+          simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul,
+            Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+            Real.norm_of_nonneg hnn, Nat.cast_ofNat])⟩
+  refine hdom.mono' (hmeas.norm.pow 2) (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _), mjVFn, norm_mul]
+  have h1 : ‖mjRInv x.1 x.2 i‖ * ‖massShellRestrictionFn 1 one_pos f x.1‖ ≤
+      ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1‖ := by
+    have ha := mul_le_mul_of_nonneg_right (mjRInv_entry_norm_le x.1 x.2 i)
+      (norm_nonneg (massShellRestrictionFn 1 one_pos f x.1))
+    have hb := mjDeriv0_norm f x.1
+    have hpi : 1 / Real.pi ≤ 1 := by
+      rw [div_le_one Real.pi_pos]; linarith [Real.two_le_pi]
+    nlinarith [norm_nonneg (massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1)]
+  exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mpr h1
+
+private theorem mjUFn_memLp (i : Fin 2) (f : SchwartzSpace4) : MemLp (mjUFn i f) 2 mjNu := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmeas : AEStronglyMeasurable (mjUFn i f) mjNu := by
+    have hcR : Continuous fun x : mjX => (mjR x.1 * mjEps) x.2 i := by
+      refine continuous_iff_continuousAt.mpr fun ⟨p, s⟩ => ?_
+      have hopen : {q : mjX | q.2 = s} ∈ 𝓝 (p, s) :=
+        ((isOpen_discrete ({s} : Set (Fin 2))).preimage continuous_snd).mem_nhds rfl
+      have hc : Continuous fun q : MassShellLorentz.Momentum => (mjR q * mjEps) s i := by
+        simp only [Matrix.mul_apply, Fin.sum_univ_two]
+        exact ((mjR_continuous s 0).mul continuous_const).add
+          ((mjR_continuous s 1).mul continuous_const)
+      refine (hc.comp continuous_fst).continuousAt.congr ?_
+      filter_upwards [hopen] with q hq
+      change (mjR q.1 * mjEps) s i = (mjR q.1 * mjEps) q.2 i
+      rw [hq]
+    exact (hcR.mul ((massShellRestrictionFn_continuous 1 one_pos f).comp
+      continuous_fst)).aestronglyMeasurable
+  refine (memLp_two_iff_integrable_sq_norm hmeas).mpr ?_
+  have hd0 :=
+    (massShellRestrictionFn_memLp 1 one_pos (PauliJordan.coordinateDeriv 0 f)).norm.integrable_sq
+  have hdom : Integrable (fun x : mjX =>
+      ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1‖ ^ 2) mjNu :=
+    (integrable_prod_iff (by
+      exact ((massShellRestrictionFn_continuous 1 one_pos _).comp
+        continuous_fst).norm.pow 2 |>.aestronglyMeasurable)).mpr ⟨Eventually.of_forall fun _ =>
+        Integrable.of_finite, (hd0.const_mul 2).congr (Eventually.of_forall fun p => by
+          dsimp only
+          rw [integral_fintype Integrable.of_finite]
+          have hnn : 0 ≤ ‖massShellRestrictionFn 1 one_pos
+              (PauliJordan.coordinateDeriv 0 f) p‖ ^ 2 := sq_nonneg _
+          simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul,
+            Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+            Real.norm_of_nonneg hnn, Nat.cast_ofNat])⟩
+  refine hdom.mono' (hmeas.norm.pow 2) (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _), mjUFn, norm_mul]
+  have h1 : ‖(mjR x.1 * mjEps) x.2 i‖ * ‖massShellRestrictionFn 1 one_pos f x.1‖ ≤
+      ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1‖ := by
+    have ha := mul_le_mul_of_nonneg_right (mjREps_entry_norm_le x.1 x.2 i)
+      (norm_nonneg (massShellRestrictionFn 1 one_pos f x.1))
+    have hb := mjDeriv0_norm f x.1
+    have hpi : 1 / Real.pi ≤ 1 := by
+      rw [div_le_one Real.pi_pos]; linarith [Real.two_le_pi]
+    nlinarith [norm_nonneg (massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) x.1)]
+  exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mpr h1
+
+private def mjV (i : Fin 2) (f : SchwartzSpace4) : mjH1 :=
+  (mjVFn_memLp i f).toLp (mjVFn i f)
+
+private def mjU (i : Fin 2) (f : SchwartzSpace4) : mjH1 :=
+  (mjUFn_memLp i f).toLp (mjUFn i f)
+
+private theorem mjV_coeFn (i : Fin 2) (f : SchwartzSpace4) :
+    (mjV i f : mjX → ℂ) =ᵐ[mjNu] mjVFn i f := (mjVFn_memLp i f).coeFn_toLp
+
+private theorem mjU_coeFn (i : Fin 2) (f : SchwartzSpace4) :
+    (mjU i f : mjX → ℂ) =ᵐ[mjNu] mjUFn i f := (mjUFn_memLp i f).coeFn_toLp
+
+private theorem mjV_add (i : Fin 2) (f g : SchwartzSpace4) :
+    mjV i (f + g) = mjV i f + mjV i g := by
+  apply Lp.ext
+  filter_upwards [mjV_coeFn i (f + g), Lp.coeFn_add (mjV i f) (mjV i g),
+    mjV_coeFn i f, mjV_coeFn i g] with x hfg hadd hf hg
+  rw [hfg, hadd, Pi.add_apply, hf, hg]
+  simp only [mjVFn, congrFun (massShellRestrictionFn_add 1 one_pos f g) x.1, Pi.add_apply, mul_add]
+
+private theorem mjV_smul (i : Fin 2) (r : ℝ) (f : SchwartzSpace4) :
+    mjV i (r • f) = (r : ℂ) • mjV i f := by
+  apply Lp.ext
+  filter_upwards [mjV_coeFn i (r • f), Lp.coeFn_smul (r : ℂ) (mjV i f),
+    mjV_coeFn i f] with x hrf hsm hf
+  rw [hrf, hsm, Pi.smul_apply, smul_eq_mul, hf]
+  simp only [mjVFn, congrFun (massShellRestrictionFn_smul 1 one_pos r f) x.1, Pi.smul_apply,
+    smul_eq_mul]
+  ring
+
+private theorem mjU_add (i : Fin 2) (f g : SchwartzSpace4) :
+    mjU i (f + g) = mjU i f + mjU i g := by
+  apply Lp.ext
+  filter_upwards [mjU_coeFn i (f + g), Lp.coeFn_add (mjU i f) (mjU i g),
+    mjU_coeFn i f, mjU_coeFn i g] with x hfg hadd hf hg
+  rw [hfg, hadd, Pi.add_apply, hf, hg]
+  simp only [mjUFn, congrFun (massShellRestrictionFn_add 1 one_pos f g) x.1, Pi.add_apply, mul_add]
+
+private theorem mjU_smul (i : Fin 2) (r : ℝ) (f : SchwartzSpace4) :
+    mjU i (r • f) = (r : ℂ) • mjU i f := by
+  apply Lp.ext
+  filter_upwards [mjU_coeFn i (r • f), Lp.coeFn_smul (r : ℂ) (mjU i f),
+    mjU_coeFn i f] with x hrf hsm hf
+  rw [hrf, hsm, Pi.smul_apply, smul_eq_mul, hf]
+  simp only [mjUFn, congrFun (massShellRestrictionFn_smul 1 one_pos r f) x.1, Pi.smul_apply,
+    smul_eq_mul]
+  ring
+
+private theorem mjMassShellRestriction_norm_sq (f : SchwartzSpace4) :
+    ‖massShellRestriction 1 one_pos f‖ ^ 2 =
+      ∫ p : MassShellLorentz.Momentum, ‖massShellRestrictionFn 1 one_pos f p‖ ^ 2
+        ∂massShellMeasure 1 one_pos := by
+  let u : Lp ℂ 2 (massShellMeasure 1 one_pos) := massShellRestriction 1 one_pos f
+  have h1 : (‖u‖ : ℂ) ^ 2 = ⟪u, u⟫_ℂ := (inner_self_eq_norm_sq_to_K u).symm
+  rw [L2.inner_def] at h1
+  have h2 : (∫ p, ⟪u p, u p⟫_ℂ ∂massShellMeasure 1 one_pos) =
+      ((∫ p, ‖massShellRestrictionFn 1 one_pos f p‖ ^ 2 ∂massShellMeasure 1 one_pos : ℝ) : ℂ) := by
+    rw [← integral_complex_ofReal]
+    refine integral_congr_ae ?_
+    filter_upwards [(massShellRestrictionFn_memLp 1 one_pos f).coeFn_toLp] with p hp
+    change ⟪(massShellRestrictionFn_memLp 1 one_pos f).toLp _ p,
+      (massShellRestrictionFn_memLp 1 one_pos f).toLp _ p⟫_ℂ = _
+    rw [hp, inner_self_eq_norm_sq_to_K, Complex.ofReal_pow]
+    rfl
+  rw [h2, ← Complex.ofReal_pow] at h1
+  exact_mod_cast h1
+
+private theorem mjV_norm_le (i : Fin 2) (f : SchwartzSpace4) :
+    ‖mjV i f‖ ≤ ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f)‖ := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  suffices hsq : ‖mjV i f‖ ^ 2 ≤
+      ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f)‖ ^ 2 by
+    nlinarith [norm_nonneg (mjV i f),
+      norm_nonneg (massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f))]
+  rw [mjH1_norm_sq, mjMassShellRestriction_norm_sq]
+  have hint_lhs : Integrable (fun x : mjX => ‖mjVFn i f x‖ ^ 2) mjNu :=
+    (mjVFn_memLp i f).norm.integrable_sq
+  have hcongr : ∫ x : mjX, ‖mjV i f x‖ ^ 2 ∂mjNu = ∫ x : mjX, ‖mjVFn i f x‖ ^ 2 ∂mjNu := by
+    refine integral_congr_ae ?_
+    filter_upwards [mjV_coeFn i f] with x hx
+    rw [hx]
+  rw [hcongr, mjNu, integral_prod _ hint_lhs]
+  refine integral_mono hint_lhs.integral_prod_left
+    (massShellRestrictionFn_memLp 1 one_pos _).norm.integrable_sq fun p => ?_
+  rw [integral_fintype Integrable.of_finite]
+  simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul]
+  have hterm : ∀ s : Fin 2, ‖mjVFn i f (p, s)‖ ^ 2 ≤
+      (1 / 2) * ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖ ^ 2 := by
+    intro s
+    have h1 : ‖mjVFn i f (p, s)‖ ≤
+        (1 / Real.pi) * ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖ := by
+      rw [mjVFn, norm_mul]
+      exact (mul_le_mul_of_nonneg_right (mjRInv_entry_norm_le p s i) (norm_nonneg _)).trans
+        (mjDeriv0_norm f p)
+    have hsq1 := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1
+    have hpi : (1 / Real.pi) ^ 2 ≤ 1 / 2 := by
+      have h2 : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
+      have h4 : (4 : ℝ) ≤ Real.pi ^ 2 := by nlinarith
+      rw [one_div, inv_pow, inv_le_comm₀ (by positivity) (by positivity)]
+      linarith
+    nlinarith [sq_nonneg ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖]
+  have hsum := Finset.sum_le_sum fun s (_ : s ∈ Finset.univ) => hterm s
+  simpa [Fin.sum_univ_two] using hsum
+
+private theorem mjU_norm_le (i : Fin 2) (f : SchwartzSpace4) :
+    ‖mjU i f‖ ≤ ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f)‖ := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  suffices hsq : ‖mjU i f‖ ^ 2 ≤
+      ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f)‖ ^ 2 by
+    nlinarith [norm_nonneg (mjU i f),
+      norm_nonneg (massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f))]
+  rw [mjH1_norm_sq, mjMassShellRestriction_norm_sq]
+  have hint_lhs : Integrable (fun x : mjX => ‖mjUFn i f x‖ ^ 2) mjNu :=
+    (mjUFn_memLp i f).norm.integrable_sq
+  have hcongr : ∫ x : mjX, ‖mjU i f x‖ ^ 2 ∂mjNu = ∫ x : mjX, ‖mjUFn i f x‖ ^ 2 ∂mjNu := by
+    refine integral_congr_ae ?_
+    filter_upwards [mjU_coeFn i f] with x hx
+    rw [hx]
+  rw [hcongr, mjNu, integral_prod _ hint_lhs]
+  refine integral_mono hint_lhs.integral_prod_left
+    (massShellRestrictionFn_memLp 1 one_pos _).norm.integrable_sq fun p => ?_
+  rw [integral_fintype Integrable.of_finite]
+  simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul]
+  have hterm : ∀ s : Fin 2, ‖mjUFn i f (p, s)‖ ^ 2 ≤
+      (1 / 2) * ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖ ^ 2 := by
+    intro s
+    have h1 : ‖mjUFn i f (p, s)‖ ≤
+        (1 / Real.pi) * ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖ := by
+      rw [mjUFn, norm_mul]
+      exact (mul_le_mul_of_nonneg_right (mjREps_entry_norm_le p s i) (norm_nonneg _)).trans
+        (mjDeriv0_norm f p)
+    have hsq1 := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1
+    have hpi : (1 / Real.pi) ^ 2 ≤ 1 / 2 := by
+      have h2 : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
+      have h4 : (4 : ℝ) ≤ Real.pi ^ 2 := by nlinarith
+      rw [one_div, inv_pow, inv_le_comm₀ (by positivity) (by positivity)]
+      linarith
+    nlinarith [sq_nonneg ‖massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv 0 f) p‖]
+  have hsum := Finset.sum_le_sum fun s (_ : s ∈ Finset.univ) => hterm s
+  simpa [Fin.sum_univ_two] using hsum
+
+private theorem mjV_continuous (i : Fin 2) : Continuous (mjV i) := by
+  have hc0 : Continuous fun f : SchwartzSpace4 =>
+      massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f) :=
+    (FreeScalarCompactSmearingApproximation.continuous_massShellRestriction 1 one_pos).comp
+      (PauliJordan.coordinateDeriv 0).continuous
+  refine continuous_iff_continuousAt.mpr fun f₀ => Metric.tendsto_nhds.mpr fun ε hε => ?_
+  have h0 : ContinuousAt (fun f : SchwartzSpace4 =>
+      ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 (f - f₀))‖) f₀ :=
+    (continuous_norm.comp (hc0.comp (continuous_id.sub continuous_const))).continuousAt
+  have hval : ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 (f₀ - f₀))‖ = 0 := by
+    rw [sub_self, map_zero, massShellRestriction_zero, norm_zero]
+  have hev := Metric.tendsto_nhds.mp h0.tendsto ε hε
+  filter_upwards [hev] with f hf
+  rw [hval, Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at hf
+  have hsub : mjV i f - mjV i f₀ = mjV i (f - f₀) := by
+    have h1 := mjV_add i (f - f₀) f₀
+    rw [sub_add_cancel] at h1
+    exact (eq_sub_of_add_eq h1.symm).symm
+  rw [dist_eq_norm, hsub]
+  exact (mjV_norm_le i (f - f₀)).trans_lt hf
+
+private theorem mjU_continuous (i : Fin 2) : Continuous (mjU i) := by
+  have hc0 : Continuous fun f : SchwartzSpace4 =>
+      massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 f) :=
+    (FreeScalarCompactSmearingApproximation.continuous_massShellRestriction 1 one_pos).comp
+      (PauliJordan.coordinateDeriv 0).continuous
+  refine continuous_iff_continuousAt.mpr fun f₀ => Metric.tendsto_nhds.mpr fun ε hε => ?_
+  have h0 : ContinuousAt (fun f : SchwartzSpace4 =>
+      ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 (f - f₀))‖) f₀ :=
+    (continuous_norm.comp (hc0.comp (continuous_id.sub continuous_const))).continuousAt
+  have hval : ‖massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv 0 (f₀ - f₀))‖ = 0 := by
+    rw [sub_self, map_zero, massShellRestriction_zero, norm_zero]
+  have hev := Metric.tendsto_nhds.mp h0.tendsto ε hε
+  filter_upwards [hev] with f hf
+  rw [hval, Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] at hf
+  have hsub : mjU i f - mjU i f₀ = mjU i (f - f₀) := by
+    have h1 := mjU_add i (f - f₀) f₀
+    rw [sub_add_cancel] at h1
+    exact (eq_sub_of_add_eq h1.symm).symm
+  rw [dist_eq_norm, hsub]
+  exact (mjU_norm_le i (f - f₀)).trans_lt hf
+
+private theorem mjRestrictionFn_poincare (g : PoincareCover) (f : SchwartzSpace4)
+    (p : MassShellLorentz.Momentum) :
+    massShellRestrictionFn 1 one_pos (poincareActTestFn g f) p =
+      mjPhase g.1 p * massShellRestrictionFn 1 one_pos f (mjShellAct g.2 p) := by
+  have h := PoincareFourierAction.fourierInv_poincareActTestFn g f (mjShell p)
+  have hsh : WithLp.toLp 2 ((sl2c_to_lorentz g.2).val.transpose.mulVec (WithLp.ofLp (mjShell p))) =
+      mjShell (mjShellAct g.2 p) :=
+    (MassShellLorentz.shell_shellMap 1 one_pos
+      (MassShellLorentz.transposeLorentz (sl2c_to_lorentz g.2)) p).symm
+  have hF : ∀ (q : SchwartzSpace4) (z : EuclideanSpace ℝ (Fin 4)),
+      FourierTransform.fourierInv (toComplexSchwartz q) z =
+        FourierTransform.fourierInv (fun x => (q x : ℂ)) z := fun q z =>
+    congrFun (SchwartzMap.fourierInv_coe (toComplexSchwartz q)) z
+  unfold massShellRestrictionFn
+  have hemb : massShellEmbed 1 one_pos p = mjShell p := (congrFun mjShell_eq_embed p).symm
+  have hemb' : massShellEmbed 1 one_pos (mjShellAct g.2 p) = mjShell (mjShellAct g.2 p) :=
+    (congrFun mjShell_eq_embed (mjShellAct g.2 p)).symm
+  rw [hemb, hemb', hF, h, ← hF, hsh]
+  rfl
+
+private theorem mjU1_mjV (g : PoincareCover) (i : Fin 2) (f : SchwartzSpace4) :
+    mjU1 g (mjV i f) = ∑ j : Fin 2, g.2.val j i • mjV j (poincareActTestFn g f) := by
+  apply Lp.ext
+  have h0 := (mjQmp_spin g.2 0).ae (mjV_coeFn i f)
+  have h1 := (mjQmp_spin g.2 1).ae (mjV_coeFn i f)
+  filter_upwards [mjU1_coeFn g (mjV i f),
+    Lp.coeFn_add (g.2.val 0 i • mjV 0 (poincareActTestFn g f))
+      (g.2.val 1 i • mjV 1 (poincareActTestFn g f)),
+    Lp.coeFn_smul (g.2.val 0 i) (mjV 0 (poincareActTestFn g f)),
+    Lp.coeFn_smul (g.2.val 1 i) (mjV 1 (poincareActTestFn g f)),
+    mjV_coeFn 0 (poincareActTestFn g f), mjV_coeFn 1 (poincareActTestFn g f), h0, h1]
+    with x hu hadd hs0 hs1 hv0 hv1 hq0 hq1
+  rw [hu, Fin.sum_univ_two, hadd, Pi.add_apply, hs0, hs1, Pi.smul_apply, Pi.smul_apply, hv0, hv1]
+  simp only [mjU1Fn, mjVFn, Fin.sum_univ_two, smul_eq_mul, mjRestrictionFn_poincare] at hq0 hq1 ⊢
+  rw [hq0, hq1]
+  have hmat : mjW g.2 x.1 * mjRInv (mjShellAct g.2 x.1) = mjRInv x.1 * g.2.val := by
+    rw [mjW, Matrix.mul_assoc, Matrix.mul_assoc, mjR_mul_mjRInv, Matrix.mul_one]
+  have hent := congrFun (congrFun hmat x.2) i
+  simp only [Matrix.mul_apply, Fin.sum_univ_two] at hent
+  linear_combination (mjPhase g.1 x.1 * massShellRestrictionFn 1 one_pos f (mjShellAct g.2 x.1)) *
+    hent
+
+private theorem mjU1_mjU (g : PoincareCover) (i : Fin 2) (f : SchwartzSpace4) :
+    mjU1 g (mjU i f) = ∑ j : Fin 2, conj (g.2.val j i) • mjU j (poincareActTestFn g f) := by
+  apply Lp.ext
+  have h0 := (mjQmp_spin g.2 0).ae (mjU_coeFn i f)
+  have h1 := (mjQmp_spin g.2 1).ae (mjU_coeFn i f)
+  filter_upwards [mjU1_coeFn g (mjU i f),
+    Lp.coeFn_add (conj (g.2.val 0 i) • mjU 0 (poincareActTestFn g f))
+      (conj (g.2.val 1 i) • mjU 1 (poincareActTestFn g f)),
+    Lp.coeFn_smul (conj (g.2.val 0 i)) (mjU 0 (poincareActTestFn g f)),
+    Lp.coeFn_smul (conj (g.2.val 1 i)) (mjU 1 (poincareActTestFn g f)),
+    mjU_coeFn 0 (poincareActTestFn g f), mjU_coeFn 1 (poincareActTestFn g f), h0, h1]
+    with x hu hadd hs0 hs1 hu0 hu1 hq0 hq1
+  rw [hu, Fin.sum_univ_two, hadd, Pi.add_apply, hs0, hs1, Pi.smul_apply, Pi.smul_apply, hu0, hu1]
+  simp only [mjU1Fn, mjUFn, Fin.sum_univ_two, smul_eq_mul, mjRestrictionFn_poincare] at hq0 hq1 ⊢
+  rw [hq0, hq1]
+  have hent := congrFun (congrFun (mjW_mul_mjR_mjEps g.2 x.1) x.2) i
+  rw [Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two] at hent
+  simp only [Matrix.map_apply] at hent
+  linear_combination (mjPhase g.1 x.1 * massShellRestrictionFn 1 one_pos f (mjShellAct g.2 x.1)) *
+    hent
+
+private theorem mjV_nonzero : ∃ f : SchwartzSpace4, mjV 0 f ≠ 0 := by
+  obtain ⟨f, hf⟩ := massShellRestriction_nonzero 1 one_pos
+  refine ⟨f, fun h0 => hf ?_⟩
+  apply Lp.ext
+  have hae : mjVFn 0 f =ᵐ[mjNu] 0 := by
+    filter_upwards [mjV_coeFn 0 f, Lp.coeFn_zero ℂ 2 mjNu] with x hx hz
+    rw [← hx, h0, hz]
+  have h1 : ∀ s : Fin 2, ∀ᵐ p ∂massShellMeasure 1 one_pos, mjVFn 0 f (p, s) = 0 := fun s =>
+    (mjQmp_slice s).ae hae
+  filter_upwards [(massShellRestrictionFn_memLp 1 one_pos f).coeFn_toLp,
+    Lp.coeFn_zero ℂ 2 (massShellMeasure 1 one_pos), h1 0, h1 1] with p hp hz hv0 hv1
+  change (massShellRestrictionFn_memLp 1 one_pos f).toLp _ p =
+    (0 : Lp ℂ 2 (massShellMeasure 1 one_pos)) p
+  rw [hp, hz]
+  have hcomb : mjR p 0 0 * mjVFn 0 f (p, 0) + mjR p 0 1 * mjVFn 0 f (p, 1) =
+      massShellRestrictionFn 1 one_pos f p := by
+    have h1 := congrFun (congrFun (mjR_mul_mjRInv p) 0) 0
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at h1
+    simp only [mjVFn]
+    linear_combination massShellRestrictionFn 1 one_pos f p * h1
+  rw [hv0, hv1, mul_zero, mul_zero, add_zero] at hcomb
+  exact hcomb.symm
+
+private theorem mj_anticomm_uv_zero (i j : Fin 2) (f g : SchwartzSpace4)
+    (hsep : ∀ x y : EuclideanSpace ℝ (Fin 4), f x ≠ 0 → g y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0) :
+    ⟪mjU i f, mjV j g⟫_ℂ + ⟪mjU j g, mjV i f⟫_ℂ = 0 := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  have hinner : ∀ a b : Fin 2, ∀ u v : SchwartzSpace4,
+      ⟪mjU a u, mjV b v⟫_ℂ = mjEps.conjTranspose a b *
+        ⟪massShellRestriction 1 one_pos u, massShellRestriction 1 one_pos v⟫_ℂ := fun a b u v => by
+    let ru : Lp ℂ 2 (massShellMeasure 1 one_pos) := massShellRestriction 1 one_pos u
+    let rv : Lp ℂ 2 (massShellMeasure 1 one_pos) := massShellRestriction 1 one_pos v
+    change ⟪mjU a u, mjV b v⟫_ℂ = mjEps.conjTranspose a b * ⟪ru, rv⟫_ℂ
+    rw [L2.inner_def, L2.inner_def, ← integral_const_mul]
+    have hcongr : ∫ x : mjX, ⟪mjU a u x, mjV b v x⟫_ℂ ∂mjNu =
+        ∫ x : mjX, ⟪mjUFn a u x, mjVFn b v x⟫_ℂ ∂mjNu := by
+      refine integral_congr_ae ?_
+      filter_upwards [mjU_coeFn a u, mjV_coeFn b v] with x hx hy
+      rw [hx, hy]
+    have hint : Integrable (fun x : mjX => ⟪mjUFn a u x, mjVFn b v x⟫_ℂ) mjNu :=
+      (L2.integrable_inner (mjU a u) (mjV b v)).congr (by
+        filter_upwards [mjU_coeFn a u, mjV_coeFn b v] with x hx hy; rw [hx, hy])
+    rw [hcongr, mjNu, integral_prod _ hint]
+    refine integral_congr_ae ?_
+    filter_upwards [(massShellRestrictionFn_memLp 1 one_pos u).coeFn_toLp,
+      (massShellRestrictionFn_memLp 1 one_pos v).coeFn_toLp] with p hpu hpv
+    rw [integral_fintype Integrable.of_finite]
+    change ∑ s : Fin 2, Measure.real Measure.count {s} • ⟪mjUFn a u (p, s), mjVFn b v (p, s)⟫_ℂ =
+      mjEps.conjTranspose a b * ⟪(massShellRestrictionFn_memLp 1 one_pos u).toLp _ p,
+        (massShellRestrictionFn_memLp 1 one_pos v).toLp _ p⟫_ℂ
+    rw [hpu, hpv]
+    simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul, mjUFn, mjVFn,
+      RCLike.inner_apply, map_mul]
+    have hmat : (mjR p * mjEps).conjTranspose * mjRInv p = mjEps.conjTranspose := by
+      rw [Matrix.conjTranspose_mul, mjR_herm, Matrix.mul_assoc, mjR_mul_mjRInv, Matrix.mul_one]
+    have hent := congrFun (congrFun hmat a) b
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def,
+      Fin.sum_univ_two] at hent ⊢
+    linear_combination (conj (massShellRestrictionFn 1 one_pos u p) *
+      massShellRestrictionFn 1 one_pos v p) * hent
+  have hgf : ⟪massShellRestriction 1 one_pos g, massShellRestriction 1 one_pos f⟫_ℂ =
+      conj ⟪massShellRestriction 1 one_pos f, massShellRestriction 1 one_pos g⟫_ℂ :=
+    (inner_conj_symm _ _).symm
+  rw [hinner i j f g, hinner j i g f, hgf]
+  have hskew : mjEps.conjTranspose j i = -mjEps.conjTranspose i j := by
+    fin_cases i <;> fin_cases j <;> simp [mjEps, Matrix.conjTranspose_apply]
+  have him := PauliJordan.im_massShell_inner_eq_zero_of_spacelike 1 one_pos f g hsep
+  have hreal : conj ⟪massShellRestriction 1 one_pos f, massShellRestriction 1 one_pos g⟫_ℂ =
+      ⟪massShellRestriction 1 one_pos f, massShellRestriction 1 one_pos g⟫_ℂ :=
+    Complex.conj_eq_iff_im.mpr him
+  rw [hskew, hreal]
+  ring
+
+private theorem mj_re_coord_integral_zero (μ : Fin 4) (f g : SchwartzSpace4)
+    (hsep : ∀ x y : EuclideanSpace ℝ (Fin 4), f x ≠ 0 → g y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0) :
+    ∫ p : MassShellLorentz.Momentum,
+      (mjShell p μ : ℝ) *
+        (conj (massShellRestrictionFn 1 one_pos f p) * massShellRestrictionFn 1 one_pos g p).re
+      ∂massShellMeasure 1 one_pos = 0 := by
+  have hsep' : ∀ x y : EuclideanSpace ℝ (Fin 4),
+      PauliJordan.coordinateDeriv μ f x ≠ 0 → g y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0 := fun x y hx hy =>
+    PCTScalarVectorControl.interval_pos_of_tsupport
+      (SchwartzMap.tsupport_lineDerivOp_subset (EuclideanSpace.single μ (1 : ℝ)) f)
+      Subset.rfl hsep hx hy
+  let rf : Lp ℂ 2 (massShellMeasure 1 one_pos) :=
+    massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv μ f)
+  let rg : Lp ℂ 2 (massShellMeasure 1 one_pos) := massShellRestriction 1 one_pos g
+  have him : Complex.imCLM ⟪rf, rg⟫_ℂ = 0 :=
+    PauliJordan.im_massShell_inner_eq_zero_of_spacelike 1 one_pos
+      (PauliJordan.coordinateDeriv μ f) g hsep'
+  rw [L2.inner_def, ← ContinuousLinearMap.integral_comp_comm
+    Complex.imCLM (L2.integrable_inner rf rg)] at him
+  have hcongr : (∫ p, Complex.imCLM ⟪rf p, rg p⟫_ℂ ∂massShellMeasure 1 one_pos) =
+      (2 * Real.pi) * ∫ p : MassShellLorentz.Momentum,
+        (mjShell p μ : ℝ) *
+          (conj (massShellRestrictionFn 1 one_pos f p) * massShellRestrictionFn 1 one_pos g p).re
+        ∂massShellMeasure 1 one_pos := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [(massShellRestrictionFn_memLp 1 one_pos _).coeFn_toLp,
+      (massShellRestrictionFn_memLp 1 one_pos g).coeFn_toLp] with p hp1 hp2
+    have hrf : rf p = massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv μ f) p := hp1
+    have hrg : rg p = massShellRestrictionFn 1 one_pos g p := hp2
+    rw [hrf, hrg]
+    simp only [Complex.imCLM_apply, RCLike.inner_apply]
+    rw [mul_comm, PauliJordan.restriction_coordinateDeriv 1 one_pos μ f p]
+    have hE : massShellEmbed 1 one_pos p μ = mjShell p μ := by fin_cases μ <;> rfl
+    rw [hE]
+    simp only [map_mul, map_neg, map_ofNat, Complex.conj_ofReal, Complex.conj_I, mul_neg, neg_neg]
+    have hrew : (2 : ℂ) * (Real.pi : ℂ) * Complex.I * (mjShell p μ : ℂ) *
+        conj (massShellRestrictionFn 1 one_pos f p) * massShellRestrictionFn 1 one_pos g p =
+        Complex.I * (((2 * Real.pi * mjShell p μ : ℝ) : ℂ) *
+          (conj (massShellRestrictionFn 1 one_pos f p) *
+            massShellRestrictionFn 1 one_pos g p)) := by
+      push_cast; ring
+    rw [hrew]
+    simp only [Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, one_mul, zero_add,
+      Complex.re_ofReal_mul]
+    ring
+  rw [hcongr] at him
+  exact (mul_eq_zero.mp him).resolve_left (by positivity)
+
+private theorem mj_re_coord_integrable (μ : Fin 4) (f g : SchwartzSpace4) :
+    Integrable (fun p : MassShellLorentz.Momentum =>
+      ((mjShell p μ : ℝ) *
+        (conj (massShellRestrictionFn 1 one_pos f p) *
+          massShellRestrictionFn 1 one_pos g p).re : ℝ)) (massShellMeasure 1 one_pos) := by
+  let rf : Lp ℂ 2 (massShellMeasure 1 one_pos) :=
+    massShellRestriction 1 one_pos (PauliJordan.coordinateDeriv μ f)
+  let rg : Lp ℂ 2 (massShellMeasure 1 one_pos) := massShellRestriction 1 one_pos g
+  have himi := (Complex.imCLM.integrable_comp (L2.integrable_inner rf rg)).const_mul
+    (2 * Real.pi)⁻¹
+  refine himi.congr ?_
+  filter_upwards [(massShellRestrictionFn_memLp 1 one_pos _).coeFn_toLp,
+    (massShellRestrictionFn_memLp 1 one_pos g).coeFn_toLp] with p hp1 hp2
+  have hrf : rf p = massShellRestrictionFn 1 one_pos (PauliJordan.coordinateDeriv μ f) p := hp1
+  have hrg : rg p = massShellRestrictionFn 1 one_pos g p := hp2
+  rw [hrf, hrg]
+  simp only [Complex.imCLM_apply, RCLike.inner_apply]
+  rw [PauliJordan.restriction_coordinateDeriv 1 one_pos μ f p]
+  have hE : massShellEmbed 1 one_pos p μ = mjShell p μ := by fin_cases μ <;> rfl
+  rw [hE]
+  simp only [map_mul, map_neg, map_ofNat, Complex.conj_ofReal, Complex.conj_I, mul_neg, neg_neg]
+  have hrew : massShellRestrictionFn 1 one_pos g p *
+      ((2 : ℂ) * (Real.pi : ℂ) * Complex.I * (mjShell p μ : ℂ) *
+        conj (massShellRestrictionFn 1 one_pos f p)) =
+      Complex.I * (((2 * Real.pi * mjShell p μ : ℝ) : ℂ) *
+        (conj (massShellRestrictionFn 1 one_pos f p) *
+          massShellRestrictionFn 1 one_pos g p)) := by
+    push_cast; ring
+  rw [hrew]
+  simp only [Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, one_mul, zero_add,
+    Complex.re_ofReal_mul]
+  have hpi : (2 * Real.pi) ≠ 0 := by positivity
+  field_simp
+
+private theorem mj_uu_integral (i j : Fin 2) (f g : SchwartzSpace4) :
+    ⟪mjU i f, mjU j g⟫_ℂ = ∫ p : MassShellLorentz.Momentum,
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p) ∂massShellMeasure 1 one_pos ∧
+    Integrable (fun p : MassShellLorentz.Momentum =>
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p)) (massShellMeasure 1 one_pos) := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmatU : ∀ p, (mjR p * mjEps).conjTranspose * (mjR p * mjEps) = (mjPInv p).transpose :=
+    fun p => by
+      rw [Matrix.conjTranspose_mul, mjR_herm, ← Matrix.mul_assoc, Matrix.mul_assoc
+        mjEps.conjTranspose, mjR_mul_mjR, mjEpsH_mjP_mjEps]
+  have hptU : ∀ p, (∫ s : Fin 2, ⟪mjUFn i f (p, s), mjUFn j g (p, s)⟫_ℂ ∂Measure.count) =
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p) := fun p => by
+    rw [integral_fintype Integrable.of_finite]
+    simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul, mjUFn,
+      RCLike.inner_apply, map_mul]
+    have hent := congrFun (congrFun (hmatU p) i) j
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
+      Complex.star_def, Fin.sum_univ_two] at hent ⊢
+    linear_combination (conj (massShellRestrictionFn 1 one_pos f p) *
+      massShellRestrictionFn 1 one_pos g p) * hent
+  have hintU : Integrable (fun x : mjX => ⟪mjUFn i f x, mjUFn j g x⟫_ℂ) mjNu :=
+    (L2.integrable_inner (mjU i f) (mjU j g)).congr (by
+      filter_upwards [mjU_coeFn i f, mjU_coeFn j g] with x hx hy; rw [hx, hy])
+  refine ⟨?_, hintU.integral_prod_left.congr (Eventually.of_forall hptU)⟩
+  rw [L2.inner_def]
+  have hc : ∫ x : mjX, ⟪mjU i f x, mjU j g x⟫_ℂ ∂mjNu =
+      ∫ x : mjX, ⟪mjUFn i f x, mjUFn j g x⟫_ℂ ∂mjNu := by
+    refine integral_congr_ae ?_
+    filter_upwards [mjU_coeFn i f, mjU_coeFn j g] with x hx hy; rw [hx, hy]
+  rw [hc]
+  change ∫ x : mjX, ⟪mjUFn i f x, mjUFn j g x⟫_ℂ
+    ∂((massShellMeasure 1 one_pos).prod Measure.count) = _
+  rw [integral_prod _ hintU]
+  exact integral_congr_ae (Eventually.of_forall hptU)
+
+private theorem mj_vv_integral (i j : Fin 2) (f g : SchwartzSpace4) :
+    ⟪mjV j g, mjV i f⟫_ℂ = ∫ p : MassShellLorentz.Momentum,
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos g p) *
+        massShellRestrictionFn 1 one_pos f p) ∂massShellMeasure 1 one_pos ∧
+    Integrable (fun p : MassShellLorentz.Momentum =>
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos g p) *
+        massShellRestrictionFn 1 one_pos f p)) (massShellMeasure 1 one_pos) := by
+  have : SigmaFinite (massShellMeasure 1 one_pos) := mjMeasure_sigmaFinite
+  have hmatV : ∀ p, (mjRInv p).conjTranspose * mjRInv p = mjPInv p := fun p => by
+    rw [mjRInv_herm, mjRInv_mul_mjRInv]
+  have hptV : ∀ p, (∫ s : Fin 2, ⟪mjVFn j g (p, s), mjVFn i f (p, s)⟫_ℂ ∂Measure.count) =
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos g p) *
+        massShellRestrictionFn 1 one_pos f p) := fun p => by
+    rw [integral_fintype Integrable.of_finite]
+    simp only [Measure.real, Measure.count_singleton, ENNReal.toReal_one, one_smul, mjVFn,
+      RCLike.inner_apply, map_mul]
+    have hent := congrFun (congrFun (hmatV p) j) i
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def,
+      Fin.sum_univ_two] at hent ⊢
+    linear_combination (conj (massShellRestrictionFn 1 one_pos g p) *
+      massShellRestrictionFn 1 one_pos f p) * hent
+  have hintV : Integrable (fun x : mjX => ⟪mjVFn j g x, mjVFn i f x⟫_ℂ) mjNu :=
+    (L2.integrable_inner (mjV j g) (mjV i f)).congr (by
+      filter_upwards [mjV_coeFn j g, mjV_coeFn i f] with x hx hy; rw [hx, hy])
+  refine ⟨?_, hintV.integral_prod_left.congr (Eventually.of_forall hptV)⟩
+  rw [L2.inner_def]
+  have hc : ∫ x : mjX, ⟪mjV j g x, mjV i f x⟫_ℂ ∂mjNu =
+      ∫ x : mjX, ⟪mjVFn j g x, mjVFn i f x⟫_ℂ ∂mjNu := by
+    refine integral_congr_ae ?_
+    filter_upwards [mjV_coeFn j g, mjV_coeFn i f] with x hx hy; rw [hx, hy]
+  rw [hc]
+  change ∫ x : mjX, ⟪mjVFn j g x, mjVFn i f x⟫_ℂ
+    ∂((massShellMeasure 1 one_pos).prod Measure.count) = _
+  rw [integral_prod _ hintV]
+  exact integral_congr_ae (Eventually.of_forall hptV)
+
+private theorem mj_anticomm_uu_vv_zero (i j : Fin 2) (f g : SchwartzSpace4)
+    (hsep : ∀ x y : EuclideanSpace ℝ (Fin 4), f x ≠ 0 → g y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0) :
+    ⟪mjU i f, mjU j g⟫_ℂ + ⟪mjV j g, mjV i f⟫_ℂ = 0 := by
+  obtain ⟨h1, hint1⟩ := mj_uu_integral i j f g
+  obtain ⟨h2, hint2⟩ := mj_vv_integral i j f g
+  rw [h1, h2, ← integral_add hint1 hint2]
+  have hzero_c : ∀ μ : Fin 4, ∫ p : MassShellLorentz.Momentum,
+      (((mjShell p μ : ℝ) * (conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ) ∂massShellMeasure 1 one_pos = 0 :=
+    fun μ => by
+      rw [integral_complex_ofReal, mj_re_coord_integral_zero μ f g hsep, Complex.ofReal_zero]
+  have hadd_re : ∀ z : ℂ, z + conj z = (2 * z.re : ℂ) := fun z => by
+    apply Complex.ext
+    · simp; ring
+    · simp
+  have hpair : ∀ p, conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p +
+      conj (massShellRestrictionFn 1 one_pos g p) * massShellRestrictionFn 1 one_pos f p =
+      (2 : ℂ) * (((conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ) := fun p => by
+    have hc : conj (massShellRestrictionFn 1 one_pos g p) *
+        massShellRestrictionFn 1 one_pos f p =
+        conj (conj (massShellRestrictionFn 1 one_pos f p) *
+          massShellRestrictionFn 1 one_pos g p) := by
+      rw [map_mul, Complex.conj_conj, mul_comm]
+    rw [hc, hadd_re]
+  have hstep : ∀ (a b : ℂ) (μ ν : Fin 4),
+      ∫ p : MassShellLorentz.Momentum,
+        (a * (mjShell p μ : ℂ) + b * (mjShell p ν : ℂ)) *
+          (2 * (((conj (massShellRestrictionFn 1 one_pos f p) *
+            massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ))
+        ∂massShellMeasure 1 one_pos = 0 := fun a b μ ν => by
+    have hsplit : ∀ p : MassShellLorentz.Momentum,
+        (a * (mjShell p μ : ℂ) + b * (mjShell p ν : ℂ)) *
+          (2 * (((conj (massShellRestrictionFn 1 one_pos f p) *
+            massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ)) =
+        (2 * a) * (((mjShell p μ : ℝ) * (conj (massShellRestrictionFn 1 one_pos f p) *
+            massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ) +
+          (2 * b) * (((mjShell p ν : ℝ) * (conj (massShellRestrictionFn 1 one_pos f p) *
+            massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ) := fun p => by
+      push_cast; ring
+    have hiμ : Integrable (fun p : MassShellLorentz.Momentum =>
+        (2 * a) * (((mjShell p μ : ℝ) * (conj (massShellRestrictionFn 1 one_pos f p) *
+          massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ)) (massShellMeasure 1 one_pos) :=
+      (Complex.ofRealCLM.integrable_comp (mj_re_coord_integrable μ f g)).const_mul (2 * a)
+    have hiν : Integrable (fun p : MassShellLorentz.Momentum =>
+        (2 * b) * (((mjShell p ν : ℝ) * (conj (massShellRestrictionFn 1 one_pos f p) *
+          massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ)) (massShellMeasure 1 one_pos) :=
+      (Complex.ofRealCLM.integrable_comp (mj_re_coord_integrable ν f g)).const_mul (2 * b)
+    simp_rw [hsplit]
+    rw [integral_add hiμ hiν, integral_const_mul, integral_const_mul, hzero_c μ, hzero_c ν]
+    ring
+  have hpt_eq : ∀ p, mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p) +
+      mjPInv p j i * (conj (massShellRestrictionFn 1 one_pos g p) *
+        massShellRestrictionFn 1 one_pos f p) =
+      mjPInv p j i * (2 * (((conj (massShellRestrictionFn 1 one_pos f p) *
+        massShellRestrictionFn 1 one_pos g p).re : ℝ) : ℂ)) := fun p => by
+    rw [← mul_add, hpair p]
+  simp_rw [hpt_eq]
+  fin_cases j <;> fin_cases i
+  · have h00 : ∀ p, mjPInv p 0 0 = 1 * (mjShell p 0 : ℂ) + 1 * (mjShell p 3 : ℂ) := fun p => by
+      rw [(mjPInv_entries p).1, mjShell_zero, mjShell_three]; ring
+    change ∫ p, mjPInv p 0 0 * _ ∂_ = 0
+    simp_rw [h00]; exact hstep 1 1 0 3
+  · have h01 : ∀ p, mjPInv p 0 1 = 1 * (mjShell p 1 : ℂ) + (-Complex.I) * (mjShell p 2 : ℂ) :=
+      fun p => by rw [(mjPInv_entries p).2.1, mjShell_one, mjShell_two]; ring
+    change ∫ p, mjPInv p 0 1 * _ ∂_ = 0
+    simp_rw [h01]; exact hstep 1 (-Complex.I) 1 2
+  · have h10 : ∀ p, mjPInv p 1 0 = 1 * (mjShell p 1 : ℂ) + Complex.I * (mjShell p 2 : ℂ) :=
+      fun p => by rw [(mjPInv_entries p).2.2.1, mjShell_one, mjShell_two]; ring
+    change ∫ p, mjPInv p 1 0 * _ ∂_ = 0
+    simp_rw [h10]; exact hstep 1 Complex.I 1 2
+  · have h11 : ∀ p, mjPInv p 1 1 = 1 * (mjShell p 0 : ℂ) + (-1) * (mjShell p 3 : ℂ) := fun p => by
+      rw [(mjPInv_entries p).2.2.2, mjShell_zero, mjShell_three]; ring
+    change ∫ p, mjPInv p 1 1 * _ ∂_ = 0
+    simp_rw [h11]; exact hstep 1 (-1) 0 3
+
+private abbrev mjProd (n : ℕ) : Type := SymmetricL2Realization.ProductL2 mjNu n
+
+private def mjAntiSum (n : ℕ) (v : Fin n → mjH1) : mjProd n :=
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  ∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℂ) •
+    SymmetricL2Realization.product mjNu n (v ∘ σ)
+
+private def mjAntiProd (n : ℕ) (v : Fin n → mjH1) : mjProd n :=
+  SymmetricL2Realization.normalization n • mjAntiSum n v
+
+private theorem mjAntiProd_comp_perm (n : ℕ) (v : Fin n → mjH1) (τ : Equiv.Perm (Fin n)) :
+    mjAntiProd n (v ∘ τ) = ((Equiv.Perm.sign τ : ℤ) : ℂ) • mjAntiProd n v := by
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  rw [mjAntiProd, mjAntiProd]
+  conv_rhs => rw [smul_comm]
+  congr 1
+  unfold mjAntiSum
+  rw [Finset.smul_sum]
+  have hre : (∑ σ : Equiv.Perm (Fin n), ((Equiv.Perm.sign σ : ℤ) : ℂ) •
+      SymmetricL2Realization.product mjNu n ((v ∘ τ) ∘ σ)) =
+      ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign (τ⁻¹ * ρ) : ℤ) : ℂ) •
+        SymmetricL2Realization.product mjNu n (v ∘ ρ) := by
+    refine (Equiv.sum_comp (Equiv.mulLeft τ⁻¹) (fun σ => ((Equiv.Perm.sign σ : ℤ) : ℂ) •
+      SymmetricL2Realization.product mjNu n ((v ∘ τ) ∘ σ))).symm.trans ?_
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    have hcomp : (v ∘ τ) ∘ ⇑((Equiv.mulLeft τ⁻¹) ρ) = v ∘ ⇑ρ := by
+      funext i
+      change v (τ ((τ⁻¹ * ρ) i)) = v (ρ i)
+      simp
+    rw [hcomp]
+    rfl
+  rw [hre]
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  rw [smul_smul, map_mul, map_inv]
+  have hinv : ((Equiv.Perm.sign τ)⁻¹ : ℤˣ) = Equiv.Perm.sign τ := by
+    rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with h | h <;> rw [h] <;> decide
+  rw [hinv, Units.val_mul, Int.cast_mul]
+
+private theorem inner_mjAntiSum (n : ℕ) (v w : Fin n → mjH1) :
+    ⟪mjAntiSum n v, mjAntiSum n w⟫_ℂ =
+      (n.factorial : ℂ) * Matrix.det (Matrix.of fun i j : Fin n => ⟪v i, w j⟫_ℂ) := by
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  unfold mjAntiSum
+  rw [sum_inner]
+  simp_rw [inner_sum, inner_smul_left, inner_smul_right,
+    SymmetricL2Realization.inner_product mjNu n, Function.comp_apply]
+  have hσ : ∀ σ : Equiv.Perm (Fin n),
+      (∑ τ : Equiv.Perm (Fin n),
+        conj ((Equiv.Perm.sign σ : ℤ) : ℂ) *
+          (((Equiv.Perm.sign τ : ℤ) : ℂ) * ∏ i, ⟪v (σ i), w (τ i)⟫_ℂ)) =
+        ∑ ρ : Equiv.Perm (Fin n), ((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ j, ⟪v j, w (ρ j)⟫_ℂ := by
+    intro σ
+    have hp : ∀ τ : Equiv.Perm (Fin n),
+        (∏ i, ⟪v (σ i), w (τ i)⟫_ℂ) = ∏ j, ⟪v j, w ((τ * σ⁻¹) j)⟫_ℂ := fun τ =>
+      Fintype.prod_equiv σ _ _ fun i => by simp
+    simp_rw [hp]
+    refine (Equiv.sum_comp (Equiv.mulRight σ) (fun τ =>
+      conj ((Equiv.Perm.sign σ : ℤ) : ℂ) *
+        (((Equiv.Perm.sign τ : ℤ) : ℂ) * ∏ j, ⟪v j, w ((τ * σ⁻¹) j)⟫_ℂ))).symm.trans ?_
+    refine Finset.sum_congr rfl fun ρ _ => ?_
+    change conj ((Equiv.Perm.sign σ : ℤ) : ℂ) *
+        (((Equiv.Perm.sign (ρ * σ) : ℤ) : ℂ) * ∏ j, ⟪v j, w ((ρ * σ * σ⁻¹) j)⟫_ℂ) = _
+    simp only [mul_inv_cancel_right, map_mul, Units.val_mul, Int.cast_mul, map_intCast]
+    have hsq : ((Equiv.Perm.sign σ : ℤ) : ℂ) * ((Equiv.Perm.sign σ : ℤ) : ℂ) = 1 := by
+      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> rw [h] <;> norm_num
+    linear_combination (((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ j, ⟪v j, w (ρ j)⟫_ℂ) * hsq
+  simp_rw [hσ]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+  congr 1
+  rw [Matrix.det_apply]
+  refine (Equiv.sum_comp (Equiv.inv (Equiv.Perm (Fin n))) (fun ρ =>
+    ((Equiv.Perm.sign ρ : ℤ) : ℂ) * ∏ j, ⟪v j, w (ρ j)⟫_ℂ)).symm.trans ?_
+  refine Finset.sum_congr rfl fun ρ _ => ?_
+  have hinv : ((Equiv.Perm.sign ρ⁻¹ : ℤ) : ℂ) = ((Equiv.Perm.sign ρ : ℤ) : ℂ) := by
+    rw [map_inv]
+    rcases Int.units_eq_one_or (Equiv.Perm.sign ρ) with h | h <;> rw [h] <;> norm_num
+  have hprod : (∏ j : Fin n, ⟪v j, w (ρ⁻¹ j)⟫_ℂ) = ∏ i : Fin n, ⟪v (ρ i), w i⟫_ℂ :=
+    (Fintype.prod_equiv ρ _ _ fun i => congrArg (⟪v (ρ i), w ·⟫_ℂ)
+      (ρ.symm_apply_apply i).symm).symm
+  change ((Equiv.Perm.sign ρ⁻¹ : ℤ) : ℂ) * ∏ j, ⟪v j, w (ρ⁻¹ j)⟫_ℂ = _
+  rw [hinv, hprod, Units.smul_def, zsmul_eq_mul]
+  rfl
+
+private theorem inner_mjAntiProd (n : ℕ) (v w : Fin n → mjH1) :
+    ⟪mjAntiProd n v, mjAntiProd n w⟫_ℂ =
+      Matrix.det (Matrix.of fun i j : Fin n => ⟪v i, w j⟫_ℂ) := by
+  simp only [mjAntiProd, inner_smul_left, inner_smul_right, inner_mjAntiSum]
+  have hc : SymmetricL2Realization.normalization n *
+      conj (SymmetricL2Realization.normalization n) * (n.factorial : ℂ) = 1 := by
+    change SymmetricL2Realization.normalization n * star (SymmetricL2Realization.normalization n) *
+      (n.factorial : ℂ) = 1
+    rw [mul_comm (SymmetricL2Realization.normalization n)]
+    exact SymmetricL2Realization.normalization_sq_mul_factorial n
+  rw [← mul_assoc, ← mul_assoc, hc, one_mul]
+
+private def mjSpan (n : ℕ) : Submodule ℂ (mjProd n) :=
+  Submodule.span ℂ (Set.range (mjAntiProd n))
+
+private def mjSector (n : ℕ) : Submodule ℂ (mjProd n) :=
+  (mjSpan n).topologicalClosure
+
+private theorem mjSector_complete (n : ℕ) : CompleteSpace ↥(mjSector n) :=
+  (mjSpan n).isClosed_topologicalClosure.completeSpace_coe
+
+private def mjPure (n : ℕ) (v : Fin n → mjH1) : ↥(mjSector n) :=
+  ⟨mjAntiProd n v, Submodule.le_topologicalClosure (s := mjSpan n) (Submodule.subset_span ⟨v, rfl⟩)⟩
+
+private theorem inner_mjPure (n : ℕ) (v w : Fin n → mjH1) :
+    ⟪mjPure n v, mjPure n w⟫_ℂ =
+      Matrix.det (Matrix.of fun i j : Fin n => ⟪v i, w j⟫_ℂ) :=
+  inner_mjAntiProd n v w
+
+private def mjSrc (n : ℕ) : ((Fin n → mjH1) →₀ ℂ) →ₗ[ℂ] ↥(mjSector n) :=
+  Finsupp.linearCombination ℂ (mjPure n)
+
+private theorem mjSrc_denseRange (n : ℕ) : DenseRange (mjSrc n) := by
+  intro x
+  rw [Metric.mem_closure_iff]
+  intro ε hε
+  have hx : (x : mjProd n) ∈ closure (mjSpan n : Set (mjProd n)) := x.property
+  obtain ⟨y, hy, hdist⟩ := Metric.mem_closure_iff.mp hx ε hε
+  have hmem : y ∈ LinearMap.range (Finsupp.linearCombination ℂ (mjAntiProd n)) := by
+    rwa [Finsupp.range_linearCombination]
+  obtain ⟨a, rfl⟩ := hmem
+  refine ⟨mjSrc n a, ⟨a, rfl⟩, ?_⟩
+  have hval : (mjSrc n a : mjProd n) = Finsupp.linearCombination ℂ (mjAntiProd n) a := by
+    simp only [mjSrc, Finsupp.linearCombination_apply, Finsupp.sum, Submodule.coe_sum,
+      SetLike.val_smul, mjPure]
+  simpa only [Subtype.dist_eq, hval] using hdist
+
+private def mjCreateAlg (n : ℕ) (ξ : mjH1) :
+    ((Fin n → mjH1) →₀ ℂ) →ₗ[ℂ] ((Fin (n + 1) → mjH1) →₀ ℂ) :=
+  Finsupp.linearCombination ℂ fun v => Finsupp.single (Fin.cons ξ v) (1 : ℂ)
+
+private def mjAnnihAlg (n : ℕ) (ξ : mjH1) :
+    ((Fin (n + 1) → mjH1) →₀ ℂ) →ₗ[ℂ] ((Fin n → mjH1) →₀ ℂ) :=
+  Finsupp.linearCombination ℂ fun v =>
+    ∑ k : Fin (n + 1), ((-1 : ℂ) ^ (k : ℕ) * ⟪ξ, v k⟫_ℂ) • Finsupp.single (v ∘ k.succAbove) 1
+
+private theorem inner_mjCreateAlg_eq_mjAnnihAlg (n : ℕ) (ξ : mjH1)
+    (a : (Fin n → mjH1) →₀ ℂ) (b : (Fin (n + 1) → mjH1) →₀ ℂ) :
+    ⟪mjSrc (n + 1) (mjCreateAlg n ξ a), mjSrc (n + 1) b⟫_ℂ =
+      ⟪mjSrc n a, mjSrc n (mjAnnihAlg n ξ b)⟫_ℂ := by
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, inner_add_left, h₁, h₂]) fun v c => ?_
+  refine Finsupp.induction_linear b (by simp) (fun b₁ b₂ h₁ h₂ => by
+    simp only [map_add, inner_add_right, h₁, h₂]) fun w d => ?_
+  simp only [mjCreateAlg, mjAnnihAlg, mjSrc, Finsupp.linearCombination_single, map_smul, map_sum,
+    inner_smul_left, inner_smul_right, one_smul, inner_sum]
+  rw [inner_mjPure, Matrix.det_succ_row_zero]
+  have hrow : ∀ j : Fin (n + 1),
+      (Matrix.of fun (i k : Fin (n + 1)) =>
+        ⟪(Fin.cons ξ v : Fin (n + 1) → mjH1) i, w k⟫_ℂ) 0 j = ⟪ξ, w j⟫_ℂ := fun _ => rfl
+  have hsub : ∀ j : Fin (n + 1),
+      Matrix.det ((Matrix.of fun (i k : Fin (n + 1)) =>
+        ⟪(Fin.cons ξ v : Fin (n + 1) → mjH1) i, w k⟫_ℂ).submatrix
+        Fin.succ j.succAbove) = ⟪mjPure n v, mjPure n (w ∘ j.succAbove)⟫_ℂ := fun j => by
+    rw [inner_mjPure]
+    rfl
+  simp_rw [hrow, hsub, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => by ring
+
+private theorem mjAnnihAlg_mjCreateAlg_zero (η ξ : mjH1) (a : (Fin 0 → mjH1) →₀ ℂ) :
+    mjAnnihAlg 0 η (mjCreateAlg 0 ξ a) = ⟪η, ξ⟫_ℂ • a := by
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, smul_add, h₁, h₂]) fun v c => ?_
+  simp only [mjCreateAlg, mjAnnihAlg, Finsupp.linearCombination_single, map_smul, one_smul]
+  rw [Fin.sum_univ_one]
+  have hval : ((0 : Fin 1) : ℕ) = 0 := rfl
+  have hcons : (Fin.cons ξ v : Fin 1 → mjH1) (0 : Fin 1) = ξ := rfl
+  have heq : (Fin.cons ξ v : Fin 1 → mjH1) ∘ (0 : Fin 1).succAbove = v := funext fun i => i.elim0
+  rw [hval, pow_zero, one_mul, hcons, heq, smul_smul, mul_comm, ← smul_smul,
+    Finsupp.smul_single, smul_eq_mul, mul_one]
+
+private theorem mjAnnihAlg_mjCreateAlg_succ (m : ℕ) (η ξ : mjH1)
+    (a : (Fin (m + 1) → mjH1) →₀ ℂ) :
+    mjAnnihAlg (m + 1) η (mjCreateAlg (m + 1) ξ a) + mjCreateAlg m ξ (mjAnnihAlg m η a) =
+      ⟪η, ξ⟫_ℂ • a := by
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, smul_add]; rw [← h₁, ← h₂]; abel) fun v c => ?_
+  have h0 : (Fin.cons ξ v : Fin (m + 2) → mjH1) ∘ (0 : Fin (m + 2)).succAbove = v := funext fun i =>
+    by simp
+  have hs : ∀ k : Fin (m + 1),
+      (Fin.cons ξ v : Fin (m + 2) → mjH1) ∘ k.succ.succAbove =
+        (Fin.cons ξ (v ∘ k.succAbove) : Fin (m + 1) → mjH1) := fun k => funext fun i => by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [Fin.succAbove]
+    · change (Fin.cons ξ v : Fin (m + 2) → mjH1) (k.succ.succAbove j.succ) = v (k.succAbove j)
+      by_cases h : j.castSucc < k
+      · have h' : j.succ.castSucc < k.succ := by
+          rw [Fin.castSucc_succ]; exact Fin.succ_lt_succ_iff.mpr h
+        rw [Fin.succAbove_of_castSucc_lt _ _ h', Fin.succAbove_of_castSucc_lt _ _ h,
+          Fin.castSucc_succ]
+        rfl
+      · have hle : k ≤ j.castSucc := not_lt.mp h
+        have hle' : k.succ ≤ j.succ.castSucc := by
+          rw [Fin.castSucc_succ]; exact Fin.succ_le_succ_iff.mpr hle
+        rw [Fin.succAbove_of_le_castSucc _ _ hle', Fin.succAbove_of_le_castSucc _ _ hle]
+        rfl
+  have hcz : (Fin.cons ξ v : Fin (m + 2) → mjH1) (0 : Fin (m + 2)) = ξ := rfl
+  have hcs : ∀ k : Fin (m + 1), (Fin.cons ξ v : Fin (m + 2) → mjH1) k.succ = v k := fun _ => rfl
+  have hpow : ∀ k : ℕ, (-1 : ℂ) ^ (k + 1) = -((-1 : ℂ) ^ k) := fun k => by rw [pow_succ]; ring
+  simp only [mjCreateAlg, mjAnnihAlg, Finsupp.linearCombination_single, map_smul, map_sum,
+    one_smul]
+  conv_lhs => arg 1; rw [Fin.sum_univ_succ]
+  simp only [h0, hs, hcz, hcs, Fin.val_zero, pow_zero, one_mul, Fin.val_succ, hpow, neg_mul,
+    neg_smul, Finset.sum_neg_distrib, smul_add, smul_neg, add_assoc, neg_add_cancel, add_zero]
+  rw [smul_smul, mul_comm, ← smul_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
+
+private theorem mjCreate_annih_norm_sq_zero (ξ : mjH1) (a : (Fin 0 → mjH1) →₀ ℂ) :
+    ‖mjSrc 1 (mjCreateAlg 0 ξ a)‖ ^ 2 = ‖ξ‖ ^ 2 * ‖mjSrc 0 a‖ ^ 2 := by
+  have hc : (‖mjSrc 1 (mjCreateAlg 0 ξ a)‖ : ℂ) ^ 2 =
+      (‖ξ‖ : ℂ) ^ 2 * (‖mjSrc 0 a‖ : ℂ) ^ 2 := by
+    rw [← mjInner_self_eq, inner_mjCreateAlg_eq_mjAnnihAlg,
+      mjAnnihAlg_mjCreateAlg_zero, map_smul, inner_smul_right,
+      mjInner_self_eq, mjInner_self_eq]
+  exact_mod_cast hc
+
+private theorem mjCreate_annih_norm_sq_succ (m : ℕ) (ξ : mjH1) (a : (Fin (m + 1) → mjH1) →₀ ℂ) :
+    ‖mjSrc (m + 2) (mjCreateAlg (m + 1) ξ a)‖ ^ 2 + ‖mjSrc m (mjAnnihAlg m ξ a)‖ ^ 2 =
+      ‖ξ‖ ^ 2 * ‖mjSrc (m + 1) a‖ ^ 2 := by
+  have hc : (‖mjSrc (m + 2) (mjCreateAlg (m + 1) ξ a)‖ : ℂ) ^ 2 +
+      (‖mjSrc m (mjAnnihAlg m ξ a)‖ : ℂ) ^ 2 =
+      (‖ξ‖ : ℂ) ^ 2 * (‖mjSrc (m + 1) a‖ : ℂ) ^ 2 := by
+    have h1 : ⟪mjSrc (m + 2) (mjCreateAlg (m + 1) ξ a),
+        mjSrc (m + 2) (mjCreateAlg (m + 1) ξ a)⟫_ℂ =
+        ⟪mjSrc (m + 1) a, mjSrc (m + 1) (mjAnnihAlg (m + 1) ξ (mjCreateAlg (m + 1) ξ a))⟫_ℂ :=
+      inner_mjCreateAlg_eq_mjAnnihAlg (m + 1) ξ a _
+    have h2 : ⟪mjSrc m (mjAnnihAlg m ξ a), mjSrc m (mjAnnihAlg m ξ a)⟫_ℂ =
+        ⟪mjSrc (m + 1) a, mjSrc (m + 1) (mjCreateAlg m ξ (mjAnnihAlg m ξ a))⟫_ℂ := by
+      rw [← inner_conj_symm (mjSrc m (mjAnnihAlg m ξ a)),
+        ← inner_mjCreateAlg_eq_mjAnnihAlg m ξ (mjAnnihAlg m ξ a) a, inner_conj_symm]
+    rw [← mjInner_self_eq _ (mjSrc (m + 2) _), ← mjInner_self_eq _ (mjSrc m _), h1, h2,
+      ← inner_add_right, ← map_add, mjAnnihAlg_mjCreateAlg_succ, map_smul, inner_smul_right,
+      mjInner_self_eq, mjInner_self_eq]
+  exact_mod_cast hc
+
+private theorem mjCreatePre_norm_le (n : ℕ) (ξ : mjH1) (a : (Fin n → mjH1) →₀ ℂ) :
+    ‖(mjSrc (n + 1)).comp (mjCreateAlg n ξ) a‖ ≤ ‖ξ‖ * ‖mjSrc n a‖ := by
+  have hsq : ‖mjSrc (n + 1) (mjCreateAlg n ξ a)‖ ^ 2 ≤ (‖ξ‖ * ‖mjSrc n a‖) ^ 2 := by
+    rw [mul_pow]
+    cases n with
+    | zero => exact (mjCreate_annih_norm_sq_zero ξ a).le
+    | succ m =>
+      have h := mjCreate_annih_norm_sq_succ m ξ a
+      nlinarith [sq_nonneg ‖mjSrc m (mjAnnihAlg m ξ a)‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+private theorem mjAnnihPre_norm_le (n : ℕ) (ξ : mjH1) (a : (Fin (n + 1) → mjH1) →₀ ℂ) :
+    ‖(mjSrc n).comp (mjAnnihAlg n ξ) a‖ ≤ ‖ξ‖ * ‖mjSrc (n + 1) a‖ := by
+  have hsq : ‖mjSrc n (mjAnnihAlg n ξ a)‖ ^ 2 ≤ (‖ξ‖ * ‖mjSrc (n + 1) a‖) ^ 2 := by
+    rw [mul_pow]
+    have h := mjCreate_annih_norm_sq_succ n ξ a
+    nlinarith [sq_nonneg ‖mjSrc (n + 2) (mjCreateAlg (n + 1) ξ a)‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+private def mjCreateSec (n : ℕ) (ξ : mjH1) : ↥(mjSector n) →L[ℂ] ↥(mjSector (n + 1)) :=
+  have : CompleteSpace ↥(mjSector (n + 1)) := mjSector_complete (n + 1)
+  ((mjSrc (n + 1)).comp (mjCreateAlg n ξ)).extendOfNorm (mjSrc n)
+
+private def mjAnnihSec (n : ℕ) (ξ : mjH1) : ↥(mjSector (n + 1)) →L[ℂ] ↥(mjSector n) :=
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  ((mjSrc n).comp (mjAnnihAlg n ξ)).extendOfNorm (mjSrc (n + 1))
+
+private theorem mjCreateSec_src (n : ℕ) (ξ : mjH1) (a : (Fin n → mjH1) →₀ ℂ) :
+    mjCreateSec n ξ (mjSrc n a) = mjSrc (n + 1) (mjCreateAlg n ξ a) := by
+  have : CompleteSpace ↥(mjSector (n + 1)) := mjSector_complete (n + 1)
+  exact LinearMap.extendOfNorm_eq (mjSrc_denseRange n) ⟨‖ξ‖, mjCreatePre_norm_le n ξ⟩ a
+
+private theorem mjCreateSec_pure (n : ℕ) (ξ : mjH1) (v : Fin n → mjH1) :
+    mjCreateSec n ξ (mjPure n v) = mjPure (n + 1) (Fin.cons ξ v) := by
+  simpa only [mjSrc, mjCreateAlg, Finsupp.linearCombination_single, one_smul] using
+    mjCreateSec_src n ξ (Finsupp.single v 1)
+
+private theorem mjCreateSec_norm_le (n : ℕ) (ξ : mjH1) (x : ↥(mjSector n)) :
+    ‖mjCreateSec n ξ x‖ ≤ ‖ξ‖ * ‖x‖ := by
+  have : CompleteSpace ↥(mjSector (n + 1)) := mjSector_complete (n + 1)
+  exact LinearMap.norm_extendOfNorm_apply_le (mjSrc_denseRange n) ‖ξ‖
+    (mjCreatePre_norm_le n ξ) x
+
+private theorem mjAnnihSec_src (n : ℕ) (ξ : mjH1) (a : (Fin (n + 1) → mjH1) →₀ ℂ) :
+    mjAnnihSec n ξ (mjSrc (n + 1) a) = mjSrc n (mjAnnihAlg n ξ a) := by
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  exact LinearMap.extendOfNorm_eq (mjSrc_denseRange (n + 1)) ⟨‖ξ‖, mjAnnihPre_norm_le n ξ⟩ a
+
+private theorem mjAnnihSec_pure (n : ℕ) (ξ : mjH1) (v : Fin (n + 1) → mjH1) :
+    mjAnnihSec n ξ (mjPure (n + 1) v) =
+      ∑ k : Fin (n + 1), ((-1 : ℂ) ^ (k : ℕ) * ⟪ξ, v k⟫_ℂ) • mjPure n (v ∘ k.succAbove) := by
+  simpa only [mjSrc, mjAnnihAlg, Finsupp.linearCombination_single, one_smul, map_sum,
+    map_smul] using mjAnnihSec_src n ξ (Finsupp.single v 1)
+
+private theorem mjAnnihSec_norm_le (n : ℕ) (ξ : mjH1) (x : ↥(mjSector (n + 1))) :
+    ‖mjAnnihSec n ξ x‖ ≤ ‖ξ‖ * ‖x‖ := by
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  exact LinearMap.norm_extendOfNorm_apply_le (mjSrc_denseRange (n + 1)) ‖ξ‖
+    (mjAnnihPre_norm_le n ξ) x
+
+private theorem mjCreateSec_adjoint_mjAnnihSec (n : ℕ) (ξ : mjH1)
+    (x : ↥(mjSector n)) (y : ↥(mjSector (n + 1))) :
+    ⟪mjCreateSec n ξ x, y⟫_ℂ = ⟪x, mjAnnihSec n ξ y⟫_ℂ := by
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  refine (mjSrc_denseRange (n + 1)).induction_on y
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun b => ?_
+  rw [mjCreateSec_src, mjAnnihSec_src]
+  exact inner_mjCreateAlg_eq_mjAnnihAlg n ξ a b
+
+private theorem mjCarSec_zero (η ξ : mjH1) (x : ↥(mjSector 0)) :
+    mjAnnihSec 0 η (mjCreateSec 0 ξ x) = ⟪η, ξ⟫_ℂ • x := by
+  refine (mjSrc_denseRange 0).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  rw [mjCreateSec_src, mjAnnihSec_src, mjAnnihAlg_mjCreateAlg_zero, map_smul]
+
+private theorem mjCarSec_succ (m : ℕ) (η ξ : mjH1) (x : ↥(mjSector (m + 1))) :
+    mjAnnihSec (m + 1) η (mjCreateSec (m + 1) ξ x) + mjCreateSec m ξ (mjAnnihSec m η x) =
+      ⟪η, ξ⟫_ℂ • x := by
+  refine (mjSrc_denseRange (m + 1)).induction_on x
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  rw [mjCreateSec_src, mjAnnihSec_src, mjAnnihSec_src, mjCreateSec_src, ← map_add,
+    mjAnnihAlg_mjCreateAlg_succ, map_smul]
+
+private theorem mjCreateSec_anticomm (n : ℕ) (ξ η : mjH1) (x : ↥(mjSector n)) :
+    mjCreateSec (n + 1) ξ (mjCreateSec n η x) + mjCreateSec (n + 1) η (mjCreateSec n ξ x) = 0 := by
+  refine (mjSrc_denseRange n).induction_on x
+    (isClosed_eq (by fun_prop) continuous_const) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add]; rw [add_add_add_comm, h₁, h₂, add_zero]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjCreateSec_pure]
+  rw [← smul_add]
+  suffices h : mjPure (n + 2) (Fin.cons ξ (Fin.cons η v)) +
+      mjPure (n + 2) (Fin.cons η (Fin.cons ξ v)) = 0 by rw [h, smul_zero]
+  apply Subtype.ext
+  rw [Submodule.coe_add, Submodule.coe_zero]
+  change mjAntiProd (n + 2) (Fin.cons ξ (Fin.cons η v)) +
+    mjAntiProd (n + 2) (Fin.cons η (Fin.cons ξ v)) = 0
+  have hcomp : Fin.cons η (Fin.cons ξ v) =
+      Fin.cons ξ (Fin.cons η v) ∘ Equiv.swap (0 : Fin (n + 2)) 1 := by
+    funext i
+    refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun k => ?_) j) i
+    · simp
+    · simp
+    · have h0 : k.succ.succ ≠ (0 : Fin (n + 2)) := Fin.succ_ne_zero _
+      have h1 : k.succ.succ ≠ (1 : Fin (n + 2)) := by
+        intro h; exact Fin.succ_ne_zero k (Fin.succ_injective _ h)
+      simp [Equiv.swap_apply_of_ne_of_ne h0 h1]
+  rw [hcomp, mjAntiProd_comp_perm, Equiv.Perm.sign_swap (Fin.zero_ne_one)]
+  simp
+
+private theorem mjAnnihSec_anticomm (n : ℕ) (ξ η : mjH1) (x : ↥(mjSector (n + 2))) :
+    mjAnnihSec n ξ (mjAnnihSec (n + 1) η x) + mjAnnihSec n η (mjAnnihSec (n + 1) ξ x) = 0 := by
+  refine ext_inner_left ℂ fun y => ?_
+  rw [inner_add_right, ← mjCreateSec_adjoint_mjAnnihSec, ← mjCreateSec_adjoint_mjAnnihSec,
+    ← mjCreateSec_adjoint_mjAnnihSec, ← mjCreateSec_adjoint_mjAnnihSec, ← inner_add_left,
+    mjCreateSec_anticomm n η ξ y, inner_zero_left, inner_zero_right]
+
+private theorem mjCLM_add_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] (A B : E →L[ℂ] F) (x : E) :
+    (A + B) x = A x + B x := rfl
+
+private theorem mjCLM_smul_apply {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] (c : ℂ) (A : E →L[ℂ] F) (x : E) :
+    (c • A) x = c • A x := rfl
+
+private theorem mjAnnihSec_add (n : ℕ) (ξ η : mjH1) :
+    mjAnnihSec n (ξ + η) = mjAnnihSec n ξ + mjAnnihSec n η := by
+  apply ContinuousLinearMap.ext; intro x
+  refine (mjSrc_denseRange (n + 1)).induction_on x
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, mjCLM_add_apply] at h₁ h₂ ⊢
+    rw [h₁, h₂]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjCLM_add_apply,
+    mjAnnihSec_pure, inner_add_left, mul_add, add_smul, Finset.sum_add_distrib, smul_add]
+
+private theorem mjAnnihSec_smul (n : ℕ) (c : ℂ) (ξ : mjH1) :
+    mjAnnihSec n (c • ξ) = conj c • mjAnnihSec n ξ := by
+  apply ContinuousLinearMap.ext; intro x
+  refine (mjSrc_denseRange (n + 1)).induction_on x
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, mjCLM_smul_apply] at h₁ h₂ ⊢
+    rw [h₁, h₂]) fun v d => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjCLM_smul_apply,
+    mjAnnihSec_pure, inner_smul_left, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [smul_smul, smul_smul, smul_smul]
+  congr 1
+  ring
+
+private theorem mjCreateSec_add (n : ℕ) (ξ η : mjH1) :
+    mjCreateSec n (ξ + η) = mjCreateSec n ξ + mjCreateSec n η := by
+  apply ContinuousLinearMap.ext; intro x
+  refine ext_inner_right ℂ fun y => ?_
+  rw [mjCLM_add_apply, inner_add_left, mjCreateSec_adjoint_mjAnnihSec,
+    mjCreateSec_adjoint_mjAnnihSec, mjCreateSec_adjoint_mjAnnihSec, mjAnnihSec_add,
+    mjCLM_add_apply, inner_add_right]
+
+private theorem mjCreateSec_smul (n : ℕ) (c : ℂ) (ξ : mjH1) :
+    mjCreateSec n (c • ξ) = c • mjCreateSec n ξ := by
+  apply ContinuousLinearMap.ext; intro x
+  refine ext_inner_right ℂ fun y => ?_
+  rw [mjCLM_smul_apply, inner_smul_left, mjCreateSec_adjoint_mjAnnihSec,
+    mjCreateSec_adjoint_mjAnnihSec, mjAnnihSec_smul, mjCLM_smul_apply,
+    inner_smul_right]
+
+private def mjGammaPre (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) :
+    ((Fin n → mjH1) →₀ ℂ) →ₗ[ℂ] ↥(mjSector n) :=
+  Finsupp.linearCombination ℂ fun v => mjPure n (U ∘ v)
+
+private theorem inner_mjGammaPre (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ)
+    (a b : (Fin n → mjH1) →₀ ℂ) :
+    ⟪mjGammaPre U n a, mjGammaPre U n b⟫_ℂ = ⟪mjSrc n a, mjSrc n b⟫_ℂ := by
+  classical
+  simp only [mjGammaPre, mjSrc, Finsupp.linearCombination_apply, Finsupp.sum, inner_sum, sum_inner,
+    inner_smul_left, inner_smul_right, inner_mjPure, Function.comp_apply, U.inner_map_map]
+
+private def mjGammaSecCLM (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) :
+    ↥(mjSector n) →L[ℂ] ↥(mjSector n) :=
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  (mjGammaPre U n).extendOfNorm (mjSrc n)
+
+private theorem mjGammaSecCLM_src (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) (a : (Fin n → mjH1) →₀ ℂ) :
+    mjGammaSecCLM U n (mjSrc n a) = mjGammaPre U n a := by
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  refine LinearMap.extendOfNorm_eq (mjSrc_denseRange n) ⟨1, fun x => ?_⟩ a
+  rw [one_mul, @norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, inner_mjGammaPre]
+
+private theorem mjGammaSecCLM_pure (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) (v : Fin n → mjH1) :
+    mjGammaSecCLM U n (mjPure n v) = mjPure n (U ∘ v) := by
+  simpa only [mjSrc, mjGammaPre, Finsupp.linearCombination_single, one_smul] using
+    mjGammaSecCLM_src U n (Finsupp.single v 1)
+
+private theorem mjGammaSecCLM_inner (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ)
+    (x y : ↥(mjSector n)) :
+    ⟪mjGammaSecCLM U n x, mjGammaSecCLM U n y⟫_ℂ = ⟪x, y⟫_ℂ := by
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  refine (mjSrc_denseRange n).induction_on y (isClosed_eq (by fun_prop) (by fun_prop)) fun b => ?_
+  rw [mjGammaSecCLM_src, mjGammaSecCLM_src, inner_mjGammaPre]
+
+private theorem mjGammaSecCLM_norm (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) (x : ↥(mjSector n)) :
+    ‖mjGammaSecCLM U n x‖ = ‖x‖ := by
+  rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, mjGammaSecCLM_inner]
+
+private theorem mjGammaSecCLM_id (n : ℕ) :
+    mjGammaSecCLM LinearIsometry.id n = ContinuousLinearMap.id ℂ _ := by
+  apply ContinuousLinearMap.ext; intro x
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  rw [mjGammaSecCLM_src]
+  rfl
+
+private theorem mjGammaSecCLM_comp (U V : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) :
+    mjGammaSecCLM (U.comp V) n = (mjGammaSecCLM U n).comp (mjGammaSecCLM V n) := by
+  apply ContinuousLinearMap.ext; intro x
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add, ContinuousLinearMap.comp_apply] at h₁ h₂ ⊢; rw [h₁, h₂]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, ContinuousLinearMap.comp_apply,
+    mjGammaSecCLM_pure]
+  rfl
+
+private theorem mjGammaSecCLM_create (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) (ξ : mjH1)
+    (x : ↥(mjSector n)) :
+    mjGammaSecCLM U (n + 1) (mjCreateSec n ξ x) = mjCreateSec n (U ξ) (mjGammaSecCLM U n x) := by
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add] at h₁ h₂ ⊢; rw [h₁, h₂]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjCreateSec_pure,
+    mjGammaSecCLM_pure]
+  congr 2
+  funext i
+  refine Fin.cases rfl (fun _ => rfl) i
+
+private theorem mjGammaSecCLM_annih (U : mjH1 →ₗᵢ[ℂ] mjH1) (n : ℕ) (ξ : mjH1)
+    (x : ↥(mjSector (n + 1))) :
+    mjGammaSecCLM U n (mjAnnihSec n ξ x) = mjAnnihSec n (U ξ) (mjGammaSecCLM U (n + 1) x) := by
+  refine (mjSrc_denseRange (n + 1)).induction_on x
+    (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add] at h₁ h₂ ⊢; rw [h₁, h₂]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjAnnihSec_pure, mjGammaSecCLM_pure,
+    map_sum, Function.comp_apply, U.inner_map_map]
+  rfl
+
+private abbrev mjFock : Type := lp (fun n : ℕ => ↥(mjSector n)) 2
+
+private theorem mjFock_complete : CompleteSpace mjFock := by
+  have : ∀ n, CompleteSpace ↥(mjSector n) := mjSector_complete
+  exact inferInstance
+
+private def mjVac0 : ↥(mjSector 0) := mjPure 0 Fin.elim0
+
+private theorem mjVac0_norm : ‖mjVac0‖ = 1 := by
+  have h1 : (‖mjVac0‖ : ℂ) ^ 2 = 1 := by
+    rw [← mjInner_self_eq, mjVac0, inner_mjPure, Matrix.det_isEmpty]
+  have h2 : ‖mjVac0‖ ^ 2 = 1 := by exact_mod_cast h1
+  nlinarith [norm_nonneg mjVac0]
+
+private theorem mjSector0_span (x : ↥(mjSector 0)) : ∃ c : ℂ, x = c • mjVac0 := by
+  have hmem : x ∈ Submodule.span ℂ ({mjVac0} : Set ↥(mjSector 0)) := by
+    have hcl : IsClosed (Submodule.span ℂ ({mjVac0} : Set ↥(mjSector 0)) : Set ↥(mjSector 0)) :=
+      Submodule.isClosed_of_finiteDimensional _
+    refine (mjSrc_denseRange 0).induction_on x hcl fun a => ?_
+    classical
+    refine Finsupp.induction_linear a (by rw [map_zero]; exact Submodule.zero_mem _)
+      (fun _ _ h₁ h₂ => by rw [map_add]; exact Submodule.add_mem _ h₁ h₂) fun v c => ?_
+    have hv : v = Fin.elim0 := funext fun i => i.elim0
+    subst hv
+    simp only [mjSrc, Finsupp.linearCombination_single]
+    exact Submodule.smul_mem _ c (Submodule.subset_span (Set.mem_singleton _))
+  rw [Submodule.mem_span_singleton] at hmem
+  obtain ⟨c, hc⟩ := hmem
+  exact ⟨c, hc.symm⟩
+
+private def mjVac : mjFock := lp.single 2 0 mjVac0
+
+private theorem mjVac_norm : ‖mjVac‖ = 1 := by
+  rw [mjVac, lp.norm_single (by norm_num), mjVac0_norm]
+
+private def mjCreateLin (ξ : mjH1) : mjFock →ₗ[ℂ] mjFock where
+  toFun x :=
+    ⟨fun n => match n with
+      | 0 => 0
+      | k + 1 => mjCreateSec k ξ (x k), by
+      refine memℓp_gen ?_
+      simp only [ENNReal.toReal_ofNat, Real.rpow_two]
+      have hx0 : Summable (fun k : ℕ => ‖x k‖ ^ 2) := by
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          (lp.memℓp x).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+      rw [← summable_nat_add_iff 1]
+      refine Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (fun k => ?_) (hx0.mul_left (‖ξ‖ ^ 2))
+      have h1 := mjCreateSec_norm_le k ξ (x k)
+      simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1⟩
+  map_add' x y := by
+    apply lp.ext; funext n
+    cases n with
+    | zero => simp
+    | succ k => exact map_add (mjCreateSec k ξ) _ _
+  map_smul' c x := by
+    apply lp.ext; funext n
+    cases n with
+    | zero => simp
+    | succ k => exact map_smul (mjCreateSec k ξ) c _
+
+private def mjCreate (ξ : mjH1) : mjFock →L[ℂ] mjFock :=
+  (mjCreateLin ξ).mkContinuous ‖ξ‖ fun x => by
+    have hsq : ‖mjCreateLin ξ x‖ ^ 2 ≤ (‖ξ‖ * ‖x‖) ^ 2 := by
+      rw [DirectSumBorelPVM.norm_sq_eq_tsum, mul_pow, DirectSumBorelPVM.norm_sq_eq_tsum,
+        ← tsum_mul_left]
+      have hsumL : Summable (fun n : ℕ => ‖mjCreateLin ξ x n‖ ^ 2) := by
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          (lp.memℓp (mjCreateLin ξ x)).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+      have hsumR : Summable (fun k : ℕ => ‖ξ‖ ^ 2 * ‖x k‖ ^ 2) := by
+        have hx0 : Summable (fun k : ℕ => ‖x k‖ ^ 2) := by
+          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+            (lp.memℓp x).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+        exact hx0.mul_left (‖ξ‖ ^ 2)
+      rw [← hsumL.sum_add_tsum_nat_add 1, Finset.sum_range_one]
+      have h0 : ‖mjCreateLin ξ x 0‖ ^ 2 = 0 := by
+        change ‖(0 : ↥(mjSector 0))‖ ^ 2 = 0; simp
+      rw [h0, zero_add]
+      refine Summable.tsum_le_tsum (fun k => ?_) ((summable_nat_add_iff 1).mpr hsumL) hsumR
+      change ‖mjCreateSec k ξ (x k)‖ ^ 2 ≤ _
+      have h1 := mjCreateSec_norm_le k ξ (x k)
+      simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1
+    exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+private def mjAnnihLin (ξ : mjH1) : mjFock →ₗ[ℂ] mjFock where
+  toFun x :=
+    ⟨fun n => mjAnnihSec n ξ (x (n + 1)), by
+      refine memℓp_gen ?_
+      simp only [ENNReal.toReal_ofNat, Real.rpow_two]
+      have hx0 : Summable (fun k : ℕ => ‖x k‖ ^ 2) := by
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          (lp.memℓp x).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+      have hx : Summable (fun k : ℕ => ‖ξ‖ ^ 2 * ‖x (k + 1)‖ ^ 2) :=
+        ((summable_nat_add_iff 1).mpr hx0).mul_left (‖ξ‖ ^ 2)
+      refine Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (fun k => ?_) hx
+      have h1 := mjAnnihSec_norm_le k ξ (x (k + 1))
+      simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1⟩
+  map_add' x y := by apply lp.ext; funext n; exact map_add (mjAnnihSec n ξ) _ _
+  map_smul' c x := by apply lp.ext; funext n; exact map_smul (mjAnnihSec n ξ) c _
+
+private def mjAnnih (ξ : mjH1) : mjFock →L[ℂ] mjFock :=
+  (mjAnnihLin ξ).mkContinuous ‖ξ‖ fun x => by
+    have hsq : ‖mjAnnihLin ξ x‖ ^ 2 ≤ (‖ξ‖ * ‖x‖) ^ 2 := by
+      rw [DirectSumBorelPVM.norm_sq_eq_tsum, mul_pow, DirectSumBorelPVM.norm_sq_eq_tsum,
+        ← tsum_mul_left]
+      have hsumL : Summable (fun n : ℕ => ‖mjAnnihLin ξ x n‖ ^ 2) := by
+        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+          (lp.memℓp (mjAnnihLin ξ x)).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+      have hsumR : Summable (fun n : ℕ => ‖ξ‖ ^ 2 * ‖x n‖ ^ 2) := by
+        have hx0 : Summable (fun k : ℕ => ‖x k‖ ^ 2) := by
+          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
+            (lp.memℓp x).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+        exact hx0.mul_left (‖ξ‖ ^ 2)
+      rw [← hsumR.sum_add_tsum_nat_add 1]
+      have hle : (∑' k : ℕ, ‖mjAnnihLin ξ x k‖ ^ 2) ≤
+          ∑' k : ℕ, ‖ξ‖ ^ 2 * ‖x (k + 1)‖ ^ 2 := by
+        refine Summable.tsum_le_tsum (fun k => ?_) hsumL ((summable_nat_add_iff 1).mpr hsumR)
+        change ‖mjAnnihSec k ξ (x (k + 1))‖ ^ 2 ≤ _
+        have h1 := mjAnnihSec_norm_le k ξ (x (k + 1))
+        simpa only [mul_pow] using (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h1
+      have h0 : 0 ≤ ∑ i ∈ Finset.range 1, ‖ξ‖ ^ 2 * ‖x i‖ ^ 2 :=
+        Finset.sum_nonneg fun _ _ => by positivity
+      linarith
+    exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+private theorem mjCreate_norm_le (ξ : mjH1) (x : mjFock) : ‖mjCreate ξ x‖ ≤ ‖ξ‖ * ‖x‖ :=
+  (mjCreateLin ξ).mkContinuous_norm_le (norm_nonneg ξ) _ |> fun h =>
+    (ContinuousLinearMap.le_opNorm _ x).trans (mul_le_mul_of_nonneg_right h (norm_nonneg x))
+
+private theorem mjAnnih_norm_le (ξ : mjH1) (x : mjFock) : ‖mjAnnih ξ x‖ ≤ ‖ξ‖ * ‖x‖ :=
+  (mjAnnihLin ξ).mkContinuous_norm_le (norm_nonneg ξ) _ |> fun h =>
+    (ContinuousLinearMap.le_opNorm _ x).trans (mul_le_mul_of_nonneg_right h (norm_nonneg x))
+
+private theorem mjCreate_adjoint_mjAnnih (ξ : mjH1) (x y : mjFock) :
+    ⟪mjCreate ξ x, y⟫_ℂ = ⟪x, mjAnnih ξ y⟫_ℂ := by
+  have hsumL : Summable (fun n : ℕ => ⟪(mjCreate ξ x) n, y n⟫_ℂ) :=
+    lp.summable_inner (mjCreate ξ x) y
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum, ← hsumL.sum_add_tsum_nat_add 1]
+  simp only [Finset.sum_range_one]
+  have h0 : ⟪(mjCreate ξ x) 0, y 0⟫_ℂ = 0 := by
+    change ⟪(0 : ↥(mjSector 0)), y 0⟫_ℂ = 0; exact inner_zero_left _
+  rw [h0, zero_add]
+  refine tsum_congr fun k => ?_
+  exact mjCreateSec_adjoint_mjAnnihSec k ξ (x k) (y (k + 1))
+
+private theorem mjCar_ca (η ξ : mjH1) (x : mjFock) :
+    mjAnnih η (mjCreate ξ x) + mjCreate ξ (mjAnnih η x) = ⟪η, ξ⟫_ℂ • x := by
+  apply lp.ext; funext n
+  cases n with
+  | zero =>
+    change mjAnnihSec 0 η (mjCreateSec 0 ξ (x 0)) + 0 = ⟪η, ξ⟫_ℂ • x 0
+    rw [add_zero, mjCarSec_zero]
+  | succ m =>
+    exact mjCarSec_succ m η ξ (x (m + 1))
+
+private theorem mjCar_cc (ξ η : mjH1) (x : mjFock) :
+    mjCreate ξ (mjCreate η x) + mjCreate η (mjCreate ξ x) = 0 := by
+  apply lp.ext; funext n
+  cases n with
+  | zero => simp [mjCreate, mjCreateLin]
+  | succ m =>
+    cases m with
+    | zero => simp [mjCreate, mjCreateLin]
+    | succ k => exact mjCreateSec_anticomm k ξ η (x k)
+
+private theorem mjCar_aa (ξ η : mjH1) (x : mjFock) :
+    mjAnnih ξ (mjAnnih η x) + mjAnnih η (mjAnnih ξ x) = 0 := by
+  apply lp.ext; funext n
+  exact mjAnnihSec_anticomm n ξ η (x (n + 2))
+
+private theorem mjCreate_add (ξ η : mjH1) : mjCreate (ξ + η) = mjCreate ξ + mjCreate η := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  cases n with
+  | zero => simp [mjCreate, mjCreateLin]
+  | succ k => exact congrArg (fun T : _ →L[ℂ] _ => T (x k)) (mjCreateSec_add k ξ η)
+
+private theorem mjCreate_smul (c : ℂ) (ξ : mjH1) : mjCreate (c • ξ) = c • mjCreate ξ := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  cases n with
+  | zero => simp [mjCreate, mjCreateLin]
+  | succ k => exact congrArg (fun T : _ →L[ℂ] _ => T (x k)) (mjCreateSec_smul k c ξ)
+
+private theorem mjAnnih_add (ξ η : mjH1) : mjAnnih (ξ + η) = mjAnnih ξ + mjAnnih η := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  exact congrArg (fun T : _ →L[ℂ] _ => T (x (n + 1))) (mjAnnihSec_add n ξ η)
+
+private theorem mjAnnih_smul (c : ℂ) (ξ : mjH1) : mjAnnih (c • ξ) = conj c • mjAnnih ξ := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  exact congrArg (fun T : _ →L[ℂ] _ => T (x (n + 1))) (mjAnnihSec_smul n c ξ)
+
+private def mjGamma (U : mjH1 →ₗᵢ[ℂ] mjH1) : mjFock →L[ℂ] mjFock :=
+  have : ∀ n, CompleteSpace ↥(mjSector n) := mjSector_complete
+  DirectSumBorelCalculus.familyOp (fun n => mjGammaSecCLM U n) 1 zero_le_one
+    fun n x => by rw [one_mul, mjGammaSecCLM_norm]
+
+private theorem mjGamma_apply (U : mjH1 →ₗᵢ[ℂ] mjH1) (x : mjFock) (n : ℕ) :
+    mjGamma U x n = mjGammaSecCLM U n (x n) := rfl
+
+private theorem mjGamma_id : mjGamma LinearIsometry.id = 1 := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  rw [mjGamma_apply, mjGammaSecCLM_id]
+  rfl
+
+private theorem mjGamma_comp (U V : mjH1 →ₗᵢ[ℂ] mjH1) :
+    mjGamma (U.comp V) = mjGamma U * mjGamma V := by
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  rw [mjGamma_apply, mjGammaSecCLM_comp]
+  rfl
+
+private theorem mjGamma_inner (U : mjH1 →ₗᵢ[ℂ] mjH1) (x y : mjFock) :
+    ⟪mjGamma U x, mjGamma U y⟫_ℂ = ⟪x, y⟫_ℂ := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  exact tsum_congr fun n => mjGammaSecCLM_inner U n (x n) (y n)
+
+private theorem mjGamma_vac (U : mjH1 →ₗᵢ[ℂ] mjH1) : mjGamma U mjVac = mjVac := by
+  apply lp.ext; funext n
+  rw [mjGamma_apply]
+  cases n with
+  | zero =>
+    change mjGammaSecCLM U 0 (mjPure 0 Fin.elim0) = mjPure 0 Fin.elim0
+    rw [mjGammaSecCLM_pure]
+    congr 1
+    funext i; exact i.elim0
+  | succ k =>
+    change mjGammaSecCLM U (k + 1) 0 = 0
+    exact map_zero _
+
+private theorem mjGamma_create (U : mjH1 →ₗᵢ[ℂ] mjH1) (ξ : mjH1) (x : mjFock) :
+    mjGamma U (mjCreate ξ x) = mjCreate (U ξ) (mjGamma U x) := by
+  apply lp.ext; funext n
+  cases n with
+  | zero =>
+    change mjGammaSecCLM U 0 0 = 0
+    exact map_zero _
+  | succ k =>
+    exact mjGammaSecCLM_create U k ξ (x k)
+
+private theorem mjGamma_annih (U : mjH1 →ₗᵢ[ℂ] mjH1) (ξ : mjH1) (x : mjFock) :
+    mjGamma U (mjAnnih ξ x) = mjAnnih (U ξ) (mjGamma U x) := by
+  apply lp.ext; funext n
+  exact mjGammaSecCLM_annih U n ξ (x (n + 1))
+
+private theorem mjSector_weakMixing (m : ℕ) (x y : ↥(mjSector (m + 1))) :
+    Tendsto (fun t : ℝ =>
+      ⟪x, mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1) y⟫_ℂ)
+      atTop (𝓝 0) := by
+  have hgen : ∀ v w : Fin (m + 1) → mjH1, Tendsto (fun t : ℝ =>
+      ⟪mjPure (m + 1) v,
+        mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1)
+          (mjPure (m + 1) w)⟫_ℂ) atTop (𝓝 0) := fun v w => by
+    have heq : ∀ t : ℝ, ⟪mjPure (m + 1) v,
+        mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1)
+          (mjPure (m + 1) w)⟫_ℂ =
+        Matrix.det (Matrix.of fun i j : Fin (m + 1) =>
+          ⟪v i, mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)) (w j)⟫_ℂ) := fun t => by
+      rw [mjGammaSecCLM_pure, inner_mjPure]
+      rfl
+    simp_rw [heq]
+    have hmat : Tendsto (fun t : ℝ => Matrix.of fun i j : Fin (m + 1) =>
+        ⟪v i, mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)) (w j)⟫_ℂ)
+        atTop (𝓝 (0 : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ)) :=
+      tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => mjU1_weakMixing (v i) (w j)
+    have hdet0 : Matrix.det (0 : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ) = 0 := Matrix.det_zero
+    simpa only [Function.comp_def, id_eq, hdet0] using
+      (continuous_id.matrix_det.continuousAt.tendsto).comp hmat
+  have hsrc : ∀ a b : (Fin (m + 1) → mjH1) →₀ ℂ, Tendsto (fun t : ℝ =>
+      ⟪mjSrc (m + 1) a,
+        mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1)
+          (mjSrc (m + 1) b)⟫_ℂ) atTop (𝓝 0) := fun a b => by
+    classical
+    refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+      simp_rw [map_add, inner_add_left]; simpa only [add_zero] using h₁.add h₂) fun v c => ?_
+    refine Finsupp.induction_linear b (by simp) (fun b₁ b₂ h₁ h₂ => by
+      simp_rw [map_add, inner_add_right]; simpa only [add_zero] using h₁.add h₂) fun w d => ?_
+    simp_rw [mjSrc, Finsupp.linearCombination_single, map_smul, inner_smul_left, inner_smul_right]
+    simpa only [mul_zero] using ((hgen v w).const_mul d).const_mul (conj c)
+  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
+  let δ : ℝ := min (ε / (3 * (‖x‖ + ‖y‖ + 1))) 1
+  have hδ : 0 < δ := lt_min (by positivity) zero_lt_one
+  have hδ_le1 : δ ≤ 1 := min_le_right _ _
+  have hδ_le : δ ≤ ε / (3 * (‖x‖ + ‖y‖ + 1)) := min_le_left _ _
+  obtain ⟨_, ⟨a, rfl⟩, ha⟩ := Metric.mem_closure_iff.mp (mjSrc_denseRange (m + 1) x) _ hδ
+  obtain ⟨_, ⟨b, rfl⟩, hb⟩ := Metric.mem_closure_iff.mp (mjSrc_denseRange (m + 1) y) _ hδ
+  have hsmall := Metric.tendsto_nhds.mp (hsrc a b) (ε / 3) (by positivity)
+  filter_upwards [hsmall] with t ht
+  rw [dist_zero_right] at ht ⊢
+  rw [dist_eq_norm] at ha hb
+  set Ut := mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1)
+  have hsplit : ⟪x, Ut y⟫_ℂ =
+      ⟪x - mjSrc (m + 1) a, Ut y⟫_ℂ + ⟪mjSrc (m + 1) a, Ut (y - mjSrc (m + 1) b)⟫_ℂ +
+      ⟪mjSrc (m + 1) a, Ut (mjSrc (m + 1) b)⟫_ℂ := by
+    rw [inner_sub_left, map_sub, inner_sub_right]; ring
+  have hnorm_a : ‖mjSrc (m + 1) a‖ ≤ ‖x‖ + 1 := by
+    have h1 := norm_sub_norm_le (mjSrc (m + 1) a) x
+    rw [norm_sub_rev] at h1
+    linarith
+  have h1 : ‖⟪x - mjSrc (m + 1) a, Ut y⟫_ℂ‖ ≤ ‖x - mjSrc (m + 1) a‖ * ‖y‖ := by
+    simpa only [Ut, mjGammaSecCLM_norm] using
+      @norm_inner_le_norm ℂ _ _ _ _ (x - mjSrc (m + 1) a) (Ut y)
+  have h2 : ‖⟪mjSrc (m + 1) a, Ut (y - mjSrc (m + 1) b)⟫_ℂ‖ ≤
+      ‖mjSrc (m + 1) a‖ * ‖y - mjSrc (m + 1) b‖ := by
+    simpa only [Ut, mjGammaSecCLM_norm] using
+      @norm_inner_le_norm ℂ _ _ _ _ (mjSrc (m + 1) a) (Ut (y - mjSrc (m + 1) b))
+  have hb1 : ‖x - mjSrc (m + 1) a‖ * ‖y‖ ≤ ε / 3 := by
+    have hdiv : ε / (3 * (‖x‖ + ‖y‖ + 1)) * ‖y‖ ≤ ε / 3 := by
+      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith [norm_nonneg x, norm_nonneg y]
+    exact (mul_le_mul_of_nonneg_right (ha.le.trans hδ_le) (norm_nonneg y)).trans hdiv
+  have hb2 : ‖mjSrc (m + 1) a‖ * ‖y - mjSrc (m + 1) b‖ < ε / 3 := by
+    have hm2 : (‖x‖ + 1) * (ε / (3 * (‖x‖ + ‖y‖ + 1))) ≤ ε / 3 := by
+      rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith [norm_nonneg x, norm_nonneg y]
+    have hmul : ‖mjSrc (m + 1) a‖ * ‖y - mjSrc (m + 1) b‖ < (‖x‖ + 1) * δ :=
+      (mul_le_mul_of_nonneg_right hnorm_a (norm_nonneg _)).trans_lt
+        (mul_lt_mul_of_pos_left hb (by positivity))
+    exact hmul.trans_le ((mul_le_mul_of_nonneg_left hδ_le (by positivity)).trans hm2)
+  have htri : ‖⟪x, Ut y⟫_ℂ‖ ≤ ‖⟪x - mjSrc (m + 1) a, Ut y⟫_ℂ‖ +
+      ‖⟪mjSrc (m + 1) a, Ut (y - mjSrc (m + 1) b)⟫_ℂ‖ +
+      ‖⟪mjSrc (m + 1) a, Ut (mjSrc (m + 1) b)⟫_ℂ‖ := by
+    rw [hsplit]
+    exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+  linarith
+
+private theorem mjFock_vac_unique (ψ : mjFock)
+    (hinv : ∀ g : PoincareCover, mjGamma (mjU1 g) ψ = ψ) :
+    ∃ c : ℂ, ψ = c • mjVac := by
+  obtain ⟨c, hc⟩ := mjSector0_span (ψ 0)
+  refine ⟨c, ?_⟩
+  apply lp.ext; funext n
+  cases n with
+  | zero =>
+    simpa only [mjVac, FunLike.coe_smul, Pi.smul_apply, lp.single_apply_self] using hc
+  | succ m =>
+    simp only [mjVac, FunLike.coe_smul, Pi.smul_apply,
+      lp.single_apply_ne _ _ _ (Nat.succ_ne_zero m), smul_zero]
+    have hfix : ∀ t : ℝ,
+        mjGammaSecCLM (mjU1 ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C))) (m + 1) (ψ (m + 1)) =
+          ψ (m + 1) := fun t => congrArg (fun z : mjFock => z (m + 1))
+      (hinv ((Pi.single 1 t : MinkowskiSpace), (1 : SL2C)))
+    have hconst : Tendsto (fun _ : ℝ => ⟪ψ (m + 1), ψ (m + 1)⟫_ℂ) atTop (𝓝 (0 : ℂ)) := by
+      simpa only [hfix] using mjSector_weakMixing m (ψ (m + 1)) (ψ (m + 1))
+    have hz : ⟪ψ (m + 1), ψ (m + 1)⟫_ℂ = 0 :=
+      tendsto_nhds_unique tendsto_const_nhds hconst
+    exact inner_self_eq_zero.mp hz
+
+private def mjTotalP (n : ℕ) (x : Fin n → mjX) : Fin 4 → ℝ :=
+  fun μ => SymmetricL2Realization.totalFrequency n (mjFreq μ) x
+
+private theorem mjTotalP_measurable (n : ℕ) : Measurable (mjTotalP n) :=
+  measurable_pi_iff.mpr fun μ =>
+    SymmetricL2Realization.measurable_totalFrequency n (mjFreq μ) (mjFreq_measurable μ)
+
+private theorem mjTotalP_mem_cone (n : ℕ) (x : Fin n → mjX) : mjTotalP n x ∈ forwardLightCone :=
+  MassShellSpectrum.totalMomentum_mem_forwardLightCone 1 n fun k => (x k).1
+
+private def mjProdPVM (n : ℕ) : BorelPVM4 (mjProd n) :=
+  MeasurableMapPVMOnL2.borelPVM4 (mjTotalP n) (mjTotalP_measurable n)
+
+private theorem mjSector_phase_invariant (n : ℕ) (μ : Fin 4) (t : ℝ)
+    (x : mjProd n) (hx : x ∈ mjSector n) :
+    (((mjProdPVM n).marginalPVMB μ).expOp t) x ∈ mjSector n := by
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  have hexp : ((mjProdPVM n).marginalPVMB μ).expOp t =
+      UnboundedOperator.phaseL2 (SymmetricL2Realization.totalFrequency n (mjFreq μ))
+        (SymmetricL2Realization.measurable_totalFrequency n (mjFreq μ) (mjFreq_measurable μ)) t :=
+    MeasurableMapPVMOnL2.expOp_eq_phaseL2 _ _ t
+  rw [hexp]
+  have hcl : IsClosed ((mjSector n : Set (mjProd n))) := (mjSpan n).isClosed_topologicalClosure
+  let f : mjProd n →L[ℂ] mjProd n :=
+    UnboundedOperator.phaseL2 (SymmetricL2Realization.totalFrequency n (mjFreq μ))
+      (SymmetricL2Realization.measurable_totalFrequency n (mjFreq μ) (mjFreq_measurable μ)) t
+  have hf_span : (mjSpan n : Set (mjProd n)) ⊆ f ⁻¹' (mjSector n : Set (mjProd n)) := fun y hy => by
+    change f y ∈ mjSector n
+    refine Submodule.span_induction ?_ (by rw [map_zero]; exact Submodule.zero_mem _)
+      (fun _ _ _ _ h₁ h₂ => by rw [map_add]; exact Submodule.add_mem _ h₁ h₂)
+      (fun c _ _ h₁ => by rw [map_smul]; exact Submodule.smul_mem _ c h₁) hy
+    rintro _ ⟨v, rfl⟩
+    have hact : f (mjAntiProd n v) =
+        mjAntiProd n (fun k => mjU1 ((Pi.single μ t : MinkowskiSpace), (1 : SL2C)) (v k)) := by
+      simp only [mjAntiProd, mjAntiSum, map_smul, map_sum]
+      congr 1
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      congr 1
+      rw [mjU1_shift_axis μ t]
+      exact (SymmetricL2Realization.product_phase mjNu n (mjFreq μ) (mjFreq_measurable μ) t
+        (v ∘ σ)).symm
+    rw [hact]
+    exact Submodule.le_topologicalClosure (s := mjSpan n) (Submodule.subset_span ⟨_, rfl⟩)
+  exact (hcl.preimage f.continuous).closure_subset_iff.mpr hf_span hx
+
+private theorem mjSector_pvm_invariant (n : ℕ) (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
+    (x : ↥(mjSector n)) :
+    ((mjProdPVM n).proj S hS).toClm ((mjSector n).subtypeₗᵢ x) ∈
+      Set.range (mjSector n).subtypeₗᵢ := by
+  have hmem : ((mjProdPVM n).proj S hS).toClm (x : mjProd n) ∈ mjSector n :=
+    BorelPVM4SubspaceInvariance.proj_mem_of_marginals (mjProdPVM n) (mjSector n)
+      (mjSpan n).isClosed_topologicalClosure
+      (fun μ T hT y hy => BorelPVMInvariantSubspace.projection_mem_of_expOp_invariant
+        ((mjProdPVM n).marginalPVMB μ) (mjSector n) (mjSpan n).isClosed_topologicalClosure
+        (mjSector_phase_invariant n μ) T hT y hy)
+      S hS (x : mjProd n) x.property
+  exact ⟨⟨_, hmem⟩, rfl⟩
+
+private def mjSectorPVM (n : ℕ) : @BorelPVM4 ↥(mjSector n) _ _ (mjSector_complete n) :=
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  BorelPVMIsometricCompression.compress (mjProdPVM n) (mjSector n).subtypeₗᵢ
+    (mjSector_pvm_invariant n)
+
+private theorem mjSectorPVM_expOp (n : ℕ) (μ : Fin 4) (t : ℝ) :
+    @BorelPVM.expOp ↥(mjSector n) _ _ (mjSector_complete n)
+      (@BorelPVM4.marginalPVMB ↥(mjSector n) _ _ (mjSector_complete n) (mjSectorPVM n) μ) t =
+      mjGammaSecCLM (mjU1 ((Pi.single μ t : MinkowskiSpace), (1 : SL2C))) n := by
+  have : CompleteSpace ↥(mjSector n) := mjSector_complete n
+  have : SigmaFinite mjNu := mjNu_sigmaFinite
+  apply ContinuousLinearMap.ext; intro x
+  refine (mjSrc_denseRange n).induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) fun a => ?_
+  classical
+  refine Finsupp.induction_linear a (by simp) (fun a₁ a₂ h₁ h₂ => by
+    simp only [map_add] at h₁ h₂ ⊢; rw [h₁, h₂]) fun v c => ?_
+  simp only [mjSrc, Finsupp.linearCombination_single, map_smul, mjGammaSecCLM_pure]
+  congr 1
+  apply Subtype.ext
+  have hmap := BorelPVMIsometricCompression.map_expOp_marginal (mjProdPVM n)
+    (mjSector n).subtypeₗᵢ (mjSector_pvm_invariant n) μ t (mjPure n v)
+  have hexp : ((mjProdPVM n).marginalPVMB μ).expOp t =
+      UnboundedOperator.phaseL2 (SymmetricL2Realization.totalFrequency n (mjFreq μ))
+        (SymmetricL2Realization.measurable_totalFrequency n (mjFreq μ) (mjFreq_measurable μ)) t :=
+    MeasurableMapPVMOnL2.expOp_eq_phaseL2 _ _ t
+  change (mjSector n).subtypeₗᵢ
+    (((BorelPVMIsometricCompression.compress (mjProdPVM n) (mjSector n).subtypeₗᵢ
+      (mjSector_pvm_invariant n)).marginalPVMB μ).expOp t (mjPure n v)) = _
+  rw [hmap, hexp]
+  change UnboundedOperator.phaseL2 _ _ t (mjAntiProd n v) = mjAntiProd n _
+  simp only [mjAntiProd, mjAntiSum, map_smul, map_sum]
+  congr 1
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  congr 1
+  rw [mjU1_shift_axis μ t]
+  exact (SymmetricL2Realization.product_phase mjNu n (mjFreq μ) (mjFreq_measurable μ) t
+    (v ∘ σ)).symm
+
+private def mjFockPVM : @BorelPVM4 mjFock _ _ mjFock_complete :=
+  have : ∀ n, CompleteSpace ↥(mjSector n) := mjSector_complete
+  DirectSumBorelPVM.directSum mjSectorPVM
+
+private theorem mjFockPVM_expOp (μ : Fin 4) (t : ℝ) :
+    @BorelPVM.expOp mjFock _ _ mjFock_complete
+      (@BorelPVM4.marginalPVMB mjFock _ _ mjFock_complete mjFockPVM μ) t =
+      mjGamma (mjU1 ((Pi.single μ t : MinkowskiSpace), 1)) := by
+  have : ∀ n, CompleteSpace ↥(mjSector n) := mjSector_complete
+  have : CompleteSpace mjFock := mjFock_complete
+  apply ContinuousLinearMap.ext; intro x; apply lp.ext; funext n
+  have h := DirectSumBorelCalculus.expOp_apply mjSectorPVM μ t x n
+  exact h.trans (congrArg (fun T : ↥(mjSector n) →L[ℂ] ↥(mjSector n) => T (x n))
+    (mjSectorPVM_expOp n μ t))
+
+private theorem mjFockPVM_support (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
+    (hcone : S ⊆ forwardLightConeᶜ) :
+    @BorelPVM4.proj mjFock _ _ mjFock_complete mjFockPVM S hS =
+      @OrthogonalProjection.zero mjFock _ _ mjFock_complete := by
+  have : ∀ n, CompleteSpace ↥(mjSector n) := mjSector_complete
+  have : CompleteSpace mjFock := mjFock_complete
+  refine DirectSumBorelPVM.directSum_proj_eq_zero mjSectorPVM S hS fun n => ?_
+  refine BorelPVMIsometricCompression.compress_proj_eq_zero (mjProdPVM n) (mjSector n).subtypeₗᵢ
+    (mjSector_pvm_invariant n) S hS ?_
+  refine MeasurableMapPVMOnL2.borelPVM4_proj_eq_zero_of_preimage_empty (mjTotalP n)
+    (mjTotalP_measurable n) S hS ?_
+  ext x
+  simp only [Set.mem_preimage, Set.mem_empty_iff_false, iff_false]
+  exact fun hx => hcone hx (mjTotalP_mem_cone n x)
+
+private theorem mjFock_secondCountable : SecondCountableTopology mjFock := by
+  have hsec : ∀ n : ℕ, TopologicalSpace.SeparableSpace ↥(mjSector n) := fun n => by
+    have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+    have : SigmaFinite mjNu := mjNu_sigmaFinite
+    have : SecondCountableTopology (mjProd n) := MeasureTheory.Lp.SecondCountableTopology
+    exact TopologicalSpace.SecondCountableTopology.to_separableSpace
+  exact lp.secondCountableTopology_of_countable (by norm_num)
+
+private def mjField (α : Bool × Fin 2) (f : SchwartzSpace4) : mjFock →L[ℂ] mjFock :=
+  match α with
+  | (false, i) => mjAnnih (mjU i f) + mjCreate (mjV i f)
+  | (true, i) => mjAnnih (mjV i f) + mjCreate (mjU i f)
+
+private theorem mjField_add (α : Bool × Fin 2) (f g : SchwartzSpace4) :
+    mjField α (f + g) = mjField α f + mjField α g := by
+  rcases α with ⟨b, i⟩
+  cases b
+  · simp only [mjField, mjU_add, mjV_add, mjAnnih_add, mjCreate_add]; abel
+  · simp only [mjField, mjU_add, mjV_add, mjAnnih_add, mjCreate_add]; abel
+
+private theorem mjField_smul (α : Bool × Fin 2) (r : ℝ) (f : SchwartzSpace4) :
+    mjField α (r • f) = (r : ℂ) • mjField α f := by
+  rcases α with ⟨b, i⟩
+  cases b
+  · simp only [mjField, mjU_smul, mjV_smul, mjAnnih_smul, mjCreate_smul, Complex.conj_ofReal,
+      smul_add]
+  · simp only [mjField, mjU_smul, mjV_smul, mjAnnih_smul, mjCreate_smul, Complex.conj_ofReal,
+      smul_add]
+
+private theorem mjField_norm_le (α : Bool × Fin 2) (f : SchwartzSpace4) (x : mjFock) :
+    ‖mjField α f x‖ ≤ (‖mjU α.2 f‖ + ‖mjV α.2 f‖) * ‖x‖ := by
+  rcases α with ⟨b, i⟩
+  cases b
+  · calc ‖mjAnnih (mjU i f) x + mjCreate (mjV i f) x‖
+        ≤ ‖mjAnnih (mjU i f) x‖ + ‖mjCreate (mjV i f) x‖ := norm_add_le _ _
+      _ ≤ ‖mjU i f‖ * ‖x‖ + ‖mjV i f‖ * ‖x‖ :=
+        add_le_add (mjAnnih_norm_le _ _) (mjCreate_norm_le _ _)
+      _ = (‖mjU i f‖ + ‖mjV i f‖) * ‖x‖ := by ring
+  · calc ‖mjAnnih (mjV i f) x + mjCreate (mjU i f) x‖
+        ≤ ‖mjAnnih (mjV i f) x‖ + ‖mjCreate (mjU i f) x‖ := norm_add_le _ _
+      _ ≤ ‖mjV i f‖ * ‖x‖ + ‖mjU i f‖ * ‖x‖ :=
+        add_le_add (mjAnnih_norm_le _ _) (mjCreate_norm_le _ _)
+      _ = (‖mjU i f‖ + ‖mjV i f‖) * ‖x‖ := by ring
+
+private theorem mjField_herm (α : Bool × Fin 2) (f : SchwartzSpace4) (x y : mjFock) :
+    ⟪mjField α f x, y⟫_ℂ = ⟪x, mjField (mjStarIndex α) f y⟫_ℂ := by
+  have hadj : ∀ (ξ : mjH1) (u v : mjFock), ⟪mjAnnih ξ u, v⟫_ℂ = ⟪u, mjCreate ξ v⟫_ℂ :=
+    fun ξ u v => by rw [← inner_conj_symm, ← mjCreate_adjoint_mjAnnih, inner_conj_symm]
+  rcases α with ⟨b, i⟩
+  cases b
+  · rw [mjField, mjStarIndex, Bool.not_false, mjField, mjCLM_add_apply, mjCLM_add_apply,
+      inner_add_left, inner_add_right, hadj, mjCreate_adjoint_mjAnnih, add_comm]
+  · rw [mjField, mjStarIndex, Bool.not_true, mjField, mjCLM_add_apply, mjCLM_add_apply,
+      inner_add_left, inner_add_right, hadj, mjCreate_adjoint_mjAnnih, add_comm]
+
+private theorem mjField_cov (g : PoincareCover) (α : Bool × Fin 2) (f : SchwartzSpace4)
+    (x : mjFock) :
+    mjGamma (mjU1 g) (mjField α f x) =
+      ∑ β : Bool × Fin 2, mjSpinRep g.2 α β •
+        mjField β (poincareActTestFn g f) (mjGamma (mjU1 g) x) := by
+  have hsum : ∀ F : Bool × Fin 2 → mjFock,
+      (∑ β : Bool × Fin 2, F β) = F (false, 0) + F (false, 1) + F (true, 0) + F (true, 1) := by
+    intro F
+    rw [Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_two, Fin.sum_univ_two]
+    abel
+  rcases α with ⟨b, i⟩
+  cases b
+  · rw [hsum]
+    simp only [mjField, mjSpinRep, Matrix.transpose_apply, mjCLM_add_apply,
+      map_add, mjGamma_annih, mjGamma_create, mjU1_mjU, mjU1_mjV, Fin.sum_univ_two,
+      mjAnnih_add, mjAnnih_smul, mjCreate_add, mjCreate_smul, Complex.conj_conj,
+      mjCLM_smul_apply, zero_smul, add_zero, smul_add]
+    abel
+  · rw [hsum]
+    simp only [mjField, mjSpinRep, Matrix.conjTranspose_apply, Complex.star_def,
+      mjCLM_add_apply, map_add, mjGamma_annih, mjGamma_create, mjU1_mjU, mjU1_mjV,
+      Fin.sum_univ_two, mjAnnih_add, mjAnnih_smul, mjCreate_add, mjCreate_smul,
+      mjCLM_smul_apply, zero_smul, zero_add, smul_add]
+    abel
+
+private theorem mjField_anticomm (α β : Bool × Fin 2) (f g : SchwartzSpace4)
+    (hsep : ∀ x y : EuclideanSpace ℝ (Fin 4), f x ≠ 0 → g y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0)
+    (x : mjFock) :
+    mjField α f (mjField β g x) = (-1 : ℂ) • mjField β g (mjField α f x) := by
+  have hgen : ∀ u₁ v₁ u₂ v₂ : mjH1,
+      (mjAnnih u₁ + mjCreate v₁) ((mjAnnih u₂ + mjCreate v₂) x) +
+      (mjAnnih u₂ + mjCreate v₂) ((mjAnnih u₁ + mjCreate v₁) x) =
+      (⟪u₁, v₂⟫_ℂ + ⟪u₂, v₁⟫_ℂ) • x := fun u₁ v₁ u₂ v₂ => by
+    simp only [mjCLM_add_apply, map_add]
+    have h1 : mjAnnih u₁ (mjAnnih u₂ x) + mjAnnih u₂ (mjAnnih u₁ x) = 0 := mjCar_aa u₁ u₂ x
+    have h2 : mjCreate v₁ (mjCreate v₂ x) + mjCreate v₂ (mjCreate v₁ x) = 0 := mjCar_cc v₁ v₂ x
+    have h3 : mjAnnih u₁ (mjCreate v₂ x) + mjCreate v₂ (mjAnnih u₁ x) = ⟪u₁, v₂⟫_ℂ • x :=
+      mjCar_ca u₁ v₂ x
+    have h4 : mjAnnih u₂ (mjCreate v₁ x) + mjCreate v₁ (mjAnnih u₂ x) = ⟪u₂, v₁⟫_ℂ • x :=
+      mjCar_ca u₂ v₁ x
+    rw [add_smul, ← h3, ← h4]
+    have hrearr :
+        (mjAnnih u₁ (mjAnnih u₂ x) + mjCreate v₁ (mjAnnih u₂ x) +
+          (mjAnnih u₁ (mjCreate v₂ x) + mjCreate v₁ (mjCreate v₂ x))) +
+        (mjAnnih u₂ (mjAnnih u₁ x) + mjCreate v₂ (mjAnnih u₁ x) +
+          (mjAnnih u₂ (mjCreate v₁ x) + mjCreate v₂ (mjCreate v₁ x))) =
+        (mjAnnih u₁ (mjAnnih u₂ x) + mjAnnih u₂ (mjAnnih u₁ x)) +
+        (mjCreate v₁ (mjCreate v₂ x) + mjCreate v₂ (mjCreate v₁ x)) +
+        ((mjAnnih u₁ (mjCreate v₂ x) + mjCreate v₂ (mjAnnih u₁ x)) +
+          (mjAnnih u₂ (mjCreate v₁ x) + mjCreate v₁ (mjAnnih u₂ x))) := by abel
+    rw [hrearr, h1, h2, zero_add, zero_add]
+  have hsep_symm : ∀ x y : EuclideanSpace ℝ (Fin 4), g x ≠ 0 → f y ≠ 0 →
+      lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y)
+        (WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y) > 0 := fun x y hx hy => by
+    have hneg : WithLp.equiv 2 (Fin 4 → ℝ) x - WithLp.equiv 2 (Fin 4 → ℝ) y =
+        -(WithLp.equiv 2 (Fin 4 → ℝ) y - WithLp.equiv 2 (Fin 4 → ℝ) x) := by abel
+    have hsymm : lorentzInner (-(WithLp.equiv 2 (Fin 4 → ℝ) y - WithLp.equiv 2 (Fin 4 → ℝ) x))
+        (-(WithLp.equiv 2 (Fin 4 → ℝ) y - WithLp.equiv 2 (Fin 4 → ℝ) x)) =
+        lorentzInner (WithLp.equiv 2 (Fin 4 → ℝ) y - WithLp.equiv 2 (Fin 4 → ℝ) x)
+          (WithLp.equiv 2 (Fin 4 → ℝ) y - WithLp.equiv 2 (Fin 4 → ℝ) x) := by
+      simp only [lorentzInner, Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg, neg_neg]
+    rw [hneg, hsymm]
+    exact hsep y x hy hx
+  suffices hsum : mjField α f (mjField β g x) + mjField β g (mjField α f x) = 0 by
+    rw [neg_one_smul]
+    exact eq_neg_of_add_eq_zero_left hsum
+  rcases α with ⟨a, i⟩
+  rcases β with ⟨b, j⟩
+  cases a <;> cases b
+  · rw [mjField, mjField, hgen, mj_anticomm_uv_zero i j f g hsep, zero_smul]
+  · rw [mjField, mjField, hgen, mj_anticomm_uu_vv_zero i j f g hsep, zero_smul]
+  · rw [mjField, mjField, hgen, add_comm, mj_anticomm_uu_vv_zero j i g f hsep_symm, zero_smul]
+  · rw [mjField, mjField, hgen]
+    have hconj : ⟪mjV i f, mjU j g⟫_ℂ + ⟪mjV j g, mjU i f⟫_ℂ = 0 := by
+      have h0 := congrArg conj (mj_anticomm_uv_zero i j f g hsep)
+      simp only [map_add, inner_conj_symm, map_zero] at h0
+      rw [add_comm]
+      exact h0
+    rw [hconj, zero_smul]
+
+private def mjApplyOps (ops : List ((Bool × Fin 2) × SchwartzSpace4)) (x : mjFock) : mjFock :=
+  ops.foldr (fun ⟨α, f⟩ acc => mjField α f acc) x
+
+private def mjVacDom : Submodule ℂ mjFock :=
+  Submodule.span ℂ (Set.range fun ops => mjApplyOps ops mjVac)
+
+private def mjK : Submodule ℂ mjFock := mjVacDom.topologicalClosure
+
+private theorem mjK_complete : CompleteSpace ↥mjK := by
+  have : CompleteSpace mjFock := mjFock_complete
+  exact mjVacDom.isClosed_topologicalClosure.completeSpace_coe
+
+private theorem mjK_separable : TopologicalSpace.SeparableSpace ↥mjK := by
+  have : SecondCountableTopology mjFock := mjFock_secondCountable
+  exact TopologicalSpace.SecondCountableTopology.to_separableSpace
+
+private theorem mjVac_mem_mjK : mjVac ∈ mjK :=
+  Submodule.le_topologicalClosure (s := mjVacDom) (Submodule.subset_span ⟨[], rfl⟩)
+
+private theorem mjField_mem_mjVacDom (α : Bool × Fin 2) (f : SchwartzSpace4)
+    {x : mjFock} (hx : x ∈ mjVacDom) : mjField α f x ∈ mjVacDom := by
+  refine Submodule.span_induction ?_ (by rw [map_zero]; exact Submodule.zero_mem _)
+    (fun _ _ _ _ h₁ h₂ => by rw [map_add]; exact Submodule.add_mem _ h₁ h₂)
+    (fun c _ _ h₁ => by rw [map_smul]; exact Submodule.smul_mem _ c h₁) hx
+  rintro _ ⟨ops, rfl⟩
+  exact Submodule.subset_span ⟨(α, f) :: ops, rfl⟩
+
+private theorem mjField_mem_mjK (α : Bool × Fin 2) (f : SchwartzSpace4)
+    {x : mjFock} (hx : x ∈ mjK) : mjField α f x ∈ mjK :=
+  ((mjVacDom.isClosed_topologicalClosure.preimage (mjField α f).continuous).closure_subset_iff.mpr
+    fun _ hy => Submodule.le_topologicalClosure (s := mjVacDom) (mjField_mem_mjVacDom α f hy)) hx
+
+private theorem mjGamma_mem_mjVacDom (g : PoincareCover) {x : mjFock} (hx : x ∈ mjVacDom) :
+    mjGamma (mjU1 g) x ∈ mjVacDom := by
+  refine Submodule.span_induction ?_ (by rw [map_zero]; exact Submodule.zero_mem _)
+    (fun _ _ _ _ h₁ h₂ => by rw [map_add]; exact Submodule.add_mem _ h₁ h₂)
+    (fun c _ _ h₁ => by rw [map_smul]; exact Submodule.smul_mem _ c h₁) hx
+  rintro _ ⟨ops, rfl⟩
+  induction ops with
+  | nil =>
+    change mjGamma (mjU1 g) mjVac ∈ mjVacDom
+    rw [mjGamma_vac]
+    exact Submodule.subset_span ⟨[], rfl⟩
+  | cons p rest ih =>
+    obtain ⟨α, f⟩ := p
+    change mjGamma (mjU1 g) (mjField α f (mjApplyOps rest mjVac)) ∈ mjVacDom
+    rw [mjField_cov]
+    exact Submodule.sum_mem _ fun β _ =>
+      Submodule.smul_mem _ _ (mjField_mem_mjVacDom β (poincareActTestFn g f) ih)
+
+private theorem mjGamma_mem_mjK (g : PoincareCover) {x : mjFock} (hx : x ∈ mjK) :
+    mjGamma (mjU1 g) x ∈ mjK :=
+  ((mjVacDom.isClosed_topologicalClosure.preimage
+    (mjGamma (mjU1 g)).continuous).closure_subset_iff.mpr
+    fun _ hy => Submodule.le_topologicalClosure (s := mjVacDom) (mjGamma_mem_mjVacDom g hy)) hx
+
+private def mjKPoincare (g : PoincareCover) : ↥mjK →L[ℂ] ↥mjK :=
+  { toLinearMap :=
+      { toFun := fun x => ⟨mjGamma (mjU1 g) x.val, mjGamma_mem_mjK g x.property⟩
+        map_add' := fun x y => Subtype.ext (map_add _ x.val y.val)
+        map_smul' := fun c x => Subtype.ext (map_smul _ c x.val) }
+    cont := Continuous.subtype_mk ((mjGamma (mjU1 g)).continuous.comp continuous_subtypeVal) _ }
+
+private def mjKField (α : Bool × Fin 2) (f : SchwartzSpace4) : ↥mjK →ₗ[ℂ] ↥mjK where
+  toFun x := ⟨mjField α f x.val, mjField_mem_mjK α f x.property⟩
+  map_add' x y := Subtype.ext (map_add _ x.val y.val)
+  map_smul' c x := Subtype.ext (map_smul _ c x.val)
+
+private theorem mjK_pvm_invariant (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) (x : ↥mjK) :
+    (@OrthogonalProjection.toClm mjFock _ _ mjFock_complete
+      (@BorelPVM4.proj mjFock _ _ mjFock_complete mjFockPVM S hS)) (mjK.subtypeₗᵢ x) ∈
+      Set.range mjK.subtypeₗᵢ := by
+  have : CompleteSpace mjFock := mjFock_complete
+  have hmem : (mjFockPVM.proj S hS).toClm (x : mjFock) ∈ mjK :=
+    BorelPVM4SubspaceInvariance.proj_mem_of_marginals mjFockPVM mjK
+      mjVacDom.isClosed_topologicalClosure
+      (fun μ T hT y hy => BorelPVMInvariantSubspace.projection_mem_of_expOp_invariant
+        (mjFockPVM.marginalPVMB μ) mjK mjVacDom.isClosed_topologicalClosure
+        (fun t z hz => by
+          rw [mjFockPVM_expOp μ t]
+          exact mjGamma_mem_mjK ((Pi.single μ t : MinkowskiSpace), 1) hz) T hT y hy)
+      S hS (x : mjFock) x.property
+  exact ⟨⟨_, hmem⟩, rfl⟩
+
+private def mjKPVM : @BorelPVM4 ↥mjK _ _ mjK_complete := by
+  have : CompleteSpace mjFock := mjFock_complete
+  have : CompleteSpace ↥mjK := mjK_complete
+  exact BorelPVMIsometricCompression.compress mjFockPVM mjK.subtypeₗᵢ mjK_pvm_invariant
+
+private theorem mjKPVM_expOp (μ : Fin 4) (t : ℝ) :
+    @BorelPVM.expOp ↥mjK _ _ mjK_complete
+      (@BorelPVM4.marginalPVMB ↥mjK _ _ mjK_complete mjKPVM μ) t =
+      mjKPoincare ((Pi.single μ t : MinkowskiSpace), 1) := by
+  have : CompleteSpace mjFock := mjFock_complete
+  have : CompleteSpace ↥mjK := mjK_complete
+  apply ContinuousLinearMap.ext; intro x; apply Subtype.ext
+  have hmap := BorelPVMIsometricCompression.map_expOp_marginal mjFockPVM mjK.subtypeₗᵢ
+    mjK_pvm_invariant μ t x
+  change mjK.subtypeₗᵢ
+    (((BorelPVMIsometricCompression.compress mjFockPVM mjK.subtypeₗᵢ
+      mjK_pvm_invariant).marginalPVMB μ).expOp t x) = _
+  rw [hmap, mjFockPVM_expOp μ t]
+  rfl
+
+private def mjKTheory :
+    @GradedWightmanTheory (Bool × Fin 2) _ _ ↥mjK _ _ mjK_complete :=
+  have : CompleteSpace ↥mjK := mjK_complete
+  have : CompleteSpace mjFock := mjFock_complete
+  let pOp : Fin 4 → UnboundedOperator ↥mjK :=
+    fun μ => (mjKPVM.marginalPVMB μ).unitaryGroup.generator
+  let hSA : ∀ μ : Fin 4, (pOp μ).IsSelfAdjoint := fun μ =>
+    stones_theorem_reverse (mjKPVM.marginalPVMB μ).unitaryGroup
+  { separable := mjK_separable
+    commonDomain := ⊤
+    domain_dense := dense_univ
+    vacuum := ⟨mjVac, mjVac_mem_mjK⟩
+    vacuum_in_domain := trivial
+    vacuum_norm := mjVac_norm
+    poincareRep := mjKPoincare
+    poincareRep_mul := fun g₁ g₂ => by
+      apply ContinuousLinearMap.ext; intro x; apply Subtype.ext
+      change mjGamma (mjU1 (g₁ * g₂)) x.val = mjGamma (mjU1 g₁) (mjGamma (mjU1 g₂) x.val)
+      rw [mjU1_mul, mjGamma_comp]
+      rfl
+    poincareRep_one := by
+      apply ContinuousLinearMap.ext; intro x; apply Subtype.ext
+      change mjGamma (mjU1 1) x.val = x.val
+      rw [mjU1_one, mjGamma_id]
+      rfl
+    poincareRep_unitary := fun g x y => mjGamma_inner (mjU1 g) x.val y.val
+    vacuum_invariant := fun g => Subtype.ext (mjGamma_vac (mjU1 g))
+    vacuum_unique := fun ψ hinv => by
+      obtain ⟨c, hc⟩ := mjFock_vac_unique ψ.val fun g => congrArg Subtype.val (hinv g)
+      exact ⟨c, Subtype.ext hc⟩
+    energyMomentumOp := pOp
+    momentum_selfAdjoint := hSA
+    translations_generated := fun μ =>
+      ⟨(mjKPVM.marginalPVMB μ).unitaryGroup, fun t => mjKPVM_expOp μ t, Subset.rfl, Subset.rfl⟩
+    spectralMeasureH :=
+      ⟨mjKPVM.marginalPVMB 0, BorelPVM.representsBW_of_eq_unbOperatorB _ _ _
+        (BorelPVM.unitaryGroup_generator _)⟩
+    jointSpectralMeasure :=
+      ⟨mjKPVM, fun μ => BorelPVM.representsBW_of_eq_unbOperatorB _ _ _
+        (BorelPVM.unitaryGroup_generator _)⟩
+    spectralCondition := fun S hS hcone =>
+      BorelPVMIsometricCompression.compress_proj_eq_zero mjFockPVM mjK.subtypeₗᵢ
+        mjK_pvm_invariant S hS (mjFockPVM_support S hS hcone)
+    isFermi := fun _ => true
+    fieldMap := fun α f =>
+      { toFun := fun x => ⟨mjKField α f x.val, trivial⟩
+        map_add' := fun x y => Subtype.ext (map_add (mjKField α f) x.val y.val)
+        map_smul' := fun c x => Subtype.ext (map_smul (mjKField α f) c x.val) }
+    spinRep := mjSpinRep
+    spinRep_grading := fun _ _ _ h => absurd rfl h
+    poincareRep_domain := fun _ _ => trivial
+    covariance := fun g α f x => by
+      apply Subtype.ext
+      rw [Submodule.coe_sum]
+      exact mjField_cov g α f x.val.val
+    gradedLocality := fun α β f g hsep x => by
+      apply Subtype.ext
+      apply Subtype.ext
+      change mjField α f (mjField β g x.val.val) =
+        gradedLocalitySign true true • mjField β g (mjField α f x.val.val)
+      simp only [gradedLocalitySign, Bool.and_self, ite_true]
+      exact mjField_anticomm α β f g hsep x.val.val }
+
+private def mjKFields :
+    @GradedHermitianCyclicFields (Bool × Fin 2) _ _ ↥mjK _ _ mjK_complete mjKTheory :=
+  have : CompleteSpace ↥mjK := mjK_complete
+  { starIndex := mjStarIndex
+    starIndex_involutive := fun ⟨b, i⟩ => by cases b <;> rfl
+    starIndex_grading := fun _ => rfl
+    hermitian := fun α f ψ χ => mjField_herm α f ψ.val.val χ.val.val
+    tempered := fun α ψ χ => by
+      let L : SchwartzSpace4 →ₗ[ℝ] ℂ :=
+        { toFun := fun f => ⟪ψ.val.val, mjField α f χ.val.val⟫_ℂ
+          map_add' := fun f g => by
+            rw [mjField_add, mjCLM_add_apply, inner_add_right]
+          map_smul' := fun r f => by
+            rw [mjField_smul, mjCLM_smul_apply, inner_smul_right,
+              RingHom.id_apply, Complex.real_smul] }
+      have hcont : Continuous L := by
+        refine continuous_iff_continuousAt.mpr fun f₀ => Metric.tendsto_nhds.mpr fun ε hε => ?_
+        have hsub_c : Continuous fun f : SchwartzSpace4 => f - f₀ :=
+          continuous_id.sub continuous_const
+        have hsum_c : Continuous fun f : SchwartzSpace4 =>
+            (‖mjU α.2 (f - f₀)‖ + ‖mjV α.2 (f - f₀)‖) * ‖ψ.val.val‖ * ‖χ.val.val‖ := by
+          have hcU : Continuous fun f : SchwartzSpace4 => mjU α.2 (f - f₀) :=
+            (mjU_continuous α.2).comp hsub_c
+          have hcV : Continuous fun f : SchwartzSpace4 => mjV α.2 (f - f₀) :=
+            (mjV_continuous α.2).comp hsub_c
+          fun_prop
+        have hval :
+            (‖mjU α.2 (f₀ - f₀)‖ + ‖mjV α.2 (f₀ - f₀)‖) * ‖ψ.val.val‖ * ‖χ.val.val‖ = 0 := by
+          have hu0 : mjU α.2 0 = 0 := by
+            have h := mjU_smul α.2 0 0; simpa only [zero_smul, Complex.ofReal_zero] using h
+          have hv0 : mjV α.2 0 = 0 := by
+            have h := mjV_smul α.2 0 0; simpa only [zero_smul, Complex.ofReal_zero] using h
+          rw [sub_self, hu0, hv0, norm_zero, add_zero, zero_mul, zero_mul]
+        have hev := Metric.tendsto_nhds.mp (hsum_c.continuousAt (x := f₀)).tendsto ε hε
+        filter_upwards [hev] with f hf
+        rw [hval, Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hf
+        rw [dist_eq_norm, ← map_sub]
+        have hb : ‖L (f - f₀)‖ ≤
+            (‖mjU α.2 (f - f₀)‖ + ‖mjV α.2 (f - f₀)‖) * ‖ψ.val.val‖ * ‖χ.val.val‖ := by
+          calc ‖⟪ψ.val.val, mjField α (f - f₀) χ.val.val⟫_ℂ‖
+              ≤ ‖ψ.val.val‖ * ‖mjField α (f - f₀) χ.val.val‖ := norm_inner_le_norm _ _
+            _ ≤ ‖ψ.val.val‖ * ((‖mjU α.2 (f - f₀)‖ + ‖mjV α.2 (f - f₀)‖) * ‖χ.val.val‖) :=
+                mul_le_mul_of_nonneg_left (mjField_norm_le α (f - f₀) χ.val.val) (norm_nonneg _)
+            _ = (‖mjU α.2 (f - f₀)‖ + ‖mjV α.2 (f - f₀)‖) * ‖ψ.val.val‖ * ‖χ.val.val‖ := by ring
+        exact hb.trans_lt hf
+      exact ⟨{ toLinearMap := L, cont := hcont }, fun _ => rfl⟩
+    cyclic := by
+      have hword : ∀ ops : List ((Bool × Fin 2) × SchwartzSpace4),
+          ((mjKTheory.fieldWord ops : ↥mjK) : mjFock) = mjApplyOps ops mjVac := fun ops => by
+        induction ops with
+        | nil => rfl
+        | cons p rest ih =>
+          obtain ⟨α, f⟩ := p
+          change mjField α f ((mjKTheory.fieldWord rest : ↥mjK) : mjFock) =
+            mjField α f (mjApplyOps rest mjVac)
+          rw [ih]
+      intro x
+      rw [Metric.mem_closure_iff]
+      intro ε hε
+      obtain ⟨y, hy, hdist⟩ := Metric.mem_closure_iff.mp x.property ε hε
+      have hyK : y ∈ mjK := Submodule.le_topologicalClosure (s := mjVacDom) hy
+      have hyV : (⟨y, hyK⟩ : ↥mjK) ∈ mjKTheory.vacuumDomain := by
+        have hsub : ∀ z ∈ mjVacDom, ∀ hz : z ∈ mjK, (⟨z, hz⟩ : ↥mjK) ∈ mjKTheory.vacuumDomain := by
+          intro z hz
+          refine Submodule.span_induction ?_ (fun _ => Submodule.zero_mem _)
+            (fun u v hu hv ihu ihv _ => by
+              have huK := Submodule.le_topologicalClosure (s := mjVacDom) hu
+              have hvK := Submodule.le_topologicalClosure (s := mjVacDom) hv
+              exact Submodule.add_mem _ (ihu huK) (ihv hvK))
+            (fun c u hu ihu _ => by
+              have huK := Submodule.le_topologicalClosure (s := mjVacDom) hu
+              exact Submodule.smul_mem _ c (ihu huK)) hz
+          rintro _ ⟨ops, rfl⟩ hmem
+          have heq : (⟨mjApplyOps ops mjVac, hmem⟩ : ↥mjK) = (mjKTheory.fieldWord ops : ↥mjK) :=
+            Subtype.ext (hword ops).symm
+          rw [heq]
+          exact mjKTheory.fieldWord_mem_vacuumDomain ops
+        exact hsub y hy hyK
+      exact ⟨⟨y, hyK⟩, hyV, by simpa only [Subtype.dist_eq] using hdist⟩
+    complexBoost := mjComplexBoost
+    complexBoost_differentiable := fun α β => by
+      have hsb : ∀ i j : Fin 2, Differentiable ℂ fun z : ℂ => PCTExamples.spinorBoost z i j := by
+        intro i j
+        fin_cases i <;> fin_cases j
+        · change Differentiable ℂ fun z : ℂ => Complex.exp (z / 2); fun_prop
+        · change Differentiable ℂ fun _ : ℂ => (0 : ℂ); fun_prop
+        · change Differentiable ℂ fun _ : ℂ => (0 : ℂ); fun_prop
+        · change Differentiable ℂ fun z : ℂ => Complex.exp (-(z / 2)); fun_prop
+      rcases α with ⟨a, i⟩
+      rcases β with ⟨b, j⟩
+      cases a <;> cases b
+      · simpa only [mjComplexBoost, Matrix.of_apply, ite_true] using hsb i j
+      · simp only [mjComplexBoost, Matrix.of_apply, Bool.false_eq_true, ite_false]
+        exact differentiable_const 0
+      · simp only [mjComplexBoost, Matrix.of_apply, Bool.true_eq_false, ite_false]
+        exact differentiable_const 0
+      · simpa only [mjComplexBoost, Matrix.of_apply, ite_true] using hsb i j
+    complexBoost_ofReal := fun t => by
+      ext α β
+      rcases α with ⟨a, i⟩
+      rcases β with ⟨b, j⟩
+      cases a <;> cases b
+      · change PCTExamples.spinorBoost (t : ℂ) i j = mjSpinRep (zBoost t) (false, i) (false, j)
+        exact congrFun (congrFun (PCTExamples.spinorBoost_transpose t) i) j
+      · rfl
+      · rfl
+      · change PCTExamples.spinorBoost (t : ℂ) i j = mjSpinRep (zBoost t) (true, i) (true, j)
+        exact congrFun (congrFun (PCTExamples.spinorBoost_conjTranspose t) i) j }
+
 theorem exists_nontrivial_fermionic_gradedWightmanTheory :
     ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
       (qft : GradedWightmanTheory (Bool × Fin 2) H) (_ : GradedHermitianCyclicFields qft),
       (∀ α, qft.isFermi α = true) ∧
       (∀ α β, qft.spinRep (-1) α β = if α = β then (-1 : ℂ) else 0) ∧
       qft.isNontrivial := by
-  sorry
+  have : CompleteSpace ↥mjK := mjK_complete
+  refine ⟨↥mjK, inferInstance, inferInstance, mjK_complete, mjKTheory, mjKFields,
+    fun _ => rfl, ?_, ?_⟩
+  · intro α β
+    change mjSpinRep (-1) α β = if α = β then (-1 : ℂ) else 0
+    rcases α with ⟨a, i⟩
+    rcases β with ⟨b, j⟩
+    cases a <;> cases b <;> fin_cases i <;> fin_cases j <;>
+      simp [mjSpinRep, Matrix.transpose_apply, Matrix.conjTranspose_apply]
+  · obtain ⟨f, hf⟩ := mjV_nonzero
+    refine ⟨(false, 0), f, ?_⟩
+    rintro ⟨c, hc⟩
+    have h1 := congrArg (fun z : mjKTheory.commonDomain => ((z.val : ↥mjK) : mjFock) 1) hc
+    have hvac1 : ((c • mjVac : mjFock) 1 : ↥(mjSector 1)) = 0 := by
+      simp [mjVac]
+    have hlhs : ((mjField (false, 0) f mjVac : mjFock) 1 : ↥(mjSector 1)) =
+        mjPure 1 (fun _ => mjV 0 f) := by
+      have ha : (mjAnnih (mjU 0 f) mjVac 1 : ↥(mjSector 1)) = 0 := by
+        change mjAnnihSec 1 (mjU 0 f) (mjVac 2) = 0
+        have hv2 : mjVac 2 = 0 := by simp [mjVac]
+        rw [hv2, map_zero]
+      have hc1 : (mjCreate (mjV 0 f) mjVac 1 : ↥(mjSector 1)) = mjPure 1 (fun _ => mjV 0 f) := by
+        change mjCreateSec 0 (mjV 0 f) mjVac0 = mjPure 1 (fun _ => mjV 0 f)
+        rw [mjVac0, mjCreateSec_pure]
+        congr 1
+        funext k; fin_cases k; rfl
+      change mjAnnih (mjU 0 f) mjVac 1 + mjCreate (mjV 0 f) mjVac 1 = _
+      rw [ha, zero_add, hc1]
+    change mjField (false, 0) f mjVac 1 = (c • mjVac) 1 at h1
+    rw [hlhs, hvac1] at h1
+    have hnorm : ‖mjPure 1 (fun _ => mjV 0 f)‖ ^ 2 = ‖mjV 0 f‖ ^ 2 := by
+      have hc2 : (‖mjPure 1 (fun _ => mjV 0 f)‖ : ℂ) ^ 2 = (‖mjV 0 f‖ : ℂ) ^ 2 := by
+        rw [← mjInner_self_eq, inner_mjPure, Matrix.det_unique,
+          Matrix.of_apply, mjInner_self_eq]
+      exact_mod_cast hc2
+    rw [h1, norm_zero, zero_pow two_ne_zero] at hnorm
+    exact hf (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm.symm))
 
 end GradedPCT
 
@@ -5886,6 +8886,16 @@ end NonClusteringControl
 assert_pure_kernel fermiPhase
 assert_pure_kernel gradedLocalitySign
 assert_pure_kernel fermiParitySign
+assert_pure_kernel GradedWightmanTheory.vacuumVector
+assert_pure_kernel GradedWightmanTheory.applyFieldOps
+assert_pure_kernel GradedWightmanTheory.fieldWord
+assert_pure_kernel GradedWightmanTheory.vacuumDomain
+assert_pure_kernel GradedWightmanTheory.isNontrivial
+assert_pure_kernel GradedWightmanTheory.fieldWord_nil
+assert_pure_kernel GradedWightmanTheory.fieldWord_cons
+assert_pure_kernel GradedWightmanTheory.fieldWord_mem_vacuumDomain
+assert_pure_kernel GradedWightmanTheory.vacuumDomain_le_commonDomain
+assert_pure_kernel GradedWightmanTheory.smearedWightmanFunction
 assert_pure_kernel GradedWightmanTheory.toWightman
 assert_pure_kernel GradedWightmanTheory.toWightman_fieldWord
 assert_pure_kernel GradedWightmanTheory.toWightman_vacuumDomain
@@ -5896,10 +8906,18 @@ assert_pure_kernel GradedHermitianCyclicFields.pctMatrix
 assert_pure_kernel GradedHermitianCyclicFields.complexBoost_grading
 assert_pure_kernel GradedHermitianCyclicFields.toBosonic
 assert_pure_kernel toGradedFields
+assert_pure_kernel AntiunitaryOperator.map_zero
+assert_pure_kernel AntiunitaryOperator.map_add
+assert_pure_kernel AntiunitaryOperator.map_smul
 assert_pure_kernel AntiunitaryOperator.preserves_norm
 assert_pure_kernel AntiunitaryOperator.continuous
 assert_pure_kernel toAntiunitary
 assert_pure_kernel IsGradedPCTOperator.toFun_eq
+assert_pure_kernel GradedWightmanForwardTubeProperty
+assert_pure_kernel graded_wightman_forward_tube_analyticity
+assert_pure_kernel graded_spin_statistics
+assert_pure_kernel graded_pct_theorem
+assert_pure_kernel exists_nontrivial_fermionic_gradedWightmanTheory
 assert_pure_kernel bosonic_poincareRep_neg_one_eq_id
 assert_pure_kernel bosonic_gradedPCT_of_pct
 assert_pure_kernel pct_of_bosonic_gradedPCT
@@ -5933,9 +8951,14 @@ assert_pure_kernel fermionTwoModePsiStar
 assert_pure_kernel fermionTwoMode_car_and_pct
 assert_pure_kernel fermion_involutive_pct_impossible
 assert_pure_kernel isMasslessReconstruction_of_gapped
+assert_pure_kernel HasMasslessReconstructedFamily
+assert_pure_kernel HasMasslessReconstructedTheory
 assert_pure_kernel IsMasslessReconstruction.hasMasslessReconstructedFamily
 assert_pure_kernel HasMasslessReconstructedFamily.toTheory
 assert_pure_kernel IsMasslessReconstruction.expectation_unique
+assert_pure_kernel uniqueVacuum_of_spatialCluster
+assert_pure_kernel massless_family_reconstruction
+assert_pure_kernel massless_oneField_reconstruction
 assert_pure_kernel freeMassiveTubeFamily
 assert_pure_kernel freeMassiveReconstructedTheory
 assert_pure_kernel freeMassiveReconstructed_isMassless
@@ -5953,16 +8976,29 @@ assert_pure_kernel lintegral_density_zero_mul_le
 assert_pure_kernel hasTemperateGrowth_masslessSchwingerMeasure
 assert_pure_kernel masslessHierarchy
 assert_pure_kernel masslessHierarchy_apply
+assert_pure_kernel masslessHierarchy_comp
 assert_pure_kernel masslessHierarchy_normalized
 assert_pure_kernel masslessHierarchy_growth
 assert_pure_kernel masslessHierarchy_translate
 assert_pure_kernel masslessHierarchy_rotate
 assert_pure_kernel masslessHierarchy_reflect
 assert_pure_kernel masslessHierarchy_permute
+assert_pure_kernel masslessHierarchy_meets_reconstruction_hypotheses
+assert_pure_kernel masslessHierarchy_reconstructed_no_massGap
 assert_pure_kernel evenMixtureHierarchy
+assert_pure_kernel evenMixtureHierarchy_apply_even
+assert_pure_kernel evenMixtureHierarchy_apply_odd
 assert_pure_kernel evenMixture_reflection_positive
 assert_pure_kernel evenMixture_fails_cluster
 
+assert_statement_coupled graded_wightman_forward_tube_analyticity
+  [GradedWightmanTheory, GradedHermitianCyclicFields, GradedWightmanForwardTubeProperty]
+assert_statement_coupled graded_spin_statistics
+  [GradedWightmanTheory, GradedHermitianCyclicFields, fermiParitySign]
+assert_statement_coupled graded_pct_theorem
+  [GradedWightmanTheory, GradedHermitianCyclicFields, AntiunitaryOperator, IsGradedPCTOperator]
+assert_statement_coupled exists_nontrivial_fermionic_gradedWightmanTheory
+  [GradedWightmanTheory, GradedHermitianCyclicFields]
 assert_statement_coupled bosonic_gradedPCT_of_pct
   [WightmanTheory, HermitianCyclicFields, CPTOperator, IsPCTOperator]
 assert_statement_coupled pct_of_bosonic_gradedPCT
@@ -5973,12 +9009,26 @@ assert_statement_coupled fermion_involutive_pct_impossible
   [CPTOperator, SchwartzSpace4, totalReflect]
 assert_statement_coupled isMasslessReconstruction_of_gapped
   [Bridge.IsReconstruction, WightmanTheory, OSSchwartz.TensorType]
+assert_statement_coupled uniqueVacuum_of_spatialCluster
+  [OSSchwartz.FamilyOSAxioms, Bridge.TubeFamily, GNS.shift]
+assert_statement_coupled massless_family_reconstruction
+  [OSSchwartz.TensorType, OSSchwartz.Family, OSSchwartz.FamilyOSAxioms,
+   OSSchwartz.ConnectedTwoPointAt, WightmanTheory, IsMasslessReconstruction]
+assert_statement_coupled massless_oneField_reconstruction
+  [OSSchwartz.Hierarchy, OSSchwartz.OSAxioms, OSSchwartz.HasConnectedTwoPoint,
+   HasMasslessReconstructedTheory]
 assert_statement_coupled freeMassiveReconstructed_isMassless
   [OSSchwartz.scalarType, FreeSchwinger.hierarchy, IsMasslessReconstruction]
 assert_statement_coupled freeMassive_isMasslessReconstruction
   [OSSchwartz.scalarType, FreeSchwinger.hierarchy, WightmanTheory]
 assert_statement_coupled masslessGreen_eq_green_zero [MassiveGreen.green]
 assert_statement_coupled masslessHierarchy_growth [OSSchwartz.schwartzSize]
+assert_statement_coupled masslessHierarchy_meets_reconstruction_hypotheses
+  [OSSchwartz.OSAxioms, OSSchwartz.HasConnectedTwoPoint,
+   OSSchwartz.HasExponentialClustering, masslessHierarchy]
+assert_statement_coupled masslessHierarchy_reconstructed_no_massGap
+  [IsMasslessReconstruction, OSSchwartz.scalarType, masslessHierarchy,
+   WightmanTheory.hasMassGap]
 assert_statement_coupled evenMixture_fails_cluster
   [OSSchwartz.OSAxioms, OSSchwartz.HasConnectedTwoPoint]
 
