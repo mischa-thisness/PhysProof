@@ -6,7 +6,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Field-Coupled Classicality and Linearized Gravity — One massive free scalar field drives pointer decoherence and linearized Einstein gravity; flat 4D, coherent states, area balance assumed. -/
+/-! Field-Coupled Classicality and Linearized Gravity — Orthogonal coherent modes of one massive free scalar drive a finite-dim Helstrom record model and linearized Einstein gravity; flat 4D, area balance assumed. -/
 
 noncomputable section
 

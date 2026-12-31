@@ -11,7 +11,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Flat 4D Diamond Action Limit and Metric Embedding — Mean 4D BD action on a flat height-2τ diamond tends to 4πτ² as ρ → ∞, and finite sprinklings embed in real metric fields; mean only, flat 4D only. -/
+/-! Flat 4D Diamond Action Limit and Metric Embedding — (√ρ)⁻¹-scaled mean 4D BD action on a flat height-2τ diamond tends to 4πτ² as ρ → ∞; finite sets order-embed in conformally flat metrics (no volume-faithful); mean, flat 4D only. -/
 
 noncomputable section
 
