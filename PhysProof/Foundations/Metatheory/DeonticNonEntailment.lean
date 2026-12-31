@@ -1,6 +1,6 @@
 import Mathlib.Data.Set.Basic
 
-/-! Local KD Non-Entailment — Under local (single-world) propositional serial KD consequence, satisfiable descriptive theories entail neither O φ nor O ¬φ for contingent descriptive φ; bridge premises and mixed p ∨ O q are excluded. -/
+/-! Local KD Non-Entailment — Under local propositional serial KD consequence, satisfiable descriptive theories entail none of O φ, O ¬φ, or ¬O φ → O ¬φ for contingent descriptive φ; bridge premises and mixed p ∨ O q are excluded. -/
 
 namespace PhysProof.Metatheory.DeonticNonEntailment
 
@@ -51,7 +51,9 @@ theorem kd_descriptive_does_not_entail_ought
     (hΓ_sat  : ∃ v₀ : Atom → Prop, ∀ γ ∈ Γ, evalClassical v₀ γ)
     (hφ_pos  : ∃ v₁ : Atom → Prop, evalClassical v₁ φ)
     (hφ_neg  : ∃ v₂ : Atom → Prop, ¬ evalClassical v₂ φ) :
-    ¬ KDEntails Γ (.ob φ) ∧ ¬ KDEntails Γ (.ob φ.neg) := by
+    ¬ KDEntails Γ (.ob φ) ∧
+    ¬ KDEntails Γ (.ob φ.neg) ∧
+    ¬ KDEntails Γ (.imp (.neg (.ob φ)) (.ob φ.neg)) := by
   sorry
 
 theorem kd_example_and_hypothesis_controls :
@@ -65,7 +67,8 @@ theorem kd_example_and_hypothesis_controls :
       (∃ v₁ : Bool → Prop, evalClassical v₁ φ) ∧
       (∃ v₂ : Bool → Prop, ¬ evalClassical v₂ φ) ∧
       ¬ KDEntails Γ (.ob φ) ∧
-      ¬ KDEntails Γ (.ob φ.neg)) ∧
+      ¬ KDEntails Γ (.ob φ.neg) ∧
+      ¬ KDEntails Γ (.imp (.neg (.ob φ)) (.ob φ.neg))) ∧
     (let Γ : Set (DeonticForm Bool) :=
         { .atom false, .imp (.atom false) (.ob (.atom true)) };
       let φ : DeonticForm Bool := .atom true;
