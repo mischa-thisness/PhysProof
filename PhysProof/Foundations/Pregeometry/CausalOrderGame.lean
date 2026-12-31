@@ -1,5 +1,6 @@
 import PhysProof.Linter
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Foundations.InformationTheory.ShannonEntropy
 
@@ -703,3 +704,21 @@ assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.fixedOrder_and_mixed_wi
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.adaptiveOrder_and_mixed_winProb_bound
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.twoPlayer_consistent_admits_fixedOrder
+assert_statement_coupled PhysProof.Pregeometry.CausalOrderGame.fixedOrder_and_mixed_winProb_bound
+  [PhysProof.Pregeometry.CausalOrderGame.FixedOrderStrategy,
+   PhysProof.Pregeometry.CausalOrderGame.RespectsFixedOrder,
+   PhysProof.Pregeometry.CausalOrderGame.winProb,
+   PhysProof.Pregeometry.CausalOrderGame.expectedWinProb]
+assert_statement_coupled PhysProof.Pregeometry.CausalOrderGame.adaptiveOrder_and_mixed_winProb_bound
+  [PhysProof.Pregeometry.CausalOrderGame.AdaptiveOrderStrategy,
+   PhysProof.Pregeometry.CausalOrderGame.winProb,
+   PhysProof.Pregeometry.CausalOrderGame.expectedWinProb]
+assert_statement_coupled PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+  [PhysProof.Pregeometry.CausalOrderFromBits.circleRule,
+   PhysProof.Pregeometry.CausalOrderFromBits.Consistent,
+   PhysProof.Pregeometry.CausalOrderGame.processPlay,
+   PhysProof.Pregeometry.CausalOrderGame.winProb]
+assert_statement_coupled PhysProof.Pregeometry.CausalOrderGame.twoPlayer_consistent_admits_fixedOrder
+  [PhysProof.Pregeometry.CausalOrderFromBits.AtMostOneOutcome,
+   PhysProof.Pregeometry.CausalOrderFromBits.Consistent,
+   PhysProof.Pregeometry.CausalOrderGame.twoPlayerProcessPlay]
