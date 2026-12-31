@@ -130,29 +130,7 @@ def perturbedUniformState (d : ℕ) (hd : 2 ≤ d) : MState (Fin d) :=
 
 end Definitions
 
-section SpectralAndBounds
-
-theorem modularVariance_eq_spectral_sum {d : ℕ} (ρ : MState (Fin d)) :
-    modularVariance ρ =
-      (∑ i : Fin d,
-        if 0 < (ρ.spectrum i : ℝ) then
-          (ρ.spectrum i : ℝ) * (Real.log (ρ.spectrum i : ℝ)) ^ 2
-        else 0) - Sᵥₙ ρ ^ 2 ∧
-    modularVariance ρ =
-      (∑ i : Fin d,
-        if 0 < (ρ.spectrum i : ℝ) then
-          (ρ.spectrum i : ℝ) * (-Real.log (ρ.spectrum i : ℝ) - Sᵥₙ ρ) ^ 2
-        else 0) ∧
-    modularVariance ρ = ⟪ρ.M, (-ρ.M.log - Sᵥₙ ρ • 1) ^ 2⟫ ∧
-    0 ≤ modularVariance ρ := by
-  sorry
-
-theorem uniform_entropyGap_and_modularVariance_zero (d : ℕ) (hd : 0 < d) :
-    letI : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-    Sᵥₙ (MState.uniform : MState (Fin d)) = Real.log (d : ℝ) ∧
-    uniformEntropyGap (MState.uniform : MState (Fin d)) = 0 ∧
-    modularVariance (MState.uniform : MState (Fin d)) = 0 := by
-  sorry
+section BoundsAndAsymptotics
 
 theorem modularVariance_le_of_uniformEntropyGap {d : ℕ} (ρ : MState (Fin d)) :
     0 < d ∧
@@ -163,20 +141,15 @@ theorem modularVariance_le_of_uniformEntropyGap {d : ℕ} (ρ : MState (Fin d)) 
         Real.sqrt (uniformEntropyGap ρ / 2) := by
   sorry
 
-theorem modularVariance_eventually_lt_entropy
+theorem quiet_horizon_fluctuation_asymptotics
     (d : ℕ → ℕ) (ρ : ∀ n : ℕ, MState (Fin (d n)))
-    (hd_top : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop)
-    (hgap : ∃ δ < (1 / 2 : ℝ), ∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) :
-    ∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n) := by
-  sorry
-
-theorem fluctuationToEntropyRatio_tendsto_zero
-    (d : ℕ → ℕ) (ρ : ∀ n : ℕ, MState (Fin (d n)))
-    (hd_top : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop)
-    (hgap : Tendsto (fun n : ℕ => uniformEntropyGap (ρ n)) atTop (𝓝 0)) :
-    Tendsto (fun n : ℕ => Sᵥₙ (ρ n)) atTop atTop ∧
-    (∀ᶠ n : ℕ in atTop, 0 < Sᵥₙ (ρ n)) ∧
-    Tendsto (fun n : ℕ => fluctuationToEntropyRatio (ρ n)) atTop (𝓝 0) := by
+    (hd_top : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop) :
+    ((∃ δ < (1 / 2 : ℝ), ∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+      ∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n)) ∧
+    (Tendsto (fun n : ℕ => uniformEntropyGap (ρ n)) atTop (𝓝 0) →
+      Tendsto (fun n : ℕ => Sᵥₙ (ρ n)) atTop atTop ∧
+      (∀ᶠ n : ℕ in atTop, 0 < Sᵥₙ (ρ n)) ∧
+      Tendsto (fun n : ℕ => fluctuationToEntropyRatio (ρ n)) atTop (𝓝 0)) := by
   sorry
 
 theorem spikyUniformState_gap_and_fluctuationRatio_tendsto_one :
@@ -192,49 +165,40 @@ theorem spikyUniformState_gap_and_fluctuationRatio_tendsto_one :
       atTop (𝓝 1) := by
   sorry
 
-end SpectralAndBounds
+end BoundsAndAsymptotics
 
 section ConcreteWitnesses
 
-theorem witness_uniform_fin4_and_fin1 :
-    0 < Sᵥₙ (MState.uniform : MState (Fin 4)) ∧
-    Sᵥₙ (MState.uniform : MState (Fin 4)) = Real.log 4 ∧
-    uniformEntropyGap (MState.uniform : MState (Fin 4)) = 0 ∧
-    modularVariance (MState.uniform : MState (Fin 4)) = 0 ∧
-    fluctuationToEntropyRatio (MState.uniform : MState (Fin 4)) = 0 ∧
+theorem entropy_fluctuation_concrete_witnesses :
+    (0 < Sᵥₙ (MState.uniform : MState (Fin 4)) ∧
+      Sᵥₙ (MState.uniform : MState (Fin 4)) = Real.log 4 ∧
+      uniformEntropyGap (MState.uniform : MState (Fin 4)) = 0 ∧
+      modularVariance (MState.uniform : MState (Fin 4)) = 0 ∧
+      fluctuationToEntropyRatio (MState.uniform : MState (Fin 4)) = 0) ∧
     (∀ ρ : MState (Fin 1),
-      Sᵥₙ ρ = 0 ∧ uniformEntropyGap ρ = 0 ∧ modularVariance ρ = 0) := by
-  sorry
-
-theorem witness_threeQuarter_fin2 :
-    let ρ : MState (Fin 2) := perturbedUniformState 2 (le_refl 2)
-    Sᵥₙ ρ = 2 * Real.log 2 - (3 / 4 : ℝ) * Real.log 3 ∧
-    uniformEntropyGap ρ = (3 / 4 : ℝ) * Real.log 3 - Real.log 2 ∧
-    modularVariance ρ = (3 / 16 : ℝ) * Real.log 3 ^ 2 ∧
-    0 < Sᵥₙ ρ ∧
-    0 < uniformEntropyGap ρ ∧
-    0 < modularVariance ρ ∧
-    modularVariance ρ <
-      (uniformEntropyGap ρ + Real.sqrt (uniformEntropyGap ρ / 2)) * Real.log 2 +
-        Real.sqrt (uniformEntropyGap ρ / 2) := by
-  sorry
-
-theorem witness_spikyUniform_fin3 :
-    let ρ : MState (Fin 3) := spikyUniformState 3 (le_refl 3)
-    0 < Sᵥₙ ρ ∧
-    0 < uniformEntropyGap ρ ∧
-    Sᵥₙ ρ < modularVariance ρ ∧
-    1 < fluctuationToEntropyRatio ρ := by
-  sorry
-
-theorem witness_nonuniform_quiet_horizon_family :
-    let ρ : ∀ n : ℕ, MState (Fin (n + 2)) :=
-      fun n => perturbedUniformState (n + 2) (Nat.le_add_left 2 n)
-    (∀ n : ℕ, 0 < uniformEntropyGap (ρ n) ∧ 0 < modularVariance (ρ n)) ∧
-    Tendsto (fun n : ℕ => ((n + 2 : ℕ) : ℝ)) atTop atTop ∧
-    Tendsto (fun n : ℕ => uniformEntropyGap (ρ n)) atTop (𝓝 0) ∧
-    (∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n)) ∧
-    Tendsto (fun n : ℕ => fluctuationToEntropyRatio (ρ n)) atTop (𝓝 0) := by
+      Sᵥₙ ρ = 0 ∧ uniformEntropyGap ρ = 0 ∧ modularVariance ρ = 0) ∧
+    (let ρ : MState (Fin 2) := perturbedUniformState 2 (le_refl 2);
+      Sᵥₙ ρ = 2 * Real.log 2 - (3 / 4 : ℝ) * Real.log 3 ∧
+      uniformEntropyGap ρ = (3 / 4 : ℝ) * Real.log 3 - Real.log 2 ∧
+      modularVariance ρ = (3 / 16 : ℝ) * Real.log 3 ^ 2 ∧
+      0 < Sᵥₙ ρ ∧
+      0 < uniformEntropyGap ρ ∧
+      0 < modularVariance ρ ∧
+      modularVariance ρ <
+        (uniformEntropyGap ρ + Real.sqrt (uniformEntropyGap ρ / 2)) * Real.log 2 +
+          Real.sqrt (uniformEntropyGap ρ / 2)) ∧
+    (let ρ : MState (Fin 3) := spikyUniformState 3 (le_refl 3);
+      0 < Sᵥₙ ρ ∧
+      0 < uniformEntropyGap ρ ∧
+      Sᵥₙ ρ < modularVariance ρ ∧
+      1 < fluctuationToEntropyRatio ρ) ∧
+    (let ρ : ∀ n : ℕ, MState (Fin (n + 2)) :=
+        fun n => perturbedUniformState (n + 2) (Nat.le_add_left 2 n);
+      (∀ n : ℕ, 0 < uniformEntropyGap (ρ n) ∧ 0 < modularVariance (ρ n)) ∧
+      Tendsto (fun n : ℕ => ((n + 2 : ℕ) : ℝ)) atTop atTop ∧
+      Tendsto (fun n : ℕ => uniformEntropyGap (ρ n)) atTop (𝓝 0) ∧
+      (∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n)) ∧
+      Tendsto (fun n : ℕ => fluctuationToEntropyRatio (ρ n)) atTop (𝓝 0)) := by
   sorry
 
 end ConcreteWitnesses
