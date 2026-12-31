@@ -3,7 +3,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! 5D Three-Charge STU Supergravity — Unequal `threeChargeMetric5D` solves 5D U(1)³ Einstein–Maxwell–Dilaton on exterior chart; fields chosen by hand, no 10D string derivation or horizon extension, L10 assumed. -/
+/-! 5D Three-Charge STU Supergravity — Unequal `threeChargeMetric5D` solves the 5D Einstein and scalar equations outside the horizon exactly if 2κq² = 1 for each charge; fields put in by hand, no string derivation or horizon. -/
 
 noncomputable section
 

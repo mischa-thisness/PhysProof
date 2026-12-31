@@ -233,6 +233,8 @@ import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
+import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
+import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5429,7 +5431,7 @@ add_to_lit_ref BIB "Myrheim1978" "share of related pairs" PhysProof.MyrheimMeyer
 add_to_lit_ref BIB "Meyer1988" "share in each dimension" PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
 assert_premises_not_refutable PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
 
-add_to_phys_tag "PP-0511" "All three-layer orders" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
+add_to_phys_tag "PP-0511" "Full three-layer orders" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
 add_to_lit_ref BIB "CarlipCarlipSurya2023" "layered orders" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
 add_to_lit_ref BIB "BenincasaDowker2010" "4D action" PhysProof.Pregeometry.FullThreeLayerOscillatingSum4D.fullThreeLayerOscillatingAvg4D_tendsto_zero_iff
@@ -5440,6 +5442,18 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FullThre
 add_to_lit_ref BIB "BenincasaDowker2010" "4D action" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
 add_to_lit_ref BIB "KleitmanRothschild1975" "three-layer orders" PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
 assert_premises_not_refutable PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOscillatingToFullSumRatio_tendsto_zero_of_abs_cos_eq_one
+
+add_to_phys_tag "PP-0513" "Gleason without a limit" PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+add_to_lit_ref BIB "Gleason1957" "the theorem" PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+add_to_lit_ref BIB "Soares2026Gleason" "earlier and more general" PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+assert_premises_not_refutable PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+
+add_to_phys_tag "PP-0514" "Wedge: no density matrix" PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
+add_to_lit_ref BIB "Witten2018QFTEntanglement" "regions in field theory" PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
+add_to_lit_ref BIB "BisognanoWichmann1975" "boosts as modular flow" PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
@@ -5899,5 +5913,21 @@ register_nontrivial_witness
   PhysProof.TagRegistry.roundBodies_convexMonotone_witness
   PhysProof.Gravity.RoundBodySurfaceFactor.isotropic_witness_meets_all_convex
   "volume of the pairs of points up to distance 1 that a body cuts; a larger convex body cuts no fewer"
+
+theorem geometricChances_countablyAdditive :
+    PhysProof.ItFromBit.IsCountablyAdditiveProj PhysProof.ItFromBit.geometricProjMeasure :=
+  PhysProof.ItFromBit.infinite_gleason_normal_witness.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.OpProjectionMeasure
+  PhysProof.ItFromBit.geometricProjMeasure
+  PhysProof.ItFromBit.infinite_gleason_normal_witness
+  "chances 1/2, 1/4, 1/8 and so on for the levels of a system with infinitely many"
+
+register_nontrivial_witness
+  PhysProof.ItFromBit.IsCountablyAdditiveProj
+  PhysProof.TagRegistry.geometricChances_countablyAdditive
+  PhysProof.ItFromBit.infinite_gleason_normal_witness
+  "the same chances; they add up over countably many outcomes"
 
 end PhysProof.TagRegistry

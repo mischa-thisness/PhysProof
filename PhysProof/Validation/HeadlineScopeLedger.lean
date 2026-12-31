@@ -314,8 +314,10 @@ import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.MyrheimMeyer4DPoissonConsistency
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
+import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
+import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 390 root headlines (429 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 392 root headlines (431 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3113,7 +3115,7 @@ headline_scope PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_fa
   (source := "Casini (2002) for the limit by the walls. That cylinders and balls have the same entropy per area as boxes, under one more assumption, is ours, as far as we know")
   (grade := clauses "cylinders and balls, if larger convex bodies hold more")
   (axioms := [])
-  (not_verified := "Assumed: a convex body inside another has no more entropy. Strong subadditivity does not give this. Flat space; no size of the factor.")
+  (not_verified := "Assumed: finite cells, shares that fade with distance, no preferred direction, and that a larger convex body has no less entropy. Size of the factor.")
 
 headline_scope PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
   (pillar := "gravity-holography")
@@ -3149,6 +3151,20 @@ headline_scope PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTwoOsc
   (grade := special_case "resonant couplings, orders that fit into flat 2D")
   (axioms := [])
   (not_verified := "Couplings off resonance, orders that fit into 4D spacetime, and orders with other layers. The phases use the 4D action, also for orders in flat 2D.")
+
+headline_scope PhysProof.ItFromBit.separable_infinite_gleason_born_rule
+  (pillar := "quantum-info")
+  (source := "Gleason (1957): countably additive chances that depend on the projection alone are tr(ρP) for one ρ only. Soares formalized a more general form earlier, in July 2026")
+  (grade := special_case "infinitely many levels, separable complex space")
+  (axioms := [])
+  (not_verified := "Both conditions are assumed, not derived. If chances add up over finitely many outcomes only, it is false; the file has an example. Real spaces are left out.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
+  (pillar := "qft-gauge-geometry")
+  (source := "A textbook fact about regions, see Witten (2018). Proved here for one case: no density operator gives the vacuum on a wedge if the wedge has all bounded operators of its space")
+  (grade := special_case "vacuum on one wedge, massive free scalar, flat 4D")
+  (axioms := [])
+  (not_verified := "Other regions, states and fields. On the space of the whole field the vacuum projector does give it. An infinite entropy is not shown; the type is not named.")
 
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
@@ -3219,7 +3235,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 390
+assert_headline_scope_count 392
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

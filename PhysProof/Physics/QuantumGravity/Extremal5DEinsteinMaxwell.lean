@@ -5,7 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! 5D Equal-Charge Extremal Einstein–Maxwell — Equal-charge `threeChargeMetric5D` solves 5D Einstein–Maxwell outside the horizon; equal-charge exterior chart only, no dilaton/H₃ or string derivation, L10 assumed. -/
+/-! 5D Equal-Charge Extremal Einstein–Maxwell — Equal-charge `threeChargeMetric5D` solves 5D Einstein–Maxwell outside the horizon exactly if 2κq² = 3; the field is put in by hand, no string derivation, horizon or entropy. -/
 
 noncomputable section
 

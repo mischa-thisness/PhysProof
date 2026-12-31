@@ -541,6 +541,7 @@ import PhysProof.Foundations.ItFromBit.GapDetector
 import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Foundations.ItFromBit.HardwareInTheLoop
 import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
+import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Foundations.ItFromBit.Interpreter
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Foundations.ItFromBit.LocalTomographyElimination
@@ -1282,6 +1283,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarUniformCovarianceTransfer
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumAlgebraNet
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumSpectralProjection
+import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerConfigurations
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerFlatness
 import PhysProof.Physics.QFT.FreeField.FreeSchwingerHierarchy

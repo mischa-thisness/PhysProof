@@ -2,7 +2,7 @@ import PhysProof.Foundations.ItFromBit.GleasonTheorem
 import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Mathlib.LpSeparable
 
-/-! Infinite-Dimensional Gleason Theorem — Assumed: separable infinite-dim complex H, chance set by the projection alone, countable additivity on orthogonal projections. -/
+/-! Infinite-Dimensional Gleason Theorem — On separable infinite-dim complex H exactly one density operator gives all chances as tr(ρP); assumed: chances set by the projection alone, countable additivity on orthogonal projections. -/
 
 noncomputable section
 

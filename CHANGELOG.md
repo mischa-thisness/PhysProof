@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, first landing, 30 December 2026)
+- **2 Modules, 2 Headlines `PP-0513`–`PP-0514` (no axioms of the project, no `sorry`):**
+  - *Gleason's theorem for infinitely many levels (`InfiniteGleasonTheorem.lean`):* on a separable complex Hilbert space with infinitely many levels, chances that depend on the projection alone and add up over countably many outcomes come from exactly one density operator, as tr(ρP). If they add up over finitely many outcomes only, this is false; the file builds an example. Both rules are assumed, not derived. This is not the first formalization: Mark J. Soares published one in July 2026 (`gleason-theorem-lean`, Apache-2.0) that is more general, for real and complex spaces and every separable dimension from three on. No code was taken from it.
+  - *The wedge without a density matrix (`FreeScalarWedgeNoDensityMatrix.lean`):* for the vacuum of the free scalar field with mass above 0 and one wedge of flat 4D spacetime, no density operator gives the vacuum's expectation values if the wedge algebra is to be all bounded operators of its Hilbert space. On the space of the whole field the projector on the vacuum does give them. That the entropy is infinite is not shown, the type of the algebra is not named, and other regions, states and fields are not covered.
+
+### Fixed (30 December 2026)
+- Headers of `Extremal5DEinsteinMaxwell.lean` and `ThreeCharge5DSupergravity.lean`: they now state the condition on the charges, 2κq² = 3 and 2κq² = 1, and no longer read as if a link of the map were a hypothesis. No statement or proof changes.
+- `PP-0507`: the ledger now names all assumptions of the theorem on cylinders and balls, not only the one about convex bodies. `PP-0511` is now labelled "Full three-layer orders", because orders with other numbers of layers are not covered. The header of `WilsonBlockL2.lean` is a full sentence again.
+
 ### Added (information to gravity, round five, part 3F, 30 December 2026)
 - **1 Module, 1 Headline `PP-0512` (no axioms of the project, no `sorry`):**
   - *Three layers against flat 2D (`FullThreeLayerVsTwoDimBound.lean`):* the limits of `PP-0511`. At a resonant coupling the phase sum over all orders that fit into flat 2D spacetime, divided by the sum over all full three-layer orders, tends to 0. So there the layered orders outweigh the others, phases included. Off resonance no bound that falls like r^n can decide the comparison, and none like 2^(-c n^2) with c below 1/4. This concerns the bound and not the sum itself. Orders that fit into four-dimensional spacetime are not compared.
