@@ -1740,11 +1740,14 @@ assert_pure_kernel PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smeare
 assert_pure_kernel PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
 assert_pure_kernel PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+assert_pure_kernel PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 410 headlines probed: 0 refutable, 0 bumped-universe, 396/396 project premise heads witnessed
+info: 413 headlines probed: 0 refutable, 0 bumped-universe, 402/402 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -2766,4 +2766,19 @@ alignment:
       module: PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
       status: special_case
       note: "PP-0532; qft-gauge-geometry; coherent states of one free chiral current only; one dimension"
+    - source: "Casini (2002) for the limit by the walls; own proof under the same nine assumptions as PP-0507: one factor for every bounded convex body, for shells between convex bodies, tubes, spools and separate bodies"
+      lean: PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+      module: PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
+      status: special_case
+      note: "PP-0533; gravity-holography; flat space, size of the factor open; no derivation of an area law from dynamics"
+    - source: "Streater and Wightman, Section 4-3, and Jost (1957): PCT theorem for finitely many Wightman fields that commute or anticommute at spacelike distance; the square of the operator is the rotation by 2 pi"
+      lean: PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+      module: PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
+      status: special_case
+      note: "PP-0534; qft-gauge-geometry; assumes that the matrices of the boosts extend to all complex angles; example: a free Majorana field with mass"
+    - source: "Osterwalder and Schrader (1973, 1975): reconstruction of a Wightman theory from Euclidean correlations of finitely many real tensor fields, with spatial clustering and without a mass gap"
+      lean: PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+      module: PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
+      status: special_case
+      note: "PP-0535; qft-gauge-geometry; bosonic fields only; example: the free scalar field without mass, whose reconstruction has no gap"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

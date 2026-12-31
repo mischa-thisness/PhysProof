@@ -248,6 +248,8 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
+import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
 import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
@@ -5575,6 +5577,23 @@ add_to_lit_ref BIB "LongoMorsella2020" "parabolic weight" PhysProof.Physics.QFT.
 add_to_lit_ref BIB "Longo2019Coherent" "waves on a wedge" PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
 assert_premises_not_refutable PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
 
+add_to_phys_tag "PP-0533" "Hollow bodies too" PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+add_to_lit_ref BIB "Casini2002" "limit by the walls" PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+assert_premises_not_refutable PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+
+add_to_phys_tag "PP-0534" "PCT with fermions" PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+add_to_lit_ref BIB "StreaterWightman1964" "PCT, Section 4-3" PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+add_to_lit_ref BIB "Jost1957" "PCT for fields" PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+assert_premises_not_refutable PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+
+add_to_phys_tag "PP-0535" "Fields without a gap" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+add_to_lit_ref BIB "OsterwalderSchrader1973" "axioms, rebuilding" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+add_to_lit_ref BIB "OsterwalderSchrader1975" "growth condition" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+assert_premises_not_refutable PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6139,5 +6158,55 @@ register_nontrivial_witness
   PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_coherent_nonzero_witness
   PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_coherent_nonzero_witness
   "a smooth bump around 2 whose entropy on the half-line is above zero and finite"
+
+def masslessScalarFamily : PhysProof.OSSchwartz.Family Unit :=
+  PhysProof.FermionPCTAndMasslessOS.masslessHierarchy.toFamily
+
+theorem masslessScalarFamily_osAxioms :
+    PhysProof.OSSchwartz.FamilyOSAxioms PhysProof.OSSchwartz.scalarType masslessScalarFamily :=
+  PhysProof.OSSchwartz.familyOSAxioms_toFamily
+    PhysProof.FermionPCTAndMasslessOS.masslessHierarchy_meets_reconstruction_hypotheses.1
+
+theorem masslessScalarFamily_nontrivial :
+    PhysProof.OSSchwartz.ConnectedTwoPointAt masslessScalarFamily () :=
+  PhysProof.OSSchwartz.connectedTwoPointAt_toFamily
+    PhysProof.FermionPCTAndMasslessOS.masslessHierarchy_meets_reconstruction_hypotheses.1
+    PhysProof.FermionPCTAndMasslessOS.masslessHierarchy_meets_reconstruction_hypotheses.2.1
+
+register_nontrivial_witness
+  PhysProof.FermionPCTAndMasslessOS.GradedWightmanTheory
+  PhysProof.FermionPCTAndMasslessOS.scalarVectorGradedTheoryUnit
+  PhysProof.FermionPCTAndMasslessOS.scalarVectorGradedTheory_nontrivial
+  "a free scalar with a vector field; with fermions: exists_nontrivial_fermionic_gradedWightmanTheory"
+
+register_nontrivial_witness
+  PhysProof.FermionPCTAndMasslessOS.GradedHermitianCyclicFields
+  PhysProof.FermionPCTAndMasslessOS.scalarVectorGradedFieldsUnit
+  PhysProof.FermionPCTAndMasslessOS.scalarVectorGradedFields_nontrivial
+  "the same free fields, with a PCT matrix that isn’t the unit matrix"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.TensorType
+  PhysProof.OSSchwartz.scalarType
+  PhysProof.FreeSchwinger.hierarchy_hasConnectedTwoPoint
+  "one real scalar field"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.Family
+  PhysProof.TagRegistry.masslessScalarFamily
+  PhysProof.TagRegistry.masslessScalarFamily_nontrivial
+  "free scalar field without mass in four dimensions, with a connected two-point function"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.FamilyOSAxioms
+  PhysProof.TagRegistry.masslessScalarFamily_osAxioms
+  PhysProof.TagRegistry.masslessScalarFamily_nontrivial
+  "free scalar field without mass in four dimensions"
+
+register_nontrivial_witness
+  PhysProof.OSSchwartz.ConnectedTwoPointAt
+  PhysProof.TagRegistry.masslessScalarFamily_nontrivial
+  PhysProof.TagRegistry.masslessScalarFamily_nontrivial
+  "free scalar field without mass in four dimensions"
 
 end PhysProof.TagRegistry

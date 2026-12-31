@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round six, seventh and last landing, 31 December 2026)
+- **2 Modules, 3 Headlines `PP-0533` to `PP-0535` (no axioms of the project, no `sorry`):**
+  - *The same factor for hollow bodies (`SmoothAndNonConvexSurfaceFactor.lean`, `PP-0533`):* under the nine assumptions of `PP-0507`, with none added, one factor gives the large-scale entropy per wall area for every bounded convex body with an inside, for the shell between one convex body and a larger one around it, for tubes, spools, a ball inside a shell, and finitely many separate bodies. Inner walls count like outer ones. Three examples show what fails without the rules: a rule with preferred directions gives another value for shells, a rule that treats places differently gives no common factor, and an open set with endless small balls has no finite value at all.
+  - *What is not shown:* the size of the factor, so nothing about `1/(4G)`, curved space, hollow bodies of other shapes, and an area law from the motion of the quantum fields.
+  - *Reversing charge, space and time, with fermions (`FermionPCTAndMasslessReconstruction.lean`, `PP-0534`):* finitely many Wightman fields that commute or anticommute at spacelike distance, with the spectral condition, one vacuum and boost matrices that extend to all complex angles, have an antiunitary PCT operator. Its square is the rotation by a full turn, so for fermions it isn't the identity. The example with fermions is a free Majorana field with mass 1 in four dimensions.
+  - *What is not shown:* fields with infinitely many components, gauge fields with an indefinite metric, and an example with interactions.
+  - *Fields without a mass gap (same file, `PP-0535`):* Euclidean correlations of finitely many real tensor fields that meet the Osterwalder-Schrader axioms and split at large distance give a Wightman theory with one vacuum. The earlier theorem (`PP-0347`) assumed a mass gap. The example is the free scalar field without mass, and every theory rebuilt from it has no gap.
+  - *What is not shown:* fermions in the Euclidean form, interactions, and correlations that don't split at large distance.
+
 ### Added (information to gravity, round six, sixth landing, 31 December 2026)
 - **8 Modules, 9 Headlines `PP-0524` to `PP-0532` (no axioms of the project, no `sorry`):**
   - *Layered sums that keep growing (`ThreeLayerIndepPolyLowerBound4D.lean`):* all orders made of three layers with 3, `b` and 3 points, each counted as a wave whose phase is the 4D layer action times a coupling. At every coupling the size of this sum is at least `2^b` once `b` is large, and at least `3^b` for the orders in which every middle point has a bottom point below it and a top point above it. For fixed outer layers the sum is written out exactly.

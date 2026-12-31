@@ -329,12 +329,14 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
+import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
 import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 410 root headlines (449 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 413 root headlines (452 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3309,6 +3311,27 @@ headline_scope PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_
   (axioms := [])
   (not_verified := "States that aren’t coherent, fields with mass or interactions, balls in three dimensions, and gravity.")
 
+headline_scope PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
+  (pillar := "gravity-holography")
+  (source := "Casini (2002) for the limit by the walls. Under the rules of PP-0507, every convex body, convex shells, tubes, spools and separate bodies have the same entropy per area; ours, as far as we know")
+  (grade := special_case "rules of PP-0507; convex bodies, shells, tubes, spools")
+  (axioms := [])
+  (not_verified := "Size of the factor, curved space, other hollow shapes, fractal walls. Assumed: fading shares, no preferred direction, larger convex bodies hold no less.")
+
+headline_scope PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
+  (pillar := "qft-gauge-geometry")
+  (source := "Streater and Wightman, Section 4-3, and Jost (1957): Wightman fields, bosonic or fermionic, have an antiunitary PCT operator whose square is the full turn")
+  (grade := special_case "finitely many fields, boosts extend to complex angles")
+  (axioms := [])
+  (not_verified := "Fields with infinitely many components, gauge fields with an indefinite metric, and an example with interactions in four dimensions.")
+
+headline_scope PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+  (pillar := "qft-gauge-geometry")
+  (source := "Osterwalder and Schrader (1973, 1975): Euclidean correlations that split at large distance give a quantum field theory with one vacuum, with no mass gap assumed")
+  (grade := special_case "finitely many real tensor fields, bosons only")
+  (axioms := [])
+  (not_verified := "Fermions in the Euclidean form, fields with interactions, gauge fields with an indefinite metric, and correlations that don’t split at large distance.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3378,7 +3401,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 410
+assert_headline_scope_count 413
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

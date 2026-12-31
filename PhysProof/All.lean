@@ -1047,6 +1047,7 @@ import PhysProof.Physics.Gravity.SameFactorForMatter
 import PhysProof.Physics.Gravity.SchwarzschildGeodesics
 import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Physics.Gravity.SchwarzschildVacuum
+import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
 import PhysProof.Physics.Gravity.SpacetimePointDictionary
 import PhysProof.Physics.Gravity.SteadyEntropyExample
 import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
@@ -1232,6 +1233,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferL2Strict
 import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 import PhysProof.Physics.QFT.Constructive.YangMillsFieldsControls
+import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
 import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
 import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
