@@ -329,8 +329,12 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
+import PhysProof.Physics.QFT.HalfSidedModularTranslation
+import PhysProof.Physics.QFT.ChiralCurrentHalfLine
+import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 406 root headlines (445 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 410 root headlines (449 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3277,6 +3281,34 @@ headline_scope PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_gra
   (axioms := [])
   (not_verified := "Both assumptions, that spacetime has grains, any measured noise strength, and a verdict on causal sets: dropping one assumption removes the tie.")
 
+headline_scope PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+  (pillar := "gravity-holography")
+  (source := "After Sorkin (2007) and Belenchia, Benincasa and Dowker (2016), own proof: in 4D de Sitter spacetime the blended layer operator of one random set tends in probability to □φ − Rφ/2 at a point")
+  (grade := special_case "4D de Sitter, one point, blending tied to density")
+  (axioms := [])
+  (not_verified := "Other spacetimes, the total action, blending exponents up to 2/3, and sets small enough to simulate: the mean only improves like density^(1/4).")
+
+headline_scope PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+  (pillar := "qft-gauge-geometry")
+  (source := "Araki and Zsidó (2005): two nested algebras with a common cyclic and separating vector and a one-sided modular flow have exactly one shift with positive energy that links them")
+  (grade := special_case "one common cyclic and separating vector")
+  (axioms := [])
+  (not_verified := "Weights in place of a vector, several wedges together, interacting fields, and that nature gives such a pair of algebras.")
+
+headline_scope PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+  (pillar := "qft-gauge-geometry")
+  (source := "After Longo (2019) and Ciolli, Longo and Ruzzi (2020): for a free massless wave that runs one way, shifted from the vacuum, the relative entropy on a half-line is 2π∫x T(x)dx")
+  (grade := special_case "free massless current, coherent states, half-line")
+  (axioms := [])
+  (not_verified := "States that aren’t coherent, fields with mass or interactions, waves in more dimensions, and gravity.")
+
+headline_scope PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+  (pillar := "qft-gauge-geometry")
+  (source := "After Longo and Morsella (2020), who treat balls: for a one-way free massless wave shifted from the vacuum, the relative entropy on (−R, R) is 2π∫(R²−x²)/(2R) T(x)dx")
+  (grade := special_case "free massless current, coherent states, interval")
+  (axioms := [])
+  (not_verified := "States that aren’t coherent, fields with mass or interactions, balls in three dimensions, and gravity.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3346,7 +3378,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 406
+assert_headline_scope_count 410
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

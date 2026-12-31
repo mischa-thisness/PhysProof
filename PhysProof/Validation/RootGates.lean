@@ -1736,11 +1736,15 @@ assert_pure_kernel PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulnes
 assert_pure_kernel PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
 assert_pure_kernel PhysProof.Physics.Gravity.InteriorSchwarzschildStar.buchdahl_compactness_bound_physical
 assert_pure_kernel PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+assert_pure_kernel PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+assert_pure_kernel PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+assert_pure_kernel PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+assert_pure_kernel PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 406 headlines probed: 0 refutable, 0 bumped-universe, 391/391 project premise heads witnessed
+info: 410 headlines probed: 0 refutable, 0 bumped-universe, 393/393 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

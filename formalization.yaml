@@ -2746,4 +2746,24 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalSetGrainTension
       status: special_case
       note: "PP-0528; gravity-holography; both assumptions are added by us; dropping either removes the tie"
+    - source: "After Sorkin (2007) and Belenchia, Benincasa and Dowker (2016), own proof: for one random set in 4D de Sitter spacetime, the smeared layer operator with smearing density^(-a), 2/3 < a < 1, tends in probability to the wave operator minus half the curvature"
+      lean: PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+      module: PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
+      status: special_case
+      note: "PP-0529; gravity-holography; one point, known constant curvature, very slow; the total action is not covered"
+    - source: "Araki and Zsidó (2005): a half-sided modular inclusion with a common cyclic and separating unit vector has exactly one unitary shift group with positive generator and the Borchers relations"
+      lean: PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+      module: PhysProof.Physics.QFT.HalfSidedModularTranslation
+      status: special_case
+      note: "PP-0530; qft-gauge-geometry; vector case only, not weights; example: wedges of a free massive field shifted along a light ray"
+    - source: "After Longo (2019) and Ciolli, Longo and Ruzzi (2020): for coherent states of the free massless chiral U(1) current, the Araki relative entropy to the vacuum on the half-line is 2 pi times the integral of x T(x), also for waves that cross the end point"
+      lean: PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+      module: PhysProof.Physics.QFT.ChiralCurrentHalfLine
+      status: special_case
+      note: "PP-0531; qft-gauge-geometry; coherent states of one free chiral current only"
+    - source: "After Longo and Morsella (2020), who treat balls: for coherent states of the free massless chiral U(1) current, the Araki relative entropy to the vacuum on (-R, R) is 2 pi times the integral of (R^2 - x^2)/(2R) T(x), also for waves that cross the ends"
+      lean: PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+      module: PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
+      status: special_case
+      note: "PP-0532; qft-gauge-geometry; coherent states of one free chiral current only; one dimension"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

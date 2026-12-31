@@ -248,6 +248,10 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
+import PhysProof.Physics.QFT.HalfSidedModularTranslation
+import PhysProof.Physics.QFT.ChiralCurrentHalfLine
+import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5528,7 +5532,7 @@ assert_premises_not_refutable PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBoun
 add_to_phys_tag "PP-0525" "Order of light cones" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
 add_to_lit_ref BIB "Malament1977" "causal order and metric" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
-add_to_lit_ref BIB "HawkingKingMcCarthy1976" "causal order and conformal metric" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
+add_to_lit_ref BIB "HawkingKingMcCarthy1976" "conformal metric" PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
 assert_premises_not_refutable PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.metricCausalOrder_conformallyFlat_iff_precedes4
 
 add_to_phys_tag "PP-0526" "Star of even density" PhysProof.Physics.Gravity.InteriorSchwarzschildStar.starPiecewiseMetric_global_solution
@@ -5544,9 +5548,32 @@ assert_premises_not_refutable PhysProof.Physics.Gravity.InteriorSchwarzschildSta
 add_to_phys_tag "PP-0528" "Two readings of a grain" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
 add_to_lit_ref BIB "BartonEtAl2019" "horizon molecules" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
-add_to_lit_ref BIB "HomsakVeroni2024" "count factor, Schwarzschild" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+add_to_lit_ref BIB "HomsakVeroni2024" "count factor" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
 add_to_lit_ref BIB "Ahmed2004Everpresent" "noise strength" PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
 assert_premises_not_refutable PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_lock_product
+
+add_to_phys_tag "PP-0529" "One set, one curvature" PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+add_to_lit_ref BIB "Sorkin2007Nonlocality" "blending over neighbours" PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+add_to_lit_ref BIB "BelenchiaBenincasaDowker2016" "4D mean, limit" PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+assert_premises_not_refutable PhysProof.Pregeometry.DeSitterFourDimensionalSingleSet.smearedSprinkledOperator4_power_tendsto_in_prob
+
+add_to_phys_tag "PP-0530" "Shift from two algebras" PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+add_to_lit_ref BIB "ArakiZsido2005" "algebras and shift" PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+assert_premises_not_refutable PhysProof.Physics.QFT.HalfSidedModularTranslation.araki_zsido_half_sided_modular_translation
+
+add_to_phys_tag "PP-0531" "One-way wave, half-line" PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "Longo2019Coherent" "waves on a wedge" PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "CiolliLongoRuzzi2020" "entropy of a wave" PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+assert_premises_not_refutable PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_cut_coherent_arakiRelativeEntropy
+
+add_to_phys_tag "PP-0532" "One-way wave, interval" PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "LongoMorsella2020" "parabolic weight" PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+add_to_lit_ref BIB "Longo2019Coherent" "waves on a wedge" PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
+assert_premises_not_refutable PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_cut_coherent_arakiRelativeEntropy
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
@@ -6096,5 +6123,17 @@ register_nontrivial_witness
   PhysProof.TagRegistry.grain_noise_witness
   PhysProof.Foundations.Pregeometry.CausalSetGrainTension.added_grain_identifications_sharpness_witness
   "the same grain of 1/√2 Planck lengths, with noise strength 1"
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.HalfSidedModularTranslation.HalfSidedModularInclusion
+  PhysProof.Physics.QFT.HalfSidedModularTranslation.unitNullWedgeInclusion
+  PhysProof.Physics.QFT.HalfSidedModularTranslation.unitNullWedgeInclusion_nontrivial
+  "a free field on a wedge shifted along a light ray; the smaller algebra stays strictly inside"
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.ChiralCurrentHalfLine.ChiralTestFn
+  PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_coherent_nonzero_witness
+  PhysProof.Physics.QFT.ChiralCurrentHalfLine.halfLine_coherent_nonzero_witness
+  "a smooth bump around 2 whose entropy on the half-line is above zero and finite"
 
 end PhysProof.TagRegistry

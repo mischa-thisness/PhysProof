@@ -679,6 +679,7 @@ import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalAsymptotics
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
 import PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
@@ -1103,6 +1104,8 @@ import PhysProof.Physics.QFT.Axioms.SpinRepComposition
 import PhysProof.Physics.QFT.Axioms.TemperedWightman
 import PhysProof.Physics.QFT.Axioms.UnruhDeWittDetector
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
+import PhysProof.Physics.QFT.ChiralCurrentHalfLine
+import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 import PhysProof.Physics.QFT.Constructive.ActivatedPlaquette
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.Physics.QFT.Constructive.ContinuumLimit
@@ -1402,6 +1405,7 @@ import PhysProof.Physics.QFT.HKClustering.WightmanStrongLocalNet
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumGeometry
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumTheory
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
+import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvature
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvatureAgreement
 import PhysProof.Physics.QFT.LCQFTFreeScalar.ConformalCurvatureNaturality
