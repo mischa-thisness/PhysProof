@@ -3,7 +3,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Cabello-Estebaranz-Garcia-Alcaine 18-Vector Kochen-Specker Theorem — Rules out noncontextual pre-assigned 0/1 ray answers in R^4 independent of context; does not rule out contextual hidden-variable models. -/
+/-! Cabello-Estebaranz-Garcia-Alcaine 18-Vector Kochen-Specker Theorem — If every orthogonal tetrad of four rays must receive exactly one 1, no noncontextual 0/1 assignment exists on these 18 rays in R^4; contextual models remain open. -/
 
 open scoped BigOperators ComplexOrder Matrix
 
