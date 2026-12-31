@@ -5995,4 +5995,10 @@ register_nontrivial_witness
   PhysProof.ItFromBit.quantumTheory_satisfies_all_rules
   "quantum theory: turn one part and leave the other alone"
 
+register_nontrivial_witness
+  PhysProof.OperatorAlgebraAreaOperator.SubalgebraCode
+  PhysProof.OperatorAlgebraAreaOperator.twoSectorNonScalarCode
+  PhysProof.OperatorAlgebraAreaOperator.twoSectorNonScalarCode_hasComplementaryRecovery
+  "a code with two sectors; each side can restore its own part"
+
 end PhysProof.TagRegistry
