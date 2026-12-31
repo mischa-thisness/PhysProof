@@ -115,7 +115,7 @@ theorem microstateMaximallyMixed_normalized_Svn_tendsto
 theorem vonNeumannToBekensteinHawkingRatio_eq_negTraceLog_div
     {d : ℕ} (ρ : MState (Fin d)) (p : FiveDimExtremalMetricParams)
     (G5 : ℝ) (hG5 : 0 < G5) :
-    0 < horizonArea p ∧
+    0 < horizonArea p / (4 * G5) ∧
     vonNeumannToBekensteinHawkingRatio ρ p G5 =
       (-(ρ.m * ρ.M.log.mat).trace.re) / (horizonArea p / (4 * G5)) := by
   sorry
@@ -222,9 +222,10 @@ theorem microstate_family_ratio_eventually_lt_one_add
 
 theorem pure_microstate_family_fails_horizonArea_match
     (Q1 Q5 : ℕ) (hQ1 : 0 < Q1) (hQ5 : 0 < Q5)
-    (p : ℕ → FiveDimExtremalMetricParams) (G5 : ℝ)
+    (p : ℕ → FiveDimExtremalMetricParams) (G5 : ℝ) (hG5 : 0 < G5)
     (ψ : ∀ N : ℕ, Ket (Fin (stateCount (Q1 * Q5) N))) :
     (∀ N : ℕ,
+      0 < horizonArea (p N) / (4 * G5) ∧
       Sᵥₙ (MState.pure (ψ N)) = 0 ∧
       vonNeumannToBekensteinHawkingRatio (MState.pure (ψ N)) (p N) G5 = 0) ∧
     (∀ N : ℕ, 1 ≤ N →
