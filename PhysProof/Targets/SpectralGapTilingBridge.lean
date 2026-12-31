@@ -5,7 +5,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import PhysProof.Util.AssertPureKernel
 
-/-! Wang-Tile Defect Energies, Clock Laplacian and Spectral-Gap Undecidability — Energy floor of a grid without a valid tiling, a trial vector for the clock Laplacian, and the undecidable gap; three separate results, no link proved. -/
+/-! Wang-Tile Defect Energies, Clock Laplacian and Spectral-Gap Undecidability — Energy floor of a grid without a valid tiling and a clock trial vector (real vectors), a clock gap set by formula, the undecidable gap; no link proved. -/
 
 namespace PhysProof.Targets.SpectralGapTilingBridge
 
@@ -362,6 +362,7 @@ theorem fkClockLaplacian_rayleigh_exact (T : ℕ) (hT : 1 ≤ T) :
 
 theorem fkClockLaplacian_rayleigh_vanishes (ε : ℝ) (hε : 0 < ε) :
     ∃ T₀ : ℕ, ∀ T : ℕ, max 1 T₀ ≤ T →
+      dotProduct (fkUniformState (T := T)) (fkExcitedRamp T) = 0 ∧
       0 < dotProduct (fkExcitedRamp T) (fkExcitedRamp T) ∧
       dotProduct (fkExcitedRamp T) ((fkClockLaplacian T).mulVec (fkExcitedRamp T)) /
         dotProduct (fkExcitedRamp T) (fkExcitedRamp T) < ε := by
@@ -370,7 +371,7 @@ theorem fkClockLaplacian_rayleigh_vanishes (ε : ℝ) (hε : 0 < ε) :
   have h1 : 1 ≤ T := le_trans (le_max_left 1 N) hT
   have hNT : N ≤ T := le_trans (le_max_right 1 N) hT
   obtain ⟨hpos, hexact⟩ := fkClockLaplacian_rayleigh_exact T h1
-  refine ⟨hpos, ?_⟩
+  refine ⟨fkClockLaplacian_ramp_orthog T, hpos, ?_⟩
   rw [hexact]
   have hNle : (N : ℝ) ≤ (T : ℝ) := by exact_mod_cast hNT
   have hden : 0 < ((T : ℝ) + 1) * ((T : ℝ) + 2) := by positivity
