@@ -6021,4 +6021,28 @@ register_nontrivial_witness
   PhysProof.OperatorAlgebraAreaOperator.twoSectorNonScalarCode_hasComplementaryRecovery
   "a code with two sectors; each side can restore its own part"
 
+open PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity in
+theorem twoWaves_orthogonal_witness : PairwiseOrthogonalModes 1 one_pos
+    (Classical.choose nonzero_two_mode_field_coupled_witness) :=
+  (Classical.choose_spec nonzero_two_mode_field_coupled_witness).1
+
+open PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity in
+theorem twoWaves_balance_witness : CoherentAreaBalance 1 one_pos 1
+    (PhysProof.LinearizedEinsteinExistence.gravitySolution 1 one_pos 1
+      (totalField (Classical.choose nonzero_two_mode_field_coupled_witness)))
+    (totalField (Classical.choose nonzero_two_mode_field_coupled_witness)) :=
+  (Classical.choose_spec nonzero_two_mode_field_coupled_witness).2.2.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.PairwiseOrthogonalModes
+  PhysProof.TagRegistry.twoWaves_orthogonal_witness
+  PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.nonzero_two_mode_field_coupled_witness
+  "two waves with no overlap, neither of them zero"
+
+register_nontrivial_witness
+  PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.CoherentAreaBalance
+  PhysProof.TagRegistry.twoWaves_balance_witness
+  PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.nonzero_two_mode_field_coupled_witness
+  "the same two waves, with energy, and the weak gravity that they cause"
+
 end PhysProof.TagRegistry
