@@ -4,7 +4,7 @@ import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastDiagonalApproxima
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Entropy Fluctuation Bound — Finite-dimensional `MState (Fin d)` modular variance bound from entropy gap to uniform, quiet-horizon asymptotics, and a 1-nat spiky contrast; fixes neither regime for physical horizons. -/
+/-! Entropy Fluctuation Bound — Finite-dimensional `MState (Fin d)` modular variance bound from entropy gap to uniform, near-uniform asymptotics, and a 1-nat spiky contrast; fixes neither regime for physical horizons. -/
 
 noncomputable section
 
