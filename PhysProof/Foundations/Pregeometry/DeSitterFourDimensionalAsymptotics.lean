@@ -1,0 +1,3074 @@
+import PhysProof.Linter
+import PhysProof.Foundations.Pregeometry.BenincasaDowkerFourDimensionalExpectation
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Util.AssertNoSorry
+
+/-! 4D de Sitter Benincasa–Dowker Asymptotics — 1D Laplace engine for one flat-sliced tip mean. -/
+
+noncomputable section
+
+open MeasureTheory Set Filter Topology Metric
+open scoped ContDiff NNReal ENNReal
+open PhysProof.Pregeometry.BenincasaDowkerFourDimensional
+
+namespace PhysProof.Pregeometry.DeSitterFourDimensional
+
+def ds4PointST (dir : Space3) (s t : ℝ) : Event4 :=
+  (-(1 + s / (1 - s) + t / (1 - t)), ((t / (1 - t) - s / (1 - s)) • dir))
+
+def ds4VolP (p : ℝ) : ℝ := (4 * Real.pi / 3) * (-Real.log (1 - p) - p)
+
+def deSitterVolScale (q : ℝ) : ℝ := Real.sqrt (2 * (-Real.log (1 - q) - q))
+
+section AsymptoticEngine
+
+private def kernelAntideriv0 (u : ℝ) : ℝ :=
+  (u - 7 / 3 * u ^ 3 + 2 / 3 * u ^ 5) * Real.exp (-u ^ 2)
+
+private def kernelAntideriv1 (u : ℝ) : ℝ :=
+  (1 / 2 * u ^ 2 - 2 * u ^ 4 + 2 / 3 * u ^ 6) * Real.exp (-u ^ 2)
+
+private def kernelAntideriv2 (u : ℝ) : ℝ :=
+  (1 / 3 * u ^ 3 - 5 / 3 * u ^ 5 + 2 / 3 * u ^ 7) * Real.exp (-u ^ 2)
+
+private def kernelLogAntideriv1 (u : ℝ) : ℝ :=
+  kernelAntideriv1 u * Real.log u - (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4) * Real.exp (-u ^ 2)
+
+private def kernelLogAntideriv2 (u : ℝ) : ℝ :=
+  kernelAntideriv2 u * Real.log u - (-(1 / 6) * u - 1 / 3 * u ^ 5) * Real.exp (-u ^ 2)
+
+private theorem hasDerivAt_exp_neg_sq (u : ℝ) :
+    HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2)) (-(2 * u) * Real.exp (-u ^ 2)) u := by
+  have h : HasDerivAt (fun x : ℝ => -x ^ 2) _ u := (hasDerivAt_pow 2 u).neg
+  have h2 : HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2)) _ u := h.exp
+  convert h2 using 1
+  norm_num; ring
+
+private theorem hasDerivAt_kernelAntideriv0 (u : ℝ) :
+    HasDerivAt kernelAntideriv0 (layerKernel (u ^ 2)) u := by
+  have hp : HasDerivAt (fun x : ℝ => x - 7 / 3 * x ^ 3 + 2 / 3 * x ^ 5) _ u :=
+    ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).const_mul (7 / 3 : ℝ))).add
+      ((hasDerivAt_pow 5 u).const_mul (2 / 3 : ℝ))
+  have h : HasDerivAt kernelAntideriv0 _ u := hp.mul (hasDerivAt_exp_neg_sq u)
+  convert h using 1
+  simp only [layerKernel, layerPolynomial]
+  norm_num; ring
+
+private theorem hasDerivAt_kernelAntideriv1 (u : ℝ) :
+    HasDerivAt kernelAntideriv1 (u * layerKernel (u ^ 2)) u := by
+  have hp : HasDerivAt (fun x : ℝ => 1 / 2 * x ^ 2 - 2 * x ^ 4 + 2 / 3 * x ^ 6) _ u :=
+    (((hasDerivAt_pow 2 u).const_mul (1 / 2 : ℝ)).sub
+      ((hasDerivAt_pow 4 u).const_mul (2 : ℝ))).add
+      ((hasDerivAt_pow 6 u).const_mul (2 / 3 : ℝ))
+  have h : HasDerivAt kernelAntideriv1 _ u := hp.mul (hasDerivAt_exp_neg_sq u)
+  convert h using 1
+  simp only [layerKernel, layerPolynomial]
+  norm_num; ring
+
+private theorem hasDerivAt_kernelAntideriv2 (u : ℝ) :
+    HasDerivAt kernelAntideriv2 (u ^ 2 * layerKernel (u ^ 2)) u := by
+  have hp : HasDerivAt (fun x : ℝ => 1 / 3 * x ^ 3 - 5 / 3 * x ^ 5 + 2 / 3 * x ^ 7) _ u :=
+    (((hasDerivAt_pow 3 u).const_mul (1 / 3 : ℝ)).sub
+      ((hasDerivAt_pow 5 u).const_mul (5 / 3 : ℝ))).add
+      ((hasDerivAt_pow 7 u).const_mul (2 / 3 : ℝ))
+  have h : HasDerivAt kernelAntideriv2 _ u := hp.mul (hasDerivAt_exp_neg_sq u)
+  convert h using 1
+  simp only [layerKernel, layerPolynomial]
+  norm_num; ring
+
+private theorem hasDerivAt_kernelLogAntideriv1 {u : ℝ} (hu : u ≠ 0) :
+    HasDerivAt kernelLogAntideriv1 (u * Real.log u * layerKernel (u ^ 2)) u := by
+  have h1 : HasDerivAt (fun x : ℝ => kernelAntideriv1 x * Real.log x) _ u :=
+    (hasDerivAt_kernelAntideriv1 u).mul (Real.hasDerivAt_log hu)
+  have hp : HasDerivAt (fun x : ℝ => 1 / 12 + 1 / 3 * x ^ 2 - 1 / 3 * x ^ 4) _ u :=
+    ((hasDerivAt_const u (1 / 12 : ℝ)).add ((hasDerivAt_pow 2 u).const_mul (1 / 3 : ℝ))).sub
+      ((hasDerivAt_pow 4 u).const_mul (1 / 3 : ℝ))
+  have h : HasDerivAt kernelLogAntideriv1 _ u := h1.sub (hp.mul (hasDerivAt_exp_neg_sq u))
+  convert h using 1
+  simp only [kernelAntideriv1]
+  norm_num
+  field_simp [hu]
+  ring
+
+private theorem hasDerivAt_kernelLogAntideriv2 {u : ℝ} (hu : u ≠ 0) :
+    HasDerivAt kernelLogAntideriv2
+      (u ^ 2 * Real.log u * layerKernel (u ^ 2) + 1 / 6 * Real.exp (-u ^ 2)) u := by
+  have h1 : HasDerivAt (fun x : ℝ => kernelAntideriv2 x * Real.log x) _ u :=
+    (hasDerivAt_kernelAntideriv2 u).mul (Real.hasDerivAt_log hu)
+  have hp : HasDerivAt (fun x : ℝ => -(1 / 6) * x - 1 / 3 * x ^ 5) _ u :=
+    ((hasDerivAt_id u).const_mul (-(1 / 6) : ℝ)).sub
+      ((hasDerivAt_pow 5 u).const_mul (1 / 3 : ℝ))
+  have h : HasDerivAt kernelLogAntideriv2 _ u := h1.sub (hp.mul (hasDerivAt_exp_neg_sq u))
+  convert h using 1
+  simp only [kernelAntideriv2]
+  norm_num
+  field_simp [hu]
+  ring
+
+private theorem exp_half_sq_ge_sum (u : ℝ) :
+    1 + u ^ 2 / 2 + u ^ 4 / 8 + u ^ 6 / 48 + u ^ 8 / 384 ≤ Real.exp (u ^ 2 / 2) := by
+  have h := Real.sum_le_exp_of_nonneg (x := u ^ 2 / 2) (by positivity) 5
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.factorial, Nat.cast_one,
+    pow_zero, div_one, pow_one] at h
+  linarith [show (u ^ 2 / 2) ^ 2 / 2 = u ^ 4 / 8 by ring,
+    show (u ^ 2 / 2) ^ 3 / 6 = u ^ 6 / 48 by ring,
+    show (u ^ 2 / 2) ^ 4 / 24 = u ^ 8 / 384 by ring]
+
+private theorem exp_neg_sq_split (u : ℝ) :
+    Real.exp (-u ^ 2) = Real.exp (-u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2)) := by
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
+private theorem pow_mul_exp_neg_half_sq_le (u : ℝ) (k : ℕ) (hk : k ≤ 8) :
+    |u| ^ k * Real.exp (-(u ^ 2 / 2)) ≤ 384 := by
+  have he := exp_half_sq_ge_sum u
+  have hpos : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hmul : Real.exp (u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have h1 : |u| ^ k ≤ 1 + u ^ 2 + u ^ 4 + u ^ 6 + u ^ 8 := by
+    have ha : 0 ≤ |u| := abs_nonneg u
+    have hsq : |u| ^ 2 = u ^ 2 := sq_abs u
+    by_cases hle : |u| ≤ 1
+    · have hp : |u| ^ k ≤ 1 := pow_le_one₀ ha hle
+      have s2 : 0 ≤ u ^ 2 := sq_nonneg u
+      have s4 : 0 ≤ u ^ 4 := by positivity
+      have s6 : 0 ≤ u ^ 6 := by positivity
+      have s8 : 0 ≤ u ^ 8 := by positivity
+      linarith
+    · push Not at hle
+      have hp : |u| ^ k ≤ |u| ^ 8 := pow_le_pow_right₀ hle.le hk
+      have h8 : |u| ^ 8 = u ^ 8 := by
+        calc |u| ^ 8 = (|u| ^ 2) ^ 4 := by ring
+          _ = (u ^ 2) ^ 4 := by rw [hsq]
+          _ = u ^ 8 := by ring
+      have s2 : 0 ≤ u ^ 2 := sq_nonneg u
+      have s4 : 0 ≤ u ^ 4 := by positivity
+      have s6 : 0 ≤ u ^ 6 := by positivity
+      linarith
+  have h2 : 1 + u ^ 2 + u ^ 4 + u ^ 6 + u ^ 8 ≤ 384 * Real.exp (u ^ 2 / 2) := by
+    have s2 : 0 ≤ u ^ 2 := sq_nonneg u
+    have s4 : 0 ≤ u ^ 4 := by positivity
+    have s6 : 0 ≤ u ^ 6 := by positivity
+    have s8 : 0 ≤ u ^ 8 := by positivity
+    linarith
+  calc |u| ^ k * Real.exp (-(u ^ 2 / 2))
+      ≤ (384 * Real.exp (u ^ 2 / 2)) * Real.exp (-(u ^ 2 / 2)) :=
+        mul_le_mul_of_nonneg_right (h1.trans h2) hpos.le
+    _ = 384 := by rw [mul_assoc, hmul, mul_one]
+
+private theorem abs_layerKernel_sq_le (u : ℝ) :
+    |layerKernel (u ^ 2)| ≤ 64 * Real.exp (-u ^ 2 / 2) := by
+  have he := exp_half_sq_ge_sum u
+  have hpos1 : 0 < Real.exp (-u ^ 2) := Real.exp_pos _
+  have hpos2 : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hmul : Real.exp (u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have s2 : 0 ≤ u ^ 2 := sq_nonneg u
+  have s4 : 0 ≤ u ^ 4 := by positivity
+  have s6 : 0 ≤ u ^ 6 := by positivity
+  have s8 : 0 ≤ u ^ 8 := by positivity
+  have hpoly : |layerPolynomial (u ^ 2)| ≤ 64 * Real.exp (u ^ 2 / 2) := by
+    rw [layerPolynomial, abs_le]
+    have e1 : (u ^ 2) ^ 2 = u ^ 4 := by ring
+    have e2 : (u ^ 2) ^ 3 = u ^ 6 := by ring
+    rw [e1, e2]
+    constructor <;> linarith
+  rw [layerKernel, abs_mul, abs_of_pos hpos1, exp_neg_sq_split u]
+  calc |layerPolynomial (u ^ 2)| * (Real.exp (-u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2)))
+      = (|layerPolynomial (u ^ 2)| * Real.exp (-(u ^ 2 / 2))) * Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ (64 * Real.exp (u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2))) * Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpoly hpos2.le) (Real.exp_pos _).le
+    _ = 64 * Real.exp (-u ^ 2 / 2) := by
+        calc (64 * Real.exp (u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2))) * Real.exp (-u ^ 2 / 2)
+            = 64 * (Real.exp (u ^ 2 / 2) * Real.exp (-(u ^ 2 / 2))) * Real.exp (-u ^ 2 / 2) := by
+              ring
+          _ = 64 * Real.exp (-u ^ 2 / 2) := by rw [hmul, mul_one]
+
+private theorem abs_layerKernel_nonneg_le {ξ : ℝ} (hξ : 0 ≤ ξ) :
+    |layerKernel ξ| ≤ 64 * Real.exp (-ξ / 2) := by
+  have h := abs_layerKernel_sq_le (Real.sqrt ξ)
+  rwa [Real.sq_sqrt hξ] at h
+
+private theorem abs_mul_log_le {u : ℝ} (hu : 0 < u) : |u * Real.log u| ≤ 1 + u ^ 2 := by
+  rw [abs_mul, abs_of_pos hu]
+  by_cases h1 : 1 ≤ u
+  · rw [abs_of_nonneg (Real.log_nonneg h1)]
+    have hl : Real.log u ≤ u - 1 := Real.log_le_sub_one_of_pos hu
+    have hmul : u * Real.log u ≤ u * (u - 1) := mul_le_mul_of_nonneg_left hl hu.le
+    linarith
+  · push Not at h1
+    rw [abs_of_nonpos (Real.log_nonpos hu.le h1.le)]
+    have hl : Real.log u⁻¹ ≤ u⁻¹ - 1 := Real.log_le_sub_one_of_pos (inv_pos.mpr hu)
+    rw [Real.log_inv] at hl
+    have hm := mul_le_mul_of_nonneg_left hl hu.le
+    rw [mul_sub, mul_inv_cancel₀ hu.ne', mul_one] at hm
+    have s2 : 0 ≤ u ^ 2 := sq_nonneg u
+    linarith
+
+private theorem abs_kernelAntideriv0_le (u : ℝ) :
+    |kernelAntideriv0 u| ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+  have h1 := pow_mul_exp_neg_half_sq_le u 1 (by omega)
+  have h3 := pow_mul_exp_neg_half_sq_le u 3 (by omega)
+  have h5 := pow_mul_exp_neg_half_sq_le u 5 (by omega)
+  have hp : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hp2 : 0 < Real.exp (-u ^ 2 / 2) := Real.exp_pos _
+  rw [kernelAntideriv0, abs_mul, abs_of_pos (Real.exp_pos _), exp_neg_sq_split u]
+  have hab : |u - 7 / 3 * u ^ 3 + 2 / 3 * u ^ 5| ≤ |u| + 7 / 3 * |u| ^ 3 + 2 / 3 * |u| ^ 5 := by
+    have t1 := abs_add_le (u - 7 / 3 * u ^ 3) (2 / 3 * u ^ 5)
+    have t2 := abs_sub u (7 / 3 * u ^ 3)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 7 / 3),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 / 3)] at t1 t2
+    linarith
+  calc _ = (|u - 7 / 3 * u ^ 3 + 2 / 3 * u ^ 5| * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ ((|u| + 7 / 3 * |u| ^ 3 + 2 / 3 * |u| ^ 5) * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hp.le) hp2.le
+    _ ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ hp2.le
+        simp only [pow_one] at h1
+        linarith
+
+private theorem abs_kernelAntideriv1_le (u : ℝ) :
+    |kernelAntideriv1 u| ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+  have h2 := pow_mul_exp_neg_half_sq_le u 2 (by omega)
+  have h4 := pow_mul_exp_neg_half_sq_le u 4 (by omega)
+  have h6 := pow_mul_exp_neg_half_sq_le u 6 (by omega)
+  have hp : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hp2 : 0 < Real.exp (-u ^ 2 / 2) := Real.exp_pos _
+  rw [kernelAntideriv1, abs_mul, abs_of_pos (Real.exp_pos _), exp_neg_sq_split u]
+  have hab : |1 / 2 * u ^ 2 - 2 * u ^ 4 + 2 / 3 * u ^ 6| ≤
+      1 / 2 * |u| ^ 2 + 2 * |u| ^ 4 + 2 / 3 * |u| ^ 6 := by
+    have t1 := abs_add_le (1 / 2 * u ^ 2 - 2 * u ^ 4) (2 / 3 * u ^ 6)
+    have t2 := abs_sub (1 / 2 * u ^ 2) (2 * u ^ 4)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 2),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 / 3)] at t1 t2
+    linarith
+  calc _ = (|1 / 2 * u ^ 2 - 2 * u ^ 4 + 2 / 3 * u ^ 6| * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ ((1 / 2 * |u| ^ 2 + 2 * |u| ^ 4 + 2 / 3 * |u| ^ 6) * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hp.le) hp2.le
+    _ ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ hp2.le
+        linarith
+
+private theorem abs_kernelAntideriv2_le (u : ℝ) :
+    |kernelAntideriv2 u| ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+  have h3 := pow_mul_exp_neg_half_sq_le u 3 (by omega)
+  have h5 := pow_mul_exp_neg_half_sq_le u 5 (by omega)
+  have h7 := pow_mul_exp_neg_half_sq_le u 7 (by omega)
+  have hp : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hp2 : 0 < Real.exp (-u ^ 2 / 2) := Real.exp_pos _
+  rw [kernelAntideriv2, abs_mul, abs_of_pos (Real.exp_pos _), exp_neg_sq_split u]
+  have hab : |1 / 3 * u ^ 3 - 5 / 3 * u ^ 5 + 2 / 3 * u ^ 7| ≤
+      1 / 3 * |u| ^ 3 + 5 / 3 * |u| ^ 5 + 2 / 3 * |u| ^ 7 := by
+    have t1 := abs_add_le (1 / 3 * u ^ 3 - 5 / 3 * u ^ 5) (2 / 3 * u ^ 7)
+    have t2 := abs_sub (1 / 3 * u ^ 3) (5 / 3 * u ^ 5)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 3),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 5 / 3),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 / 3)] at t1 t2
+    linarith
+  calc _ = (|1 / 3 * u ^ 3 - 5 / 3 * u ^ 5 + 2 / 3 * u ^ 7| * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ ((1 / 3 * |u| ^ 3 + 5 / 3 * |u| ^ 5 + 2 / 3 * |u| ^ 7) * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hp.le) hp2.le
+    _ ≤ 2000 * Real.exp (-u ^ 2 / 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ hp2.le
+        linarith
+
+private theorem abs_kernelLogAntideriv1_le {u : ℝ} (hu : 0 < u) :
+    |kernelLogAntideriv1 u| ≤ 4000 * Real.exp (-u ^ 2 / 2) := by
+  have hlog := abs_mul_log_le hu
+  have h0 := pow_mul_exp_neg_half_sq_le u 0 (by omega)
+  have h1 := pow_mul_exp_neg_half_sq_le u 1 (by omega)
+  have h2 := pow_mul_exp_neg_half_sq_le u 2 (by omega)
+  have h3 := pow_mul_exp_neg_half_sq_le u 3 (by omega)
+  have h4 := pow_mul_exp_neg_half_sq_le u 4 (by omega)
+  have h5 := pow_mul_exp_neg_half_sq_le u 5 (by omega)
+  have h7 := pow_mul_exp_neg_half_sq_le u 7 (by omega)
+  have hp : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hp2 : 0 < Real.exp (-u ^ 2 / 2) := Real.exp_pos _
+  have heq : kernelLogAntideriv1 u =
+      ((1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * (u * Real.log u) -
+        (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4)) * Real.exp (-u ^ 2) := by
+    simp only [kernelLogAntideriv1, kernelAntideriv1]
+    ring
+  rw [heq, abs_mul, abs_of_pos (Real.exp_pos _), exp_neg_sq_split u]
+  have hab1 : |1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5| ≤
+      1 / 2 * |u| + 2 * |u| ^ 3 + 2 / 3 * |u| ^ 5 := by
+    have t1 := abs_add_le (1 / 2 * u - 2 * u ^ 3) (2 / 3 * u ^ 5)
+    have t2 := abs_sub (1 / 2 * u) (2 * u ^ 3)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 2),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 / 3)] at t1 t2
+    linarith
+  have hab2 : |1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4| ≤
+      1 / 12 + 1 / 3 * |u| ^ 2 + 1 / 3 * |u| ^ 4 := by
+    have t1 := abs_sub (1 / 12 + 1 / 3 * u ^ 2) (1 / 3 * u ^ 4)
+    have t2 := abs_add_le (1 / 12 : ℝ) (1 / 3 * u ^ 2)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 12),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 3)] at t1 t2
+    linarith
+  have hab : |(1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * (u * Real.log u) -
+      (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4)| ≤
+      1 / 12 + 1 / 2 * |u| + 1 / 3 * |u| ^ 2 + 5 / 2 * |u| ^ 3 +
+        1 / 3 * |u| ^ 4 + 8 / 3 * |u| ^ 5 + 2 / 3 * |u| ^ 7 := by
+    have t0 := abs_sub ((1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * (u * Real.log u))
+      (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4)
+    rw [abs_mul] at t0
+    have hprod : |1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5| * |u * Real.log u| ≤
+        (1 / 2 * |u| + 2 * |u| ^ 3 + 2 / 3 * |u| ^ 5) * (1 + |u| ^ 2) := by
+      have hsq : u ^ 2 = |u| ^ 2 := (sq_abs u).symm
+      rw [hsq] at hlog
+      exact mul_le_mul hab1 hlog (abs_nonneg _) (by positivity)
+    linarith [show (1 / 2 * |u| + 2 * |u| ^ 3 + 2 / 3 * |u| ^ 5) * (1 + |u| ^ 2) =
+      1 / 2 * |u| + 5 / 2 * |u| ^ 3 + 8 / 3 * |u| ^ 5 + 2 / 3 * |u| ^ 7 by ring]
+  calc _ = (|(1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * (u * Real.log u) -
+          (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4)| * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ ((1 / 12 + 1 / 2 * |u| + 1 / 3 * |u| ^ 2 + 5 / 2 * |u| ^ 3 +
+          1 / 3 * |u| ^ 4 + 8 / 3 * |u| ^ 5 + 2 / 3 * |u| ^ 7) * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hp.le) hp2.le
+    _ ≤ 4000 * Real.exp (-u ^ 2 / 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ hp2.le
+        simp only [pow_zero, one_mul, pow_one] at h0 h1
+        linarith
+
+private theorem abs_kernelLogAntideriv2_le {u : ℝ} (hu : 0 < u) :
+    |kernelLogAntideriv2 u| ≤ 4000 * Real.exp (-u ^ 2 / 2) := by
+  have hlog := abs_mul_log_le hu
+  have h1 := pow_mul_exp_neg_half_sq_le u 1 (by omega)
+  have h2 := pow_mul_exp_neg_half_sq_le u 2 (by omega)
+  have h4 := pow_mul_exp_neg_half_sq_le u 4 (by omega)
+  have h5 := pow_mul_exp_neg_half_sq_le u 5 (by omega)
+  have h6 := pow_mul_exp_neg_half_sq_le u 6 (by omega)
+  have h8 := pow_mul_exp_neg_half_sq_le u 8 (by omega)
+  have hp : 0 < Real.exp (-(u ^ 2 / 2)) := Real.exp_pos _
+  have hp2 : 0 < Real.exp (-u ^ 2 / 2) := Real.exp_pos _
+  have heq : kernelLogAntideriv2 u =
+      ((1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) * (u * Real.log u) +
+        (1 / 6 * u + 1 / 3 * u ^ 5)) * Real.exp (-u ^ 2) := by
+    simp only [kernelLogAntideriv2, kernelAntideriv2]
+    ring
+  rw [heq, abs_mul, abs_of_pos (Real.exp_pos _), exp_neg_sq_split u]
+  have hab1 : |1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6| ≤
+      1 / 3 * |u| ^ 2 + 5 / 3 * |u| ^ 4 + 2 / 3 * |u| ^ 6 := by
+    have t1 := abs_add_le (1 / 3 * u ^ 2 - 5 / 3 * u ^ 4) (2 / 3 * u ^ 6)
+    have t2 := abs_sub (1 / 3 * u ^ 2) (5 / 3 * u ^ 4)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 3),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 5 / 3),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 / 3)] at t1 t2
+    linarith
+  have hab2 : |1 / 6 * u + 1 / 3 * u ^ 5| ≤ 1 / 6 * |u| + 1 / 3 * |u| ^ 5 := by
+    have t := abs_add_le (1 / 6 * u) (1 / 3 * u ^ 5)
+    simp only [abs_mul, abs_pow, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 6),
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 3)] at t
+    exact t
+  have hab : |(1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) * (u * Real.log u) +
+      (1 / 6 * u + 1 / 3 * u ^ 5)| ≤
+      1 / 6 * |u| + 1 / 3 * |u| ^ 2 + 2 * |u| ^ 4 + 1 / 3 * |u| ^ 5 +
+        7 / 3 * |u| ^ 6 + 2 / 3 * |u| ^ 8 := by
+    have t0 := abs_add_le ((1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) * (u * Real.log u))
+      (1 / 6 * u + 1 / 3 * u ^ 5)
+    rw [abs_mul] at t0
+    have hprod : |1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6| * |u * Real.log u| ≤
+        (1 / 3 * |u| ^ 2 + 5 / 3 * |u| ^ 4 + 2 / 3 * |u| ^ 6) * (1 + |u| ^ 2) := by
+      have hsq : u ^ 2 = |u| ^ 2 := (sq_abs u).symm
+      rw [hsq] at hlog
+      exact mul_le_mul hab1 hlog (abs_nonneg _) (by positivity)
+    linarith [show (1 / 3 * |u| ^ 2 + 5 / 3 * |u| ^ 4 + 2 / 3 * |u| ^ 6) * (1 + |u| ^ 2) =
+      1 / 3 * |u| ^ 2 + 2 * |u| ^ 4 + 7 / 3 * |u| ^ 6 + 2 / 3 * |u| ^ 8 by ring]
+  calc _ = (|(1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) * (u * Real.log u) +
+          (1 / 6 * u + 1 / 3 * u ^ 5)| * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) := by ring
+    _ ≤ ((1 / 6 * |u| + 1 / 3 * |u| ^ 2 + 2 * |u| ^ 4 + 1 / 3 * |u| ^ 5 +
+          7 / 3 * |u| ^ 6 + 2 / 3 * |u| ^ 8) * Real.exp (-(u ^ 2 / 2))) *
+          Real.exp (-u ^ 2 / 2) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hab hp.le) hp2.le
+    _ ≤ 4000 * Real.exp (-u ^ 2 / 2) := by
+        refine mul_le_mul_of_nonneg_right ?_ hp2.le
+        simp only [pow_one] at h1
+        linarith
+
+private theorem continuous_layerKernel_sq : Continuous fun u : ℝ => layerKernel (u ^ 2) := by
+  unfold layerKernel layerPolynomial
+  fun_prop
+
+private theorem integral_Ioo_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioo (0 : ℝ) M, layerKernel (u ^ 2) = kernelAntideriv0 M := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hM.le,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hasDerivAt_kernelAntideriv0 u)
+      (continuous_layerKernel_sq.intervalIntegrable 0 M)]
+  simp [kernelAntideriv0]
+
+private theorem integral_Ioo_mul_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioo (0 : ℝ) M, u * layerKernel (u ^ 2) = kernelAntideriv1 M := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hM.le,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hasDerivAt_kernelAntideriv1 u)
+      ((continuous_id.mul continuous_layerKernel_sq).intervalIntegrable 0 M)]
+  simp [kernelAntideriv1]
+
+private theorem integral_Ioo_sq_mul_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioo (0 : ℝ) M, u ^ 2 * layerKernel (u ^ 2) = kernelAntideriv2 M := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hM.le,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hasDerivAt_kernelAntideriv2 u)
+      (((continuous_pow 2).mul continuous_layerKernel_sq).intervalIntegrable 0 M)]
+  simp [kernelAntideriv2]
+
+private theorem tendsto_integral_Ioo_left {f : ℝ → ℝ} {M : ℝ} (hM : 0 < M)
+    (hint : IntegrableOn f (Ioo (0 : ℝ) M)) :
+    Tendsto (fun ε : ℝ => ∫ u in ε..M, f u) (𝓝[>] 0) (𝓝 (∫ u in Ioo (0 : ℝ) M, f u)) := by
+  have h1 : Tendsto (fun ε : ℝ => ∫ u in Ioo (0 : ℝ) M, (Ioc ε M).indicator f u) (𝓝[>] 0)
+      (𝓝 (∫ u in Ioo (0 : ℝ) M, f u)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun u => ‖f u‖) ?_ ?_ hint.norm ?_
+    · exact Eventually.of_forall fun ε => hint.aestronglyMeasurable.indicator measurableSet_Ioc
+    · exact Eventually.of_forall fun ε => Eventually.of_forall fun u =>
+        norm_indicator_le_norm_self f u
+    · refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun u hu => ?_)
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [Ioo_mem_nhdsGT hu.1] with ε hε
+      rw [indicator_of_mem (show u ∈ Ioc ε M from ⟨hε.2, hu.2.le⟩)]
+  refine h1.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT hM] with ε hε
+  rw [intervalIntegral.integral_of_le hε.2.le, setIntegral_indicator measurableSet_Ioc]
+  have heq : Ioo (0 : ℝ) M ∩ Ioc ε M = Ioo ε M := by
+    ext u
+    simp only [mem_inter_iff, mem_Ioo, mem_Ioc]
+    constructor
+    · rintro ⟨⟨_, h2⟩, h3, _⟩; exact ⟨h3, h2⟩
+    · rintro ⟨h1, h2⟩; exact ⟨⟨hε.1.trans h1, h2⟩, h1, h2.le⟩
+  rw [heq, integral_Ioc_eq_integral_Ioo]
+
+private theorem abs_layerKernel_sq_le_64 (u : ℝ) : |layerKernel (u ^ 2)| ≤ 64 :=
+  (abs_layerKernel_sq_le u).trans (by
+    have h1 : Real.exp (-u ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg u])
+    linarith)
+
+private theorem integrableOn_Ioo_mul_log_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    IntegrableOn (fun u : ℝ => u * Real.log u * layerKernel (u ^ 2)) (Ioo (0 : ℝ) M) := by
+  have hmeas : Measurable fun u : ℝ => u * Real.log u * layerKernel (u ^ 2) :=
+    (measurable_id.mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
+  refine Integrable.of_bound hmeas.aestronglyMeasurable (64 * (1 + M ^ 2)) ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun u hu => ?_)
+  rw [Real.norm_eq_abs, abs_mul]
+  have h1 : |u * Real.log u| ≤ 1 + M ^ 2 :=
+    (abs_mul_log_le hu.1).trans (by nlinarith [hu.1, hu.2])
+  have h2 := abs_layerKernel_sq_le_64 u
+  calc |u * Real.log u| * |layerKernel (u ^ 2)|
+      ≤ (1 + M ^ 2) * 64 := mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+    _ = 64 * (1 + M ^ 2) := by ring
+
+private theorem integrableOn_Ioo_sq_log_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    IntegrableOn (fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2)) (Ioo (0 : ℝ) M) := by
+  have hmeas : Measurable fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2) :=
+    ((measurable_id.pow_const 2).mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
+  refine Integrable.of_bound hmeas.aestronglyMeasurable (64 * M * (1 + M ^ 2)) ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun u hu => ?_)
+  have heq : u ^ 2 * Real.log u * layerKernel (u ^ 2) =
+      u * (u * Real.log u) * layerKernel (u ^ 2) := by ring
+  rw [heq, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hu.1]
+  have h1 : |u * Real.log u| ≤ 1 + M ^ 2 :=
+    (abs_mul_log_le hu.1).trans (by nlinarith [hu.1, hu.2])
+  have h2 := abs_layerKernel_sq_le_64 u
+  have h3 : u * |u * Real.log u| ≤ M * (1 + M ^ 2) :=
+    mul_le_mul hu.2.le h1 (abs_nonneg _) hM.le
+  calc u * |u * Real.log u| * |layerKernel (u ^ 2)|
+      ≤ M * (1 + M ^ 2) * 64 := mul_le_mul h3 h2 (abs_nonneg _) (by positivity)
+    _ = 64 * M * (1 + M ^ 2) := by ring
+
+private theorem tendsto_kernelLogAntideriv1_zero :
+    Tendsto kernelLogAntideriv1 (𝓝[>] 0) (𝓝 (-(1 / 12 : ℝ))) := by
+  have hmul : Tendsto (fun u : ℝ => u * Real.log u) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (Real.continuous_mul_log.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+  have hc1 : Tendsto (fun u : ℝ => (1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * Real.exp (-u ^ 2))
+      (𝓝[>] 0) (𝓝 0) := by
+    have hcont : Continuous fun u : ℝ =>
+        (1 / 2 * u - 2 * u ^ 3 + 2 / 3 * u ^ 5) * Real.exp (-u ^ 2) := by fun_prop
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  have hc2 : Tendsto (fun u : ℝ => (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4) * Real.exp (-u ^ 2))
+      (𝓝[>] 0) (𝓝 (1 / 12)) := by
+    have hcont : Continuous fun u : ℝ =>
+        (1 / 12 + 1 / 3 * u ^ 2 - 1 / 3 * u ^ 4) * Real.exp (-u ^ 2) := by fun_prop
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h := (hc1.mul hmul).sub hc2
+  simp only [mul_zero, zero_sub] at h
+  refine h.congr fun u => ?_
+  simp only [kernelLogAntideriv1, kernelAntideriv1]
+  ring
+
+private theorem tendsto_kernelLogAntideriv2_zero :
+    Tendsto kernelLogAntideriv2 (𝓝[>] 0) (𝓝 0) := by
+  have hmul : Tendsto (fun u : ℝ => u * Real.log u) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (Real.continuous_mul_log.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+  have hc1 : Tendsto (fun u : ℝ => (1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) *
+      Real.exp (-u ^ 2)) (𝓝[>] 0) (𝓝 0) := by
+    have hcont : Continuous fun u : ℝ =>
+        (1 / 3 * u ^ 2 - 5 / 3 * u ^ 4 + 2 / 3 * u ^ 6) * Real.exp (-u ^ 2) := by fun_prop
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  have hc2 : Tendsto (fun u : ℝ => (-(1 / 6) * u - 1 / 3 * u ^ 5) * Real.exp (-u ^ 2))
+      (𝓝[>] 0) (𝓝 0) := by
+    have hcont : Continuous fun u : ℝ =>
+        (-(1 / 6) * u - 1 / 3 * u ^ 5) * Real.exp (-u ^ 2) := by fun_prop
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h := (hc1.mul hmul).sub hc2
+  simp only [mul_zero, sub_zero] at h
+  refine h.congr fun u => ?_
+  simp only [kernelLogAntideriv2, kernelAntideriv2]
+  ring
+
+private theorem integral_Ioo_mul_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioo (0 : ℝ) M, u * Real.log (1 / u) * layerKernel (u ^ 2) =
+      -(1 / 12) - kernelLogAntideriv1 M := by
+  have hcongr : EqOn (fun u : ℝ => u * Real.log (1 / u) * layerKernel (u ^ 2))
+      (fun u : ℝ => -(u * Real.log u * layerKernel (u ^ 2))) (Ioo 0 M) := by
+    intro u _
+    dsimp only
+    rw [one_div, Real.log_inv]
+    ring
+  rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_neg]
+  have hlim1 := tendsto_integral_Ioo_left hM (integrableOn_Ioo_mul_log_layerKernel_sq M hM)
+  have hlim2 : Tendsto (fun ε : ℝ => kernelLogAntideriv1 M - kernelLogAntideriv1 ε)
+      (𝓝[>] 0) (𝓝 (kernelLogAntideriv1 M - -(1 / 12))) :=
+    tendsto_const_nhds.sub tendsto_kernelLogAntideriv1_zero
+  have heq : (fun ε : ℝ => ∫ u in ε..M, u * Real.log u * layerKernel (u ^ 2)) =ᶠ[𝓝[>] 0]
+      fun ε => kernelLogAntideriv1 M - kernelLogAntideriv1 ε := by
+    filter_upwards [Ioo_mem_nhdsGT hM] with ε hε
+    have hcont : ContinuousOn (fun u : ℝ => u * Real.log u * layerKernel (u ^ 2))
+        (uIcc ε M) := by
+      rw [uIcc_of_le hε.2.le]
+      have hl : ContinuousOn Real.log (Icc ε M) :=
+        Real.continuousOn_log.mono fun u hu => (hε.1.trans_le hu.1).ne'
+      exact (continuousOn_id.mul hl).mul continuous_layerKernel_sq.continuousOn
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u hu => ?_)
+      hcont.intervalIntegrable
+    rw [uIcc_of_le hε.2.le] at hu
+    exact hasDerivAt_kernelLogAntideriv1 (hε.1.trans_le hu.1).ne'
+  have hval := tendsto_nhds_unique (hlim1.congr' heq) hlim2
+  linarith
+
+private theorem integral_Ioo_sq_log_inv_layerKernel_sq (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2) =
+      Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
+        kernelLogAntideriv2 M := by
+  have hcongr : EqOn (fun u : ℝ => u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2))
+      (fun u : ℝ => -(u ^ 2 * Real.log u * layerKernel (u ^ 2))) (Ioo 0 M) := by
+    intro u _
+    dsimp only
+    rw [one_div, Real.log_inv]
+    ring
+  rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_neg]
+  have hint_exp : IntegrableOn (fun u : ℝ => 1 / 6 * Real.exp (-u ^ 2)) (Ioo (0 : ℝ) M) :=
+    ((by fun_prop : Continuous fun u : ℝ =>
+      1 / 6 * Real.exp (-u ^ 2)).continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+  have hlim1 := tendsto_integral_Ioo_left hM
+    ((integrableOn_Ioo_sq_log_layerKernel_sq M hM).add hint_exp)
+  have hlim2 : Tendsto (fun ε : ℝ => kernelLogAntideriv2 M - kernelLogAntideriv2 ε)
+      (𝓝[>] 0) (𝓝 (kernelLogAntideriv2 M - 0)) :=
+    tendsto_const_nhds.sub tendsto_kernelLogAntideriv2_zero
+  have heq : (fun ε : ℝ => ∫ u in ε..M,
+      (u ^ 2 * Real.log u * layerKernel (u ^ 2) + 1 / 6 * Real.exp (-u ^ 2))) =ᶠ[𝓝[>] 0]
+      fun ε => kernelLogAntideriv2 M - kernelLogAntideriv2 ε := by
+    filter_upwards [Ioo_mem_nhdsGT hM] with ε hε
+    have hcont : ContinuousOn (fun u : ℝ =>
+        u ^ 2 * Real.log u * layerKernel (u ^ 2) + 1 / 6 * Real.exp (-u ^ 2)) (uIcc ε M) := by
+      rw [uIcc_of_le hε.2.le]
+      have hl : ContinuousOn Real.log (Icc ε M) :=
+        Real.continuousOn_log.mono fun u hu => (hε.1.trans_le hu.1).ne'
+      exact (((continuousOn_id.pow 2).mul hl).mul continuous_layerKernel_sq.continuousOn).add
+        (by fun_prop : Continuous fun u : ℝ => 1 / 6 * Real.exp (-u ^ 2)).continuousOn
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u hu => ?_)
+      hcont.intervalIntegrable
+    rw [uIcc_of_le hε.2.le] at hu
+    exact hasDerivAt_kernelLogAntideriv2 (hε.1.trans_le hu.1).ne'
+  have hval := tendsto_nhds_unique (hlim1.congr' heq) hlim2
+  simp only [Pi.add_apply] at hval
+  rw [sub_zero, integral_add (integrableOn_Ioo_sq_log_layerKernel_sq M hM) hint_exp,
+    integral_const_mul] at hval
+  have hgauss_full : ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2) = Real.sqrt Real.pi / 2 := by
+    have h := gaussMoment_zero
+    simpa only [gaussMoment, pow_zero, one_mul] using h
+  have hgauss_int : IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2)) (Ioi (0 : ℝ)) := by
+    have h := integrableOn_gaussWeight 0
+    simpa only [pow_zero, one_mul] using h
+  have hsplit : (∫ u in Ioo (0 : ℝ) M, Real.exp (-u ^ 2)) +
+      (∫ u in Ioi M, Real.exp (-u ^ 2)) = ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2) := by
+    rw [← integral_Ioc_eq_integral_Ioo, ← setIntegral_union
+      (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
+      (hgauss_int.mono_set Ioc_subset_Ioi_self)
+      (hgauss_int.mono_set (Ioi_subset_Ioi hM.le)),
+      Ioc_union_Ioi_eq_Ioi hM.le]
+  linarith
+
+private theorem integrableOn_Ioi_exp_neg_half_sq :
+    IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) := by
+  have h : IntegrableOn (fun u : ℝ => Real.exp (-(1 / 2 : ℝ) * u ^ 2)) (Ioi (0 : ℝ)) :=
+    (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).integrableOn
+  refine h.congr_fun (fun u _ => ?_) measurableSet_Ioi
+  dsimp only
+  congr 1
+  ring
+
+private theorem integrableOn_Ioi_pow_mul_exp_neg_mul_sq {b : ℝ} (hb : 0 < b) (n : ℕ) :
+    IntegrableOn (fun u : ℝ => u ^ n * Real.exp (-b * u ^ 2)) (Ioi (0 : ℝ)) := by
+  have h : IntegrableOn (fun u : ℝ => u ^ (n : ℝ) * Real.exp (-b * u ^ 2)) (Ioi (0 : ℝ)) :=
+    integrableOn_rpow_mul_exp_neg_mul_sq hb (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  refine h.congr_fun (fun u _ => ?_) measurableSet_Ioi
+  dsimp only
+  rw [Real.rpow_natCast]
+
+private theorem integrableOn_Ioo_abs_log {b : ℝ} (hb : 0 < b) :
+    IntegrableOn (fun ξ : ℝ => |Real.log ξ|) (Ioo (0 : ℝ) b) := by
+  have hdom : IntegrableOn (fun ξ : ℝ => 2 / Real.sqrt ξ + ξ) (Ioc (0 : ℝ) b) := by
+    refine integrableOn_Ioc_of_intervalIntegral_norm_bounded_left
+      (I := 4 * Real.sqrt b + b ^ 2 / 2)
+      (a := fun n : ℕ => b / ((n : ℝ) + 2)) (l := atTop) ?_ ?_ ?_
+    · intro n
+      have ha : 0 < b / ((n : ℝ) + 2) := by positivity
+      have hcont : ContinuousOn (fun ξ : ℝ => 2 / Real.sqrt ξ + ξ)
+          (Icc (b / ((n : ℝ) + 2)) b) :=
+        (ContinuousOn.div (s := Icc (b / ((n : ℝ) + 2)) b) (f := fun _ : ℝ => (2 : ℝ))
+          (g := Real.sqrt) continuousOn_const Real.continuous_sqrt.continuousOn
+          (fun x hx => (Real.sqrt_pos.mpr (ha.trans_le hx.1)).ne')).add continuousOn_id
+      exact hcont.integrableOn_Icc.mono_set Ioc_subset_Icc_self
+    · have h1 : Tendsto (fun n : ℕ => (n : ℝ) + 2) atTop atTop :=
+        tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
+      exact tendsto_const_nhds.div_atTop h1
+    · refine Eventually.of_forall fun n => ?_
+      have ha : 0 < b / ((n : ℝ) + 2) := by positivity
+      have hle : b / ((n : ℝ) + 2) ≤ b := div_le_self hb.le (by linarith)
+      have hder : ∀ x ∈ uIcc (b / ((n : ℝ) + 2)) b,
+          HasDerivAt (fun t : ℝ => 4 * Real.sqrt t + t ^ 2 / 2) (2 / Real.sqrt x + x) x := by
+        intro x hx
+        rw [uIcc_of_le hle] at hx
+        have hx0 : 0 < x := ha.trans_le hx.1
+        have h1 : HasDerivAt (fun t : ℝ => 4 * Real.sqrt t + t ^ 2 / 2) _ x :=
+          (((hasDerivAt_id x).sqrt hx0.ne').const_mul 4).add ((hasDerivAt_pow 2 x).div_const 2)
+        convert h1 using 1
+        have hsq : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx0).ne'
+        norm_num
+        field_simp [hsq]; ring
+      have hcont : ContinuousOn (fun ξ : ℝ => 2 / Real.sqrt ξ + ξ)
+          (uIcc (b / ((n : ℝ) + 2)) b) := by
+        rw [uIcc_of_le hle]
+        exact (ContinuousOn.div (s := Icc (b / ((n : ℝ) + 2)) b) (f := fun _ : ℝ => (2 : ℝ))
+          (g := Real.sqrt) continuousOn_const Real.continuous_sqrt.continuousOn
+          (fun x hx => (Real.sqrt_pos.mpr (ha.trans_le hx.1)).ne')).add continuousOn_id
+      have heq : ∫ x in Ioc (b / ((n : ℝ) + 2)) b, ‖2 / Real.sqrt x + x‖ =
+          ∫ x in (b / ((n : ℝ) + 2))..b, (2 / Real.sqrt x + x) := by
+        rw [intervalIntegral.integral_of_le hle]
+        refine setIntegral_congr_fun measurableSet_Ioc fun x hx => ?_
+        rw [Real.norm_eq_abs, abs_of_nonneg (by
+          have : 0 < x := ha.trans hx.1
+          positivity)]
+      rw [heq, intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
+      have hnn : 0 ≤ 4 * Real.sqrt (b / ((n : ℝ) + 2)) + (b / ((n : ℝ) + 2)) ^ 2 / 2 := by
+        positivity
+      linarith
+  have hm : Measurable fun ξ : ℝ => |Real.log ξ| := continuous_abs.measurable.comp Real.measurable_log
+  refine Integrable.mono' (hdom.mono_set Ioo_subset_Ioc_self) hm.aestronglyMeasurable ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun ξ hξ => ?_)
+  rw [Real.norm_eq_abs, abs_abs]
+  by_cases h1 : 1 ≤ ξ
+  · rw [abs_of_nonneg (Real.log_nonneg h1)]
+    have h2 : Real.log ξ ≤ ξ - 1 := Real.log_le_sub_one_of_pos hξ.1
+    have h3 : 0 ≤ 2 / Real.sqrt ξ := by positivity
+    linarith
+  · push Not at h1
+    rw [abs_of_nonpos (Real.log_nonpos hξ.1.le h1.le)]
+    have hsq : 0 < Real.sqrt ξ := Real.sqrt_pos.mpr hξ.1
+    have hl : Real.log (1 / Real.sqrt ξ) ≤ 1 / Real.sqrt ξ - 1 :=
+      Real.log_le_sub_one_of_pos (one_div_pos.mpr hsq)
+    have hl2 : -Real.log ξ = 2 * Real.log (1 / Real.sqrt ξ) := by
+      rw [one_div, Real.log_inv, Real.log_sqrt hξ.1.le]; ring
+    have : 0 < ξ := hξ.1
+    linarith [show 2 * (1 / Real.sqrt ξ) = 2 / Real.sqrt ξ by ring]
+
+private theorem integrableOn_Ici_pow_mul_exp_neg_half {n : ℕ} (hn : n ≤ 2) :
+    IntegrableOn (fun ξ : ℝ => ξ ^ n * Real.exp (-ξ / 2)) (Ici (1 : ℝ)) := by
+  have hbase : IntegrableOn (fun ξ : ℝ => 32 * Real.exp (-(1 / 4 : ℝ) * ξ)) (Ici (1 : ℝ)) :=
+    ((exp_neg_integrableOn_Ioi 0 (by norm_num : (0 : ℝ) < 1 / 4)).mono_set
+      (Ici_subset_Ioi.mpr zero_lt_one)).const_mul 32
+  have hm : Measurable fun ξ : ℝ => ξ ^ n * Real.exp (-ξ / 2) := by fun_prop
+  refine Integrable.mono' hbase hm.aestronglyMeasurable ?_
+  refine (ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun ξ hξ => ?_)
+  have hξ1 : 1 ≤ ξ := hξ
+  have hξ0 : 0 ≤ ξ := by linarith
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  have hexp := Real.sum_le_exp_of_nonneg (x := ξ / 4) (by positivity) 3
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.factorial, Nat.cast_one,
+    pow_zero, div_one, pow_one] at hexp
+  have hsq : (ξ / 4) ^ 2 / 2 = ξ ^ 2 / 32 := by ring
+  have hpow : ξ ^ n ≤ ξ ^ 2 := pow_le_pow_right₀ hξ1 hn
+  have hle : ξ ^ n ≤ 32 * Real.exp (ξ / 4) := by linarith
+  have hsplit : Real.exp (-ξ / 2) = Real.exp (-(ξ / 4)) * Real.exp (-(1 / 4 : ℝ) * ξ) := by
+    rw [← Real.exp_add]; congr 1; ring
+  have hcan : Real.exp (ξ / 4) * Real.exp (-(ξ / 4)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  rw [hsplit]
+  calc ξ ^ n * (Real.exp (-(ξ / 4)) * Real.exp (-(1 / 4 : ℝ) * ξ))
+      = (ξ ^ n * Real.exp (-(ξ / 4))) * Real.exp (-(1 / 4 : ℝ) * ξ) := by ring
+    _ ≤ (32 * Real.exp (ξ / 4) * Real.exp (-(ξ / 4))) * Real.exp (-(1 / 4 : ℝ) * ξ) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hle (Real.exp_pos _).le) (Real.exp_pos _).le
+    _ = 32 * Real.exp (-(1 / 4 : ℝ) * ξ) := by
+        rw [mul_assoc 32, hcan, mul_one]
+
+private theorem integral_Ioi_exp_neg_half_sq_le :
+    ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2 / 2) ≤ 2 := by
+  have hsub := integral_comp_mul_left_Ioi' (fun x : ℝ => Real.exp (-x ^ 2)) 0
+    (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 1 / 2))
+  rw [mul_zero, smul_eq_mul] at hsub
+  have hg : ∫ x in Ioi (0 : ℝ), Real.exp (-x ^ 2) = Real.sqrt Real.pi / 2 := by
+    have h := gaussMoment_zero
+    simpa only [gaussMoment, pow_zero, one_mul] using h
+  have hc : (∫ u in Ioi (0 : ℝ), Real.exp (-((Real.sqrt (1 / 2) * u) ^ 2))) =
+      ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2 / 2) := by
+    refine setIntegral_congr_fun measurableSet_Ioi fun u _ => ?_
+    congr 1
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    ring
+  rw [hg, hc] at hsub
+  have hmul : Real.sqrt (1 / 2) * Real.sqrt (2 * Real.pi) = Real.sqrt Real.pi := by
+    rw [← Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    congr 1
+    ring
+  have hpi : Real.sqrt (2 * Real.pi) ≤ 4 := by
+    rw [show (4 : ℝ) = Real.sqrt 16 by norm_num]
+    exact Real.sqrt_le_sqrt (by linarith [Real.pi_lt_four])
+  have hsq : Real.sqrt (1 / 2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have hval : ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2 / 2) = Real.sqrt (2 * Real.pi) / 2 := by
+    have h2 : Real.sqrt (1 / 2 : ℝ) * (Real.sqrt (2 * Real.pi) / 2) = Real.sqrt Real.pi / 2 := by
+      rw [← mul_div_assoc, hmul]
+    exact mul_left_cancel₀ hsq (hsub.trans h2.symm)
+  rw [hval]
+  linarith [hpi]
+
+private theorem integral_Ioi_exp_neg_sq_le (M : ℝ) (hM : 0 < M) :
+    ∫ u in Ioi M, Real.exp (-u ^ 2) ≤ 2 * Real.exp (-M ^ 2 / 2) := by
+  have hint : IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) :=
+    integrableOn_Ioi_exp_neg_half_sq
+  have hdom : ∫ u in Ioi M, Real.exp (-u ^ 2) ≤
+      Real.exp (-M ^ 2 / 2) * ∫ u in Ioi M, Real.exp (-u ^ 2 / 2) := by
+    rw [← integral_const_mul]
+    have hgauss : IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2)) (Ioi M) := by
+      have h := integrableOn_gaussWeight 0
+      simp only [pow_zero, one_mul] at h
+      exact h.mono_set (Ioi_subset_Ioi hM.le)
+    refine setIntegral_mono_on hgauss ((hint.mono_set (Ioi_subset_Ioi hM.le)).const_mul _)
+      measurableSet_Ioi fun u hu => ?_
+    rw [exp_neg_sq_split u, mul_comm]
+    refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le
+    have hMu : M < u := hu
+    nlinarith
+  have hsub : ∫ u in Ioi M, Real.exp (-u ^ 2 / 2) ≤ ∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2 / 2) :=
+    setIntegral_mono_set hint (Eventually.of_forall fun u => (Real.exp_pos _).le)
+      (ae_subset.mpr (by rw [sdiff_eq_empty.mpr (Ioi_subset_Ioi hM.le), measure_empty]))
+  calc ∫ u in Ioi M, Real.exp (-u ^ 2)
+      ≤ Real.exp (-M ^ 2 / 2) * ∫ u in Ioi M, Real.exp (-u ^ 2 / 2) := hdom
+    _ ≤ Real.exp (-M ^ 2 / 2) * 2 :=
+        mul_le_mul_of_nonneg_left (hsub.trans integral_Ioi_exp_neg_half_sq_le) (Real.exp_pos _).le
+    _ = 2 * Real.exp (-M ^ 2 / 2) := by ring
+
+private theorem integral_Ioi_cube_exp_neg_half_sq :
+    ∫ u in Ioi (0 : ℝ), u ^ 3 * Real.exp (-u ^ 2 / 2) = 2 := by
+  have hder : ∀ u ∈ Ici (0 : ℝ),
+      HasDerivAt (fun x : ℝ => -(x ^ 2 + 2) * Real.exp (-x ^ 2 / 2))
+        (u ^ 3 * Real.exp (-u ^ 2 / 2)) u := by
+    intro u _
+    have ha : HasDerivAt (fun x : ℝ => -(x ^ 2 + 2)) _ u :=
+      ((hasDerivAt_pow 2 u).add (hasDerivAt_const u 2)).neg
+    have hc : HasDerivAt (fun x : ℝ => -x ^ 2 / 2) _ u := (hasDerivAt_pow 2 u).neg.div_const 2
+    have hb : HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2 / 2)) _ u := hc.exp
+    have h : HasDerivAt (fun x : ℝ => -(x ^ 2 + 2) * Real.exp (-x ^ 2 / 2)) _ u := ha.mul hb
+    convert h using 1
+    norm_num; ring
+  have hint3 : IntegrableOn (fun u : ℝ => u ^ 3 * Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) := by
+    refine (integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 3).congr_fun
+      (fun u _ => ?_) measurableSet_Ioi
+    dsimp only; congr 2; ring
+  have hlim : Tendsto (fun x : ℝ => -(x ^ 2 + 2) * Real.exp (-x ^ 2 / 2)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun t : ℝ => (2 * t + 2) * Real.exp (-t)) atTop (𝓝 0) := by
+      have a := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).const_mul 2
+      have b := Real.tendsto_exp_neg_atTop_nhds_zero.const_mul 2
+      simpa [pow_one, add_mul, mul_assoc] using a.add b
+    have hsq : Tendsto (fun x : ℝ => x ^ 2 / 2) atTop atTop :=
+      (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).atTop_div_const (by norm_num)
+    have h2 := (h1.comp hsq).neg
+    rw [neg_zero] at h2
+    refine h2.congr fun x => ?_
+    simp only [Function.comp_apply]
+    have : -(x ^ 2 / 2) = -x ^ 2 / 2 := by ring
+    rw [this]; ring
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' hder hint3 hlim]
+  norm_num
+
+private theorem sq_mul_sqrt_le_one_add_cube {u : ℝ} (hu : 0 ≤ u) :
+    u ^ 2 * Real.sqrt u ≤ 1 + u ^ 3 := by
+  by_cases hle : u ≤ 1
+  · have hs : Real.sqrt u ≤ 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hle
+    have h2 : u ^ 2 ≤ 1 := by nlinarith
+    have hp : u ^ 2 * Real.sqrt u ≤ 1 := by
+      calc u ^ 2 * Real.sqrt u ≤ 1 * 1 := mul_le_mul h2 hs (Real.sqrt_nonneg _) zero_le_one
+        _ = 1 := one_mul 1
+    linarith [pow_nonneg hu 3]
+  · push Not at hle
+    have hs : Real.sqrt u ≤ u := by
+      have : u ≤ u ^ 2 := by nlinarith
+      calc Real.sqrt u ≤ Real.sqrt (u ^ 2) := Real.sqrt_le_sqrt this
+        _ = u := Real.sqrt_sq hu
+    have hp : u ^ 2 * Real.sqrt u ≤ u ^ 3 := by
+      calc u ^ 2 * Real.sqrt u ≤ u ^ 2 * u := mul_le_mul_of_nonneg_left hs (sq_nonneg u)
+        _ = u ^ 3 := by ring
+    linarith
+
+private theorem integral_Ioi_w52_exp_le :
+    ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2) ≤ 4 := by
+  have i0 : IntegrableOn (fun u : ℝ => Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) :=
+    integrableOn_Ioi_exp_neg_half_sq
+  have i3 : IntegrableOn (fun u : ℝ => u ^ 3 * Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) := by
+    refine (integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 3).congr_fun
+      (fun u _ => ?_) measurableSet_Ioi
+    dsimp only; congr 2; ring
+  have h1 : IntegrableOn (fun u : ℝ => (1 + u ^ 3) * Real.exp (-u ^ 2 / 2)) (Ioi (0 : ℝ)) :=
+    (i0.add i3).congr_fun (fun u _ => by simp only [Pi.add_apply]; ring) measurableSet_Ioi
+  have h0 : IntegrableOn (fun u : ℝ => u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2))
+      (Ioi (0 : ℝ)) := by
+    refine Integrable.mono' h1 (by fun_prop : Continuous fun u : ℝ =>
+      u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2)).aestronglyMeasurable ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+    have hu0 : 0 < u := hu
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact mul_le_mul_of_nonneg_right (sq_mul_sqrt_le_one_add_cube hu0.le) (Real.exp_pos _).le
+  have hle : ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2) ≤
+      ∫ u in Ioi (0 : ℝ), (1 + u ^ 3) * Real.exp (-u ^ 2 / 2) :=
+    setIntegral_mono_on h0 h1 measurableSet_Ioi fun u hu =>
+      mul_le_mul_of_nonneg_right (sq_mul_sqrt_le_one_add_cube (le_of_lt hu)) (Real.exp_pos _).le
+  have hsplit : ∫ u in Ioi (0 : ℝ), (1 + u ^ 3) * Real.exp (-u ^ 2 / 2) =
+      (∫ u in Ioi (0 : ℝ), Real.exp (-u ^ 2 / 2)) +
+        ∫ u in Ioi (0 : ℝ), u ^ 3 * Real.exp (-u ^ 2 / 2) := by
+    rw [← integral_add i0 i3]
+    refine setIntegral_congr_fun measurableSet_Ioi fun u _ => by ring
+  linarith [integral_Ioi_exp_neg_half_sq_le, integral_Ioi_cube_exp_neg_half_sq]
+
+private theorem integral_Ioo_w52_exp_scaled_le {C_E w₀ β : ℝ} (hCE : 0 ≤ C_E) (hβ : 0 < β) :
+    ∫ w in Ioo (0 : ℝ) w₀, C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) ≤
+      256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+  have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
+  have hint_full : IntegrableOn (fun w : ℝ =>
+      C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))) (Ioi (0 : ℝ)) := by
+    have i0 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by positivity : 0 < β / 2) 0
+    have i3 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by positivity : 0 < β / 2) 3
+    have hg0 : IntegrableOn (fun w : ℝ =>
+        64 * C_E * (w ^ 0 * Real.exp (-(β / 2) * w ^ 2) + w ^ 3 * Real.exp (-(β / 2) * w ^ 2)))
+        (Ioi (0 : ℝ)) := (i0.add i3).const_mul (64 * C_E)
+    have hg : IntegrableOn (fun w : ℝ =>
+        64 * C_E * ((1 + w ^ 3) * Real.exp (-(β / 2) * w ^ 2))) (Ioi (0 : ℝ)) :=
+      hg0.congr_fun (fun w _ => by dsimp only; ring) measurableSet_Ioi
+    refine Integrable.mono' hg (by fun_prop : Continuous fun w : ℝ =>
+      C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))).aestronglyMeasurable ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun w hw => ?_)
+    have hw0 : 0 < w := hw
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity),
+      show -(β * w ^ 2) / 2 = -(β / 2) * w ^ 2 by ring]
+    have hle := sq_mul_sqrt_le_one_add_cube hw0.le
+    have hp : 0 ≤ 64 * C_E * Real.exp (-(β / 2) * w ^ 2) := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hle hp
+    linarith
+  have hext : ∫ w in Ioo (0 : ℝ) w₀,
+        C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) ≤
+      ∫ w in Ioi (0 : ℝ),
+        C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) :=
+    setIntegral_mono_set hint_full (Eventually.of_forall fun w => by positivity)
+      (ae_subset.mpr (by rw [sdiff_eq_empty.mpr Ioo_subset_Ioi_self, measure_empty]))
+  have hchg : ∫ w in Ioi (0 : ℝ),
+        C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) =
+      (64 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) *
+        ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2) := by
+    have h := integral_comp_mul_left_Ioi'
+      (fun u : ℝ => u ^ 2 * Real.sqrt u * Real.exp (-u ^ 2 / 2)) 0 hsβ
+    rw [mul_zero, smul_eq_mul] at h
+    have hcongr : ∀ w ∈ Ioi (0 : ℝ),
+        C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) =
+        (64 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) *
+          (Real.sqrt β * ((Real.sqrt β * w) ^ 2 * Real.sqrt (Real.sqrt β * w) *
+            Real.exp (-((Real.sqrt β * w) ^ 2) / 2))) := by
+      intro w _
+      rw [mul_pow, Real.sq_sqrt hβ.le, Real.sqrt_mul hsβ.le]
+      field_simp [hβ.ne', hsβ.ne', hssβ.ne']
+    rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul, integral_const_mul, h]
+  rw [hchg] at hext
+  calc ∫ w in Ioo (0 : ℝ) w₀,
+          C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))
+      ≤ (64 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) * 4 :=
+        hext.trans (mul_le_mul_of_nonneg_left integral_Ioi_w52_exp_le (by positivity))
+    _ = 256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by ring
+
+private theorem integral_Ioo_remainder_le {E : ℝ → ℝ} {C_E w₀ β : ℝ}
+    (hCE : 0 ≤ C_E) (hβ : 0 < β)
+    (hE : ∀ w ∈ Ioo (0 : ℝ) w₀, |E w| ≤ C_E * (w ^ 2 * Real.sqrt w)) :
+    |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)| ≤
+      256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+  have hdom_int : IntegrableOn (fun w : ℝ =>
+      C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))) (Ioo (0 : ℝ) w₀) :=
+    ((by fun_prop : Continuous fun w : ℝ =>
+      C_E * (w ^ 2 * Real.sqrt w) *
+        (64 * Real.exp (-(β * w ^ 2) / 2))).continuousOn.integrableOn_Icc).mono_set
+      Ioo_subset_Icc_self
+  have hnorm : |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)| ≤
+      ∫ w in Ioo (0 : ℝ) w₀, C_E * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2)) := by
+    rw [← Real.norm_eq_abs]
+    refine norm_integral_le_of_norm_le hdom_int ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun w hw => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have hk := abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg w))
+    exact mul_le_mul (hE w hw) hk (abs_nonneg _) (by positivity)
+  exact hnorm.trans (integral_Ioo_w52_exp_scaled_le hCE hβ)
+
+theorem integral_layerKernel_mul_log :
+    ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.log ξ = 1 / 3 := by
+  have hint_u : IntegrableOn (fun u : ℝ => u * Real.log u * layerKernel (u ^ 2)) (Ioi (0 : ℝ)) := by
+    have hdom : IntegrableOn (fun u : ℝ => 64 * ((1 + u ^ 2) * Real.exp (-u ^ 2 / 2)))
+        (Ioi (0 : ℝ)) := by
+      have i0 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 0
+      have i2 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 2
+      have h02 : IntegrableOn (fun u : ℝ =>
+          64 * (u ^ 0 * Real.exp (-(1 / 2 : ℝ) * u ^ 2) +
+            u ^ 2 * Real.exp (-(1 / 2 : ℝ) * u ^ 2))) (Ioi (0 : ℝ)) := (i0.add i2).const_mul 64
+      refine h02.congr_fun (fun u _ => ?_) measurableSet_Ioi
+      dsimp only
+      have : -(1 / 2 : ℝ) * u ^ 2 = -u ^ 2 / 2 := by ring
+      rw [this]; ring
+    have hm : Measurable fun u : ℝ => u * Real.log u * layerKernel (u ^ 2) :=
+      (measurable_id.mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
+    refine Integrable.mono' hdom hm.aestronglyMeasurable ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    calc |u * Real.log u| * |layerKernel (u ^ 2)|
+        ≤ (1 + u ^ 2) * (64 * Real.exp (-u ^ 2 / 2)) :=
+          mul_le_mul (abs_mul_log_le hu) (abs_layerKernel_sq_le u) (abs_nonneg _) (by positivity)
+      _ = 64 * ((1 + u ^ 2) * Real.exp (-u ^ 2 / 2)) := by ring
+  have hlim_u : ∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2) = 1 / 12 := by
+    have h1 : Tendsto (fun M : ℝ => ∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2))
+        atTop (𝓝 (∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2))) := by
+      have ht : Tendsto (fun M : ℝ => ∫ u in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) M).indicator (fun u => u * Real.log u * layerKernel (u ^ 2)) u) atTop
+          (𝓝 (∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2))) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun u => ‖u * Real.log u * layerKernel (u ^ 2)‖) ?_ ?_ hint_u.norm ?_
+        · exact Eventually.of_forall fun M =>
+            hint_u.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun M => Eventually.of_forall fun u =>
+            norm_indicator_le_norm_self _ u
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop u] with M hM
+          rw [indicator_of_mem (show u ∈ Ioo (0 : ℝ) M from ⟨hu, hM⟩)]
+      refine ht.congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      rw [setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
+    have h2 : Tendsto (fun M : ℝ => 1 / 12 + kernelLogAntideriv1 M) atTop (𝓝 (1 / 12)) := by
+      have hzero : Tendsto kernelLogAntideriv1 atTop (𝓝 0) := by
+        have hb : Tendsto (fun M : ℝ => 4000 * Real.exp (-M ^ 2 / 2)) atTop (𝓝 0) := by
+          have hsq : Tendsto (fun M : ℝ => M ^ 2 / 2) atTop atTop :=
+            (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).atTop_div_const (by norm_num)
+          have h := (Real.tendsto_exp_neg_atTop_nhds_zero.comp hsq).const_mul 4000
+          rw [mul_zero] at h
+          refine h.congr fun M => ?_
+          simp only [Function.comp_apply]
+          congr 2; ring
+        refine squeeze_zero_norm' ?_ hb
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+        exact abs_kernelLogAntideriv1_le hM
+      simpa using tendsto_const_nhds.add hzero
+    have heq : (fun M : ℝ => ∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2)) =ᶠ[atTop]
+        fun M => 1 / 12 + kernelLogAntideriv1 M := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+      have h := integral_Ioo_mul_log_inv_layerKernel_sq M hM
+      have hc : ∫ u in Ioo (0 : ℝ) M, u * Real.log (1 / u) * layerKernel (u ^ 2) =
+          -(∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2)) := by
+        rw [← integral_neg]
+        refine setIntegral_congr_fun measurableSet_Ioo fun u _ => ?_
+        rw [one_div, Real.log_inv]; ring
+      linarith
+    exact tendsto_nhds_unique h1 (h2.congr' heq.symm)
+  have hchg : ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.log ξ =
+      4 * ∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2) := by
+    have hlim : ∀ M : ℝ, 0 < M →
+        ∫ ξ in Ioo (0 : ℝ) (M ^ 2), layerKernel ξ * Real.log ξ =
+          4 * ∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2) := by
+      intro M hM
+      have hint_xi : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.log ξ)
+          (Ioo (0 : ℝ) (M ^ 2)) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        have hlog_int : IntegrableOn (fun ξ : ℝ => 64 * |Real.log ξ|) (Ioo (0 : ℝ) (M ^ 2)) :=
+          (integrableOn_Ioo_abs_log (sq_pos_of_pos hM)).const_mul 64
+        refine Integrable.mono' hlog_int hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        rw [Real.norm_eq_abs, abs_mul]
+        have hk : |layerKernel ξ| ≤ 64 := (abs_layerKernel_nonneg_le hξ.1.le).trans (by
+          have : Real.exp (-ξ / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hξ.1])
+          linarith)
+        exact mul_le_mul_of_nonneg_right hk (abs_nonneg _)
+      have hL := tendsto_integral_Ioo_left (sq_pos_of_pos hM) hint_xi
+      have hR := (tendsto_integral_Ioo_left hM
+        (integrableOn_Ioo_mul_log_layerKernel_sq M hM)).const_mul 4
+      have hsq0 : Tendsto (fun ε : ℝ => ε ^ 2) (𝓝[>] 0) (𝓝[>] 0) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨?_, ?_⟩
+        · simpa using ((continuous_pow 2).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+        · filter_upwards [self_mem_nhdsWithin] with ε hε
+          exact sq_pos_of_pos (show 0 < ε from hε)
+      have heq : (fun ε : ℝ => ∫ ξ in ε ^ 2..M ^ 2, layerKernel ξ * Real.log ξ) =ᶠ[𝓝[>] 0]
+          fun ε => 4 * ∫ u in ε..M, u * Real.log u * layerKernel (u ^ 2) := by
+        filter_upwards [Ioo_mem_nhdsGT hM] with ε hε
+        have hsub := intervalIntegral.integral_comp_mul_deriv'
+          (f := fun u : ℝ => u ^ 2) (f' := fun u : ℝ => 2 * u)
+          (g := fun ξ : ℝ => layerKernel ξ * Real.log ξ)
+          (fun u _ => by convert hasDerivAt_pow 2 u using 1; norm_num)
+          (by fun_prop : Continuous fun u : ℝ => 2 * u).continuousOn
+          (by
+            have hsub' : (fun u : ℝ => u ^ 2) '' uIcc ε M ⊆ Ioi (0 : ℝ) := by
+              rintro _ ⟨u, hu, rfl⟩
+              rw [uIcc_of_le hε.2.le] at hu
+              exact sq_pos_of_pos (hε.1.trans_le hu.1)
+            have hc : ContinuousOn (fun ξ : ℝ => layerKernel ξ * Real.log ξ) (Ioi (0 : ℝ)) := by
+              have hk : Continuous layerKernel := by unfold layerKernel layerPolynomial; fun_prop
+              exact hk.continuousOn.mul (Real.continuousOn_log.mono fun ξ hξ => (show 0 < ξ from hξ).ne')
+            exact hc.mono hsub')
+        rw [← hsub, ← intervalIntegral.integral_const_mul]
+        refine intervalIntegral.integral_congr fun u hu => ?_
+        simp only [Function.comp_apply]
+        rw [Real.log_pow]
+        push_cast
+        ring
+      exact tendsto_nhds_unique ((hL.comp hsq0).congr' heq) hR
+    have hint_xi_full : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.log ξ) (Ioi (0 : ℝ)) := by
+      have h1 : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.log ξ) (Ioo (0 : ℝ) 1) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        refine Integrable.mono' ((integrableOn_Ioo_abs_log zero_lt_one).const_mul 64)
+          hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        rw [Real.norm_eq_abs, abs_mul]
+        have hk : |layerKernel ξ| ≤ 64 := (abs_layerKernel_nonneg_le hξ.1.le).trans (by
+          have : Real.exp (-ξ / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hξ.1])
+          linarith)
+        exact mul_le_mul_of_nonneg_right hk (abs_nonneg _)
+      have h2 : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.log ξ) (Ici (1 : ℝ)) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        have hexp : IntegrableOn (fun ξ : ℝ => 64 * (ξ ^ 1 * Real.exp (-ξ / 2))) (Ici (1 : ℝ)) :=
+          (integrableOn_Ici_pow_mul_exp_neg_half (n := 1) (by omega)).const_mul 64
+        refine Integrable.mono' hexp hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        have hξ1 : 1 ≤ ξ := hξ
+        have hξ0 : 0 < ξ := by linarith
+        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.log_nonneg hξ1)]
+        have hl : Real.log ξ ≤ ξ := by linarith [Real.log_le_sub_one_of_pos hξ0]
+        have hk := abs_layerKernel_nonneg_le hξ0.le
+        calc |layerKernel ξ| * Real.log ξ
+            ≤ (64 * Real.exp (-ξ / 2)) * ξ := mul_le_mul hk hl (Real.log_nonneg hξ1) (by positivity)
+          _ = 64 * (ξ ^ 1 * Real.exp (-ξ / 2)) := by ring
+      have hunion : Ioo (0 : ℝ) 1 ∪ Ici (1 : ℝ) = Ioi (0 : ℝ) := Ioo_union_Ici_eq_Ioi zero_lt_one
+      rw [← hunion]
+      exact h1.union h2
+    have hL : Tendsto (fun M : ℝ => ∫ ξ in Ioo (0 : ℝ) (M ^ 2), layerKernel ξ * Real.log ξ) atTop
+        (𝓝 (∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.log ξ)) := by
+      have ht : Tendsto (fun R : ℝ => ∫ ξ in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) R).indicator (fun ξ => layerKernel ξ * Real.log ξ) ξ) atTop
+          (𝓝 (∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.log ξ)) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun ξ => ‖layerKernel ξ * Real.log ξ‖) ?_ ?_ hint_xi_full.norm ?_
+        · exact Eventually.of_forall fun R =>
+            hint_xi_full.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun R => Eventually.of_forall fun ξ =>
+            norm_indicator_le_norm_self _ ξ
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun ξ hξ => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop ξ] with R hR
+          rw [indicator_of_mem (show ξ ∈ Ioo (0 : ℝ) R from ⟨hξ, hR⟩)]
+      have hsq : Tendsto (fun M : ℝ => M ^ 2) atTop atTop := tendsto_pow_atTop (by norm_num)
+      refine (ht.comp hsq).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      simp only [Function.comp_apply, setIntegral_indicator measurableSet_Ioo,
+        inter_eq_right.mpr Ioo_subset_Ioi_self]
+    have hR : Tendsto (fun M : ℝ => 4 * ∫ u in Ioo (0 : ℝ) M, u * Real.log u * layerKernel (u ^ 2))
+        atTop (𝓝 (4 * ∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2))) := by
+      have ht : Tendsto (fun M : ℝ => ∫ u in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) M).indicator (fun u => u * Real.log u * layerKernel (u ^ 2)) u) atTop
+          (𝓝 (∫ u in Ioi (0 : ℝ), u * Real.log u * layerKernel (u ^ 2))) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun u => ‖u * Real.log u * layerKernel (u ^ 2)‖) ?_ ?_ hint_u.norm ?_
+        · exact Eventually.of_forall fun M =>
+            hint_u.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun M => Eventually.of_forall fun u =>
+            norm_indicator_le_norm_self _ u
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop u] with M hM
+          rw [indicator_of_mem (show u ∈ Ioo (0 : ℝ) M from ⟨hu, hM⟩)]
+      refine (ht.const_mul 4).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      rw [setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
+    refine tendsto_nhds_unique hL (hR.congr' ?_)
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+    exact (hlim M hM).symm
+  rw [hchg, hlim_u]
+  ring
+
+theorem integral_layerKernel_mul_sqrt_mul_log :
+    ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.sqrt ξ * Real.log ξ = -(Real.sqrt Real.pi / 3) := by
+  have hint_u : IntegrableOn (fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2))
+      (Ioi (0 : ℝ)) := by
+    have hdom : IntegrableOn (fun u : ℝ => 64 * ((u + u ^ 3) * Real.exp (-u ^ 2 / 2)))
+        (Ioi (0 : ℝ)) := by
+      have i1 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 1
+      have i3 := integrableOn_Ioi_pow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2) 3
+      have h13 : IntegrableOn (fun u : ℝ =>
+          64 * (u ^ 1 * Real.exp (-(1 / 2 : ℝ) * u ^ 2) +
+            u ^ 3 * Real.exp (-(1 / 2 : ℝ) * u ^ 2))) (Ioi (0 : ℝ)) := (i1.add i3).const_mul 64
+      refine h13.congr_fun (fun u _ => ?_) measurableSet_Ioi
+      dsimp only
+      have : -(1 / 2 : ℝ) * u ^ 2 = -u ^ 2 / 2 := by ring
+      rw [this]; ring
+    have hm : Measurable fun u : ℝ => u ^ 2 * Real.log u * layerKernel (u ^ 2) :=
+      ((measurable_id.pow_const 2).mul Real.measurable_log).mul continuous_layerKernel_sq.measurable
+    refine Integrable.mono' hdom hm.aestronglyMeasurable ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+    have hu0 : 0 < u := hu
+    have heq : u ^ 2 * Real.log u * layerKernel (u ^ 2) =
+        u * (u * Real.log u) * layerKernel (u ^ 2) := by ring
+    rw [heq, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hu0]
+    calc u * |u * Real.log u| * |layerKernel (u ^ 2)|
+        ≤ (u * (1 + u ^ 2)) * (64 * Real.exp (-u ^ 2 / 2)) :=
+          mul_le_mul (mul_le_mul_of_nonneg_left (abs_mul_log_le hu0) hu0.le)
+            (abs_layerKernel_sq_le u) (abs_nonneg _) (by positivity)
+      _ = 64 * ((u + u ^ 3) * Real.exp (-u ^ 2 / 2)) := by ring
+  have hlim_u : ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2) =
+      -(Real.sqrt Real.pi / 12) := by
+    have h1 : Tendsto (fun M : ℝ => ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log u * layerKernel (u ^ 2))
+        atTop (𝓝 (∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2))) := by
+      have ht : Tendsto (fun M : ℝ => ∫ u in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) M).indicator (fun u => u ^ 2 * Real.log u * layerKernel (u ^ 2)) u) atTop
+          (𝓝 (∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2))) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun u => ‖u ^ 2 * Real.log u * layerKernel (u ^ 2)‖) ?_ ?_ hint_u.norm ?_
+        · exact Eventually.of_forall fun M =>
+            hint_u.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun M => Eventually.of_forall fun u =>
+            norm_indicator_le_norm_self _ u
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop u] with M hM
+          rw [indicator_of_mem (show u ∈ Ioo (0 : ℝ) M from ⟨hu, hM⟩)]
+      refine ht.congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      rw [setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
+    have h2 : Tendsto (fun M : ℝ => -(Real.sqrt Real.pi / 12) +
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) + kernelLogAntideriv2 M) atTop
+        (𝓝 (-(Real.sqrt Real.pi / 12))) := by
+      have hexp : Tendsto (fun M : ℝ => Real.exp (-M ^ 2 / 2)) atTop (𝓝 0) := by
+        have hsq : Tendsto (fun M : ℝ => M ^ 2 / 2) atTop atTop :=
+          (tendsto_pow_atTop (by norm_num : 2 ≠ 0)).atTop_div_const (by norm_num)
+        refine (Real.tendsto_exp_neg_atTop_nhds_zero.comp hsq).congr fun M => ?_
+        simp only [Function.comp_apply]; congr 1; ring
+      have hz1 : Tendsto (fun M : ℝ => 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2))) atTop (𝓝 0) := by
+        refine squeeze_zero_norm' ?_ (by simpa using hexp.const_mul (1 / 3 : ℝ))
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity)
+          (setIntegral_nonneg measurableSet_Ioi fun _ _ => (Real.exp_pos _).le))]
+        linarith [integral_Ioi_exp_neg_sq_le M hM]
+      have hz2 : Tendsto kernelLogAntideriv2 atTop (𝓝 0) := by
+        refine squeeze_zero_norm' ?_ (by simpa using hexp.const_mul (4000 : ℝ))
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+        exact abs_kernelLogAntideriv2_le hM
+      simpa using (tendsto_const_nhds.add hz1).add hz2
+    have heq : (fun M : ℝ => ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log u * layerKernel (u ^ 2))
+        =ᶠ[atTop] fun M => -(Real.sqrt Real.pi / 12) +
+          1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) + kernelLogAntideriv2 M := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+      have h := integral_Ioo_sq_log_inv_layerKernel_sq M hM
+      have hc : ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2) =
+          -(∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log u * layerKernel (u ^ 2)) := by
+        rw [← integral_neg]
+        refine setIntegral_congr_fun measurableSet_Ioo fun u _ => ?_
+        rw [one_div, Real.log_inv]; ring
+      linarith
+    exact tendsto_nhds_unique h1 (h2.congr' heq.symm)
+  have hchg : ∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.sqrt ξ * Real.log ξ =
+      4 * ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2) := by
+    have hlim : ∀ M : ℝ, 0 < M →
+        ∫ ξ in Ioo (0 : ℝ) (M ^ 2), layerKernel ξ * Real.sqrt ξ * Real.log ξ =
+          4 * ∫ u in Ioo (0 : ℝ) M, u ^ 2 * Real.log u * layerKernel (u ^ 2) := by
+      intro M hM
+      have hint_xi : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+          (Ioo (0 : ℝ) (M ^ 2)) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        refine Integrable.mono' ((integrableOn_Ioo_abs_log (sq_pos_of_pos hM)).const_mul
+          (64 * M)) hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg ξ)]
+        have hk : |layerKernel ξ| ≤ 64 := (abs_layerKernel_nonneg_le hξ.1.le).trans (by
+          have : Real.exp (-ξ / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hξ.1])
+          linarith)
+        have hs : Real.sqrt ξ ≤ M := by
+          calc Real.sqrt ξ ≤ Real.sqrt (M ^ 2) := Real.sqrt_le_sqrt hξ.2.le
+            _ = M := Real.sqrt_sq hM.le
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul hk hs (Real.sqrt_nonneg _) (by positivity)) (abs_nonneg _)
+      have hL := tendsto_integral_Ioo_left (sq_pos_of_pos hM) hint_xi
+      have hR := (tendsto_integral_Ioo_left hM
+        (integrableOn_Ioo_sq_log_layerKernel_sq M hM)).const_mul 4
+      have hsq0 : Tendsto (fun ε : ℝ => ε ^ 2) (𝓝[>] 0) (𝓝[>] 0) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨?_, ?_⟩
+        · simpa using ((continuous_pow 2).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+        · filter_upwards [self_mem_nhdsWithin] with ε hε
+          exact sq_pos_of_pos (show 0 < ε from hε)
+      have heq : (fun ε : ℝ => ∫ ξ in ε ^ 2..M ^ 2, layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+          =ᶠ[𝓝[>] 0] fun ε => 4 * ∫ u in ε..M, u ^ 2 * Real.log u * layerKernel (u ^ 2) := by
+        filter_upwards [Ioo_mem_nhdsGT hM] with ε hε
+        have hsub := intervalIntegral.integral_comp_mul_deriv'
+          (f := fun u : ℝ => u ^ 2) (f' := fun u : ℝ => 2 * u)
+          (g := fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+          (fun u _ => by convert hasDerivAt_pow 2 u using 1; norm_num)
+          (by fun_prop : Continuous fun u : ℝ => 2 * u).continuousOn
+          (by
+            have hsub' : (fun u : ℝ => u ^ 2) '' uIcc ε M ⊆ Ioi (0 : ℝ) := by
+              rintro _ ⟨u, hu, rfl⟩
+              rw [uIcc_of_le hε.2.le] at hu
+              exact sq_pos_of_pos (hε.1.trans_le hu.1)
+            have hc : ContinuousOn (fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+                (Ioi (0 : ℝ)) := by
+              have hk : Continuous layerKernel := by unfold layerKernel layerPolynomial; fun_prop
+              exact (hk.continuousOn.mul Real.continuous_sqrt.continuousOn).mul
+                (Real.continuousOn_log.mono fun ξ hξ => (show 0 < ξ from hξ).ne')
+            exact hc.mono hsub')
+        rw [← hsub, ← intervalIntegral.integral_const_mul]
+        refine intervalIntegral.integral_congr fun u hu => ?_
+        rw [uIcc_of_le hε.2.le] at hu
+        have hu0 : 0 < u := hε.1.trans_le hu.1
+        simp only [Function.comp_apply]
+        rw [Real.sqrt_sq hu0.le, Real.log_pow]
+        push_cast
+        ring
+      exact tendsto_nhds_unique ((hL.comp hsq0).congr' heq) hR
+    have hint_xi_full : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+        (Ioi (0 : ℝ)) := by
+      have h1 : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+          (Ioo (0 : ℝ) 1) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        refine Integrable.mono' ((integrableOn_Ioo_abs_log zero_lt_one).const_mul 64)
+          hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg ξ)]
+        have hk : |layerKernel ξ| ≤ 64 := (abs_layerKernel_nonneg_le hξ.1.le).trans (by
+          have : Real.exp (-ξ / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hξ.1])
+          linarith)
+        have hs : Real.sqrt ξ ≤ 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hξ.2.le
+        have hprod : |layerKernel ξ| * Real.sqrt ξ ≤ 64 := by
+          calc |layerKernel ξ| * Real.sqrt ξ ≤ 64 * 1 :=
+                mul_le_mul hk hs (Real.sqrt_nonneg _) (by positivity)
+            _ = 64 := mul_one 64
+        exact mul_le_mul_of_nonneg_right hprod (abs_nonneg _)
+      have h2 : IntegrableOn (fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ)
+          (Ici (1 : ℝ)) := by
+        have hm : Measurable fun ξ : ℝ => layerKernel ξ * Real.sqrt ξ * Real.log ξ := by
+          unfold layerKernel layerPolynomial; fun_prop
+        have hexp : IntegrableOn (fun ξ : ℝ => 64 * (ξ ^ 2 * Real.exp (-ξ / 2)))
+            (Ici (1 : ℝ)) :=
+          (integrableOn_Ici_pow_mul_exp_neg_half (n := 2) le_rfl).const_mul 64
+        refine Integrable.mono' hexp hm.aestronglyMeasurable ?_
+        refine (ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun ξ hξ => ?_)
+        have hξ1 : 1 ≤ ξ := hξ
+        have hξ0 : 0 < ξ := by linarith
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg ξ),
+          abs_of_nonneg (Real.log_nonneg hξ1)]
+        have hl : Real.log ξ ≤ ξ := by linarith [Real.log_le_sub_one_of_pos hξ0]
+        have hs : Real.sqrt ξ ≤ ξ := by
+          have : ξ ≤ ξ ^ 2 := by nlinarith
+          calc Real.sqrt ξ ≤ Real.sqrt (ξ ^ 2) := Real.sqrt_le_sqrt this
+            _ = ξ := Real.sqrt_sq hξ0.le
+        have hk := abs_layerKernel_nonneg_le hξ0.le
+        have hprod : Real.sqrt ξ * Real.log ξ ≤ ξ ^ 2 := by
+          calc Real.sqrt ξ * Real.log ξ ≤ ξ * ξ :=
+                mul_le_mul hs hl (Real.log_nonneg hξ1) hξ0.le
+            _ = ξ ^ 2 := by ring
+        calc |layerKernel ξ| * Real.sqrt ξ * Real.log ξ
+            = |layerKernel ξ| * (Real.sqrt ξ * Real.log ξ) := by ring
+          _ ≤ (64 * Real.exp (-ξ / 2)) * ξ ^ 2 :=
+              mul_le_mul hk hprod (mul_nonneg (Real.sqrt_nonneg _) (Real.log_nonneg hξ1))
+                (by positivity)
+          _ = 64 * (ξ ^ 2 * Real.exp (-ξ / 2)) := by ring
+      have hunion : Ioo (0 : ℝ) 1 ∪ Ici (1 : ℝ) = Ioi (0 : ℝ) := Ioo_union_Ici_eq_Ioi zero_lt_one
+      rw [← hunion]
+      exact h1.union h2
+    have hL : Tendsto (fun M : ℝ => ∫ ξ in Ioo (0 : ℝ) (M ^ 2),
+        layerKernel ξ * Real.sqrt ξ * Real.log ξ) atTop
+        (𝓝 (∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.sqrt ξ * Real.log ξ)) := by
+      have ht : Tendsto (fun R : ℝ => ∫ ξ in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) R).indicator (fun ξ => layerKernel ξ * Real.sqrt ξ * Real.log ξ) ξ) atTop
+          (𝓝 (∫ ξ in Ioi (0 : ℝ), layerKernel ξ * Real.sqrt ξ * Real.log ξ)) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun ξ => ‖layerKernel ξ * Real.sqrt ξ * Real.log ξ‖) ?_ ?_ hint_xi_full.norm ?_
+        · exact Eventually.of_forall fun R =>
+            hint_xi_full.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun R => Eventually.of_forall fun ξ =>
+            norm_indicator_le_norm_self _ ξ
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun ξ hξ => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop ξ] with R hR
+          rw [indicator_of_mem (show ξ ∈ Ioo (0 : ℝ) R from ⟨hξ, hR⟩)]
+      have hsq : Tendsto (fun M : ℝ => M ^ 2) atTop atTop := tendsto_pow_atTop (by norm_num)
+      refine (ht.comp hsq).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      simp only [Function.comp_apply, setIntegral_indicator measurableSet_Ioo,
+        inter_eq_right.mpr Ioo_subset_Ioi_self]
+    have hR : Tendsto (fun M : ℝ => 4 * ∫ u in Ioo (0 : ℝ) M,
+        u ^ 2 * Real.log u * layerKernel (u ^ 2)) atTop
+        (𝓝 (4 * ∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2))) := by
+      have ht : Tendsto (fun M : ℝ => ∫ u in Ioi (0 : ℝ),
+          (Ioo (0 : ℝ) M).indicator (fun u => u ^ 2 * Real.log u * layerKernel (u ^ 2)) u) atTop
+          (𝓝 (∫ u in Ioi (0 : ℝ), u ^ 2 * Real.log u * layerKernel (u ^ 2))) := by
+        refine tendsto_integral_filter_of_dominated_convergence
+          (fun u => ‖u ^ 2 * Real.log u * layerKernel (u ^ 2)‖) ?_ ?_ hint_u.norm ?_
+        · exact Eventually.of_forall fun M =>
+            hint_u.aestronglyMeasurable.indicator measurableSet_Ioo
+        · exact Eventually.of_forall fun M => Eventually.of_forall fun u =>
+            norm_indicator_le_norm_self _ u
+        · refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun u hu => ?_)
+          refine tendsto_const_nhds.congr' ?_
+          filter_upwards [eventually_gt_atTop u] with M hM
+          rw [indicator_of_mem (show u ∈ Ioo (0 : ℝ) M from ⟨hu, hM⟩)]
+      refine (ht.const_mul 4).congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with M _
+      rw [setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
+    refine tendsto_nhds_unique hL (hR.congr' ?_)
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with M hM
+    exact (hlim M hM).symm
+  rw [hchg, hlim_u]
+  ring
+
+private theorem integral_Ioo_scale {g : ℝ → ℝ} {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
+    ∫ w in Ioo (0 : ℝ) w₀, g (Real.sqrt β * w) =
+      (Real.sqrt β)⁻¹ * ∫ u in Ioo (0 : ℝ) (Real.sqrt β * w₀), g u := by
+  have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  rw [← integral_Ioc_eq_integral_Ioo, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le hw₀.le,
+    ← intervalIntegral.integral_of_le (mul_pos hsβ hw₀).le,
+    intervalIntegral.integral_comp_mul_left g hsβ.ne', mul_zero, smul_eq_mul]
+
+private theorem integrableOn_Ioo_w_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
+    IntegrableOn (fun w : ℝ => w * Real.log (1 / w) * layerKernel (β * w ^ 2))
+      (Ioo (0 : ℝ) w₀) := by
+  have hm : Measurable fun w : ℝ => w * Real.log (1 / w) * layerKernel (β * w ^ 2) := by
+    have hk : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
+      unfold layerKernel layerPolynomial; fun_prop
+    exact (measurable_id.mul (Real.measurable_log.comp (measurable_const.div measurable_id))).mul
+      hk.measurable
+  refine Integrable.of_bound hm.aestronglyMeasurable (64 * (1 + w₀ ^ 2)) ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun w hw => ?_)
+  rw [Real.norm_eq_abs, abs_mul]
+  have h1 : |w * Real.log (1 / w)| ≤ 1 + w₀ ^ 2 := by
+    rw [one_div, Real.log_inv, mul_neg, abs_neg]
+    exact (abs_mul_log_le hw.1).trans (by nlinarith [hw.1, hw.2])
+  have h2 : |layerKernel (β * w ^ 2)| ≤ 64 := by
+    have hk := abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg w))
+    exact hk.trans (by
+      have : Real.exp (-(β * w ^ 2) / 2) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg w])
+      linarith)
+  calc |w * Real.log (1 / w)| * |layerKernel (β * w ^ 2)|
+      ≤ (1 + w₀ ^ 2) * 64 := mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+    _ = 64 * (1 + w₀ ^ 2) := by ring
+
+private theorem integrableOn_Ioo_wsq_log_kernel {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
+    IntegrableOn (fun w : ℝ => w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2))
+      (Ioo (0 : ℝ) w₀) := by
+  have hm : Measurable fun w : ℝ => w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2) := by
+    have hk : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
+      unfold layerKernel layerPolynomial; fun_prop
+    exact ((measurable_id.pow_const 2).mul
+      (Real.measurable_log.comp (measurable_const.div measurable_id))).mul hk.measurable
+  refine Integrable.of_bound hm.aestronglyMeasurable (64 * w₀ * (1 + w₀ ^ 2)) ?_
+  refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun w hw => ?_)
+  have heq : w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2) =
+      w * (w * Real.log (1 / w)) * layerKernel (β * w ^ 2) := by ring
+  rw [heq, Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hw.1]
+  have h1 : |w * Real.log (1 / w)| ≤ 1 + w₀ ^ 2 := by
+    rw [one_div, Real.log_inv, mul_neg, abs_neg]
+    exact (abs_mul_log_le hw.1).trans (by nlinarith [hw.1, hw.2])
+  have h2 : |layerKernel (β * w ^ 2)| ≤ 64 := by
+    have hk := abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg w))
+    exact hk.trans (by
+      have : Real.exp (-(β * w ^ 2) / 2) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg w])
+      linarith)
+  have h3 := mul_le_mul hw.2.le h1 (abs_nonneg _) hw₀.le
+  calc w * |w * Real.log (1 / w)| * |layerKernel (β * w ^ 2)|
+      ≤ w₀ * (1 + w₀ ^ 2) * 64 := mul_le_mul h3 h2 (abs_nonneg _) (by positivity)
+    _ = 64 * w₀ * (1 + w₀ ^ 2) := by ring
+
+private theorem scaled_basis_integrals {w₀ β : ℝ} (hw₀ : 0 < w₀) (hβ : 0 < β) :
+    let M := Real.sqrt β * w₀
+    (∫ w in Ioo (0 : ℝ) w₀, layerKernel (β * w ^ 2)) = (Real.sqrt β)⁻¹ * kernelAntideriv0 M ∧
+    (∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2)) = β⁻¹ * kernelAntideriv1 M ∧
+    (∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2)) =
+      (β * Real.sqrt β)⁻¹ * kernelAntideriv2 M ∧
+    (∫ w in Ioo (0 : ℝ) w₀, w * Real.log (1 / w) * layerKernel (β * w ^ 2)) =
+      β⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv1 M - 1 / 12 - kernelLogAntideriv1 M) ∧
+    (∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2)) =
+      (β * Real.sqrt β)⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv2 M +
+        Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
+        kernelLogAntideriv2 M) := by
+  intro M
+  have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hM : 0 < M := mul_pos hsβ hw₀
+  have h0 : ∫ w in Ioo (0 : ℝ) w₀, layerKernel (β * w ^ 2) =
+      (Real.sqrt β)⁻¹ * kernelAntideriv0 M := by
+    have h := integral_Ioo_scale (g := fun u => layerKernel (u ^ 2)) hw₀ hβ
+    rw [integral_Ioo_layerKernel_sq M hM] at h
+    rw [← h]
+    refine setIntegral_congr_fun measurableSet_Ioo fun w _ => ?_
+    rw [mul_pow, Real.sq_sqrt hβ.le]
+  have h1 : ∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2) = β⁻¹ * kernelAntideriv1 M := by
+    have h := integral_Ioo_scale (g := fun u => u * layerKernel (u ^ 2)) hw₀ hβ
+    rw [integral_Ioo_mul_layerKernel_sq M hM] at h
+    have hcongr : ∫ w in Ioo (0 : ℝ) w₀, w * layerKernel (β * w ^ 2) =
+        (Real.sqrt β)⁻¹ * ∫ w in Ioo (0 : ℝ) w₀,
+          (Real.sqrt β * w) * layerKernel ((Real.sqrt β * w) ^ 2) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioo fun w _ => ?_
+      rw [mul_pow, Real.sq_sqrt hβ.le]
+      field_simp [hsβ.ne']
+    rw [hcongr, h, ← mul_assoc, ← mul_inv, Real.mul_self_sqrt hβ.le]
+  have h2 : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2) =
+      (β * Real.sqrt β)⁻¹ * kernelAntideriv2 M := by
+    have h := integral_Ioo_scale (g := fun u => u ^ 2 * layerKernel (u ^ 2)) hw₀ hβ
+    rw [integral_Ioo_sq_mul_layerKernel_sq M hM] at h
+    have hcongr : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * layerKernel (β * w ^ 2) =
+        β⁻¹ * ∫ w in Ioo (0 : ℝ) w₀,
+          (Real.sqrt β * w) ^ 2 * layerKernel ((Real.sqrt β * w) ^ 2) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioo fun w _ => ?_
+      rw [mul_pow, Real.sq_sqrt hβ.le]
+      field_simp [hβ.ne']
+    rw [hcongr, h, ← mul_assoc, ← mul_inv]
+  have hL1 : ∫ w in Ioo (0 : ℝ) w₀, w * Real.log (1 / w) * layerKernel (β * w ^ 2) =
+      β⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv1 M - 1 / 12 - kernelLogAntideriv1 M) := by
+    have hsplit : EqOn (fun w : ℝ => w * Real.log (1 / w) * layerKernel (β * w ^ 2))
+        (fun w : ℝ => Real.log (Real.sqrt β) * (w * layerKernel (β * w ^ 2)) +
+          (Real.sqrt β)⁻¹ * ((Real.sqrt β * w) * Real.log (1 / (Real.sqrt β * w)) *
+            layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo 0 w₀) := by
+      intro w hw
+      dsimp only
+      rw [mul_pow, Real.sq_sqrt hβ.le, one_div, Real.log_inv, one_div, Real.log_inv,
+        Real.log_mul hsβ.ne' hw.1.ne']
+      field_simp [hsβ.ne']
+      ring
+    have hintA : IntegrableOn (fun w : ℝ =>
+        Real.log (Real.sqrt β) * (w * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) := by
+      have hc : Continuous fun w : ℝ => Real.log (Real.sqrt β) * (w * layerKernel (β * w ^ 2)) := by
+        unfold layerKernel layerPolynomial; fun_prop
+      exact (hc.continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+    have hintB : IntegrableOn (fun w : ℝ =>
+        (Real.sqrt β)⁻¹ * ((Real.sqrt β * w) * Real.log (1 / (Real.sqrt β * w)) *
+          layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo (0 : ℝ) w₀) := by
+      refine ((integrableOn_Ioo_w_log_kernel hw₀ hβ).sub hintA).congr_fun (fun w hw => ?_)
+        measurableSet_Ioo
+      simp only [Pi.sub_apply]
+      linarith [hsplit hw]
+    rw [setIntegral_congr_fun measurableSet_Ioo hsplit, integral_add hintA hintB,
+      integral_const_mul, integral_const_mul, h1,
+      integral_Ioo_scale (g := fun u => u * Real.log (1 / u) * layerKernel (u ^ 2)) hw₀ hβ,
+      integral_Ioo_mul_log_inv_layerKernel_sq M hM, ← mul_assoc (Real.sqrt β)⁻¹, ← mul_inv,
+      Real.mul_self_sqrt hβ.le]
+    ring
+  have hL2 : ∫ w in Ioo (0 : ℝ) w₀, w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2) =
+      (β * Real.sqrt β)⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv2 M +
+        Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
+        kernelLogAntideriv2 M) := by
+    have hsplit : EqOn (fun w : ℝ => w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2))
+        (fun w : ℝ => Real.log (Real.sqrt β) * (w ^ 2 * layerKernel (β * w ^ 2)) +
+          β⁻¹ * ((Real.sqrt β * w) ^ 2 * Real.log (1 / (Real.sqrt β * w)) *
+            layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo 0 w₀) := by
+      intro w hw
+      dsimp only
+      rw [mul_pow, Real.sq_sqrt hβ.le, one_div, Real.log_inv, one_div, Real.log_inv,
+        Real.log_mul hsβ.ne' hw.1.ne']
+      field_simp [hβ.ne']
+      ring
+    have hintA : IntegrableOn (fun w : ℝ =>
+        Real.log (Real.sqrt β) * (w ^ 2 * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) := by
+      have hc : Continuous fun w : ℝ =>
+          Real.log (Real.sqrt β) * (w ^ 2 * layerKernel (β * w ^ 2)) := by
+        unfold layerKernel layerPolynomial; fun_prop
+      exact (hc.continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+    have hintB : IntegrableOn (fun w : ℝ =>
+        β⁻¹ * ((Real.sqrt β * w) ^ 2 * Real.log (1 / (Real.sqrt β * w)) *
+          layerKernel ((Real.sqrt β * w) ^ 2))) (Ioo (0 : ℝ) w₀) := by
+      refine ((integrableOn_Ioo_wsq_log_kernel hw₀ hβ).sub hintA).congr_fun (fun w hw => ?_)
+        measurableSet_Ioo
+      simp only [Pi.sub_apply]
+      linarith [hsplit hw]
+    rw [setIntegral_congr_fun measurableSet_Ioo hsplit, integral_add hintA hintB,
+      integral_const_mul, integral_const_mul, h2,
+      integral_Ioo_scale (g := fun u => u ^ 2 * Real.log (1 / u) * layerKernel (u ^ 2)) hw₀ hβ,
+      integral_Ioo_sq_log_inv_layerKernel_sq M hM, ← mul_assoc β⁻¹, ← mul_inv]
+    ring
+  exact ⟨h0, h1, h2, hL1, hL2⟩
+
+theorem asymptotic_w_bound {F : ℝ → ℝ} {w₀ A₀ A₁ A₂ B₁ B₂ C_E β : ℝ}
+    (hw₀ : 0 < w₀) (hCE : 0 ≤ C_E) (hβ : 0 < β)
+    (hFmeas : AEStronglyMeasurable F (volume.restrict (Ioo (0 : ℝ) w₀)))
+    (hF : ∀ w ∈ Ioo (0 : ℝ) w₀,
+      |F w - (A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w))| ≤
+        C_E * (w ^ 2 * Real.sqrt w)) :
+    |Real.sqrt β * (12 * β * (∫ w in Ioo (0 : ℝ) w₀, F w * layerKernel (β * w ^ 2)) + B₁) -
+        Real.sqrt Real.pi * B₂| ≤
+      48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
+        |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+        |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
+      3072 * C_E / Real.sqrt (Real.sqrt β) := by
+  have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
+  let M : ℝ := Real.sqrt β * w₀
+  have hM : 0 < M := mul_pos hsβ hw₀
+  have hMsq : M ^ 2 = β * w₀ ^ 2 := by simp only [M]; rw [mul_pow, Real.sq_sqrt hβ.le]
+  let P : ℝ → ℝ := fun w =>
+    A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)
+  let E : ℝ → ℝ := fun w => F w - P w
+  obtain ⟨hI0, hI1, hI2, hIL1, hIL2⟩ := scaled_basis_integrals hw₀ hβ
+  have hk_cont : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
+    unfold layerKernel layerPolynomial; fun_prop
+  have hint0 : IntegrableOn (fun w : ℝ => A₀ * layerKernel (β * w ^ 2)) (Ioo (0 : ℝ) w₀) :=
+    ((continuous_const.mul hk_cont).continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
+  have hint1 : IntegrableOn (fun w : ℝ => A₁ * (w * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) :=
+    ((continuous_const.mul (continuous_id.mul hk_cont)).continuousOn.integrableOn_Icc).mono_set
+      Ioo_subset_Icc_self
+  have hint2 : IntegrableOn (fun w : ℝ => A₂ * (w ^ 2 * layerKernel (β * w ^ 2)))
+      (Ioo (0 : ℝ) w₀) :=
+    ((continuous_const.mul ((continuous_pow 2).mul hk_cont)).continuousOn.integrableOn_Icc).mono_set
+      Ioo_subset_Icc_self
+  have hintL1 := (integrableOn_Ioo_w_log_kernel hw₀ hβ).const_mul B₁
+  have hintL2 := (integrableOn_Ioo_wsq_log_kernel hw₀ hβ).const_mul B₂
+  have hPmeas : Measurable P := by
+    unfold P
+    exact (((measurable_const.add (measurable_const.mul measurable_id)).add
+      (measurable_const.mul (measurable_id.pow_const 2))).add
+      (((measurable_const.mul measurable_id).add
+        (measurable_const.mul (measurable_id.pow_const 2))).mul
+        (Real.measurable_log.comp (measurable_const.div measurable_id))))
+  have hintE : IntegrableOn (fun w : ℝ => E w * layerKernel (β * w ^ 2)) (Ioo (0 : ℝ) w₀) := by
+    refine Integrable.of_bound ((hFmeas.sub hPmeas.aestronglyMeasurable).mul
+      hk_cont.aestronglyMeasurable) (C_E * (w₀ ^ 2 * Real.sqrt w₀) * 64) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun w hw => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have h1 : |E w| ≤ C_E * (w₀ ^ 2 * Real.sqrt w₀) :=
+      (hF w hw).trans (mul_le_mul_of_nonneg_left
+        (mul_le_mul (pow_le_pow_left₀ hw.1.le hw.2.le 2) (Real.sqrt_le_sqrt hw.2.le)
+          (Real.sqrt_nonneg _) (sq_nonneg w₀)) hCE)
+    have h2 : |layerKernel (β * w ^ 2)| ≤ 64 :=
+      (abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg w))).trans (by
+        have : Real.exp (-(β * w ^ 2) / 2) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg w])
+        linarith)
+    exact mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+  have hFdecomp : ∫ w in Ioo (0 : ℝ) w₀, F w * layerKernel (β * w ^ 2) =
+      (∫ w in Ioo (0 : ℝ) w₀, A₀ * layerKernel (β * w ^ 2)) +
+      (∫ w in Ioo (0 : ℝ) w₀, A₁ * (w * layerKernel (β * w ^ 2))) +
+      (∫ w in Ioo (0 : ℝ) w₀, A₂ * (w ^ 2 * layerKernel (β * w ^ 2))) +
+      (∫ w in Ioo (0 : ℝ) w₀, B₁ * (w * Real.log (1 / w) * layerKernel (β * w ^ 2))) +
+      (∫ w in Ioo (0 : ℝ) w₀, B₂ * (w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2))) +
+      (∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)) := by
+    have hpt : EqOn (fun w : ℝ => F w * layerKernel (β * w ^ 2))
+        (fun w : ℝ => A₀ * layerKernel (β * w ^ 2) + A₁ * (w * layerKernel (β * w ^ 2)) +
+          A₂ * (w ^ 2 * layerKernel (β * w ^ 2)) +
+          B₁ * (w * Real.log (1 / w) * layerKernel (β * w ^ 2)) +
+          B₂ * (w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2)) +
+          E w * layerKernel (β * w ^ 2)) (Ioo 0 w₀) := fun w _ => by simp only [E, P]; ring
+    have hint01 : IntegrableOn (fun w : ℝ =>
+        A₀ * layerKernel (β * w ^ 2) + A₁ * (w * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) :=
+      hint0.add hint1
+    have hint012 : IntegrableOn (fun w : ℝ =>
+        A₀ * layerKernel (β * w ^ 2) + A₁ * (w * layerKernel (β * w ^ 2)) +
+        A₂ * (w ^ 2 * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) := hint01.add hint2
+    have hint012L1 : IntegrableOn (fun w : ℝ =>
+        A₀ * layerKernel (β * w ^ 2) + A₁ * (w * layerKernel (β * w ^ 2)) +
+        A₂ * (w ^ 2 * layerKernel (β * w ^ 2)) +
+        B₁ * (w * Real.log (1 / w) * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) :=
+      hint012.add hintL1
+    have hint012L1L2 : IntegrableOn (fun w : ℝ =>
+        A₀ * layerKernel (β * w ^ 2) + A₁ * (w * layerKernel (β * w ^ 2)) +
+        A₂ * (w ^ 2 * layerKernel (β * w ^ 2)) +
+        B₁ * (w * Real.log (1 / w) * layerKernel (β * w ^ 2)) +
+        B₂ * (w ^ 2 * Real.log (1 / w) * layerKernel (β * w ^ 2))) (Ioo (0 : ℝ) w₀) :=
+      hint012L1.add hintL2
+    rw [setIntegral_congr_fun measurableSet_Ioo hpt,
+      integral_add hint012L1L2 hintE, integral_add hint012L1 hintL2,
+      integral_add hint012 hintL1, integral_add hint01 hint2, integral_add hint0 hint1]
+  rw [hFdecomp, integral_const_mul, integral_const_mul, integral_const_mul,
+    integral_const_mul, integral_const_mul, hI0, hI1, hI2, hIL1, hIL2]
+  have halg : Real.sqrt β * (12 * β *
+        (A₀ * ((Real.sqrt β)⁻¹ * kernelAntideriv0 M) +
+          A₁ * (β⁻¹ * kernelAntideriv1 M) +
+          A₂ * ((β * Real.sqrt β)⁻¹ * kernelAntideriv2 M) +
+          B₁ * (β⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv1 M - 1 / 12 -
+            kernelLogAntideriv1 M)) +
+          B₂ * ((β * Real.sqrt β)⁻¹ * (Real.log (Real.sqrt β) * kernelAntideriv2 M +
+            Real.sqrt Real.pi / 12 - 1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) -
+            kernelLogAntideriv2 M)) +
+          (∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2))) + B₁) -
+        Real.sqrt Real.pi * B₂ =
+      12 * β * A₀ * kernelAntideriv0 M +
+      12 * Real.sqrt β * A₁ * kernelAntideriv1 M +
+      12 * A₂ * kernelAntideriv2 M +
+      12 * Real.sqrt β * B₁ * (Real.log (Real.sqrt β) * kernelAntideriv1 M -
+        kernelLogAntideriv1 M) +
+      12 * B₂ * (Real.log (Real.sqrt β) * kernelAntideriv2 M -
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) - kernelLogAntideriv2 M) +
+      12 * (β * Real.sqrt β) * (∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)) := by
+    field_simp [hβ.ne', hsβ.ne']
+    ring
+  rw [halg]
+  set E_exp := Real.exp (-(β * w₀ ^ 2) / 2)
+  have hEexp_pos : 0 < E_exp := Real.exp_pos _
+  have b0 : |kernelAntideriv0 M| ≤ 2000 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using abs_kernelAntideriv0_le M
+  have b1 : |kernelAntideriv1 M| ≤ 2000 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using abs_kernelAntideriv1_le M
+  have b2 : |kernelAntideriv2 M| ≤ 2000 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using abs_kernelAntideriv2_le M
+  have bl1 : |kernelLogAntideriv1 M| ≤ 4000 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using abs_kernelLogAntideriv1_le hM
+  have bl2 : |kernelLogAntideriv2 M| ≤ 4000 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using abs_kernelLogAntideriv2_le hM
+  have bg : ∫ u in Ioi M, Real.exp (-u ^ 2) ≤ 2 * E_exp := by
+    simpa only [E_exp, hMsq, neg_div] using integral_Ioi_exp_neg_sq_le M hM
+  have bg0 : 0 ≤ ∫ u in Ioi M, Real.exp (-u ^ 2) :=
+    setIntegral_nonneg measurableSet_Ioi fun _ _ => (Real.exp_pos _).le
+  have bE := integral_Ioo_remainder_le hCE hβ hF
+  have ht0 : |12 * β * A₀ * kernelAntideriv0 M| ≤ 48000 * (|A₀| * β) * E_exp := by
+    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12), abs_of_pos hβ]
+    have hm := mul_le_mul_of_nonneg_left b0 (by positivity : 0 ≤ 12 * β * |A₀|)
+    linarith [mul_nonneg (mul_nonneg (abs_nonneg A₀) hβ.le) hEexp_pos.le]
+  have ht1 : |12 * Real.sqrt β * A₁ * kernelAntideriv1 M| ≤
+      48000 * (|A₁| * Real.sqrt β) * E_exp := by
+    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12), abs_of_pos hsβ]
+    have hm := mul_le_mul_of_nonneg_left b1 (by positivity : 0 ≤ 12 * Real.sqrt β * |A₁|)
+    linarith [mul_nonneg (mul_nonneg (abs_nonneg A₁) hsβ.le) hEexp_pos.le]
+  have ht2 : |12 * A₂ * kernelAntideriv2 M| ≤ 48000 * |A₂| * E_exp := by
+    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12)]
+    have hm := mul_le_mul_of_nonneg_left b2 (by positivity : 0 ≤ 12 * |A₂|)
+    linarith [mul_nonneg (abs_nonneg A₂) hEexp_pos.le]
+  have ht3 : |12 * Real.sqrt β * B₁ * (Real.log (Real.sqrt β) * kernelAntideriv1 M -
+        kernelLogAntideriv1 M)| ≤
+      48000 * (|B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1))) * E_exp := by
+    have hin : |Real.log (Real.sqrt β) * kernelAntideriv1 M - kernelLogAntideriv1 M| ≤
+        4000 * (|Real.log (Real.sqrt β)| + 1) * E_exp := by
+      have t := abs_sub (Real.log (Real.sqrt β) * kernelAntideriv1 M) (kernelLogAntideriv1 M)
+      rw [abs_mul] at t
+      have hm := mul_le_mul_of_nonneg_left b1 (abs_nonneg (Real.log (Real.sqrt β)))
+      have hp : 0 ≤ |Real.log (Real.sqrt β)| * E_exp := mul_nonneg (abs_nonneg _) hEexp_pos.le
+      linarith
+    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12), abs_of_pos hsβ]
+    have hm := mul_le_mul_of_nonneg_left hin (by positivity : 0 ≤ 12 * Real.sqrt β * |B₁|)
+    linarith
+  have ht4 : |12 * B₂ * (Real.log (Real.sqrt β) * kernelAntideriv2 M -
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) - kernelLogAntideriv2 M)| ≤
+      48000 * (|B₂| * (|Real.log (Real.sqrt β)| + 2)) * E_exp := by
+    have hin : |Real.log (Real.sqrt β) * kernelAntideriv2 M -
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) - kernelLogAntideriv2 M| ≤
+        4000 * (|Real.log (Real.sqrt β)| + 2) * E_exp := by
+      have t1 := abs_sub (Real.log (Real.sqrt β) * kernelAntideriv2 M -
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2))) (kernelLogAntideriv2 M)
+      have t2 := abs_sub (Real.log (Real.sqrt β) * kernelAntideriv2 M)
+        (1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)))
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 6), abs_of_nonneg bg0] at t2
+      have hm := mul_le_mul_of_nonneg_left b2 (abs_nonneg (Real.log (Real.sqrt β)))
+      have hp : 0 ≤ |Real.log (Real.sqrt β)| * E_exp := mul_nonneg (abs_nonneg _) hEexp_pos.le
+      linarith
+    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12)]
+    have hm := mul_le_mul_of_nonneg_left hin (by positivity : 0 ≤ 12 * |B₂|)
+    linarith
+  have ht5 : |12 * (β * Real.sqrt β) *
+        (∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2))| ≤
+      3072 * C_E / Real.sqrt (Real.sqrt β) := by
+    rw [abs_mul, abs_of_pos (by positivity : 0 < 12 * (β * Real.sqrt β))]
+    calc 12 * (β * Real.sqrt β) * |∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)|
+        ≤ 12 * (β * Real.sqrt β) *
+          (256 * C_E / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) :=
+          mul_le_mul_of_nonneg_left bE (by positivity)
+      _ = 3072 * C_E / Real.sqrt (Real.sqrt β) := by
+          field_simp [hβ.ne', hsβ.ne', hssβ.ne']
+          ring
+  have hsum := abs_add_le
+    (12 * β * A₀ * kernelAntideriv0 M + 12 * Real.sqrt β * A₁ * kernelAntideriv1 M +
+      12 * A₂ * kernelAntideriv2 M +
+      12 * Real.sqrt β * B₁ * (Real.log (Real.sqrt β) * kernelAntideriv1 M -
+        kernelLogAntideriv1 M) +
+      12 * B₂ * (Real.log (Real.sqrt β) * kernelAntideriv2 M -
+        1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) - kernelLogAntideriv2 M))
+    (12 * (β * Real.sqrt β) * (∫ w in Ioo (0 : ℝ) w₀, E w * layerKernel (β * w ^ 2)))
+  have hsum1 := abs_add_le
+    (12 * β * A₀ * kernelAntideriv0 M + 12 * Real.sqrt β * A₁ * kernelAntideriv1 M +
+      12 * A₂ * kernelAntideriv2 M +
+      12 * Real.sqrt β * B₁ * (Real.log (Real.sqrt β) * kernelAntideriv1 M -
+        kernelLogAntideriv1 M))
+    (12 * B₂ * (Real.log (Real.sqrt β) * kernelAntideriv2 M -
+      1 / 6 * (∫ u in Ioi M, Real.exp (-u ^ 2)) - kernelLogAntideriv2 M))
+  have hsum2 := abs_add_le
+    (12 * β * A₀ * kernelAntideriv0 M + 12 * Real.sqrt β * A₁ * kernelAntideriv1 M +
+      12 * A₂ * kernelAntideriv2 M)
+    (12 * Real.sqrt β * B₁ * (Real.log (Real.sqrt β) * kernelAntideriv1 M -
+      kernelLogAntideriv1 M))
+  have hsum3 := abs_add_le
+    (12 * β * A₀ * kernelAntideriv0 M + 12 * Real.sqrt β * A₁ * kernelAntideriv1 M)
+    (12 * A₂ * kernelAntideriv2 M)
+  have hsum4 := abs_add_le
+    (12 * β * A₀ * kernelAntideriv0 M) (12 * Real.sqrt β * A₁ * kernelAntideriv1 M)
+  linarith
+
+private theorem hasDerivAt_two_mul_psi {t : ℝ} (ht : t < 1) :
+    HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (2 * t / (1 - t)) t := by
+  have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith)
+  have hsub : HasDerivAt (fun x : ℝ => 1 - x) (-1) t := by
+    have h : HasDerivAt (fun x : ℝ => 1 - x) _ t :=
+      (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
+    convert h using 1; ring
+  have hl : HasDerivAt (fun x : ℝ => Real.log (1 - x)) (-(1 - t)⁻¹) t := by
+    have h : HasDerivAt (fun x : ℝ => Real.log (1 - x)) _ t := hsub.log h1t
+    convert h using 1; ring
+  have h : HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) _ t :=
+    (hl.neg.sub (hasDerivAt_id t)).const_mul 2
+  convert h using 1
+  field_simp [h1t]; ring
+
+private theorem two_mul_psi_pos {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
+    q ^ 2 ≤ 2 * (-Real.log (1 - q) - q) := by
+  have hder : ∀ t ∈ Icc (0 : ℝ) q,
+      HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) - x ^ 2)
+        (2 * t ^ 2 / (1 - t)) t := by
+    intro t ht
+    have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+    have h : HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) - x ^ 2) _ t :=
+      (hasDerivAt_two_mul_psi (ht.2.trans_lt hq1)).sub (hasDerivAt_pow 2 t)
+    convert h using 1
+    norm_num
+    field_simp [h1t]; ring
+  have hmono : MonotoneOn (fun x : ℝ => 2 * (-Real.log (1 - x) - x) - x ^ 2) (Icc 0 q) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 q) ?_ ?_ ?_
+    · have hl : ContinuousOn (fun x : ℝ => Real.log (1 - x)) (Icc 0 q) :=
+        Real.continuousOn_log.comp (by fun_prop : ContinuousOn (fun x : ℝ => 1 - x) (Icc 0 q))
+          fun x hx => ne_of_gt (by linarith [hx.2])
+      exact ((hl.neg.sub continuousOn_id).const_mul 2).sub (continuousOn_id.pow 2)
+    · exact fun t ht => (hder t (interior_subset ht)).differentiableAt.differentiableWithinAt
+    · intro t ht
+      have ht' : t ∈ Icc 0 q := interior_subset ht
+      rw [(hder t ht').deriv]
+      have : 0 < 1 - t := by linarith [ht'.2]
+      positivity
+  have hle := hmono ⟨le_rfl, hq0.le⟩ ⟨hq0.le, le_rfl⟩ hq0.le
+  simp only [sub_zero, Real.log_one, neg_zero, mul_zero, zero_pow two_ne_zero] at hle
+  linarith
+
+private theorem deSitterVolScale_ge {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
+    q ≤ deSitterVolScale q := by
+  rw [deSitterVolScale]
+  calc q = Real.sqrt (q ^ 2) := (Real.sqrt_sq hq0.le).symm
+    _ ≤ Real.sqrt (2 * (-Real.log (1 - q) - q)) := Real.sqrt_le_sqrt (two_mul_psi_pos hq0 hq1)
+
+private theorem deSitterVolScale_le {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q ≤ q₀) (hq₀1 : q₀ < 1) :
+    deSitterVolScale q ≤ q / Real.sqrt (1 - q₀) := by
+  have h1q₀ : 0 < 1 - q₀ := by linarith
+  have hder : ∀ t ∈ Icc (0 : ℝ) q,
+      HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (2 * t / (1 - t)) t :=
+    fun t ht => hasDerivAt_two_mul_psi ((ht.2.trans hqq₀).trans_lt hq₀1)
+  have hcont : ContinuousOn (fun t : ℝ => 2 * t / (1 - t)) (uIcc 0 q) := by
+    rw [uIcc_of_le hq0.le]
+    exact ContinuousOn.div (f := fun t : ℝ => 2 * t) (g := fun t : ℝ => 1 - t)
+      (by fun_prop) (by fun_prop) fun t ht => ne_of_gt (by linarith [ht.2])
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht => hder t (by rwa [uIcc_of_le hq0.le] at ht)) hcont.intervalIntegrable
+  simp only [sub_zero, Real.log_one, neg_zero, mul_zero] at hint
+  have hle : ∀ t ∈ Icc (0 : ℝ) q, 2 * t / (1 - t) ≤ 2 / (1 - q₀) * t := by
+    intro t ht
+    have ht0 : 0 ≤ t := ht.1
+    calc 2 * t / (1 - t) ≤ 2 * t / (1 - q₀) :=
+          div_le_div_of_nonneg_left (by positivity) h1q₀ (by linarith [ht.2])
+      _ = 2 / (1 - q₀) * t := by ring
+  have hup := intervalIntegral.integral_mono_on (μ := volume) hq0.le hcont.intervalIntegrable
+    ((by fun_prop : Continuous fun t : ℝ => 2 / (1 - q₀) * t).intervalIntegrable 0 q) hle
+  have heval : ∫ t in (0 : ℝ)..q, 2 / (1 - q₀) * t = q ^ 2 / (1 - q₀) := by
+    rw [intervalIntegral.integral_const_mul, integral_id]; ring
+  have hpsi : 2 * (-Real.log (1 - q) - q) ≤ q ^ 2 / (1 - q₀) := by linarith
+  rw [deSitterVolScale]
+  calc Real.sqrt (2 * (-Real.log (1 - q) - q))
+      ≤ Real.sqrt (q ^ 2 / (1 - q₀)) := Real.sqrt_le_sqrt hpsi
+    _ = Real.sqrt (q ^ 2) / Real.sqrt (1 - q₀) := Real.sqrt_div (sq_nonneg q) (1 - q₀)
+    _ = q / Real.sqrt (1 - q₀) := by rw [Real.sqrt_sq hq0.le]
+
+private theorem deSitterVolScale_mono {q₁ q₂ : ℝ} (hq1 : 0 ≤ q₁) (h12 : q₁ ≤ q₂) (hq2 : q₂ < 1) :
+    deSitterVolScale q₁ ≤ deSitterVolScale q₂ := by
+  refine Real.sqrt_le_sqrt ?_
+  have hmono : MonotoneOn (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (Icc 0 q₂) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 q₂) ?_ ?_ ?_
+    · have hl : ContinuousOn (fun x : ℝ => Real.log (1 - x)) (Icc 0 q₂) :=
+        Real.continuousOn_log.comp (by fun_prop : ContinuousOn (fun x : ℝ => 1 - x) (Icc 0 q₂))
+          fun x hx => ne_of_gt (by linarith [hx.2])
+      exact (hl.neg.sub continuousOn_id).const_mul 2
+    · intro t ht
+      have ht' : t ∈ Icc 0 q₂ := interior_subset ht
+      exact (hasDerivAt_two_mul_psi (ht'.2.trans_lt hq2)).differentiableAt.differentiableWithinAt
+    · intro t ht
+      have ht' : t ∈ Icc 0 q₂ := interior_subset ht
+      rw [(hasDerivAt_two_mul_psi (ht'.2.trans_lt hq2)).deriv]
+      have : 0 < 1 - t := by linarith [ht'.2]
+      have : 0 ≤ t := ht'.1
+      positivity
+  exact hmono ⟨hq1, h12⟩ ⟨hq1.trans h12, le_rfl⟩ h12
+
+private theorem hasDerivAt_deSitterVolScale {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
+    HasDerivAt deSitterVolScale (q / ((1 - q) * deSitterVolScale q)) q := by
+  have hpos : 0 < 2 * (-Real.log (1 - q) - q) :=
+    lt_of_lt_of_le (sq_pos_of_pos hq0) (two_mul_psi_pos hq0 hq1)
+  have h1q : 1 - q ≠ 0 := ne_of_gt (by linarith)
+  have h : HasDerivAt deSitterVolScale _ q := (hasDerivAt_two_mul_psi hq1).sqrt hpos.ne'
+  convert h using 1
+  simp only [deSitterVolScale]
+  have hwne : Real.sqrt (2 * (-Real.log (1 - q) - q)) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
+  field_simp [h1q, hwne]
+
+private theorem deSitterVolScale_approx {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q ≤ q₀)
+    (hq₀1 : q₀ < 1) :
+    |deSitterVolScale q - (q + 1 / 3 * q ^ 2)| ≤ q ^ 3 / (2 * (1 - q₀)) := by
+  have h1q₀ : 0 < 1 - q₀ := by linarith
+  have hder : ∀ t ∈ Icc (0 : ℝ) q,
+      HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) - (x + 1 / 3 * x ^ 2) ^ 2)
+        ((14 / 9 * t ^ 3 + 4 / 9 * t ^ 4) / (1 - t)) t := by
+    intro t ht
+    have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+    have hpoly : HasDerivAt (fun x : ℝ => (x + 1 / 3 * x ^ 2) ^ 2) _ t :=
+      ((hasDerivAt_id t).add ((hasDerivAt_pow 2 t).const_mul (1 / 3 : ℝ))).pow 2
+    have h : HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) - (x + 1 / 3 * x ^ 2) ^ 2) _ t :=
+      (hasDerivAt_two_mul_psi ((ht.2.trans hqq₀).trans_lt hq₀1)).sub hpoly
+    convert h using 1
+    norm_num
+    field_simp [h1t]; ring
+  have hcont : ContinuousOn (fun t : ℝ => (14 / 9 * t ^ 3 + 4 / 9 * t ^ 4) / (1 - t))
+      (uIcc 0 q) := by
+    rw [uIcc_of_le hq0.le]
+    exact ContinuousOn.div (f := fun t : ℝ => 14 / 9 * t ^ 3 + 4 / 9 * t ^ 4)
+      (g := fun t : ℝ => 1 - t) (by fun_prop) (by fun_prop)
+      fun t ht => ne_of_gt (by linarith [ht.2])
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht => hder t (by rwa [uIcc_of_le hq0.le] at ht)) hcont.intervalIntegrable
+  simp only [sub_zero, Real.log_one, neg_zero, mul_zero, zero_pow two_ne_zero, add_zero] at hint
+  have hlo : 0 ≤ 2 * (-Real.log (1 - q) - q) - (q + 1 / 3 * q ^ 2) ^ 2 := by
+    rw [← hint]
+    exact intervalIntegral.integral_nonneg hq0.le fun t ht => by
+      have : 0 < 1 - t := by linarith [ht.2]
+      have : 0 ≤ t := ht.1
+      positivity
+  have hhi : 2 * (-Real.log (1 - q) - q) - (q + 1 / 3 * q ^ 2) ^ 2 ≤ q ^ 4 / (1 - q₀) := by
+    rw [← hint]
+    have hle : ∀ t ∈ Icc (0 : ℝ) q,
+        (14 / 9 * t ^ 3 + 4 / 9 * t ^ 4) / (1 - t) ≤ 4 / (1 - q₀) * t ^ 3 := by
+      intro t ht
+      have ht0 : 0 ≤ t := ht.1
+      have h4 : t ^ 4 ≤ t ^ 3 := by
+        calc t ^ 4 = t ^ 3 * t := by ring
+          _ ≤ t ^ 3 * 1 := mul_le_mul_of_nonneg_left (by linarith [ht.2]) (pow_nonneg ht0 3)
+          _ = t ^ 3 := mul_one _
+      calc (14 / 9 * t ^ 3 + 4 / 9 * t ^ 4) / (1 - t)
+          ≤ (4 * t ^ 3) / (1 - t) :=
+            div_le_div_of_nonneg_right (by linarith [pow_nonneg ht0 3]) (by linarith [ht.2])
+        _ ≤ (4 * t ^ 3) / (1 - q₀) :=
+            div_le_div_of_nonneg_left (by positivity) h1q₀ (by linarith [ht.2])
+        _ = 4 / (1 - q₀) * t ^ 3 := by ring
+    have hup := intervalIntegral.integral_mono_on (μ := volume) hq0.le hcont.intervalIntegrable
+      ((by fun_prop : Continuous fun t : ℝ => 4 / (1 - q₀) * t ^ 3).intervalIntegrable 0 q) hle
+    have heval : ∫ t in (0 : ℝ)..q, 4 / (1 - q₀) * t ^ 3 = q ^ 4 / (1 - q₀) := by
+      rw [intervalIntegral.integral_const_mul, integral_pow]; ring
+    linarith
+  have hge := deSitterVolScale_ge hq0 (hqq₀.trans_lt hq₀1)
+  have hsq : (deSitterVolScale q) ^ 2 = 2 * (-Real.log (1 - q) - q) :=
+    Real.sq_sqrt ((sq_nonneg q).trans (two_mul_psi_pos hq0 (hqq₀.trans_lt hq₀1)))
+  have hdiff : (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) *
+      (deSitterVolScale q + (q + 1 / 3 * q ^ 2)) =
+      2 * (-Real.log (1 - q) - q) - (q + 1 / 3 * q ^ 2) ^ 2 := by rw [← hsq]; ring
+  have hsum : 2 * q ≤ deSitterVolScale q + (q + 1 / 3 * q ^ 2) := by
+    linarith [sq_nonneg q]
+  have hnn : 0 ≤ deSitterVolScale q - (q + 1 / 3 * q ^ 2) := by
+    by_contra hneg
+    push Not at hneg
+    have : (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) *
+        (deSitterVolScale q + (q + 1 / 3 * q ^ 2)) < 0 :=
+      mul_neg_of_neg_of_pos hneg (by linarith)
+    linarith
+  rw [abs_of_nonneg hnn]
+  have hmul : (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) * (2 * q) ≤ q ^ 4 / (1 - q₀) :=
+    (mul_le_mul_of_nonneg_left hsum hnn).trans (hdiff.le.trans hhi)
+  rw [le_div_iff₀ (by positivity : 0 < 2 * (1 - q₀))]
+  have hmul' := (le_div_iff₀ h1q₀).mp hmul
+  have hdiv : (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) * (2 * (1 - q₀)) * q ≤ q ^ 3 * q := by
+    linarith [show q ^ 4 = q ^ 3 * q by ring,
+      show (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) * (2 * (1 - q₀)) * q =
+        (deSitterVolScale q - (q + 1 / 3 * q ^ 2)) * (2 * q) * (1 - q₀) by ring]
+  exact le_of_mul_le_mul_right hdiv hq0
+
+private theorem deSitterVolScale_deriv_approx {q q₀ : ℝ} (hq0 : 0 < q) (hqq₀ : q ≤ q₀)
+    (hq₀1 : q₀ < 1) :
+    |q / ((1 - q) * deSitterVolScale q) - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)| ≤
+      20 * q ^ 3 / (1 - q₀) ^ 2 := by
+  have h1q₀ : 0 < 1 - q₀ := by linarith
+  have h1q : 0 < 1 - q := by linarith
+  have hge := deSitterVolScale_ge hq0 (hqq₀.trans_lt hq₀1)
+  have hwpos : 0 < deSitterVolScale q := lt_of_lt_of_le hq0 hge
+  have h3 : |2 * (-Real.log (1 - q) - q) - (q ^ 2 + 2 / 3 * q ^ 3 + 1 / 2 * q ^ 4)| ≤
+      q ^ 5 / (1 - q₀) := by
+    have hder : ∀ t ∈ Icc (0 : ℝ) q,
+        HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) -
+            (x ^ 2 + 2 / 3 * x ^ 3 + 1 / 2 * x ^ 4)) (2 * t ^ 4 / (1 - t)) t := by
+      intro t ht
+      have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+      have hpoly : HasDerivAt (fun x : ℝ => x ^ 2 + 2 / 3 * x ^ 3 + 1 / 2 * x ^ 4) _ t :=
+        ((hasDerivAt_pow 2 t).add ((hasDerivAt_pow 3 t).const_mul (2 / 3 : ℝ))).add
+          ((hasDerivAt_pow 4 t).const_mul (1 / 2 : ℝ))
+      have h : HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x) -
+          (x ^ 2 + 2 / 3 * x ^ 3 + 1 / 2 * x ^ 4)) _ t :=
+        (hasDerivAt_two_mul_psi ((ht.2.trans hqq₀).trans_lt hq₀1)).sub hpoly
+      convert h using 1
+      norm_num
+      field_simp [h1t]; ring
+    have hcont : ContinuousOn (fun t : ℝ => 2 * t ^ 4 / (1 - t)) (uIcc 0 q) := by
+      rw [uIcc_of_le hq0.le]
+      exact ContinuousOn.div (f := fun t : ℝ => 2 * t ^ 4) (g := fun t : ℝ => 1 - t)
+        (by fun_prop) (by fun_prop) fun t ht => ne_of_gt (by linarith [ht.2])
+    have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t ht => hder t (by rwa [uIcc_of_le hq0.le] at ht)) hcont.intervalIntegrable
+    simp only [sub_zero, Real.log_one, neg_zero, mul_zero, zero_pow (by norm_num : 2 ≠ 0),
+      zero_pow (by norm_num : 3 ≠ 0), zero_pow (by norm_num : 4 ≠ 0), add_zero] at hint
+    rw [← hint, abs_of_nonneg (intervalIntegral.integral_nonneg hq0.le fun t ht => by
+      have : 0 < 1 - t := by linarith [ht.2]
+      have : 0 ≤ t := ht.1
+      positivity)]
+    have hle : ∀ t ∈ Icc (0 : ℝ) q, 2 * t ^ 4 / (1 - t) ≤ 5 / (1 - q₀) * t ^ 4 := by
+      intro t ht
+      have ht0 : 0 ≤ t := ht.1
+      calc 2 * t ^ 4 / (1 - t) ≤ (5 * t ^ 4) / (1 - t) :=
+            div_le_div_of_nonneg_right (by linarith [pow_nonneg ht0 4]) (by linarith [ht.2])
+        _ ≤ (5 * t ^ 4) / (1 - q₀) :=
+            div_le_div_of_nonneg_left (by positivity) h1q₀ (by linarith [ht.2])
+        _ = 5 / (1 - q₀) * t ^ 4 := by ring
+    have hup := intervalIntegral.integral_mono_on (μ := volume) hq0.le hcont.intervalIntegrable
+      ((by fun_prop : Continuous fun t : ℝ => 5 / (1 - q₀) * t ^ 4).intervalIntegrable 0 q) hle
+    have heval : ∫ t in (0 : ℝ)..q, 5 / (1 - q₀) * t ^ 4 = q ^ 5 / (1 - q₀) := by
+      rw [intervalIntegral.integral_const_mul, integral_pow]; ring
+    linarith
+  have hsq : (deSitterVolScale q) ^ 2 = 2 * (-Real.log (1 - q) - q) :=
+    Real.sq_sqrt ((sq_nonneg q).trans (two_mul_psi_pos hq0 (hqq₀.trans_lt hq₀1)))
+  have hinv1 : 1 ≤ 1 / (1 - q₀) := by rw [le_div_iff₀ h1q₀]; linarith
+  have hw3 : |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| ≤ q ^ 4 / (1 - q₀) := by
+    have hq6 : q ^ 6 ≤ q ^ 5 := by
+      calc q ^ 6 = q ^ 5 * q := by ring
+        _ ≤ q ^ 5 * 1 := mul_le_mul_of_nonneg_left (by linarith) (pow_nonneg hq0.le 5)
+        _ = q ^ 5 := mul_one _
+    have htail : |7 / 54 * q ^ 5 + 49 / 1296 * q ^ 6| ≤ q ^ 5 / (1 - q₀) := by
+      rw [abs_of_nonneg (by positivity)]
+      have hm := mul_le_mul_of_nonneg_left hinv1 (pow_nonneg hq0.le 5)
+      simp only [mul_one, mul_one_div] at hm
+      linarith [pow_nonneg hq0.le 5]
+    have hpoly : |(deSitterVolScale q) ^ 2 - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3) ^ 2| ≤
+        2 * q ^ 5 / (1 - q₀) := by
+      rw [hsq, show 2 * (-Real.log (1 - q) - q) - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3) ^ 2 =
+        (2 * (-Real.log (1 - q) - q) - (q ^ 2 + 2 / 3 * q ^ 3 + 1 / 2 * q ^ 4)) -
+          (7 / 54 * q ^ 5 + 49 / 1296 * q ^ 6) by ring]
+      have h2q : q ^ 5 / (1 - q₀) + q ^ 5 / (1 - q₀) = 2 * q ^ 5 / (1 - q₀) := by ring
+      exact (abs_sub _ _).trans (by linarith [h3, htail, h2q])
+    have hsum : 2 * q ≤ deSitterVolScale q + (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3) := by
+      have : 0 ≤ 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3 := by positivity
+      linarith
+    have hfac : |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| *
+        (deSitterVolScale q + (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)) =
+        |(deSitterVolScale q) ^ 2 - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3) ^ 2| := by
+      rw [← abs_of_pos (show 0 < deSitterVolScale q + (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3) by
+        linarith), ← abs_mul]
+      congr 1; ring
+    have hmul : |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| * (2 * q) ≤
+        2 * q ^ 5 / (1 - q₀) :=
+      (mul_le_mul_of_nonneg_left hsum (abs_nonneg _)).trans (hfac.le.trans hpoly)
+    rw [le_div_iff₀ h1q₀] at hmul ⊢
+    have hdiv : |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| * (1 - q₀) * (2 * q) ≤
+        q ^ 4 * (2 * q) := by
+      linarith [show 2 * q ^ 5 = q ^ 4 * (2 * q) by ring,
+        show |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| * (1 - q₀) * (2 * q) =
+          |deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)| * (2 * q) * (1 - q₀) by ring]
+    exact le_of_mul_le_mul_right hdiv (by positivity : 0 < 2 * q)
+  have hnum_eq : q / ((1 - q) * deSitterVolScale q) - (1 + 2 / 3 * q + 7 / 12 * q ^ 2) =
+      (q - (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) * deSitterVolScale q) /
+        ((1 - q) * deSitterVolScale q) := by field_simp [h1q.ne', hwpos.ne']
+  rw [hnum_eq, abs_div, abs_of_pos (mul_pos h1q hwpos)]
+  have hden : (1 - q₀) * q ≤ (1 - q) * deSitterVolScale q :=
+    mul_le_mul (by linarith) hge hq0.le h1q.le
+  have hnum_bound : |q - (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) * deSitterVolScale q| ≤
+      20 * q ^ 4 / (1 - q₀) := by
+    rw [show q - (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) * deSitterVolScale q =
+        (73 / 108 * q ^ 4 + 91 / 432 * q ^ 5 + 49 / 432 * q ^ 6) -
+        (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) *
+          (deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3)) by ring]
+    have hq5 : q ^ 5 ≤ q ^ 4 := by
+      calc q ^ 5 = q ^ 4 * q := by ring
+        _ ≤ q ^ 4 * 1 := mul_le_mul_of_nonneg_left (by linarith) (pow_nonneg hq0.le 4)
+        _ = q ^ 4 := mul_one _
+    have hq6 : q ^ 6 ≤ q ^ 4 := by
+      calc q ^ 6 = q ^ 5 * q := by ring
+        _ ≤ q ^ 4 * 1 := mul_le_mul hq5 (by linarith) hq0.le (pow_nonneg hq0.le 4)
+        _ = q ^ 4 := mul_one _
+    have hA : |73 / 108 * q ^ 4 + 91 / 432 * q ^ 5 + 49 / 432 * q ^ 6| ≤ q ^ 4 / (1 - q₀) := by
+      rw [abs_of_nonneg (by positivity)]
+      have hm := mul_le_mul_of_nonneg_left hinv1 (pow_nonneg hq0.le 4)
+      simp only [mul_one, mul_one_div] at hm
+      linarith [pow_nonneg hq0.le 4]
+    have hfac_b : |(1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2)| ≤ 3 := by
+      rw [abs_of_nonneg (by positivity)]
+      have hq2 : q ^ 2 ≤ 1 := by nlinarith
+      have h1 : 1 + 2 / 3 * q + 7 / 12 * q ^ 2 ≤ 3 := by linarith
+      calc (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2)
+          ≤ 1 * 3 := mul_le_mul (by linarith) h1 (by positivity) zero_le_one
+        _ = 3 := one_mul 3
+    have hB : |(1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) *
+        (deSitterVolScale q - (q + 1 / 3 * q ^ 2 + 7 / 36 * q ^ 3))| ≤
+        3 * (q ^ 4 / (1 - q₀)) := by
+      rw [abs_mul]
+      exact mul_le_mul hfac_b hw3 (abs_nonneg _) (by norm_num)
+    exact (abs_sub _ _).trans (by
+      have hp : 0 ≤ q ^ 4 / (1 - q₀) := by positivity
+      linarith [show 3 * (q ^ 4 / (1 - q₀)) + q ^ 4 / (1 - q₀) = 4 * q ^ 4 / (1 - q₀) by ring,
+        show 20 * q ^ 4 / (1 - q₀) = 20 * (q ^ 4 / (1 - q₀)) by ring,
+        show 4 * q ^ 4 / (1 - q₀) = 4 * (q ^ 4 / (1 - q₀)) by ring])
+  calc |q - (1 - q) * (1 + 2 / 3 * q + 7 / 12 * q ^ 2) * deSitterVolScale q| /
+        ((1 - q) * deSitterVolScale q)
+      ≤ (20 * q ^ 4 / (1 - q₀)) / ((1 - q₀) * q) :=
+        div_le_div₀ (by positivity) hnum_bound (by positivity) hden
+    _ = 20 * q ^ 3 / (1 - q₀) ^ 2 := by field_simp [h1q₀.ne', hq0.ne']
+
+private theorem div_le_div_of_inv_le {x a b : ℝ} (hx : 0 ≤ x) (h : 1 / a ≤ 1 / b) :
+    x / a ≤ x / b := by
+  simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h hx
+
+private theorem le_div_of_one_le_inv {x a : ℝ} (hx : 0 ≤ x) (h : 1 ≤ 1 / a) :
+    x ≤ x / a := by
+  simpa only [mul_one, mul_one_div] using mul_le_mul_of_nonneg_left h hx
+
+private theorem pullback_pointwise_diff {q q₀ a₀ a₁ a₂ b₁ b₂ : ℝ}
+    (hq0 : 0 < q) (hqq₀ : q ≤ q₀) (hq₀1 : q₀ < 1) :
+    let w := deSitterVolScale q
+    let wp := q / ((1 - q) * w)
+    let A₀ := a₀
+    let A₁ := a₁ - 2 / 3 * a₀
+    let B₁ := b₁
+    let B₂ := b₂ - b₁
+    let A₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
+    |(A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)) * wp -
+        (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))| ≤
+      60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3 * (q ^ 2 * Real.sqrt q) := by
+  intro w wp A₀ A₁ B₁ B₂ A₂
+  have h1q₀ : 0 < 1 - q₀ := by linarith
+  have hq1 : q < 1 := hqq₀.trans_lt hq₀1
+  have h1q : 0 < 1 - q := by linarith
+  have hge : q ≤ w := deSitterVolScale_ge hq0 hq1
+  have hwpos : 0 < w := lt_of_lt_of_le hq0 hge
+  have hw1 : w * wp = q / (1 - q) := by simp only [wp]; field_simp [h1q.ne', hwpos.ne']
+  have hdw := deSitterVolScale_approx hq0 hqq₀ hq₀1
+  have hdwp := deSitterVolScale_deriv_approx hq0 hqq₀ hq₀1
+  have hqsq : q ^ 3 ≤ q ^ 2 * Real.sqrt q := by
+    have hsq : q ≤ Real.sqrt q := by
+      have : q ^ 2 ≤ q := by nlinarith
+      calc q = Real.sqrt (q ^ 2) := (Real.sqrt_sq hq0.le).symm
+        _ ≤ Real.sqrt q := Real.sqrt_le_sqrt this
+    exact (show q ^ 3 = q ^ 2 * q by ring) ▸ mul_le_mul_of_nonneg_left hsq (sq_nonneg q)
+  have hqlog : q ^ 3 * |Real.log (1 / q)| ≤ 2 * (q ^ 2 * Real.sqrt q) := by
+    rw [one_div, Real.log_inv, abs_neg, abs_of_nonpos (Real.log_nonpos hq0.le hq1.le)]
+    have hsq_pos : 0 < Real.sqrt q := Real.sqrt_pos.mpr hq0
+    have hl2 : Real.log (1 / Real.sqrt q) ≤ 1 / Real.sqrt q - 1 :=
+      Real.log_le_sub_one_of_pos (one_div_pos.mpr hsq_pos)
+    have hl3 : -Real.log q = 2 * Real.log (1 / Real.sqrt q) := by
+      rw [one_div, Real.log_inv, Real.log_sqrt hq0.le]; ring
+    have hmul : q * (-Real.log q) ≤ 2 * Real.sqrt q := by
+      have h1 : q * (1 / Real.sqrt q) = Real.sqrt q := by
+        field_simp [hsq_pos.ne']; exact (Real.sq_sqrt hq0.le).symm
+      have h2 := mul_le_mul_of_nonneg_left hl2 hq0.le
+      have h3 : q * (1 / Real.sqrt q - 1) = Real.sqrt q - q := by rw [mul_sub, h1, mul_one]
+      have h4 : q * (-Real.log q) = 2 * (q * Real.log (1 / Real.sqrt q)) := by rw [hl3]; ring
+      linarith
+    have hm := mul_le_mul_of_nonneg_left hmul (sq_nonneg q)
+    linarith [show q ^ 2 * (q * -Real.log q) = q ^ 3 * -Real.log q by ring]
+  have hinv1 : 1 ≤ 1 / (1 - q₀) := by rw [le_div_iff₀ h1q₀]; linarith
+  have hinv2 : 1 / (1 - q₀) ≤ 1 / (1 - q₀) ^ 2 := by
+    rw [div_le_div_iff₀ h1q₀ (pow_pos h1q₀ 2)]; nlinarith
+  have hinv3 : 1 / (1 - q₀) ^ 2 ≤ 1 / (1 - q₀) ^ 3 := by
+    rw [div_le_div_iff₀ (pow_pos h1q₀ 2) (pow_pos h1q₀ 3)]; nlinarith [sq_nonneg (1 - q₀)]
+  have hinv13 : 1 / (1 - q₀) ≤ 1 / (1 - q₀) ^ 3 := hinv2.trans hinv3
+  have hw_q : |w - q| ≤ q ^ 2 / (1 - q₀) := by
+    rw [show w - q = (w - (q + 1 / 3 * q ^ 2)) + 1 / 3 * q ^ 2 by ring]
+    have hq3le : q ^ 3 ≤ q ^ 2 := by
+      calc q ^ 3 = q ^ 2 * q := by ring
+        _ ≤ q ^ 2 * 1 := mul_le_mul_of_nonneg_left hq1.le (sq_nonneg q)
+        _ = q ^ 2 := mul_one _
+    have h13 : |1 / 3 * q ^ 2| ≤ 1 / 3 * q ^ 2 / (1 - q₀) := by
+      rw [abs_of_nonneg (by positivity)]
+      exact le_div_of_one_le_inv (by positivity) hinv1
+    have hhdw : q ^ 3 / (2 * (1 - q₀)) ≤ 1 / 2 * q ^ 2 / (1 - q₀) := by
+      rw [show 1 / 2 * q ^ 2 / (1 - q₀) = q ^ 2 / (2 * (1 - q₀)) by field_simp [h1q₀.ne']]
+      exact div_le_div_of_nonneg_right hq3le (by positivity)
+    exact (abs_add_le _ _).trans (by
+      have hp : 0 ≤ q ^ 2 / (1 - q₀) := by positivity
+      linarith [show 1 / 3 * q ^ 2 / (1 - q₀) = 1 / 3 * (q ^ 2 / (1 - q₀)) by ring,
+        show 1 / 2 * q ^ 2 / (1 - q₀) = 1 / 2 * (q ^ 2 / (1 - q₀)) by ring])
+  have hT0 : |wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)| ≤
+      20 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+    have h1 : 20 * q ^ 3 / (1 - q₀) ^ 2 ≤ 20 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 2 :=
+      div_le_div_of_nonneg_right (by linarith [hqsq]) (sq_nonneg _)
+    exact (hdwp.trans h1).trans (div_le_div_of_inv_le (by positivity) hinv3)
+  have hT1 : |w * wp - (q + q ^ 2)| ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+    rw [hw1, show q / (1 - q) - (q + q ^ 2) = q ^ 3 / (1 - q) by field_simp [h1q.ne']; ring,
+      abs_of_nonneg (by positivity)]
+    have h1 : q ^ 3 / (1 - q) ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) :=
+      div_le_div₀ (by positivity) hqsq h1q₀ (by linarith)
+    exact h1.trans (div_le_div_of_inv_le (by positivity) hinv13)
+  have hT2_q3 : |w ^ 2 * wp - q ^ 2| ≤ 2 * q ^ 3 / (1 - q₀) ^ 3 := by
+    have heq : w ^ 2 * wp - q ^ 2 = (w - q) * (q / (1 - q)) + q ^ 3 / (1 - q) := by
+      calc w ^ 2 * wp - q ^ 2 = w * (w * wp) - q ^ 2 := by ring
+        _ = w * (q / (1 - q)) - q ^ 2 := by rw [hw1]
+        _ = (w - q) * (q / (1 - q)) + q ^ 3 / (1 - q) := by field_simp [h1q.ne']; ring
+    rw [heq]
+    have ha : |(w - q) * (q / (1 - q))| ≤ q ^ 3 / (1 - q₀) ^ 3 := by
+      rw [abs_mul, abs_of_pos (div_pos hq0 h1q)]
+      have h1 : |w - q| * (q / (1 - q)) ≤ q ^ 3 / (1 - q₀) ^ 2 := by
+        calc |w - q| * (q / (1 - q))
+            ≤ (q ^ 2 / (1 - q₀)) * (q / (1 - q₀)) :=
+              mul_le_mul hw_q (div_le_div_of_nonneg_left hq0.le h1q₀ (by linarith))
+                (by positivity) (by positivity)
+          _ = q ^ 3 / (1 - q₀) ^ 2 := by field_simp [h1q₀.ne']
+      exact h1.trans (div_le_div_of_inv_le (pow_nonneg hq0.le 3) hinv3)
+    have hb : |q ^ 3 / (1 - q)| ≤ q ^ 3 / (1 - q₀) ^ 3 := by
+      rw [abs_of_pos (div_pos (pow_pos hq0 3) h1q)]
+      have h1 : q ^ 3 / (1 - q) ≤ q ^ 3 / (1 - q₀) :=
+        div_le_div_of_nonneg_left (by positivity) h1q₀ (by linarith)
+      exact h1.trans (div_le_div_of_inv_le (pow_nonneg hq0.le 3) hinv13)
+    have h2q : q ^ 3 / (1 - q₀) ^ 3 + q ^ 3 / (1 - q₀) ^ 3 = 2 * q ^ 3 / (1 - q₀) ^ 3 := by ring
+    exact (abs_add_le _ _).trans (by linarith [ha, hb, h2q])
+  have hT2 : |w ^ 2 * wp - q ^ 2| ≤ 4 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 :=
+    hT2_q3.trans (div_le_div_of_nonneg_right (by linarith [hqsq, pow_nonneg hq0.le 3])
+      (pow_nonneg h1q₀.le 3))
+  have hlog_diff : |Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q)| ≤
+      2 * q ^ 2 / (1 - q₀) ^ 2 := by
+    rw [show Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q) = -(Real.log (w / q) - 1 / 3 * q) by
+      rw [one_div, one_div, Real.log_inv, Real.log_inv, Real.log_div hwpos.ne' hq0.ne']; ring,
+      abs_neg]
+    have hdelta : |w / q - (1 + 1 / 3 * q)| ≤ q ^ 2 / (2 * (1 - q₀)) := by
+      rw [show w / q - (1 + 1 / 3 * q) = (w - (q + 1 / 3 * q ^ 2)) / q by field_simp [hq0.ne'],
+        abs_div, abs_of_pos hq0]
+      calc |w - (q + 1 / 3 * q ^ 2)| / q ≤ (q ^ 3 / (2 * (1 - q₀))) / q :=
+            div_le_div_of_nonneg_right hdw hq0.le
+        _ = q ^ 2 / (2 * (1 - q₀)) := by field_simp [hq0.ne']
+    have h1x : 0 ≤ w / q - 1 := sub_nonneg.mpr ((one_le_div hq0).mpr hge)
+    have hlog_hi : Real.log (w / q) ≤ w / q - 1 := Real.log_le_sub_one_of_pos (div_pos hwpos hq0)
+    have hlog_lo : (w / q - 1) - (w / q - 1) ^ 2 ≤ Real.log (w / q) := by
+      have hr := Real.log_le_sub_one_of_pos (inv_pos.mpr (div_pos hwpos hq0))
+      rw [Real.log_inv] at hr
+      have hpos_r : 0 < w / q := div_pos hwpos hq0
+      have h2 : (w / q - 1) - (w / q - 1) ^ 2 ≤ 1 - (w / q)⁻¹ := by
+        rw [show 1 - (w / q)⁻¹ = (w / q - 1) / (w / q) by field_simp [hpos_r.ne'], le_div_iff₀ hpos_r]
+        nlinarith [sq_nonneg (w / q - 1)]
+      linarith
+    have hx_le : w / q - 1 ≤ q / (1 - q₀) := by
+      rw [show w / q - 1 = (w - q) / q by field_simp [hq0.ne']]
+      calc (w - q) / q ≤ |w - q| / q := div_le_div_of_nonneg_right (le_abs_self _) hq0.le
+        _ ≤ (q ^ 2 / (1 - q₀)) / q := div_le_div_of_nonneg_right hw_q hq0.le
+        _ = q / (1 - q₀) := by field_simp [hq0.ne']
+    have hx_sq : (w / q - 1) ^ 2 ≤ q ^ 2 / (1 - q₀) ^ 2 := by
+      have hm := mul_le_mul hx_le hx_le h1x (by positivity)
+      have hsq' : (q / (1 - q₀)) * (q / (1 - q₀)) = q ^ 2 / (1 - q₀) ^ 2 := by
+        field_simp [h1q₀.ne']
+      linarith [show (w / q - 1) ^ 2 = (w / q - 1) * (w / q - 1) by ring]
+    have hdelta2 : q ^ 2 / (2 * (1 - q₀)) ≤ q ^ 2 / (1 - q₀) ^ 2 := by
+      have h1 : q ^ 2 / (2 * (1 - q₀)) ≤ q ^ 2 / (1 - q₀) :=
+        div_le_div_of_nonneg_left (sq_nonneg q) h1q₀ (by linarith)
+      exact h1.trans (div_le_div_of_inv_le (sq_nonneg q) hinv2)
+    rw [abs_le] at hdelta ⊢
+    constructor <;> linarith [show 2 * q ^ 2 / (1 - q₀) ^ 2 =
+      q ^ 2 / (1 - q₀) ^ 2 + q ^ 2 / (1 - q₀) ^ 2 by ring,
+      show 0 ≤ q ^ 2 / (1 - q₀) ^ 2 by positivity]
+  have hL1 : |w * wp * Real.log (1 / w) - ((q + q ^ 2) * Real.log (1 / q) - 1 / 3 * q ^ 2)| ≤
+      10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+    rw [show w * wp * Real.log (1 / w) - ((q + q ^ 2) * Real.log (1 / q) - 1 / 3 * q ^ 2) =
+        (w * wp - (q + q ^ 2)) * Real.log (1 / q) +
+        w * wp * (Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q)) -
+        1 / 3 * q * (w * wp - q) by ring]
+    have h1 : |(w * wp - (q + q ^ 2)) * Real.log (1 / q)| ≤
+        2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+      rw [hw1, show q / (1 - q) - (q + q ^ 2) = q ^ 3 / (1 - q) by field_simp [h1q.ne']; ring,
+        abs_mul, abs_of_pos (div_pos (pow_pos hq0 3) h1q)]
+      have h' : q ^ 3 / (1 - q) * |Real.log (1 / q)| ≤ 2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) := by
+        rw [show q ^ 3 / (1 - q) * |Real.log (1 / q)| = (q ^ 3 * |Real.log (1 / q)|) / (1 - q) by
+          ring]
+        exact div_le_div₀ (by positivity) hqlog h1q₀ (by linarith)
+      exact h'.trans (div_le_div_of_inv_le (by positivity) hinv13)
+    have h2 : |w * wp * (Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q))| ≤
+        2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+      rw [hw1, abs_mul, abs_of_pos (div_pos hq0 h1q)]
+      calc q / (1 - q) * |Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q)|
+          ≤ (q / (1 - q₀)) * (2 * q ^ 2 / (1 - q₀) ^ 2) :=
+            mul_le_mul (div_le_div_of_nonneg_left hq0.le h1q₀ (by linarith)) hlog_diff
+              (abs_nonneg _) (by positivity)
+        _ = 2 * q ^ 3 / (1 - q₀) ^ 3 := by field_simp [h1q₀.ne']
+        _ ≤ 2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 :=
+            div_le_div_of_nonneg_right (by linarith [hqsq]) (pow_nonneg h1q₀.le 3)
+    have h3 : |1 / 3 * q * (w * wp - q)| ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+      rw [hw1, show 1 / 3 * q * (q / (1 - q) - q) = 1 / 3 * q ^ 3 / (1 - q) by
+        field_simp [h1q.ne']; ring, abs_of_nonneg (by positivity)]
+      have h' : 1 / 3 * q ^ 3 / (1 - q) ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) :=
+        div_le_div₀ (by positivity) (by linarith [hqsq, pow_nonneg hq0.le 3]) h1q₀ (by linarith)
+      exact h'.trans (div_le_div_of_inv_le (by positivity) hinv13)
+    have t1 := abs_sub ((w * wp - (q + q ^ 2)) * Real.log (1 / q) +
+      w * wp * (Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q))) (1 / 3 * q * (w * wp - q))
+    have t2 := abs_add_le ((w * wp - (q + q ^ 2)) * Real.log (1 / q))
+      (w * wp * (Real.log (1 / w) - (Real.log (1 / q) - 1 / 3 * q)))
+    have hp : 0 ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by positivity
+    linarith [show 2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 =
+      2 * ((q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) by ring,
+      show 10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 =
+      10 * ((q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) by ring]
+  have hL2 : |w ^ 2 * wp * Real.log (1 / w) - q ^ 2 * Real.log (1 / q)| ≤
+      10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+    rw [show w ^ 2 * wp * Real.log (1 / w) - q ^ 2 * Real.log (1 / q) =
+        (w ^ 2 * wp - q ^ 2) * Real.log (1 / q) +
+        w ^ 2 * wp * (Real.log (1 / w) - Real.log (1 / q)) by ring]
+    have h1 : |(w ^ 2 * wp - q ^ 2) * Real.log (1 / q)| ≤
+        4 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+      rw [abs_mul]
+      calc |w ^ 2 * wp - q ^ 2| * |Real.log (1 / q)|
+          ≤ (2 * q ^ 3 / (1 - q₀) ^ 3) * |Real.log (1 / q)| :=
+            mul_le_mul_of_nonneg_right hT2_q3 (abs_nonneg _)
+        _ = 2 * (q ^ 3 * |Real.log (1 / q)|) / (1 - q₀) ^ 3 := by ring
+        _ ≤ 4 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 :=
+            div_le_div_of_nonneg_right (by linarith [hqlog]) (pow_nonneg h1q₀.le 3)
+    have h2 : |w ^ 2 * wp * (Real.log (1 / w) - Real.log (1 / q))| ≤
+        2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by
+      rw [abs_mul]
+      have hld : |Real.log (1 / w) - Real.log (1 / q)| ≤ q / (1 - q₀) := by
+        rw [show Real.log (1 / w) - Real.log (1 / q) = -Real.log (w / q) by
+          rw [one_div, one_div, Real.log_inv, Real.log_inv, Real.log_div hwpos.ne' hq0.ne']; ring,
+          abs_neg, abs_of_nonneg (Real.log_nonneg ((one_le_div hq0).mpr hge))]
+        have hl := Real.log_le_sub_one_of_pos (div_pos hwpos hq0)
+        rw [show w / q - 1 = (w - q) / q by field_simp [hq0.ne']] at hl
+        exact hl.trans ((div_le_div_of_nonneg_right (le_abs_self _) hq0.le).trans
+          ((div_le_div_of_nonneg_right hw_q hq0.le).trans (le_of_eq (by field_simp [hq0.ne']))))
+      have hwwp : |w ^ 2 * wp| ≤ 2 * q ^ 2 / (1 - q₀) ^ 2 := by
+        have hbd1 : w ≤ 2 * q / (1 - q₀) := by
+          have hq2le : q ^ 2 ≤ q := by nlinarith
+          have h1' : q ≤ q / (1 - q₀) := le_div_of_one_le_inv hq0.le hinv1
+          have h2' : q ^ 2 / (1 - q₀) ≤ q / (1 - q₀) := div_le_div_of_nonneg_right hq2le h1q₀.le
+          linarith [(abs_le.mp hw_q).2, show 2 * q / (1 - q₀) = q / (1 - q₀) + q / (1 - q₀) by ring]
+        rw [show w ^ 2 * wp = w * (q / (1 - q)) by calc w ^ 2 * wp = w * (w * wp) := by ring
+            _ = w * (q / (1 - q)) := by rw [hw1], abs_of_pos (mul_pos hwpos (div_pos hq0 h1q))]
+        calc w * (q / (1 - q)) ≤ (2 * q / (1 - q₀)) * (q / (1 - q₀)) :=
+              mul_le_mul hbd1 (div_le_div_of_nonneg_left hq0.le h1q₀ (by linarith))
+                (by positivity) (by positivity)
+          _ = 2 * q ^ 2 / (1 - q₀) ^ 2 := by field_simp [h1q₀.ne']
+      calc |w ^ 2 * wp| * |Real.log (1 / w) - Real.log (1 / q)|
+          ≤ (2 * q ^ 2 / (1 - q₀) ^ 2) * (q / (1 - q₀)) :=
+            mul_le_mul hwwp hld (abs_nonneg _) (by positivity)
+        _ = 2 * q ^ 3 / (1 - q₀) ^ 3 := by field_simp [h1q₀.ne']
+        _ ≤ 2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 :=
+            div_le_div_of_nonneg_right (by linarith [hqsq]) (pow_nonneg h1q₀.le 3)
+    have hp : 0 ≤ (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 := by positivity
+    exact (abs_add_le _ _).trans (by
+      linarith [show 4 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 =
+        4 * ((q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) by ring,
+        show 2 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 =
+        2 * ((q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) by ring,
+        show 10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3 =
+        10 * ((q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) by ring])
+  have hre : (A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)) * wp -
+      (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q)) =
+      A₀ * (wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)) +
+      A₁ * (w * wp - (q + q ^ 2)) +
+      A₂ * (w ^ 2 * wp - q ^ 2) +
+      B₁ * (w * wp * Real.log (1 / w) - ((q + q ^ 2) * Real.log (1 / q) - 1 / 3 * q ^ 2)) +
+      B₂ * (w ^ 2 * wp * Real.log (1 / w) - q ^ 2 * Real.log (1 / q)) := by
+    simp only [A₀, A₁, A₂, B₁, B₂]; ring
+  rw [hre]
+  have t1 := abs_add_le
+    (A₀ * (wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)) + A₁ * (w * wp - (q + q ^ 2)) +
+      A₂ * (w ^ 2 * wp - q ^ 2) +
+      B₁ * (w * wp * Real.log (1 / w) - ((q + q ^ 2) * Real.log (1 / q) - 1 / 3 * q ^ 2)))
+    (B₂ * (w ^ 2 * wp * Real.log (1 / w) - q ^ 2 * Real.log (1 / q)))
+  have t2 := abs_add_le
+    (A₀ * (wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)) + A₁ * (w * wp - (q + q ^ 2)) +
+      A₂ * (w ^ 2 * wp - q ^ 2))
+    (B₁ * (w * wp * Real.log (1 / w) - ((q + q ^ 2) * Real.log (1 / q) - 1 / 3 * q ^ 2)))
+  have t3 := abs_add_le
+    (A₀ * (wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2)) + A₁ * (w * wp - (q + q ^ 2)))
+    (A₂ * (w ^ 2 * wp - q ^ 2))
+  have t4 := abs_add_le
+    (A₀ * (wp - (1 + 2 / 3 * q + 7 / 12 * q ^ 2))) (A₁ * (w * wp - (q + q ^ 2)))
+  simp only [abs_mul] at t1 t2 t3 t4
+  have m0 := mul_le_mul_of_nonneg_left hT0 (abs_nonneg A₀)
+  have m1 := mul_le_mul_of_nonneg_left hT1 (abs_nonneg A₁)
+  have m2 := mul_le_mul_of_nonneg_left hT2 (abs_nonneg A₂)
+  have m3 := mul_le_mul_of_nonneg_left hL1 (abs_nonneg B₁)
+  have m4 := mul_le_mul_of_nonneg_left hL2 (abs_nonneg B₂)
+  set S := (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3
+  have hS : 0 ≤ S := by positivity
+  have hs0 : 0 ≤ |A₀| * S := mul_nonneg (abs_nonneg _) hS
+  have hs1 : 0 ≤ |A₁| * S := mul_nonneg (abs_nonneg _) hS
+  have hs2 : 0 ≤ |A₂| * S := mul_nonneg (abs_nonneg _) hS
+  have hs3 : 0 ≤ |B₁| * S := mul_nonneg (abs_nonneg _) hS
+  have hs4 : 0 ≤ |B₂| * S := mul_nonneg (abs_nonneg _) hS
+  have heq_rhs : 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3 * (q ^ 2 * Real.sqrt q) =
+      60 * |A₀| * S + 60 * |A₁| * S + 60 * |A₂| * S + 60 * |B₁| * S + 60 * |B₂| * S := by
+    simp only [S]; ring
+  rw [heq_rhs]
+  linarith [show |A₀| * (20 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) = 20 * |A₀| * S by
+      simp only [S]; ring,
+    show |A₂| * (4 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) = 4 * |A₂| * S by
+      simp only [S]; ring,
+    show |B₁| * (10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) = 10 * |B₁| * S by
+      simp only [S]; ring,
+    show |B₂| * (10 * (q ^ 2 * Real.sqrt q) / (1 - q₀) ^ 3) = 10 * |B₂| * S by
+      simp only [S]; ring]
+
+private theorem integral_comp_deSitterVolScale {g : ℝ → ℝ} {q₀ : ℝ}
+    (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1)
+    (hg_cont : ContinuousOn g (Ioi (0 : ℝ)))
+    (hL_int : IntegrableOn (fun q : ℝ => g (deSitterVolScale q) *
+      (q / ((1 - q) * deSitterVolScale q))) (Ioo (0 : ℝ) q₀))
+    (hR_int : IntegrableOn g (Ioo (0 : ℝ) (deSitterVolScale q₀))) :
+    ∫ q in Ioo (0 : ℝ) q₀, g (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q)) =
+      ∫ w in Ioo (0 : ℝ) (deSitterVolScale q₀), g w := by
+  have hw₀ : 0 < deSitterVolScale q₀ := lt_of_lt_of_le hq₀ (deSitterVolScale_ge hq₀ hq₀1)
+  have hPhi0 : Tendsto deSitterVolScale (𝓝[>] 0) (𝓝[>] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · have hcont : ContinuousAt deSitterVolScale 0 := by
+        have h1 : ContinuousAt (fun q : ℝ => 2 * (-Real.log (1 - q) - q)) 0 := by
+          have hlog : ContinuousAt (fun q : ℝ => Real.log (1 - q)) 0 :=
+            (Real.continuousAt_log (by norm_num)).comp (by fun_prop)
+          exact (hlog.neg.sub continuousAt_id).const_mul 2
+        exact Real.continuous_sqrt.continuousAt.comp h1
+      have h0 : deSitterVolScale 0 = 0 := by simp [deSitterVolScale]
+      have ht := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+      rwa [h0] at ht
+    · filter_upwards [Ioo_mem_nhdsGT hq₀] with ε hε
+      exact lt_of_lt_of_le hε.1 (deSitterVolScale_ge hε.1 (hε.2.trans hq₀1))
+  have heq : (fun ε : ℝ => ∫ q in ε..q₀,
+      g (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q))) =ᶠ[𝓝[>] 0]
+      fun ε => ∫ w in deSitterVolScale ε..deSitterVolScale q₀, g w := by
+    filter_upwards [Ioo_mem_nhdsGT hq₀] with ε hε
+    have hderiv : ∀ q ∈ uIcc ε q₀,
+        HasDerivAt deSitterVolScale (q / ((1 - q) * deSitterVolScale q)) q := by
+      intro q hq
+      rw [uIcc_of_le hε.2.le] at hq
+      exact hasDerivAt_deSitterVolScale (hε.1.trans_le hq.1) (hq.2.trans_lt hq₀1)
+    have hcont_d : ContinuousOn (fun q : ℝ => q / ((1 - q) * deSitterVolScale q)) (uIcc ε q₀) := by
+      rw [uIcc_of_le hε.2.le]
+      have hcs : ContinuousOn deSitterVolScale (Icc ε q₀) := by
+        have hl : ContinuousOn (fun x : ℝ => Real.log (1 - x)) (Icc ε q₀) :=
+          Real.continuousOn_log.comp (by fun_prop : ContinuousOn (fun x : ℝ => 1 - x) (Icc ε q₀))
+            fun x hx => ne_of_gt (by linarith [hx.2])
+        exact Real.continuous_sqrt.comp_continuousOn ((hl.neg.sub continuousOn_id).const_mul 2)
+      refine continuousOn_id.div ((continuousOn_const.sub continuousOn_id).mul hcs) fun q hq => ?_
+      have h1q : 0 < 1 - q := by linarith [hq.2]
+      have hwp : 0 < deSitterVolScale q :=
+        lt_of_lt_of_le (hε.1.trans_le hq.1) (deSitterVolScale_ge (hε.1.trans_le hq.1)
+          (hq.2.trans_lt hq₀1))
+      exact (mul_pos h1q hwp).ne'
+    have hsub_img : deSitterVolScale '' uIcc ε q₀ ⊆ Ioi (0 : ℝ) := by
+      rintro _ ⟨q, hq, rfl⟩
+      rw [uIcc_of_le hε.2.le] at hq
+      exact lt_of_lt_of_le (hε.1.trans_le hq.1)
+        (deSitterVolScale_ge (hε.1.trans_le hq.1) (hq.2.trans_lt hq₀1))
+    have hsub := intervalIntegral.integral_comp_mul_deriv'
+      (f := deSitterVolScale) (f' := fun q => q / ((1 - q) * deSitterVolScale q)) (g := g)
+      hderiv hcont_d (hg_cont.mono hsub_img)
+    simpa only [Function.comp_apply] using hsub
+  exact tendsto_nhds_unique ((tendsto_integral_Ioo_left hq₀ hL_int).congr' heq)
+    ((tendsto_integral_Ioo_left hw₀ hR_int).comp hPhi0)
+
+private theorem measurable_deSitterVolScale : Measurable deSitterVolScale := by
+  unfold deSitterVolScale; fun_prop
+
+private theorem measurable_Pw (A₀ A₁ A₂ B₁ B₂ : ℝ) :
+    Measurable fun w : ℝ =>
+      A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w) := by
+  fun_prop
+
+theorem asymptotic_q_bound {G : ℝ → ℝ} {q₀ a₀ a₁ a₂ b₁ b₂ C_E ρ : ℝ}
+    (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) (hCE : 0 ≤ C_E) (hρ : 0 < ρ)
+    (hGmeas : AEStronglyMeasurable G (volume.restrict (Ioo (0 : ℝ) q₀)))
+    (hG : ∀ q ∈ Ioo (0 : ℝ) q₀,
+      |G q - (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))| ≤
+        C_E * (q ^ 2 * Real.sqrt q)) :
+    let β := ρ * (2 * Real.pi / 3)
+    let w₀ := deSitterVolScale q₀
+    let A₀ := a₀
+    let A₁ := a₁ - 2 / 3 * a₀
+    let B₁ := b₁
+    let B₂ := b₂ - b₁
+    let A₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
+    let C_pull := (C_E + 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3) / (1 - q₀)
+    |4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * (8 * Real.pi * ∫ q in Ioo (0 : ℝ) q₀,
+          G q * layerKernel (ρ * ds4VolP q)) + b₁) -
+        2 * (b₂ - b₁)| ≤
+      (2 / Real.sqrt Real.pi) *
+        (48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
+          |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+          |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
+        3072 * C_pull / Real.sqrt (Real.sqrt β)) := by
+  intro β w₀ A₀ A₁ B₁ B₂ A₂ C_pull
+  have h1q₀ : 0 < 1 - q₀ := by linarith
+  have hβ : 0 < β := by positivity
+  have hsβ : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hssβ : 0 < Real.sqrt (Real.sqrt β) := Real.sqrt_pos.mpr hsβ
+  have hw₀ : 0 < w₀ := lt_of_lt_of_le hq₀ (deSitterVolScale_ge hq₀ hq₀1)
+  have hC_pull_nn : 0 ≤ C_pull := by positivity
+  let P_w : ℝ → ℝ := fun w =>
+    A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ * w + B₂ * w ^ 2) * Real.log (1 / w)
+  have hPw_bd : ∀ w ∈ Ioo (0 : ℝ) w₀, |P_w w| ≤
+      |A₀| + |A₁| * w₀ + |A₂| * w₀ ^ 2 + (|B₁| + |B₂| * w₀) * (1 + w₀ ^ 2) := by
+    intro w hw
+    have hwl : |w * Real.log (1 / w)| ≤ 1 + w₀ ^ 2 := by
+      rw [one_div, Real.log_inv, mul_neg, abs_neg]
+      exact (abs_mul_log_le hw.1).trans (by nlinarith [hw.1, hw.2])
+    rw [show P_w w = A₀ + A₁ * w + A₂ * w ^ 2 + (B₁ + B₂ * w) * (w * Real.log (1 / w)) by
+      simp only [P_w]; ring]
+    have t1 := abs_add_le (A₀ + A₁ * w + A₂ * w ^ 2) ((B₁ + B₂ * w) * (w * Real.log (1 / w)))
+    have t2 := abs_add_le (A₀ + A₁ * w) (A₂ * w ^ 2)
+    have t3 := abs_add_le A₀ (A₁ * w)
+    have t4 := abs_add_le B₁ (B₂ * w)
+    rw [abs_mul] at t1
+    rw [abs_mul, abs_pow, abs_of_pos hw.1] at t2
+    rw [abs_mul, abs_of_pos hw.1] at t3 t4
+    have hb1 : |A₁| * w ≤ |A₁| * w₀ := mul_le_mul_of_nonneg_left hw.2.le (abs_nonneg _)
+    have hb2 : |A₂| * w ^ 2 ≤ |A₂| * w₀ ^ 2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hw.1.le hw.2.le 2) (abs_nonneg _)
+    have hb3 : |B₁ + B₂ * w| * |w * Real.log (1 / w)| ≤ (|B₁| + |B₂| * w₀) * (1 + w₀ ^ 2) :=
+      mul_le_mul (t4.trans (by linarith [mul_le_mul_of_nonneg_left hw.2.le (abs_nonneg B₂)]))
+        hwl (abs_nonneg _) (by positivity)
+    linarith
+  have hPw_cont : ContinuousOn (fun w : ℝ => P_w w * layerKernel (β * w ^ 2)) (Ioi (0 : ℝ)) := by
+    have hl : ContinuousOn (fun w : ℝ => Real.log (1 / w)) (Ioi (0 : ℝ)) :=
+      Real.continuousOn_log.comp (continuousOn_const.div continuousOn_id fun w hw =>
+        (show 0 < w from hw).ne') fun w hw => (div_pos one_pos hw).ne'
+    have hP : ContinuousOn P_w (Ioi (0 : ℝ)) :=
+      (((continuousOn_const.add (continuousOn_const.mul continuousOn_id)).add
+        (continuousOn_const.mul (continuousOn_id.pow 2))).add
+        (((continuousOn_const.mul continuousOn_id).add
+          (continuousOn_const.mul (continuousOn_id.pow 2))).mul hl))
+    have hk : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
+      unfold layerKernel layerPolynomial; fun_prop
+    exact hP.mul hk.continuousOn
+  have hPw_meas : Measurable P_w := measurable_Pw A₀ A₁ A₂ B₁ B₂
+  have hk_cont : Continuous fun w : ℝ => layerKernel (β * w ^ 2) := by
+    unfold layerKernel layerPolynomial; fun_prop
+  have hIntPR : IntegrableOn (fun w : ℝ => P_w w * layerKernel (β * w ^ 2)) (Ioo (0 : ℝ) w₀) := by
+    have hm : Measurable fun w : ℝ => P_w w * layerKernel (β * w ^ 2) :=
+      hPw_meas.mul hk_cont.measurable
+    refine Integrable.of_bound hm.aestronglyMeasurable
+      ((|A₀| + |A₁| * w₀ + |A₂| * w₀ ^ 2 + (|B₁| + |B₂| * w₀) * (1 + w₀ ^ 2)) * 64) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun w hw => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    have hk : |layerKernel (β * w ^ 2)| ≤ 64 :=
+      (abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg w))).trans (by
+        have : Real.exp (-(β * w ^ 2) / 2) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg w])
+        linarith)
+    exact mul_le_mul (hPw_bd w hw) hk (abs_nonneg _) (by positivity)
+  have hIntPL : IntegrableOn (fun q : ℝ =>
+      P_w (deSitterVolScale q) * layerKernel (β * (deSitterVolScale q) ^ 2) *
+        (q / ((1 - q) * deSitterVolScale q))) (Ioo (0 : ℝ) q₀) := by
+    have hm : Measurable fun q : ℝ =>
+        P_w (deSitterVolScale q) * layerKernel (β * (deSitterVolScale q) ^ 2) *
+          (q / ((1 - q) * deSitterVolScale q)) :=
+      ((hPw_meas.comp measurable_deSitterVolScale).mul
+        (hk_cont.measurable.comp measurable_deSitterVolScale)).mul
+        (measurable_id.div ((measurable_const.sub measurable_id).mul measurable_deSitterVolScale))
+    refine Integrable.of_bound hm.aestronglyMeasurable
+      ((|A₀| + |A₁| * w₀ + |A₂| * w₀ ^ 2 + (|B₁| + |B₂| * w₀) * (1 + w₀ ^ 2)) * 64 *
+        (1 / (1 - q₀))) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun q hq => ?_)
+    have hwpos : 0 < deSitterVolScale q :=
+      lt_of_lt_of_le hq.1 (deSitterVolScale_ge hq.1 (hq.2.trans hq₀1))
+    have hwlt : deSitterVolScale q < w₀ := by
+      have h1 : 2 * (-Real.log (1 - q) - q) < 2 * (-Real.log (1 - q₀) - q₀) := by
+        have hder : ∀ t ∈ Icc q q₀,
+            HasDerivAt (fun x : ℝ => 2 * (-Real.log (1 - x) - x)) (2 * t / (1 - t)) t :=
+          fun t ht => hasDerivAt_two_mul_psi (ht.2.trans_lt hq₀1)
+        have hcont : ContinuousOn (fun t : ℝ => 2 * t / (1 - t)) (uIcc q q₀) := by
+          rw [uIcc_of_le hq.2.le]
+          exact ContinuousOn.div (f := fun t : ℝ => 2 * t) (g := fun t : ℝ => 1 - t)
+            (by fun_prop) (by fun_prop) fun t ht => ne_of_gt (by linarith [ht.2])
+        have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt
+          (fun t ht => hder t (by rwa [uIcc_of_le hq.2.le] at ht)) hcont.intervalIntegrable
+        have hpos_int : 0 < ∫ t in q..q₀, 2 * t / (1 - t) :=
+          intervalIntegral.intervalIntegral_pos_of_pos_on hcont.intervalIntegrable
+            (fun t ht => by
+              have : 0 < t := hq.1.trans ht.1
+              have : 0 < 1 - t := by linarith [ht.2]
+              positivity) hq.2
+        linarith
+      exact Real.sqrt_lt_sqrt ((sq_nonneg q).trans (two_mul_psi_pos hq.1 (hq.2.trans hq₀1))) h1
+    have hq0' : 0 < q := hq.1
+    have h1q : 0 < 1 - q := by linarith [hq.2]
+    have hqq' : 1 - q₀ < 1 - q := by linarith [hq.2]
+    have hder : |q / ((1 - q) * deSitterVolScale q)| ≤ 1 / (1 - q₀) := by
+      rw [abs_of_pos (by positivity), div_le_div_iff₀ (mul_pos h1q hwpos) h1q₀]
+      have hge := deSitterVolScale_ge hq.1 (hq.2.trans hq₀1)
+      nlinarith
+    have hk : |layerKernel (β * (deSitterVolScale q) ^ 2)| ≤ 64 :=
+      (abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg _))).trans (by
+        have : Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg (deSitterVolScale q)])
+        linarith)
+    rw [Real.norm_eq_abs, abs_mul, abs_mul]
+    exact mul_le_mul (mul_le_mul (hPw_bd _ ⟨hwpos, hwlt⟩) hk (abs_nonneg _) (by positivity))
+      hder (abs_nonneg _) (by positivity)
+  have hpull_eq := integral_comp_deSitterVolScale hq₀ hq₀1 hPw_cont hIntPL hIntPR
+  let R : ℝ → ℝ := fun q => G q - P_w (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q))
+  have hR_pt : ∀ q ∈ Ioo (0 : ℝ) q₀,
+      |R q| ≤ C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+        (q / ((1 - q) * deSitterVolScale q)) := by
+    intro q hq
+    have hge := deSitterVolScale_ge hq.1 (hq.2.trans hq₀1)
+    have hwpos : 0 < deSitterVolScale q := lt_of_lt_of_le hq.1 hge
+    have h1q : 0 < 1 - q := by linarith [hq.2]
+    have hpd := pullback_pointwise_diff (a₀ := a₀) (a₁ := a₁) (a₂ := a₂) (b₁ := b₁) (b₂ := b₂)
+      hq.1 hq.2.le hq₀1
+    dsimp only at hpd
+    have hRq : |R q| ≤ (C_E + 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3) *
+        (q ^ 2 * Real.sqrt q) := by
+      have htri := abs_sub (G q - (a₀ + a₁ * q + a₂ * q ^ 2 +
+          (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q)))
+        (P_w (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q)) -
+          (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q)))
+      rw [show R q = (G q - (a₀ + a₁ * q + a₂ * q ^ 2 +
+          (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))) -
+          (P_w (deSitterVolScale q) * (q / ((1 - q) * deSitterVolScale q)) -
+          (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))) by
+        simp only [R]; ring]
+      linarith [hG q hq, hpd]
+    have hwp_ge : 1 - q₀ ≤ q / ((1 - q) * deSitterVolScale q) := by
+      have hle := deSitterVolScale_le hq.1 hq.2.le hq₀1
+      have hs : 1 - q₀ ≤ Real.sqrt (1 - q₀) := by
+        have : (1 - q₀) ^ 2 ≤ 1 - q₀ := by nlinarith
+        calc 1 - q₀ = Real.sqrt ((1 - q₀) ^ 2) := (Real.sqrt_sq h1q₀.le).symm
+          _ ≤ Real.sqrt (1 - q₀) := Real.sqrt_le_sqrt this
+      rw [le_div_iff₀ (mul_pos h1q hwpos)]
+      have hmul : (1 - q) * deSitterVolScale q ≤ q / Real.sqrt (1 - q₀) := by
+        simpa only [one_mul] using mul_le_mul (by linarith [hq.1]) hle hwpos.le zero_le_one
+      have h1 : (1 - q₀) * ((1 - q) * deSitterVolScale q) ≤
+          Real.sqrt (1 - q₀) * (q / Real.sqrt (1 - q₀)) :=
+        mul_le_mul hs hmul (by positivity) (Real.sqrt_nonneg _)
+      rwa [mul_div_cancel₀ _ (Real.sqrt_pos.mpr h1q₀).ne'] at h1
+    have hpow : q ^ 2 * Real.sqrt q ≤
+        (deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q) :=
+      mul_le_mul (pow_le_pow_left₀ hq.1.le hge 2) (Real.sqrt_le_sqrt hge)
+        (Real.sqrt_nonneg _) (sq_nonneg _)
+    have hcp : C_E + 60 * (|A₀| + |A₁| + |A₂| + |B₁| + |B₂|) / (1 - q₀) ^ 3 =
+        C_pull * (1 - q₀) := by simp only [C_pull]; field_simp [h1q₀.ne']
+    calc |R q| ≤ (C_pull * (1 - q₀)) *
+          ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) :=
+          hRq.trans (by rw [hcp]; exact mul_le_mul_of_nonneg_left hpow (by positivity))
+      _ = C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) * (1 - q₀) := by ring
+      _ ≤ C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+          (q / ((1 - q) * deSitterVolScale q)) :=
+          mul_le_mul_of_nonneg_left hwp_ge (by positivity)
+  have hMajL_int : IntegrableOn (fun q : ℝ =>
+      C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+        (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) *
+        (q / ((1 - q) * deSitterVolScale q))) (Ioo (0 : ℝ) q₀) := by
+    have hm : Measurable fun q : ℝ =>
+        C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+          (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) *
+          (q / ((1 - q) * deSitterVolScale q)) :=
+      (((measurable_const.mul ((measurable_deSitterVolScale.pow_const 2).mul
+        (Real.continuous_sqrt.measurable.comp measurable_deSitterVolScale))).mul
+        (measurable_const.mul (Real.continuous_exp.measurable.comp
+          (((measurable_const.mul (measurable_deSitterVolScale.pow_const 2)).neg).div_const 2)))).mul
+        (measurable_id.div ((measurable_const.sub measurable_id).mul measurable_deSitterVolScale)))
+    refine Integrable.of_bound hm.aestronglyMeasurable
+      (C_pull * (w₀ ^ 2 * Real.sqrt w₀) * 64 * (1 / (1 - q₀))) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun q hq => ?_)
+    have hq0' : 0 < q := hq.1
+    have hwpos : 0 < deSitterVolScale q :=
+      lt_of_lt_of_le hq.1 (deSitterVolScale_ge hq.1 (hq.2.trans hq₀1))
+    have hwle : deSitterVolScale q ≤ w₀ := deSitterVolScale_mono hq.1.le hq.2.le hq₀1
+    have h1q : 0 < 1 - q := by linarith [hq.2]
+    have hqq' : 1 - q₀ < 1 - q := by linarith [hq.2]
+    have hder : q / ((1 - q) * deSitterVolScale q) ≤ 1 / (1 - q₀) := by
+      rw [div_le_div_iff₀ (mul_pos h1q hwpos) h1q₀]
+      have hge := deSitterVolScale_ge hq.1 (hq.2.trans hq₀1)
+      nlinarith
+    have hexp : 64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2) ≤ 64 := by
+      have : Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg (deSitterVolScale q)])
+      linarith
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    have hpow : (deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q) ≤
+        w₀ ^ 2 * Real.sqrt w₀ :=
+      mul_le_mul (pow_le_pow_left₀ hwpos.le hwle 2) (Real.sqrt_le_sqrt hwle)
+        (Real.sqrt_nonneg _) (sq_nonneg w₀)
+    exact mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hpow hC_pull_nn) hexp
+      (by positivity) (by positivity)) hder (by positivity) (by positivity)
+  have hMajR_int : IntegrableOn (fun w : ℝ =>
+      C_pull * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))) (Ioo (0 : ℝ) w₀) :=
+    ((by fun_prop : Continuous fun w : ℝ =>
+      C_pull * (w ^ 2 * Real.sqrt w) *
+        (64 * Real.exp (-(β * w ^ 2) / 2))).continuousOn.integrableOn_Icc).mono_set
+      Ioo_subset_Icc_self
+  have hR_bound : |∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2)| ≤
+      256 * C_pull / (β * Real.sqrt β * Real.sqrt (Real.sqrt β)) := by
+    have hnorm : |∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2)| ≤
+        ∫ q in Ioo (0 : ℝ) q₀,
+          C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+            (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) *
+            (q / ((1 - q) * deSitterVolScale q)) := by
+      rw [← Real.norm_eq_abs]
+      refine norm_integral_le_of_norm_le hMajL_int ?_
+      refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun q hq => ?_)
+      have hq0' : 0 < q := hq.1
+      have h1q : 0 < 1 - q := by linarith [hq.2]
+      have hwpos : 0 < deSitterVolScale q :=
+        lt_of_lt_of_le hq.1 (deSitterVolScale_ge hq.1 (hq.2.trans hq₀1))
+      rw [Real.norm_eq_abs, abs_mul]
+      have hk := abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg (deSitterVolScale q)))
+      calc |R q| * |layerKernel (β * (deSitterVolScale q) ^ 2)|
+          ≤ (C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+              (q / ((1 - q) * deSitterVolScale q))) *
+              (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) :=
+            mul_le_mul (hR_pt q hq) hk (abs_nonneg _) (by positivity)
+        _ = C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+              (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) *
+              (q / ((1 - q) * deSitterVolScale q)) := by ring
+    have hmaj_eq := integral_comp_deSitterVolScale hq₀ hq₀1
+      (by fun_prop : Continuous fun w : ℝ =>
+        C_pull * (w ^ 2 * Real.sqrt w) * (64 * Real.exp (-(β * w ^ 2) / 2))).continuousOn
+      hMajL_int hMajR_int
+    rw [hmaj_eq] at hnorm
+    exact hnorm.trans (integral_Ioo_w52_exp_scaled_le hC_pull_nn hβ)
+  have hIntR : IntegrableOn (fun q : ℝ => R q * layerKernel (β * (deSitterVolScale q) ^ 2))
+      (Ioo (0 : ℝ) q₀) := by
+    have hRmeas : AEStronglyMeasurable R (volume.restrict (Ioo (0 : ℝ) q₀)) :=
+      hGmeas.sub ((hPw_meas.comp measurable_deSitterVolScale).mul
+        (measurable_id.div ((measurable_const.sub measurable_id).mul
+          measurable_deSitterVolScale))).aestronglyMeasurable
+    refine Integrable.mono' hMajL_int
+      (hRmeas.mul (hk_cont.measurable.comp measurable_deSitterVolScale).aestronglyMeasurable) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun q hq => ?_)
+    have hq0' : 0 < q := hq.1
+    have h1q : 0 < 1 - q := by linarith [hq.2]
+    have hwpos : 0 < deSitterVolScale q :=
+      lt_of_lt_of_le hq.1 (deSitterVolScale_ge hq.1 (hq.2.trans hq₀1))
+    rw [Real.norm_eq_abs, abs_mul]
+    have hk' := abs_layerKernel_nonneg_le (mul_nonneg hβ.le (sq_nonneg (deSitterVolScale q)))
+    calc |R q| * |layerKernel (β * (deSitterVolScale q) ^ 2)|
+        ≤ (C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+            (q / ((1 - q) * deSitterVolScale q))) *
+            (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) :=
+          mul_le_mul (hR_pt q hq) hk' (abs_nonneg _) (by positivity)
+      _ = C_pull * ((deSitterVolScale q) ^ 2 * Real.sqrt (deSitterVolScale q)) *
+            (64 * Real.exp (-(β * (deSitterVolScale q) ^ 2) / 2)) *
+            (q / ((1 - q) * deSitterVolScale q)) := by ring
+  have hG_split : ∫ q in Ioo (0 : ℝ) q₀, G q * layerKernel (ρ * ds4VolP q) =
+      (∫ w in Ioo (0 : ℝ) w₀, P_w w * layerKernel (β * w ^ 2)) +
+      (∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2)) := by
+    have hcongr : EqOn (fun q : ℝ => G q * layerKernel (ρ * ds4VolP q))
+        (fun q : ℝ => P_w (deSitterVolScale q) * layerKernel (β * (deSitterVolScale q) ^ 2) *
+            (q / ((1 - q) * deSitterVolScale q)) +
+          R q * layerKernel (β * (deSitterVolScale q) ^ 2)) (Ioo 0 q₀) := by
+      intro q hq
+      dsimp only
+      have hvol : ρ * ds4VolP q = β * (deSitterVolScale q) ^ 2 := by
+        have hpos : 0 ≤ 2 * (-Real.log (1 - q) - q) :=
+          (sq_nonneg q).trans (two_mul_psi_pos hq.1 (hq.2.trans hq₀1))
+        rw [ds4VolP, deSitterVolScale, Real.sq_sqrt hpos]
+        simp only [β]; ring
+      rw [hvol]
+      simp only [R]; ring
+    rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_add hIntPL hIntR, hpull_eq]
+  have hscale_fac : 4 * Real.sqrt ρ / Real.sqrt 6 = 2 / Real.sqrt Real.pi * Real.sqrt β := by
+    have hsq : Real.sqrt β = Real.sqrt ρ * Real.sqrt (2 * Real.pi / 3) := by
+      simp only [β]; exact Real.sqrt_mul hρ.le _
+    rw [hsq]
+    have h1 : Real.sqrt (2 * Real.pi / 3) * Real.sqrt 6 = 2 * Real.sqrt Real.pi := by
+      rw [← Real.sqrt_mul (by positivity : 0 ≤ 2 * Real.pi / 3),
+        show 2 * Real.pi / 3 * 6 = 4 * Real.pi by ring,
+        Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 4), show Real.sqrt 4 = 2 by norm_num]
+    have s1 : Real.sqrt 6 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    have s2 : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+    rw [div_eq_iff s1]
+    calc 4 * Real.sqrt ρ
+        = 2 / Real.sqrt Real.pi * Real.sqrt ρ * (2 * Real.sqrt Real.pi) := by field_simp [s2]; ring
+      _ = 2 / Real.sqrt Real.pi * Real.sqrt ρ * (Real.sqrt (2 * Real.pi / 3) * Real.sqrt 6) := by
+          rw [h1]
+      _ = 2 / Real.sqrt Real.pi * (Real.sqrt ρ * Real.sqrt (2 * Real.pi / 3)) * Real.sqrt 6 := by
+          ring
+  rw [hG_split, hscale_fac]
+  have hmain_eq : 2 / Real.sqrt Real.pi * Real.sqrt β *
+        (ρ * (8 * Real.pi * ((∫ w in Ioo (0 : ℝ) w₀, P_w w * layerKernel (β * w ^ 2)) +
+          ∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2))) + b₁) -
+        2 * (b₂ - b₁) =
+      (2 / Real.sqrt Real.pi) *
+        ((Real.sqrt β * (12 * β * (∫ w in Ioo (0 : ℝ) w₀, P_w w * layerKernel (β * w ^ 2)) + B₁) -
+            Real.sqrt Real.pi * B₂) +
+          12 * (β * Real.sqrt β) *
+            (∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2))) := by
+    have s2 : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
+    simp only [β, B₁, B₂]
+    field_simp [s2]
+    ring
+  rw [hmain_eq, abs_mul, abs_of_pos (by positivity : 0 < 2 / Real.sqrt Real.pi)]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have hPbound := asymptotic_w_bound (F := P_w) (w₀ := w₀) (A₀ := A₀) (A₁ := A₁) (A₂ := A₂)
+    (B₁ := B₁) (B₂ := B₂) (C_E := 0) (β := β) hw₀ le_rfl hβ hPw_meas.aestronglyMeasurable
+    (fun w _ => by simp only [P_w, sub_self, abs_zero, zero_mul, le_refl])
+  simp only [mul_zero, zero_div, add_zero] at hPbound
+  have hR_scaled : |12 * (β * Real.sqrt β) *
+        (∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2))| ≤
+      3072 * C_pull / Real.sqrt (Real.sqrt β) := by
+    rw [abs_mul, abs_of_pos (by positivity : 0 < 12 * (β * Real.sqrt β))]
+    calc 12 * (β * Real.sqrt β) *
+          |∫ q in Ioo (0 : ℝ) q₀, R q * layerKernel (β * (deSitterVolScale q) ^ 2)|
+        ≤ 12 * (β * Real.sqrt β) *
+          (256 * C_pull / (β * Real.sqrt β * Real.sqrt (Real.sqrt β))) :=
+          mul_le_mul_of_nonneg_left hR_bound (by positivity)
+      _ = 3072 * C_pull / Real.sqrt (Real.sqrt β) := by
+          field_simp [hβ.ne', hsβ.ne', hssβ.ne']; ring
+  exact (abs_add_le _ _).trans (add_le_add hPbound hR_scaled)
+
+theorem ds4_master_bound {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C ρ : ℝ}
+    (hp₀ : 0 < p₀) (hp₀max : p₀ ≤ pmax) (hpmax1 : pmax < 1) (hC : 0 ≤ C) (hρ : 0 < ρ)
+    (hFint : IntegrableOn F (Ioo (0 : ℝ) pmax))
+    (hF : ∀ p ∈ Ioo (0 : ℝ) p₀,
+      |F p - (A₀ + A₁ * p + A₂ * p ^ 2 + (B₁ * p + B₂ * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p)) :
+    let β := ρ * (2 * Real.pi / 3)
+    let w₀ := deSitterVolScale p₀
+    let a₀ := A₀ / (8 * Real.pi)
+    let a₁ := A₁ / (8 * Real.pi)
+    let a₂ := A₂ / (8 * Real.pi)
+    let b₁ := -(B₁ / (8 * Real.pi))
+    let b₂ := -(B₂ / (8 * Real.pi))
+    let c₀ := a₀
+    let c₁ := a₁ - 2 / 3 * a₀
+    let d₁ := b₁
+    let d₂ := b₂ - b₁
+    let c₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
+    let C_pull := (C / (8 * Real.pi) + 60 * (|c₀| + |c₁| + |c₂| + |d₁| + |d₂|) / (1 - p₀) ^ 3) /
+      (1 - p₀)
+    |4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
+          B₁ / (8 * Real.pi)) -
+        (B₁ - B₂) / (4 * Real.pi)| ≤
+      (2 / Real.sqrt Real.pi) *
+        (48000 * (|c₀| * β + |c₁| * Real.sqrt β + |c₂| +
+          |d₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+          |d₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
+        3072 * C_pull / Real.sqrt (Real.sqrt β)) +
+      256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) *
+        ∫ p in Ico p₀ pmax, |F p| := by
+  intro β w₀ a₀ a₁ a₂ b₁ b₂ c₀ c₁ d₁ d₂ c₂ C_pull
+  have h8pi : 0 < 8 * Real.pi := by positivity
+  have hp₀1 : p₀ < 1 := hp₀max.trans_lt hpmax1
+  have hβ : 0 < β := by positivity
+  have hw₀ : 0 < w₀ := lt_of_lt_of_le hp₀ (deSitterVolScale_ge hp₀ hp₀1)
+  have hk_bd : ∀ p ∈ Ioo (0 : ℝ) pmax, |layerKernel (ρ * ds4VolP p)| ≤ 64 := by
+    intro p hp
+    have hv : 0 ≤ ds4VolP p := by
+      have h := two_mul_psi_pos hp.1 (hp.2.trans hpmax1)
+      rw [ds4VolP]
+      have hpsi : 0 ≤ -Real.log (1 - p) - p := by nlinarith [sq_nonneg p]
+      positivity
+    exact (abs_layerKernel_nonneg_le (mul_nonneg hρ.le hv)).trans (by
+      have : Real.exp (-(ρ * ds4VolP p) / 2) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hρ.le hv])
+      linarith)
+  have hKF_int : IntegrableOn (fun p : ℝ => layerKernel (ρ * ds4VolP p) * F p)
+      (Ioo (0 : ℝ) pmax) := by
+    have hk_meas : Measurable fun p : ℝ => layerKernel (ρ * ds4VolP p) := by
+      unfold ds4VolP layerKernel layerPolynomial; fun_prop
+    refine Integrable.mono' (hFint.norm.const_mul 64)
+      (hk_meas.aestronglyMeasurable.mul hFint.aestronglyMeasurable) ?_
+    refine (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun p hp => ?_)
+    rw [Real.norm_eq_abs, abs_mul]
+    exact mul_le_mul_of_nonneg_right (hk_bd p hp) (abs_nonneg _)
+  have hsplit : ∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p =
+      (∫ p in Ioo (0 : ℝ) p₀, layerKernel (ρ * ds4VolP p) * F p) +
+      (∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p) := by
+    have hu : Ioo (0 : ℝ) p₀ ∪ Ico p₀ pmax = Ioo (0 : ℝ) pmax := Ioo_union_Ico_eq_Ioo hp₀ hp₀max
+    rw [← hu]
+    exact setIntegral_union (disjoint_left.mpr fun _ h1 h2 => not_lt_of_ge h2.1 h1.2)
+      measurableSet_Ico
+      (hKF_int.mono_set (Ioo_subset_Ioo_right hp₀max))
+      (hKF_int.mono_set (fun p (hp : p ∈ Ico p₀ pmax) => ⟨hp₀.trans_le hp.1, hp.2⟩))
+  have hinner_eq : ∫ p in Ioo (0 : ℝ) p₀, layerKernel (ρ * ds4VolP p) * F p =
+      8 * Real.pi * ∫ p in Ioo (0 : ℝ) p₀, (F p / (8 * Real.pi)) * layerKernel (ρ * ds4VolP p) := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun p _ => ?_
+    field_simp [h8pi.ne']
+  have hG_hyp : ∀ p ∈ Ioo (0 : ℝ) p₀,
+      |F p / (8 * Real.pi) - (a₀ + a₁ * p + a₂ * p ^ 2 +
+        (b₁ * p + b₂ * p ^ 2) * Real.log (1 / p))| ≤ (C / (8 * Real.pi)) * (p ^ 2 * Real.sqrt p) := by
+    intro p hp
+    have heq : F p / (8 * Real.pi) - (a₀ + a₁ * p + a₂ * p ^ 2 +
+        (b₁ * p + b₂ * p ^ 2) * Real.log (1 / p)) =
+        (F p - (A₀ + A₁ * p + A₂ * p ^ 2 + (B₁ * p + B₂ * p ^ 2) * Real.log p)) /
+          (8 * Real.pi) := by
+      rw [one_div, Real.log_inv]
+      simp only [a₀, a₁, a₂, b₁, b₂]
+      field_simp [h8pi.ne']
+      ring
+    rw [heq, abs_div, abs_of_pos h8pi, div_mul_eq_mul_div]
+    exact div_le_div_of_nonneg_right (hF p hp) h8pi.le
+  have hG_meas : AEStronglyMeasurable (fun p : ℝ => F p / (8 * Real.pi))
+      (volume.restrict (Ioo (0 : ℝ) p₀)) :=
+    ((hFint.mono_set (Ioo_subset_Ioo_right hp₀max)).div_const (8 * Real.pi)).aestronglyMeasurable
+  have hmain := asymptotic_q_bound hp₀ hp₀1 (div_nonneg hC h8pi.le) hρ hG_meas hG_hyp
+  dsimp only at hmain
+  have htail : |4 * Real.sqrt ρ / Real.sqrt 6 *
+      (ρ * ∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p)| ≤
+      256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) * ∫ p in Ico p₀ pmax, |F p| := by
+    have hvol_tail : ∀ p ∈ Ico p₀ pmax, β * w₀ ^ 2 ≤ ρ * ds4VolP p := by
+      intro p hp
+      have hmono := deSitterVolScale_mono hp₀.le hp.1 (hp.2.trans hpmax1)
+      have hsq1 : w₀ ^ 2 = 2 * (-Real.log (1 - p₀) - p₀) :=
+        Real.sq_sqrt ((sq_nonneg p₀).trans (two_mul_psi_pos hp₀ hp₀1))
+      have hsq2 : (deSitterVolScale p) ^ 2 = 2 * (-Real.log (1 - p) - p) :=
+        Real.sq_sqrt ((sq_nonneg p).trans (two_mul_psi_pos (hp₀.trans_le hp.1)
+          (hp.2.trans hpmax1)))
+      have hle : w₀ ^ 2 ≤ (deSitterVolScale p) ^ 2 := pow_le_pow_left₀ hw₀.le hmono 2
+      have hpsi : 2 * (-Real.log (1 - p₀) - p₀) ≤ 2 * (-Real.log (1 - p) - p) := by linarith
+      have h1 : ρ * ds4VolP p = β * (2 * (-Real.log (1 - p) - p)) := by
+        simp only [ds4VolP, β]; ring
+      rw [h1, hsq1]
+      exact mul_le_mul_of_nonneg_left hpsi hβ.le
+    have hint_norm : |∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p| ≤
+        64 * Real.exp (-(β * w₀ ^ 2) / 2) * ∫ p in Ico p₀ pmax, |F p| := by
+      rw [← Real.norm_eq_abs, ← integral_const_mul]
+      refine norm_integral_le_of_norm_le
+        (((hFint.mono_set (fun p (hp : p ∈ Ico p₀ pmax) =>
+          ⟨hp₀.trans_le hp.1, hp.2⟩)).norm).const_mul _) ?_
+      refine (ae_restrict_iff' measurableSet_Ico).mpr (Eventually.of_forall fun p hp => ?_)
+      rw [Real.norm_eq_abs, abs_mul]
+      have hvp := hvol_tail p hp
+      have hk : |layerKernel (ρ * ds4VolP p)| ≤ 64 * Real.exp (-(β * w₀ ^ 2) / 2) :=
+        (abs_layerKernel_nonneg_le ((mul_nonneg hβ.le (sq_nonneg w₀)).trans hvp)).trans
+          (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (by norm_num))
+      exact mul_le_mul_of_nonneg_right hk (abs_nonneg _)
+    have h6 : (1 : ℝ) ≤ Real.sqrt 6 := by
+      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by norm_num)
+    have hfac : 4 * Real.sqrt ρ / Real.sqrt 6 * ρ ≤ 4 * ρ * Real.sqrt ρ := by
+      have hdiv : 4 * Real.sqrt ρ / Real.sqrt 6 ≤ 4 * Real.sqrt ρ :=
+        div_le_self (by positivity) h6
+      have hm := mul_le_mul_of_nonneg_right hdiv hρ.le
+      linarith
+    rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < 4 * Real.sqrt ρ / Real.sqrt 6),
+      abs_of_pos hρ]
+    calc 4 * Real.sqrt ρ / Real.sqrt 6 * (ρ * |∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p|)
+        = (4 * Real.sqrt ρ / Real.sqrt 6 * ρ) *
+            |∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p| := by ring
+      _ ≤ (4 * ρ * Real.sqrt ρ) *
+            (64 * Real.exp (-(β * w₀ ^ 2) / 2) * ∫ p in Ico p₀ pmax, |F p|) :=
+          mul_le_mul hfac hint_norm (abs_nonneg _) (by positivity)
+      _ = 256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) * ∫ p in Ico p₀ pmax, |F p| := by
+          ring
+  have hgoal_split : 4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
+          B₁ / (8 * Real.pi)) - (B₁ - B₂) / (4 * Real.pi) =
+      (4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * (8 * Real.pi * ∫ p in Ioo (0 : ℝ) p₀, (F p / (8 * Real.pi)) * layerKernel (ρ * ds4VolP p)) +
+          b₁) - 2 * (b₂ - b₁)) +
+      4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * ∫ p in Ico p₀ pmax, layerKernel (ρ * ds4VolP p) * F p) := by
+    rw [hsplit, hinner_eq]
+    simp only [b₁, b₂]
+    field_simp [Real.pi_pos.ne']
+    ring
+  rw [hgoal_split]
+  exact (abs_add_le _ _).trans (add_le_add hmain htail)
+
+theorem ds4_master_tendsto {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂ C : ℝ}
+    (hp₀ : 0 < p₀) (hp₀max : p₀ ≤ pmax) (hpmax1 : pmax < 1) (hC : 0 ≤ C)
+    (hFint : IntegrableOn F (Ioo (0 : ℝ) pmax))
+    (hF : ∀ p ∈ Ioo (0 : ℝ) p₀,
+      |F p - (A₀ + A₁ * p + A₂ * p ^ 2 + (B₁ * p + B₂ * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p)) :
+    Tendsto (fun ρ : ℝ =>
+        4 * Real.sqrt ρ / Real.sqrt 6 *
+          (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
+            B₁ / (8 * Real.pi)))
+      atTop (𝓝 ((B₁ - B₂) / (4 * Real.pi))) := by
+  let w₀ := deSitterVolScale p₀
+  let a₀ := A₀ / (8 * Real.pi)
+  let a₁ := A₁ / (8 * Real.pi)
+  let a₂ := A₂ / (8 * Real.pi)
+  let b₁ := -(B₁ / (8 * Real.pi))
+  let b₂ := -(B₂ / (8 * Real.pi))
+  let c₀ := a₀
+  let c₁ := a₁ - 2 / 3 * a₀
+  let d₁ := b₁
+  let d₂ := b₂ - b₁
+  let c₂ := a₂ - a₁ + 1 / 12 * a₀ + 1 / 3 * b₁
+  let C_pull := (C / (8 * Real.pi) + 60 * (|c₀| + |c₁| + |c₂| + |d₁| + |d₂|) / (1 - p₀) ^ 3) /
+    (1 - p₀)
+  let T_tail := ∫ p in Ico p₀ pmax, |F p|
+  have hp₀1 : p₀ < 1 := hp₀max.trans_lt hpmax1
+  have h1p₀ : 0 < 1 - p₀ := by linarith
+  have hw₀ : 0 < w₀ := lt_of_lt_of_le hp₀ (deSitterVolScale_ge hp₀ hp₀1)
+  have hC_pull : 0 ≤ C_pull := by positivity
+  have hT_tail : 0 ≤ T_tail := setIntegral_nonneg measurableSet_Ico fun _ _ => abs_nonneg _
+  have hc : 0 < w₀ ^ 2 / 2 := by positivity
+  have hβ_top : Tendsto (fun ρ : ℝ => ρ * (2 * Real.pi / 3)) atTop atTop :=
+    tendsto_id.atTop_mul_const (by positivity)
+  have h1 : Tendsto (fun β : ℝ => β * Real.exp (-(w₀ ^ 2 / 2) * β)) atTop (𝓝 0) := by
+    have ht := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+      (tendsto_id.const_mul_atTop hc)).div_const (w₀ ^ 2 / 2)
+    rw [zero_div] at ht
+    refine ht.congr fun β => ?_
+    simp only [Function.comp_apply, id_eq, pow_one]
+    have hmul : -(w₀ ^ 2 / 2 * β) = -(w₀ ^ 2 / 2) * β := by ring
+    rw [hmul]
+    field_simp [hc.ne']
+  have h2 : Tendsto (fun β : ℝ => 3072 * C_pull / Real.sqrt (Real.sqrt β)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp Real.tendsto_sqrt_atTop)
+  have h3 : Tendsto (fun β : ℝ => β ^ 2 * Real.exp (-(w₀ ^ 2 / 2) * β)) atTop (𝓝 0) := by
+    have ht := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2).comp
+      (tendsto_id.const_mul_atTop hc)).div_const ((w₀ ^ 2 / 2) ^ 2)
+    rw [zero_div] at ht
+    refine ht.congr fun β => ?_
+    simp only [Function.comp_apply, id_eq]
+    have hmul : -(w₀ ^ 2 / 2 * β) = -(w₀ ^ 2 / 2) * β := by ring
+    rw [hmul]
+    field_simp [hc.ne']
+  have htot : Tendsto (fun ρ : ℝ =>
+      (2 / Real.sqrt Real.pi) *
+        (48000 * ((|c₀| + |c₁| + |c₂| + 2 * |d₁| + 3 * |d₂|) *
+          ((ρ * (2 * Real.pi / 3)) * Real.exp (-(w₀ ^ 2 / 2) * (ρ * (2 * Real.pi / 3))))) +
+        3072 * C_pull / Real.sqrt (Real.sqrt (ρ * (2 * Real.pi / 3)))) +
+      256 * T_tail * ((ρ * (2 * Real.pi / 3)) ^ 2 *
+        Real.exp (-(w₀ ^ 2 / 2) * (ρ * (2 * Real.pi / 3))))) atTop (𝓝 0) := by
+    have ha := ((h1.comp hβ_top).const_mul (|c₀| + |c₁| + |c₂| + 2 * |d₁| + 3 * |d₂|)).const_mul 48000
+    have hb := h2.comp hβ_top
+    have hc' := (h3.comp hβ_top).const_mul (256 * T_tail)
+    simpa only [Function.comp_apply, mul_zero, add_zero] using
+      ((ha.add hb).const_mul (2 / Real.sqrt Real.pi)).add hc'
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp htot) ε hε
+  refine ⟨max N (max 1 (3 / (2 * Real.pi))), fun ρ hρ => ?_⟩
+  have hρ1 : 1 ≤ ρ := (le_max_left _ _).trans ((le_max_right _ _).trans hρ)
+  have hρ0 : 0 < ρ := by linarith
+  set β := ρ * (2 * Real.pi / 3)
+  have hβ1 : 1 ≤ β := by
+    have h1' : 3 / (2 * Real.pi) ≤ ρ := (le_max_right _ _).trans ((le_max_right _ _).trans hρ)
+    have hpi := Real.pi_pos
+    have hm := mul_le_mul_of_nonneg_right h1' (by positivity : 0 ≤ 2 * Real.pi / 3)
+    have hcancel : 3 / (2 * Real.pi) * (2 * Real.pi / 3) = 1 := by field_simp [hpi.ne']
+    have hβeq : β = ρ * (2 * Real.pi / 3) := rfl
+    linarith
+  have hβ0 : 0 < β := by linarith
+  have hsβ1 : 1 ≤ Real.sqrt β := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hβ1
+  have hsβle : Real.sqrt β ≤ β := by
+    have : β ≤ β ^ 2 := by nlinarith
+    calc Real.sqrt β ≤ Real.sqrt (β ^ 2) := Real.sqrt_le_sqrt this
+      _ = β := Real.sqrt_sq hβ0.le
+  have hlog : |Real.log (Real.sqrt β)| ≤ Real.sqrt β := by
+    rw [abs_of_nonneg (Real.log_nonneg hsβ1)]
+    linarith [Real.log_le_sub_one_of_pos (show 0 < Real.sqrt β by linarith)]
+  have hprod : Real.sqrt β * (|Real.log (Real.sqrt β)| + 1) ≤ 2 * β := by
+    have hsq : Real.sqrt β * Real.sqrt β = β := Real.mul_self_sqrt hβ0.le
+    nlinarith
+  have hlog2 : |Real.log (Real.sqrt β)| + 2 ≤ 3 * β := by linarith
+  have hb := ds4_master_bound hp₀ hp₀max hpmax1 hC hρ0 hFint hF
+  have hb' : |4 * Real.sqrt ρ / Real.sqrt 6 *
+        (ρ * (∫ p in Ioo (0 : ℝ) pmax, layerKernel (ρ * ds4VolP p) * F p) -
+          B₁ / (8 * Real.pi)) - (B₁ - B₂) / (4 * Real.pi)| ≤
+      (2 / Real.sqrt Real.pi) *
+        (48000 * (|c₀| * β + |c₁| * Real.sqrt β + |c₂| +
+          |d₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+          |d₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
+        3072 * C_pull / Real.sqrt (Real.sqrt β)) +
+      256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) * T_tail := hb
+  have hNρ := hN ρ ((le_max_left _ _).trans hρ)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hNρ
+  rw [Real.dist_eq]
+  have hexp : -(β * w₀ ^ 2) / 2 = -(w₀ ^ 2 / 2) * β := by ring
+  have hlin : |c₀| * β + |c₁| * Real.sqrt β + |c₂| +
+      |d₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+      |d₂| * (|Real.log (Real.sqrt β)| + 2) ≤
+      (|c₀| + |c₁| + |c₂| + 2 * |d₁| + 3 * |d₂|) * β := by
+    nlinarith [abs_nonneg c₀, abs_nonneg c₁, abs_nonneg c₂, abs_nonneg d₁, abs_nonneg d₂]
+  have hstep1 : 48000 * (|c₀| * β + |c₁| * Real.sqrt β + |c₂| +
+        |d₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+        |d₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) ≤
+      48000 * ((|c₀| + |c₁| + |c₂| + 2 * |d₁| + 3 * |d₂|) *
+        (β * Real.exp (-(w₀ ^ 2 / 2) * β))) := by
+    rw [hexp]
+    have hm := mul_le_mul_of_nonneg_right hlin (Real.exp_pos (-(w₀ ^ 2 / 2) * β)).le
+    linarith
+  have hstep2 : 256 * ρ * Real.sqrt ρ * Real.exp (-(β * w₀ ^ 2) / 2) * T_tail ≤
+      256 * T_tail * (β ^ 2 * Real.exp (-(w₀ ^ 2 / 2) * β)) := by
+    rw [hexp]
+    have hρleβ : ρ ≤ β := by
+      have : (1 : ℝ) ≤ 2 * Real.pi / 3 := by linarith [Real.pi_gt_three]
+      calc ρ = ρ * 1 := (mul_one ρ).symm
+        _ ≤ ρ * (2 * Real.pi / 3) := mul_le_mul_of_nonneg_left this hρ0.le
+    have hsρle : Real.sqrt ρ ≤ ρ := by
+      have : ρ ≤ ρ ^ 2 := by nlinarith
+      calc Real.sqrt ρ ≤ Real.sqrt (ρ ^ 2) := Real.sqrt_le_sqrt this
+        _ = ρ := Real.sqrt_sq hρ0.le
+    have hρprod : ρ * Real.sqrt ρ ≤ β ^ 2 := by
+      have h1' : ρ * Real.sqrt ρ ≤ ρ * ρ := mul_le_mul_of_nonneg_left hsρle hρ0.le
+      have h2' : ρ * ρ ≤ β * β := mul_le_mul hρleβ hρleβ hρ0.le hβ0.le
+      linarith [show β * β = β ^ 2 by ring]
+    have hm := mul_le_mul_of_nonneg_right hρprod (Real.exp_pos (-(w₀ ^ 2 / 2) * β)).le
+    have hm2 := mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ 256 * T_tail)
+    linarith
+  have hpart1 := mul_le_mul_of_nonneg_left
+    (add_le_add hstep1 (le_refl (3072 * C_pull / Real.sqrt (Real.sqrt β))))
+    (by positivity : 0 ≤ 2 / Real.sqrt Real.pi)
+  exact (hb'.trans (add_le_add hpart1 hstep2)).trans_lt hNρ
+
+end AsymptoticEngine
+
+assert_no_sorry integral_layerKernel_mul_log
+assert_pure_kernel integral_layerKernel_mul_log
+assert_no_sorry integral_layerKernel_mul_sqrt_mul_log
+assert_pure_kernel integral_layerKernel_mul_sqrt_mul_log
+assert_no_sorry asymptotic_w_bound
+assert_pure_kernel asymptotic_w_bound
+assert_no_sorry asymptotic_q_bound
+assert_pure_kernel asymptotic_q_bound
+assert_no_sorry ds4_master_bound
+assert_pure_kernel ds4_master_bound
+assert_no_sorry ds4_master_tendsto
+assert_pure_kernel ds4_master_tendsto
+
+end PhysProof.Pregeometry.DeSitterFourDimensional
