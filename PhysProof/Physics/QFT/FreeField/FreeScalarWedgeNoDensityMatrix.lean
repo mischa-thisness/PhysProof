@@ -5,7 +5,7 @@ import PhysProof.Foundations.ItFromBit.InfiniteBuschTheorem
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
-/-! Vacuum Wedge Has No Density Matrix — One right Rindler wedge of one massive flat 4D free scalar field has no density-operator trace representation on B(K); usual entropy lacks a density matrix, not a finite value. -/
+/-! Vacuum Wedge Has No Density Matrix — One right Rindler wedge of one massive flat 4D free scalar field has no density-operator trace representation on B(K); usual entropy lacks a density matrix, not claiming an infinite value. -/
 
 namespace PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 
