@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (30 December 2026, after a cold read of `PP-0502` to `PP-0512`)
+- Texts only, no statement and no proof: the headers of `NonBoxSurfaceFactor`, `ConvergentAreaObstruction`, `RoundBodySurfaceFactor` and `FullThreeLayerVsTwoDimBound`, the label of `PP-0512` and the ledger entries of `PP-0503`, `PP-0504` and `PP-0506` to `PP-0510` now name the conditions they left out. Among them are weak gravity, coherent waves of a free field with mass, a region outside the horizon, and the rule that a bounded convex body holds no less entropy than one inside it.
+
 ### Added (information to gravity, round six, second landing, 30 December 2026)
 - **3 Modules, 1 Headline `PP-0515` (no axioms of the project, no `sorry`):**
   - *Density matrices at every number of levels (`RuleSBall.lean`, `ManyQubitsFromLevelTheory.lean`, `ArbitraryLevelDensityMatrices.lean`):* a theory has one system for every number of levels. If it keeps six rules, then at every level N its states are exactly the density matrices `MState (Fin N)`, its questions are exactly the quantum effects, and all chances agree. The rules: ruling out one of N answers leaves the system with one level less; the sets of states are closed; a two-level system can be turned from any pure state to any other; one pair of two-level systems interacts; the grouping of parts makes no difference; a motion of a part extends to the whole. That the states of two levels form a ball with three directions now follows and is no longer put in.
