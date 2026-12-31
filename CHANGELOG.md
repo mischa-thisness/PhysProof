@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+**In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
+- **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
+- **Special cases: 6 steps.** Among them are the Born rule for finite systems, the relative entropy of coherent waves of a free field in flat spacetime, the Unruh temperature of a free field in flat spacetime, and conserved energy for classical matter.
+- **Assumed: 2 steps, and the road depends on both.** One is that there is a spacetime at all. The other is that the entropy of a horizon goes with its area, and that every small horizon has a temperature. So this is not a derivation of gravity from information, and `S = A/4G` is not derived.
+- **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
+- **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
+
 ### Added (information to gravity, round six, third landing, 30 December 2026)
 - **2 Modules, 2 Headlines `PP-0516` and `PP-0517` (no axioms of the project, no `sorry`):**
   - *Relative entropy in bounded regions (`BoundedRegionRelativeEntropy.lean`):* the free scalar field with mass above 0 in flat 4D spacetime. The vacuum is cyclic and separating for every nonempty, open, bounded region (Reeh and Schlieder). For a smooth wave, that is a coherent state, the relative entropy to the vacuum is finite in such a region, does not shrink when the region grows, and is 0 if the source of the wave lies where no signal can link it to the region. If bounded regions, each inside the next, together fill a wedge, it rises to the value of the wedge.
@@ -1062,6 +1071,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - Pure standalone Lean 4 (`v4.36.0-rc2`) + Mathlib kernel tree extracted from the 1,062-session `PhysProof-early` campaign (`1,367` `PhysProof/` modules + `53` vendored `vendor/lean-quantuminfo/` modules, `CC0-1.0` + `NOTICE.md`).
 
-[Unreleased]: https://github.com/mischa-thisness/PhysProof/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/mischa-thisness/PhysProof/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/mischa-thisness/PhysProof/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/mischa-thisness/PhysProof/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mischa-thisness/PhysProof/releases/tag/v0.4.0
