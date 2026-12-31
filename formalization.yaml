@@ -2691,4 +2691,19 @@ alignment:
       module: PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy
       status: special_case
       note: "PP-0517; gravity-holography; one extremal 5D black hole, momentum to infinity"
+    - source: "Harlow (2017), own proof: for an exact quantum code with sectors in finite dimension, recovery on both sides, an area term given by one non-negative central operator, and equal relative entropies are equivalent"
+      lean: PhysProof.OperatorAlgebraAreaOperator.harlow_theorem_1_1_equivalence
+      module: PhysProof.Foundations.Pregeometry.OperatorAlgebraAreaOperator
+      status: special_case
+      note: "PP-0518; gravity-holography; exact finite-dimensional codes, area is a number of the code"
+    - source: "After Benincasa and Dowker (2010), own proof: for random points in 4D de Sitter spacetime the mean of the layer operator at one point tends to the wave operator minus half the scalar curvature as the density grows"
+      lean: PhysProof.Pregeometry.DeSitterFourDimensional.expected_sprinkledOperator_deSitter4_tendsto
+      module: PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
+      status: special_case
+      note: "PP-0519; gravity-holography; 4D de Sitter, flat slices, one point, mean over many sets"
+    - source: "After Loomis and Carlip (2018), own proof for any fixed number of layers: the sum of phases that only count links, over orders with links between neighbouring layers, is negligible against the number of labelled flat 2D orders if cos(beta c4) is at most -1/2"
+      lean: PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
+      module: PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
+      status: special_case
+      note: "PP-0520; gravity-holography; fixed number of layers, action that counts links only"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

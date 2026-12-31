@@ -319,8 +319,11 @@ import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
 import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
+import PhysProof.Foundations.Pregeometry.OperatorAlgebraAreaOperator
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
+import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 395 root headlines (434 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 398 root headlines (437 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3190,6 +3193,27 @@ headline_scope PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_f
   (axioms := [])
   (not_verified := "The count and the radii are taken from string theory. Why the black hole should be in an almost evenly mixed state, and why the factor is 1/4G.")
 
+headline_scope PhysProof.OperatorAlgebraAreaOperator.harlow_theorem_1_1_equivalence
+  (pillar := "gravity-holography")
+  (source := "Harlow (2017) for finite codes with sectors: both sides can restore their part exactly if one central operator ≥ 0 gives the area term of both entropies, and exactly if relative entropies agree")
+  (grade := special_case "exact codes in finite dimension, area is a number")
+  (axioms := [])
+  (not_verified := "That this operator is the area of a surface, the factor 1/4G, infinite dimension, and codes that restore only approximately.")
+
+headline_scope PhysProof.Pregeometry.DeSitterFourDimensional.expected_sprinkledOperator_deSitter4_tendsto
+  (pillar := "gravity-holography")
+  (source := "After Benincasa and Dowker (2010), own proof: points thrown at random into 4D de Sitter spacetime. At one point, the mean of their layer operator tends to the wave operator minus half the curvature")
+  (grade := special_case "4D de Sitter in flat slices, one point, mean over sets")
+  (axioms := [])
+  (not_verified := "That one single set of points is enough, the action with its edges, other curved spacetimes, and why spacetime should consist of points.")
+
+headline_scope PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
+  (pillar := "gravity-holography")
+  (source := "After Loomis and Carlip (2018) for two layers, own proof for at most k: if links join only neighbouring layers and cos(βc₄) ≤ −1/2, the sum of link phases is small against the number of flat 2D orders")
+  (grade := special_case "fixed number of layers, action that counts links")
+  (axioms := [])
+  (not_verified := "The full 4D action with its other terms, orders with links that skip a layer, a growing number of layers, and orders that fit into 4D spacetime.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3259,7 +3283,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 395
+assert_headline_scope_count 398
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

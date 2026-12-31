@@ -647,6 +647,7 @@ import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalMoebius
 import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalScaling
 import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalStrip
 import PhysProof.Foundations.Pregeometry.CDTTwoDimensionalTransfer
+import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
@@ -674,6 +675,8 @@ import PhysProof.Foundations.Pregeometry.CountingNoise
 import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
 import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalAsymptotics
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
 import PhysProof.Foundations.Pregeometry.DimensionalEmergence
 import PhysProof.Foundations.Pregeometry.EdmondsSpinHalfLimit
 import PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
@@ -700,6 +703,7 @@ import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoisson
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoissonConsistency
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerStrongLaw
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerTwoDimensional
+import PhysProof.Foundations.Pregeometry.OperatorAlgebraAreaOperator
 import PhysProof.Foundations.Pregeometry.PartialOrderCount
 import PhysProof.Foundations.Pregeometry.PerfectTensorEntropy
 import PhysProof.Foundations.Pregeometry.PoissonCount

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, fourth landing, 31 December 2026)
+- **4 Modules, 3 Headlines `PP-0518` to `PP-0520` (no axioms of the project, no `sorry`):**
+  - *The area operator of a quantum code (`OperatorAlgebraAreaOperator.lean`):* for an exact quantum code with sectors in finite dimension, three things are equivalent (Harlow 2017). Each side of the boundary can restore its own part of the inside. The entropy of both sides is the mean of one and the same non-negative central operator plus the entropy of the part inside. The relative entropies outside and inside agree on both sides. The operator is unique and given by the code. Two examples: one operator with two different values, and a code that restores only one side and fails all three.
+  - *What is not shown:* that the operator is the area of a surface, and where the factor `1/4G` comes from. `S = A/4G` stays assumed.
+  - *Curvature from random points in 4D de Sitter spacetime (`DeSitterFourDimensionalAsymptotics.lean`, `DeSitterFourDimensionalCurvatureLimit.lean`):* de Sitter spacetime in flat slices, points thrown at random with even density into the region between two points. As the density grows, the mean of the 4D layer operator of Benincasa and Dowker at the later point tends to `□φ − Rφ/2` for every smooth field `φ`, and to `−6H²` for `φ = 1`. The means, added up over a compact set inside the region, tend to the integral of the curvature.
+  - *What is not shown:* a statement about one single set of points, the action with its edges, and other curved spacetimes. The points are thrown into a given spacetime.
+  - *Layered orders under the action that counts links (`CanonicalKQuasiLayerLinkSum.lean`):* orders with at most `k` layers whose links join only neighbouring layers. If `cos(β c₄) ≤ −1/2`, the absolute value of the sum of their link phases is at most `(2k−1)^n`, though there are at least `2^(n²/4)` of them for `k ≥ 2`. Divided by the number of labelled orders that fit into flat 2D spacetime it tends to 0.
+  - *What is not shown:* the same for the full 4D action, for orders with links that skip a layer, and against orders that fit into 4D spacetime.
+
+### Changed (31 December 2026)
+- `SpectralGapTilingBridge.lean`: the energy of a square grid of Wang tiles is now a matrix with its own theorem. Without a valid tiling every unit vector has an energy of at least 1. For the clock, one trial vector orthogonal to the ground state has little energy when the clock is long. The header now says that the module proves no spectral gap and no link from these energies to the undecidable gap.
+
 ## [0.6.0] - 2026-12-31
 
 **In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.

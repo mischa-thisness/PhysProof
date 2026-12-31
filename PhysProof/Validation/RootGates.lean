@@ -1725,11 +1725,14 @@ assert_pure_kernel PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatri
 assert_pure_kernel PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
 assert_pure_kernel PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+assert_pure_kernel PhysProof.OperatorAlgebraAreaOperator.harlow_theorem_1_1_equivalence
+assert_pure_kernel PhysProof.Pregeometry.DeSitterFourDimensional.expected_sprinkledOperator_deSitter4_tendsto
+assert_pure_kernel PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 395 headlines probed: 0 refutable, 0 bumped-universe, 382/382 project premise heads witnessed
+info: 398 headlines probed: 0 refutable, 0 bumped-universe, 382/382 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
