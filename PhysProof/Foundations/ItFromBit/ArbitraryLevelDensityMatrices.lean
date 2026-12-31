@@ -1055,6 +1055,35 @@ assert_statement_coupled levelTheory_mState_all_levels_of_pow_two
   [LevelTheory, LevelTheory.RuleS, SameStates, quantum, MState, QuantumEffect, nMStateMix,
     MState.exp_val]
 
+assert_no_sorry levelTheory_sameStates_quantum_all_levels
+assert_pure_kernel levelTheory_sameStates_quantum_all_levels
+assert_statement_coupled levelTheory_sameStates_quantum_all_levels
+  [LevelTheory, LevelTheory.RuleS, StateSpace.Turns, ReadByParts.Interacts,
+    LevelTheory.PairAssoc, LevelTheory.PairExtendsMotion, SameStates, quantum]
+
+assert_no_sorry levelTheory_density_matrices_all_levels
+assert_pure_kernel levelTheory_density_matrices_all_levels
+assert_statement_coupled levelTheory_density_matrices_all_levels
+  [LevelTheory, LevelTheory.RuleS, StateSpace.Turns, ReadByParts.Interacts,
+    LevelTheory.PairAssoc, LevelTheory.PairExtendsMotion, MState, QuantumEffect, nMStateMix,
+    MState.exp_val]
+
+assert_no_sorry quantumTheory_satisfies_all_rules
+assert_pure_kernel quantumTheory_satisfies_all_rules
+assert_statement_coupled quantumTheory_satisfies_all_rules
+  [quantumTheory, LevelTheory.RuleS, StateSpace.Turns, ReadByParts.Interacts,
+    LevelTheory.PairAssoc, LevelTheory.PairExtendsMotion]
+
+assert_no_sorry levelTheory_density_matrices_all_levels_nonvacuous
+assert_pure_kernel levelTheory_density_matrices_all_levels_nonvacuous
+assert_statement_coupled levelTheory_density_matrices_all_levels_nonvacuous
+  [quantumTheory, MState, QuantumEffect, nMStateMix, MState.exp_val]
+
+assert_no_sorry qutrit_density_matrices_witness
+assert_pure_kernel qutrit_density_matrices_witness
+assert_statement_coupled qutrit_density_matrices_witness
+  [quantumTheory, MState, QuantumEffect, nMStateMix, MState.exp_val]
+
 assert_no_sorry qutrit_identifying_measurement_witness
 assert_pure_kernel qutrit_identifying_measurement_witness
 assert_statement_coupled qutrit_identifying_measurement_witness
@@ -1063,5 +1092,16 @@ assert_statement_coupled qutrit_identifying_measurement_witness
 assert_no_sorry classicalTheory_pairAssoc
 assert_pure_kernel classicalTheory_pairAssoc
 assert_statement_coupled classicalTheory_pairAssoc [classicalTheory, LevelTheory.PairAssoc]
+
+assert_no_sorry classicalTheory_pairExtendsMotion
+assert_pure_kernel classicalTheory_pairExtendsMotion
+assert_statement_coupled classicalTheory_pairExtendsMotion
+  [classicalTheory, LevelTheory.PairExtendsMotion]
+
+assert_no_sorry classicalTheory_satisfies_nonmotion_rules_and_fails_motions
+assert_pure_kernel classicalTheory_satisfies_nonmotion_rules_and_fails_motions
+assert_statement_coupled classicalTheory_satisfies_nonmotion_rules_and_fails_motions
+  [classicalTheory, LevelTheory.RuleS, LevelTheory.PairAssoc, LevelTheory.PairExtendsMotion,
+    StateSpace.Turns, ReadByParts.Interacts, SameStates, quantum]
 
 end PhysProof.ItFromBit
