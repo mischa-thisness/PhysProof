@@ -2613,7 +2613,8 @@ private theorem tendsto_rpow_inv_of_dominant_term
         conv_lhs => rw [← Nat.sub_add_cancel h1d, pow_succ']
       rw [hpow]
       have hnn : 0 ≤ ((b : ℝ) + 1) ^ (d - 1) * M ^ b := by positivity
-      nlinarith
+      have hnonneg : 0 ≤ C1 := hC1
+      nlinarith only [hC1le, hnn, hnonneg]
   have h2_ev : ∀ᶠ b : ℕ in atTop,
       C2 * ((b : ℝ) + 1) ^ Dmax * r ^ b ≤ (cDom / 4) * ((b : ℝ) + 1) ^ d * M ^ b := by
     have hq0 : 0 ≤ r / M := div_nonneg hr0 (le_of_lt hM)
@@ -6298,6 +6299,820 @@ theorem stdLayeredOscillatingSum4D_growth_rate_matching_window {k : ℕ} (hk : 1
       exact ((norm_add_le _ _).trans (add_le_add h1a h1b)).trans_eq hC1_eq
     exact (norm_add_le _ _).trans (add_le_add h1 h2)
 
+private abbrev Poly7 := ℤ × ℤ × ℤ × ℤ × ℤ × ℤ × ℤ
+
+private def bit3 (m : Fin 8) (j : Fin 3) : Bool :=
+  (m.val / 2 ^ j.val) % 2 == 1
+
+private def pop3 (m : Fin 8) : ℕ :=
+  (if bit3 m 0 then 1 else 0) + (if bit3 m 1 then 1 else 0) + (if bit3 m 2 then 1 else 0)
+
+private def or3 (a b : Fin 8) : Fin 8 :=
+  ⟨(if bit3 a 0 || bit3 b 0 then 1 else 0) +
+   (if bit3 a 1 || bit3 b 1 then 2 else 0) +
+   (if bit3 a 2 || bit3 b 2 then 4 else 0), by
+    cases bit3 a 0 <;> cases bit3 b 0 <;> cases bit3 a 1 <;> cases bit3 b 1 <;>
+      cases bit3 a 2 <;> cases bit3 b 2 <;> decide⟩
+
+private def forb3 (r0 r1 r2 sA : Fin 8) : Fin 8 :=
+  or3 (if bit3 sA 0 then r0 else 0)
+    (or3 (if bit3 sA 1 then r1 else 0) (if bit3 sA 2 then r2 else 0))
+
+private def choose3 (n k : ℕ) : ℕ :=
+  match n, k with
+  | _, 0 => 1
+  | 1, 1 => 1
+  | 2, 1 => 2
+  | 2, 2 => 1
+  | 3, 1 => 3
+  | 3, 2 => 3
+  | 3, 3 => 1
+  | _, _ => 0
+
+private def termCoeff3 (a b k : ℕ) : ℕ :=
+  if a ≤ k then choose3 b (k - a) else 0
+
+private def indepCoeffAt3 (r0 r1 r2 : Fin 8) (k : ℕ) : ℤ :=
+  ((termCoeff3 0 (3 - pop3 (forb3 r0 r1 r2 0)) k +
+    termCoeff3 1 (3 - pop3 (forb3 r0 r1 r2 1)) k +
+    termCoeff3 1 (3 - pop3 (forb3 r0 r1 r2 2)) k +
+    termCoeff3 2 (3 - pop3 (forb3 r0 r1 r2 3)) k +
+    termCoeff3 1 (3 - pop3 (forb3 r0 r1 r2 4)) k +
+    termCoeff3 2 (3 - pop3 (forb3 r0 r1 r2 5)) k +
+    termCoeff3 2 (3 - pop3 (forb3 r0 r1 r2 6)) k +
+    termCoeff3 3 (3 - pop3 (forb3 r0 r1 r2 7)) k : ℕ) : ℤ)
+
+private def indepCoeffs3 (r0 r1 r2 : Fin 8) : Poly7 :=
+  (indepCoeffAt3 r0 r1 r2 0, indepCoeffAt3 r0 r1 r2 1, indepCoeffAt3 r0 r1 r2 2,
+   indepCoeffAt3 r0 r1 r2 3, indepCoeffAt3 r0 r1 r2 4, indepCoeffAt3 r0 r1 r2 5,
+   indepCoeffAt3 r0 r1 r2 6)
+
+private def subPoly7 (p q : Poly7) : Poly7 :=
+  (p.1 - q.1, p.2.1 - q.2.1, p.2.2.1 - q.2.2.1, p.2.2.2.1 - q.2.2.2.1,
+   p.2.2.2.2.1 - q.2.2.2.2.1, p.2.2.2.2.2.1 - q.2.2.2.2.2.1, p.2.2.2.2.2.2 - q.2.2.2.2.2.2)
+
+private def fullOfPoly7 (p : Poly7) : Poly7 :=
+  subPoly7 p (1, 6, 6, 2, 0, 0, 0)
+
+private def evalPolyC7 (p : Poly7) (z : ℂ) : ℂ :=
+  (p.1 : ℂ) + (p.2.1 : ℂ) * z + (p.2.2.1 : ℂ) * z ^ 2 + (p.2.2.2.1 : ℂ) * z ^ 3 +
+    (p.2.2.2.2.1 : ℂ) * z ^ 4 + (p.2.2.2.2.2.1 : ℂ) * z ^ 5 + (p.2.2.2.2.2.2 : ℂ) * z ^ 6
+
+private def evalPolyR7 (p : Poly7) (x : ℝ) : ℝ :=
+  (p.1 : ℝ) + (p.2.1 : ℝ) * x + (p.2.2.1 : ℝ) * x ^ 2 + (p.2.2.2.1 : ℝ) * x ^ 3 +
+    (p.2.2.2.2.1 : ℝ) * x ^ 4 + (p.2.2.2.2.2.1 : ℝ) * x ^ 5 + (p.2.2.2.2.2.2 : ℝ) * x ^ 6
+
+private def normSqCosCoeffs7 (p : Poly7) : Poly7 :=
+  let c0 := p.1
+  let c1 := p.2.1
+  let c2 := p.2.2.1
+  let c3 := p.2.2.2.1
+  let c4 := p.2.2.2.2.1
+  let c5 := p.2.2.2.2.2.1
+  let c6 := p.2.2.2.2.2.2
+  (c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4 + c5 * c5 + c6 * c6 -
+      2 * c0 * c2 + 2 * c0 * c4 - 2 * c0 * c6 - 2 * c1 * c3 + 2 * c1 * c5 -
+      2 * c2 * c4 + 2 * c2 * c6 - 2 * c3 * c5 - 2 * c4 * c6,
+   2 * c0 * c1 - 6 * c0 * c3 + 10 * c0 * c5 + 2 * c1 * c2 - 6 * c1 * c4 + 10 * c1 * c6 +
+      2 * c2 * c3 - 6 * c2 * c5 + 2 * c3 * c4 - 6 * c3 * c6 + 2 * c4 * c5 + 2 * c5 * c6,
+   4 * c0 * c2 - 16 * c0 * c4 + 36 * c0 * c6 + 4 * c1 * c3 - 16 * c1 * c5 +
+      4 * c2 * c4 - 16 * c2 * c6 + 4 * c3 * c5 + 4 * c4 * c6,
+   8 * c0 * c3 - 40 * c0 * c5 + 8 * c1 * c4 - 40 * c1 * c6 + 8 * c2 * c5 + 8 * c3 * c6,
+   16 * c0 * c4 - 96 * c0 * c6 + 16 * c1 * c5 + 16 * c2 * c6,
+   32 * c0 * c5 + 32 * c1 * c6,
+   64 * c0 * c6)
+
+private def bernstein4Pos (p : Poly7) (a b q : ℤ) : Bool :=
+  let p0 := p.1
+  let p1 := p.2.1
+  let p2 := p.2.2.1
+  let p3 := p.2.2.2.1
+  let p4 := p.2.2.2.2.1
+  let p5 := p.2.2.2.2.2.1
+  let p6 := p.2.2.2.2.2.2
+  let b0 := p0 * q ^ 4 + p1 * q ^ 3 * a + p2 * q ^ 2 * a ^ 2 + p3 * q * a ^ 3 + p4 * a ^ 4
+  let b1 := p0 * q ^ 4 * 4 + p1 * q ^ 3 * (b + 3 * a) + p2 * q ^ 2 * (2 * a * b + 2 * a ^ 2) +
+    p3 * q * (3 * a ^ 2 * b + a ^ 3) + p4 * (4 * a ^ 3 * b)
+  let b2 := p0 * q ^ 4 * 6 + p1 * q ^ 3 * (3 * b + 3 * a) +
+    p2 * q ^ 2 * (b ^ 2 + 4 * a * b + a ^ 2) +
+    p3 * q * (3 * a * b ^ 2 + 3 * a ^ 2 * b) + p4 * (6 * a ^ 2 * b ^ 2)
+  let b3 := p0 * q ^ 4 * 4 + p1 * q ^ 3 * (3 * b + a) + p2 * q ^ 2 * (2 * b ^ 2 + 2 * a * b) +
+    p3 * q * (b ^ 3 + 3 * a * b ^ 2) + p4 * (4 * a * b ^ 3)
+  let b4 := p0 * q ^ 4 + p1 * q ^ 3 * b + p2 * q ^ 2 * b ^ 2 + p3 * q * b ^ 3 + p4 * b ^ 4
+  decide (p5 = 0 ∧ p6 = 0 ∧ 0 < b0 ∧ 0 < b1 ∧ 0 < b2 ∧ 0 < b3 ∧ 0 < b4)
+
+private def bernstein6Pos (p : Poly7) (a b q : ℤ) : Bool :=
+  let p0 := p.1
+  let p1 := p.2.1
+  let p2 := p.2.2.1
+  let p3 := p.2.2.2.1
+  let p4 := p.2.2.2.2.1
+  let p5 := p.2.2.2.2.2.1
+  let p6 := p.2.2.2.2.2.2
+  let b0 := p0 * q ^ 6 + p1 * q ^ 5 * a + p2 * q ^ 4 * a ^ 2 + p3 * q ^ 3 * a ^ 3 +
+    p4 * q ^ 2 * a ^ 4 + p5 * q * a ^ 5 + p6 * a ^ 6
+  let b1 := p0 * q ^ 6 * 6 + p1 * q ^ 5 * (b + 5 * a) + p2 * q ^ 4 * (2 * a * b + 4 * a ^ 2) +
+    p3 * q ^ 3 * (3 * a ^ 2 * b + 3 * a ^ 3) + p4 * q ^ 2 * (4 * a ^ 3 * b + 2 * a ^ 4) +
+    p5 * q * (5 * a ^ 4 * b + a ^ 5) + p6 * (6 * a ^ 5 * b)
+  let b2 := p0 * q ^ 6 * 15 + p1 * q ^ 5 * (5 * b + 10 * a) +
+    p2 * q ^ 4 * (b ^ 2 + 8 * a * b + 6 * a ^ 2) +
+    p3 * q ^ 3 * (3 * a * b ^ 2 + 9 * a ^ 2 * b + 3 * a ^ 3) +
+    p4 * q ^ 2 * (6 * a ^ 2 * b ^ 2 + 8 * a ^ 3 * b + a ^ 4) +
+    p5 * q * (10 * a ^ 3 * b ^ 2 + 5 * a ^ 4 * b) + p6 * (15 * a ^ 4 * b ^ 2)
+  let b3 := p0 * q ^ 6 * 20 + p1 * q ^ 5 * (10 * b + 10 * a) +
+    p2 * q ^ 4 * (4 * b ^ 2 + 12 * a * b + 4 * a ^ 2) +
+    p3 * q ^ 3 * (b ^ 3 + 9 * a * b ^ 2 + 9 * a ^ 2 * b + a ^ 3) +
+    p4 * q ^ 2 * (4 * a * b ^ 3 + 12 * a ^ 2 * b ^ 2 + 4 * a ^ 3 * b) +
+    p5 * q * (10 * a ^ 2 * b ^ 3 + 10 * a ^ 3 * b ^ 2) + p6 * (20 * a ^ 3 * b ^ 3)
+  let b4 := p0 * q ^ 6 * 15 + p1 * q ^ 5 * (10 * b + 5 * a) +
+    p2 * q ^ 4 * (6 * b ^ 2 + 8 * a * b + a ^ 2) +
+    p3 * q ^ 3 * (3 * b ^ 3 + 9 * a * b ^ 2 + 3 * a ^ 2 * b) +
+    p4 * q ^ 2 * (b ^ 4 + 8 * a * b ^ 3 + 6 * a ^ 2 * b ^ 2) +
+    p5 * q * (5 * a * b ^ 4 + 10 * a ^ 2 * b ^ 3) + p6 * (15 * a ^ 2 * b ^ 4)
+  let b5 := p0 * q ^ 6 * 6 + p1 * q ^ 5 * (5 * b + a) + p2 * q ^ 4 * (4 * b ^ 2 + 2 * a * b) +
+    p3 * q ^ 3 * (3 * b ^ 3 + 3 * a * b ^ 2) + p4 * q ^ 2 * (2 * b ^ 4 + 4 * a * b ^ 3) +
+    p5 * q * (b ^ 5 + 5 * a * b ^ 4) + p6 * (6 * a * b ^ 5)
+  let b6 := p0 * q ^ 6 + p1 * q ^ 5 * b + p2 * q ^ 4 * b ^ 2 + p3 * q ^ 3 * b ^ 3 +
+    p4 * q ^ 2 * b ^ 4 + p5 * q * b ^ 5 + p6 * b ^ 6
+  decide (0 < b0 ∧ 0 < b1 ∧ 0 < b2 ∧ 0 < b3 ∧ 0 < b4 ∧ 0 < b5 ∧ 0 < b6)
+
+private def polyEmpty3 : Poly7 := (1, 6, 15, 20, 15, 6, 1)
+private def polyM1_3 : Poly7 := (1, 6, 14, 16, 9, 2, 0)
+private def polyM2_3 : Poly7 := (1, 6, 13, 12, 4, 0, 0)
+private def polyM3_3 : Poly7 := (1, 6, 12, 8, 0, 0, 0)
+private def polyC6_3 : Poly7 := (1, 6, 9, 2, 0, 0, 0)
+
+private def nonFullList18 : List Poly7 :=
+  [(1, 6, 6, 2, 0, 0, 0), (1, 6, 7, 2, 0, 0, 0), (1, 6, 8, 2, 0, 0, 0),
+   (1, 6, 8, 3, 0, 0, 0), (1, 6, 9, 3, 0, 0, 0), (1, 6, 9, 4, 0, 0, 0),
+   (1, 6, 9, 5, 1, 0, 0), (1, 6, 10, 4, 0, 0, 0), (1, 6, 10, 5, 0, 0, 0),
+   (1, 6, 10, 6, 1, 0, 0), (1, 6, 11, 6, 0, 0, 0), (1, 6, 11, 6, 1, 0, 0),
+   (1, 6, 11, 7, 1, 0, 0), (1, 6, 11, 8, 2, 0, 0), (1, 6, 12, 9, 2, 0, 0),
+   (1, 6, 12, 10, 3, 0, 0), (1, 6, 12, 11, 5, 1, 0), (1, 6, 13, 13, 6, 1, 0)]
+
+private def nonLayeredList20 : List Poly7 :=
+  polyM1_3 :: polyM2_3 :: nonFullList18
+
+private def finset3ToMask (S : Finset (Fin 3)) : Fin 8 :=
+  ⟨(if (0 : Fin 3) ∈ S then 1 else 0) +
+   (if (1 : Fin 3) ∈ S then 2 else 0) +
+   (if (2 : Fin 3) ∈ S then 4 else 0), by split_ifs <;> omega⟩
+
+private def maskToFinset3 (m : Fin 8) : Finset (Fin 3) :=
+  Finset.univ.filter fun j => bit3 m j = true
+
+private def rowAt3 (r0 r1 r2 : Fin 8) (i : Fin 3) : Fin 8 :=
+  if i = 0 then r0 else if i = 1 then r1 else r2
+
+private def rowsToGraph3 (r0 r1 r2 : Fin 8) : Finset (Fin 3 × Fin 3) :=
+  ((Finset.univ : Finset (Fin 3)) ×ˢ (Finset.univ : Finset (Fin 3))).filter fun p =>
+    bit3 (rowAt3 r0 r1 r2 p.1) p.2 = true
+
+private def graphToRows3 (D : Finset (Fin 3 × Fin 3)) : Fin 8 × Fin 8 × Fin 8 :=
+  (finset3ToMask (Finset.univ.filter fun j => ((0 : Fin 3), j) ∈ D),
+   finset3ToMask (Finset.univ.filter fun j => ((1 : Fin 3), j) ∈ D),
+   finset3ToMask (Finset.univ.filter fun j => ((2 : Fin 3), j) ∈ D))
+
+private def clearBit3 (m : Fin 8) (j : Fin 3) : Fin 8 :=
+  if bit3 m j then ⟨m.val - 2 ^ j.val, lt_of_le_of_lt (Nat.sub_le _ _) m.isLt⟩ else m
+
+private def eraseRowEdge3 (r0 r1 r2 : Fin 8) (i j : Fin 3) : Fin 8 × Fin 8 × Fin 8 :=
+  if i = 0 then (clearBit3 r0 j, r1, r2)
+  else if i = 1 then (r0, clearBit3 r1 j, r2)
+  else (r0, r1, clearBit3 r2 j)
+
+private theorem bit3_finset3ToMask (S : Finset (Fin 3)) (j : Fin 3) :
+    bit3 (finset3ToMask S) j = true ↔ j ∈ S := by
+  fin_cases j <;>
+    by_cases h0 : (0 : Fin 3) ∈ S <;> by_cases h1 : (1 : Fin 3) ∈ S <;>
+      by_cases h2 : (2 : Fin 3) ∈ S <;> simp [bit3, finset3ToMask, h0, h1, h2]
+
+private theorem maskToFinset3_finset3ToMask (S : Finset (Fin 3)) :
+    maskToFinset3 (finset3ToMask S) = S := by
+  ext j
+  simp only [maskToFinset3, Finset.mem_filter, Finset.mem_univ, true_and, bit3_finset3ToMask]
+
+private theorem finset3ToMask_maskToFinset3 : ∀ m : Fin 8,
+    finset3ToMask (maskToFinset3 m) = m := by
+  decide
+
+private theorem card_maskToFinset3 : ∀ m : Fin 8,
+    (maskToFinset3 m).card = pop3 m := by
+  decide
+
+private theorem card_compl_bit3 : ∀ m : Fin 8,
+    (Finset.univ.filter fun y : Fin 3 => bit3 m y = false).card = 3 - pop3 m := by
+  decide
+
+private theorem bit3_or3 : ∀ a b : Fin 8, ∀ j : Fin 3,
+    bit3 (or3 a b) j = (bit3 a j || bit3 b j) := by
+  decide
+
+private theorem bit3_clearBit3 : ∀ m : Fin 8, ∀ j k : Fin 3,
+    bit3 (clearBit3 m j) k = (bit3 m k && decide (k ≠ j)) := by
+  decide
+
+private theorem rowsToGraph3_graphToRows3 (D : Finset (Fin 3 × Fin 3)) :
+    rowsToGraph3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = D := by
+  ext ⟨i, j⟩
+  unfold rowsToGraph3 graphToRows3
+  rw [Finset.mem_filter, Finset.mem_product]
+  simp only [Finset.mem_univ, true_and]
+  fin_cases i
+  · change bit3 (rowAt3 _ _ _ 0) j = true ↔ ((0 : Fin 3), j) ∈ D
+    simp only [rowAt3, ite_true, bit3_finset3ToMask, Finset.mem_filter, Finset.mem_univ, true_and]
+  · change bit3 (rowAt3 _ _ _ 1) j = true ↔ ((1 : Fin 3), j) ∈ D
+    simp only [rowAt3, show (1 : Fin 3) ≠ 0 by decide, ite_false, ite_true, bit3_finset3ToMask,
+      Finset.mem_filter, Finset.mem_univ, true_and]
+  · change bit3 (rowAt3 _ _ _ 2) j = true ↔ ((2 : Fin 3), j) ∈ D
+    simp only [rowAt3, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide, ite_false,
+      bit3_finset3ToMask, Finset.mem_filter, Finset.mem_univ, true_and]
+
+private theorem card_rowsToGraph3 (r0 r1 r2 : Fin 8) :
+    (rowsToGraph3 r0 r1 r2).card = pop3 r0 + pop3 r1 + pop3 r2 := by
+  have h1 : rowsToGraph3 r0 r1 r2 =
+      ((maskToFinset3 r0).image fun j => ((0 : Fin 3), j)) ∪
+      (((maskToFinset3 r1).image fun j => ((1 : Fin 3), j)) ∪
+       ((maskToFinset3 r2).image fun j => ((2 : Fin 3), j))) := by
+    ext ⟨i, j⟩
+    simp only [rowsToGraph3, maskToFinset3, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
+      true_and, Finset.mem_union, Finset.mem_image, Prod.mk.injEq]
+    fin_cases i <;> simp [rowAt3]
+  have hd1 : Disjoint ((maskToFinset3 r0).image fun j => ((0 : Fin 3), j))
+      (((maskToFinset3 r1).image fun j => ((1 : Fin 3), j)) ∪
+       ((maskToFinset3 r2).image fun j => ((2 : Fin 3), j))) := by
+    rw [Finset.disjoint_left]
+    intro p hp1 hp2
+    obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hp1
+    rcases Finset.mem_union.mp hp2 with h | h <;>
+      · obtain ⟨j', -, heq⟩ := Finset.mem_image.mp h
+        have hfst := congrArg Prod.fst heq
+        dsimp only at hfst
+        exact absurd hfst (by decide)
+  have hd2 : Disjoint ((maskToFinset3 r1).image fun j => ((1 : Fin 3), j))
+      ((maskToFinset3 r2).image fun j => ((2 : Fin 3), j)) := by
+    rw [Finset.disjoint_left]
+    intro p hp1 hp2
+    obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp hp1
+    obtain ⟨j', -, heq⟩ := Finset.mem_image.mp hp2
+    have hfst := congrArg Prod.fst heq
+    dsimp only at hfst
+    exact absurd hfst (by decide)
+  rw [h1, Finset.card_union_of_disjoint hd1, Finset.card_union_of_disjoint hd2,
+    Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.snd h),
+    Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.snd h),
+    Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.snd h),
+    card_maskToFinset3, card_maskToFinset3, card_maskToFinset3, add_assoc]
+
+private theorem rowsToGraph3_eraseRowEdge3 (r0 r1 r2 : Fin 8) (i j : Fin 3) :
+    let e := eraseRowEdge3 r0 r1 r2 i j
+    rowsToGraph3 e.1 e.2.1 e.2.2 = (rowsToGraph3 r0 r1 r2).erase (i, j) := by
+  ext ⟨i', j'⟩
+  simp only [rowsToGraph3, Finset.mem_erase, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
+    true_and, ne_eq, Prod.mk.injEq]
+  fin_cases i <;> fin_cases i' <;>
+    simp [eraseRowEdge3, rowAt3, bit3_clearBit3, and_comm]
+
+private theorem bipartiteIndepPoly_eq_sum_left {α γ : Type*} [DecidableEq α] [DecidableEq γ]
+    (A : Finset α) (C : Finset γ) (D : Finset (α × γ)) (z : ℂ) :
+    bipartiteIndepPoly A C D z =
+      ∑ X ∈ A.powerset, z ^ X.card *
+        (1 + z) ^ (C.filter fun y => ∀ x ∈ X, (x, y) ∉ D).card := by
+  classical
+  unfold bipartiteIndepPoly
+  have h1 : (∑ p ∈ (A.powerset ×ˢ C.powerset).filter fun p => IsBipartiteIndepSet D p.1 p.2,
+      z ^ (p.1.card + p.2.card)) =
+      ∑ X ∈ A.powerset, ∑ Y ∈ C.powerset,
+        if IsBipartiteIndepSet D X Y then z ^ (X.card + Y.card) else 0 := by
+    rw [Finset.sum_filter, Finset.sum_product]
+  rw [h1]
+  refine Finset.sum_congr rfl fun X _ => ?_
+  have h2 : (∑ Y ∈ C.powerset, if IsBipartiteIndepSet D X Y then z ^ (X.card + Y.card) else 0) =
+      ∑ Y ∈ (C.filter fun y => ∀ x ∈ X, (x, y) ∉ D).powerset, z ^ X.card * z ^ Y.card := by
+    rw [← Finset.sum_filter]
+    refine Finset.sum_congr ?_ fun Y _ => pow_add z X.card Y.card
+    ext Y
+    simp only [Finset.mem_filter, Finset.mem_powerset]
+    simp only [IsBipartiteIndepSet]
+    constructor
+    · rintro ⟨hYC, hind⟩ y hy
+      exact Finset.mem_filter.mpr ⟨hYC hy, fun x hx => hind x hx y hy⟩
+    · intro hsub
+      refine ⟨fun y hy => (Finset.mem_filter.mp (hsub hy)).1,
+        fun x hx y hy => (Finset.mem_filter.mp (hsub hy)).2 x hx⟩
+  rw [h2, ← Finset.mul_sum, sum_powerset_pow_card]
+
+private theorem pow_mul_one_add_pow_eq_termCoeff3 (a b : ℕ) (ha : a ≤ 3) (hb : b ≤ 3) (z : ℂ) :
+    z ^ a * (1 + z) ^ b =
+      ∑ k : Fin 7, (termCoeff3 a b k.val : ℂ) * z ^ k.val := by
+  interval_cases a <;> interval_cases b <;>
+    simp [Fin.sum_univ_succ, termCoeff3, choose3] <;> ring
+
+private theorem bipartiteIndepPoly_rowsToGraph3_eq (r0 r1 r2 : Fin 8) (z : ℂ) :
+    bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+      (rowsToGraph3 r0 r1 r2) z = evalPolyC7 (indepCoeffs3 r0 r1 r2) z := by
+  rw [bipartiteIndepPoly_eq_sum_left]
+  have hbij : (∑ X ∈ (Finset.univ : Finset (Fin 3)).powerset,
+        z ^ X.card * (1 + z) ^ ((Finset.univ : Finset (Fin 3)).filter
+          fun y => ∀ x ∈ X, (x, y) ∉ rowsToGraph3 r0 r1 r2).card) =
+      ∑ sA : Fin 8, z ^ pop3 sA * (1 + z) ^ (3 - pop3 (forb3 r0 r1 r2 sA)) := by
+    symm
+    refine Finset.sum_bij (fun sA _ => maskToFinset3 sA)
+      (fun _ _ => Finset.mem_powerset.mpr (Finset.subset_univ _))
+      (fun s₁ _ s₂ _ h => by rw [← finset3ToMask_maskToFinset3 s₁, ← finset3ToMask_maskToFinset3 s₂, h])
+      (fun X _ => ⟨finset3ToMask X, Finset.mem_univ _, maskToFinset3_finset3ToMask X⟩)
+      fun sA _ => ?_
+    rw [card_maskToFinset3]
+    congr 2
+    have hfil : ((Finset.univ : Finset (Fin 3)).filter
+        fun y => ∀ x ∈ maskToFinset3 sA, (x, y) ∉ rowsToGraph3 r0 r1 r2) =
+        Finset.univ.filter fun y => bit3 (forb3 r0 r1 r2 sA) y = false := by
+      ext y
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, maskToFinset3, rowsToGraph3,
+        Finset.mem_product, forb3, bit3_or3, Bool.or_eq_false_iff]
+      constructor
+      · intro hall
+        refine ⟨?_, ?_, ?_⟩
+        · by_cases h0 : bit3 sA 0 = true
+          · rw [ite_eq_left h0]
+            have hnot := hall 0 h0
+            simp only [rowAt3, ite_true] at hnot
+            cases hb : bit3 r0 y
+            · rfl
+            · exact absurd hb hnot
+          · rw [ite_eq_right h0]; fin_cases y <;> decide
+        · by_cases h1 : bit3 sA 1 = true
+          · rw [ite_eq_left h1]
+            have hnot := hall 1 h1
+            simp only [rowAt3, show (1 : Fin 3) ≠ 0 by decide, ite_false, ite_true] at hnot
+            cases hb : bit3 r1 y
+            · rfl
+            · exact absurd hb hnot
+          · rw [ite_eq_right h1]; fin_cases y <;> decide
+        · by_cases h2 : bit3 sA 2 = true
+          · rw [ite_eq_left h2]
+            have hnot := hall 2 h2
+            simp only [rowAt3, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide,
+              ite_false] at hnot
+            cases hb : bit3 r2 y
+            · rfl
+            · exact absurd hb hnot
+          · rw [ite_eq_right h2]; fin_cases y <;> decide
+      · rintro ⟨hf0, hf1, hf2⟩ x hx
+        fin_cases x
+        · change bit3 sA 0 = true at hx
+          rw [ite_eq_left hx] at hf0
+          change ¬ bit3 (rowAt3 r0 r1 r2 0) y = true
+          simp only [rowAt3, ite_true, hf0, Bool.false_eq_true, not_false_eq_true]
+        · change bit3 sA 1 = true at hx
+          rw [ite_eq_left hx] at hf1
+          change ¬ bit3 (rowAt3 r0 r1 r2 1) y = true
+          simp only [rowAt3, show (1 : Fin 3) ≠ 0 by decide, ite_false, ite_true, hf1,
+            Bool.false_eq_true, not_false_eq_true]
+        · change bit3 sA 2 = true at hx
+          rw [ite_eq_left hx] at hf2
+          change ¬ bit3 (rowAt3 r0 r1 r2 2) y = true
+          simp only [rowAt3, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide,
+            ite_false, hf2, Bool.false_eq_true, not_false_eq_true]
+    rw [hfil, card_compl_bit3]
+  have hconv : (∑ X ∈ (Finset.univ : Finset (Fin 3)).powerset,
+        z ^ X.card * (1 + z) ^ ((Finset.univ : Finset (Fin 3)).filter
+          fun y => ∀ x ∈ X, (x, y) ∉ rowsToGraph3 r0 r1 r2).card) =
+      ∑ sA : Fin 8, z ^ pop3 sA * (1 + z) ^ (3 - pop3 (forb3 r0 r1 r2 sA)) := hbij
+  refine Eq.trans ?_ (Eq.trans hconv ?_)
+  · refine Finset.sum_congr rfl fun X _ => ?_
+    congr 2
+    refine congrArg Finset.card ?_
+    ext y
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  · have hpop_le : ∀ m : Fin 8, pop3 m ≤ 3 := by decide
+    have hexp : ∀ sA : Fin 8,
+        z ^ pop3 sA * (1 + z) ^ (3 - pop3 (forb3 r0 r1 r2 sA)) =
+        ∑ k : Fin 7, (termCoeff3 (pop3 sA) (3 - pop3 (forb3 r0 r1 r2 sA)) k.val : ℂ) * z ^ k.val :=
+      fun sA => pow_mul_one_add_pow_eq_termCoeff3 _ _ (hpop_le sA) (Nat.sub_le 3 _) z
+    simp_rw [hexp]
+    rw [Finset.sum_comm]
+    have hsum8 : ∀ f : Fin 8 → ℂ, (∑ sA : Fin 8, f sA) =
+        f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 := fun f => by
+      simp only [Fin.sum_univ_eight]
+    have hsum7 : ∀ g : Fin 7 → ℂ, (∑ k : Fin 7, g k) =
+        g 0 + g 1 + g 2 + g 3 + g 4 + g 5 + g 6 := fun g => by
+      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+      change g 0 + (g 1 + (g 2 + (g 3 + (g 4 + (g 5 + g 6))))) = _
+      ring
+    simp_rw [← Finset.sum_mul, hsum8]
+    rw [hsum7]
+    simp only [evalPolyC7, indepCoeffs3, indepCoeffAt3, Fin.val_zero, Fin.val_one, Fin.val_two,
+      show (3 : Fin 7).val = 3 by decide, show (4 : Fin 7).val = 4 by decide,
+      show (5 : Fin 7).val = 5 by decide, show (6 : Fin 7).val = 6 by decide,
+      show pop3 0 = 0 by decide, show pop3 1 = 1 by decide, show pop3 2 = 1 by decide,
+      show pop3 3 = 2 by decide, show pop3 4 = 1 by decide, show pop3 5 = 2 by decide,
+      show pop3 6 = 2 by decide, show pop3 7 = 3 by decide]
+    push_cast
+    ring
+
+private theorem fullBipartiteIndepPoly_rowsToGraph3_eq (r0 r1 r2 : Fin 8) (z : ℂ) :
+    fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+      (rowsToGraph3 r0 r1 r2) z = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r0 r1 r2)) z := by
+  rw [fullBipartiteIndepPoly_eq_sub, bipartiteIndepPoly_rowsToGraph3_eq,
+    Finset.card_univ, Fintype.card_fin]
+  unfold evalPolyC7 fullOfPoly7 subPoly7
+  push_cast
+  ring
+
+private theorem norm_sq_evalPolyC7_eq (p : Poly7) (θ : ℝ) :
+    ‖evalPolyC7 p (invPhaseOfAngle θ)‖ ^ 2 = evalPolyR7 (normSqCosCoeffs7 p) (Real.cos θ) := by
+  let z := invPhaseOfAngle θ
+  let w := phaseOfAngle θ
+  have hconj_z : starRingEnd ℂ z = w := by
+    dsimp only [z, w]
+    rw [invPhaseOfAngle_eq_cos_sub_sin]
+    unfold phaseOfAngle
+    rw [mul_comm Complex.I (θ : ℂ), Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    simp only [map_sub, map_mul, Complex.conj_ofReal, Complex.conj_I]
+    ring
+  have hzw : z * w = 1 := by
+    dsimp only [z, w]; unfold invPhaseOfAngle phaseOfAngle
+    rw [← Complex.exp_add]; simp
+  have hadd : z + w = 2 * (Real.cos θ : ℂ) := by
+    dsimp only [z, w]
+    rw [invPhaseOfAngle_eq_cos_sub_sin]
+    unfold phaseOfAngle
+    rw [mul_comm Complex.I (θ : ℂ), Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    ring
+  have hC : ((‖evalPolyC7 p z‖ ^ 2 : ℝ) : ℂ) = evalPolyC7 p z * evalPolyC7 p w := by
+    have hmul := Complex.mul_conj (evalPolyC7 p z)
+    rw [Complex.normSq_eq_norm_sq] at hmul
+    rw [← hmul]
+    exact congrArg (evalPolyC7 p z * ·) (by
+      unfold evalPolyC7
+      simp only [map_add, map_mul, map_pow, map_intCast, hconj_z])
+  have hC2 : ((evalPolyR7 (normSqCosCoeffs7 p) (Real.cos θ) : ℝ) : ℂ) =
+      evalPolyC7 p z * evalPolyC7 p w := by
+    have halg : ∀ (c0 c1 c2 c3 c4 c5 c6 c : ℂ), z + w = 2 * c →
+        (c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4 + c5 * c5 + c6 * c6 -
+          2 * c0 * c2 + 2 * c0 * c4 - 2 * c0 * c6 - 2 * c1 * c3 + 2 * c1 * c5 -
+          2 * c2 * c4 + 2 * c2 * c6 - 2 * c3 * c5 - 2 * c4 * c6) +
+        (2 * c0 * c1 - 6 * c0 * c3 + 10 * c0 * c5 + 2 * c1 * c2 - 6 * c1 * c4 + 10 * c1 * c6 +
+          2 * c2 * c3 - 6 * c2 * c5 + 2 * c3 * c4 - 6 * c3 * c6 + 2 * c4 * c5 + 2 * c5 * c6) * c +
+        (4 * c0 * c2 - 16 * c0 * c4 + 36 * c0 * c6 + 4 * c1 * c3 - 16 * c1 * c5 +
+          4 * c2 * c4 - 16 * c2 * c6 + 4 * c3 * c5 + 4 * c4 * c6) * c ^ 2 +
+        (8 * c0 * c3 - 40 * c0 * c5 + 8 * c1 * c4 - 40 * c1 * c6 + 8 * c2 * c5 + 8 * c3 * c6) * c ^ 3 +
+        (16 * c0 * c4 - 96 * c0 * c6 + 16 * c1 * c5 + 16 * c2 * c6) * c ^ 4 +
+        (32 * c0 * c5 + 32 * c1 * c6) * c ^ 5 +
+        (64 * c0 * c6) * c ^ 6 =
+        (c0 + c1 * z + c2 * z ^ 2 + c3 * z ^ 3 + c4 * z ^ 4 + c5 * z ^ 5 + c6 * z ^ 6) *
+        (c0 + c1 * w + c2 * w ^ 2 + c3 * w ^ 3 + c4 * w ^ 4 + c5 * w ^ 5 + c6 * w ^ 6) := by
+      intro c0 c1 c2 c3 c4 c5 c6 c h1
+      have h2 : z ^ 2 + w ^ 2 = 2 * (2 * c ^ 2 - 1) := by
+        linear_combination (z + w + 2 * c) * h1 - 2 * hzw
+      have h3 : z ^ 3 + w ^ 3 = 2 * (4 * c ^ 3 - 3 * c) := by
+        linear_combination (z ^ 2 + w ^ 2) * h1 + 2 * c * h2 - (z + w) * hzw - h1
+      have h4 : z ^ 4 + w ^ 4 = 2 * (8 * c ^ 4 - 8 * c ^ 2 + 1) := by
+        linear_combination (z ^ 3 + w ^ 3) * h1 + 2 * c * h3 - (z ^ 2 + w ^ 2) * hzw - h2
+      have h5 : z ^ 5 + w ^ 5 = 2 * (16 * c ^ 5 - 20 * c ^ 3 + 5 * c) := by
+        linear_combination (z ^ 4 + w ^ 4) * h1 + 2 * c * h4 - (z ^ 3 + w ^ 3) * hzw - h3
+      have h6 : z ^ 6 + w ^ 6 = 2 * (32 * c ^ 6 - 48 * c ^ 4 + 18 * c ^ 2 - 1) := by
+        linear_combination (z ^ 5 + w ^ 5) * h1 + 2 * c * h5 - (z ^ 4 + w ^ 4) * hzw - h4
+      have hexp :
+          (c0 + c1 * z + c2 * z ^ 2 + c3 * z ^ 3 + c4 * z ^ 4 + c5 * z ^ 5 + c6 * z ^ 6) *
+          (c0 + c1 * w + c2 * w ^ 2 + c3 * w ^ 3 + c4 * w ^ 4 + c5 * w ^ 5 + c6 * w ^ 6) =
+          c0 * c0 + c1 * c1 * (z * w) + c2 * c2 * (z * w) ^ 2 + c3 * c3 * (z * w) ^ 3 +
+            c4 * c4 * (z * w) ^ 4 + c5 * c5 * (z * w) ^ 5 + c6 * c6 * (z * w) ^ 6 +
+          (c0 * c1 + c1 * c2 * (z * w) + c2 * c3 * (z * w) ^ 2 + c3 * c4 * (z * w) ^ 3 +
+            c4 * c5 * (z * w) ^ 4 + c5 * c6 * (z * w) ^ 5) * (z + w) +
+          (c0 * c2 + c1 * c3 * (z * w) + c2 * c4 * (z * w) ^ 2 + c3 * c5 * (z * w) ^ 3 +
+            c4 * c6 * (z * w) ^ 4) * (z ^ 2 + w ^ 2) +
+          (c0 * c3 + c1 * c4 * (z * w) + c2 * c5 * (z * w) ^ 2 + c3 * c6 * (z * w) ^ 3) *
+            (z ^ 3 + w ^ 3) +
+          (c0 * c4 + c1 * c5 * (z * w) + c2 * c6 * (z * w) ^ 2) * (z ^ 4 + w ^ 4) +
+          (c0 * c5 + c1 * c6 * (z * w)) * (z ^ 5 + w ^ 5) +
+          (c0 * c6) * (z ^ 6 + w ^ 6) := by ring
+      rw [hexp, hzw, h1, h2, h3, h4, h5, h6]
+      ring
+    unfold evalPolyR7 normSqCosCoeffs7 evalPolyC7
+    push_cast
+    exact halg _ _ _ _ _ _ _ _ (by simpa [Complex.ofReal_cos] using hadd)
+  exact Complex.ofReal_injective (hC.trans hC2.symm)
+
+private theorem evalPolyR7_pos_of_bernstein4 {p : Poly7} {a b q : ℤ} {x : ℝ}
+    (hab : a < b) (hq : 0 < q) (hlo : (a : ℝ) ≤ (q : ℝ) * x) (hhi : (q : ℝ) * x ≤ (b : ℝ))
+    (hcert : bernstein4Pos p a b q = true) :
+    0 < evalPolyR7 p x := by
+  unfold bernstein4Pos at hcert
+  rw [decide_eq_true_eq] at hcert
+  obtain ⟨hp5, hp6, hb0, hb1, hb2, hb3, hb4⟩ := hcert
+  let u : ℝ := (b : ℝ) - (q : ℝ) * x
+  let v : ℝ := (q : ℝ) * x - (a : ℝ)
+  have hu0 : 0 ≤ u := by dsimp only [u]; linarith
+  have hv0 : 0 ≤ v := by dsimp only [v]; linarith
+  have hL : (0 : ℝ) < (b : ℝ) - (a : ℝ) := by
+    have : (a : ℝ) < (b : ℝ) := by exact_mod_cast hab
+    linarith
+  have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have hdenom : (0 : ℝ) < ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 4 := pow_pos (mul_pos hqR hL) 4
+  have huv : u + v = (b : ℝ) - (a : ℝ) := by dsimp only [u, v]; ring
+  have hqx : (q : ℝ) * ((b : ℝ) - (a : ℝ)) * x = (a : ℝ) * u + (b : ℝ) * v := by
+    dsimp only [u, v]; ring
+  have hx : x = ((a : ℝ) * u + (b : ℝ) * v) / ((q : ℝ) * ((b : ℝ) - (a : ℝ))) := by
+    field_simp [ne_of_gt hqR, ne_of_gt hL]
+    linarith [hqx]
+  let c0 : ℤ := p.1 * q ^ 4 + p.2.1 * q ^ 3 * a + p.2.2.1 * q ^ 2 * a ^ 2 +
+    p.2.2.2.1 * q * a ^ 3 + p.2.2.2.2.1 * a ^ 4
+  let c1 : ℤ := p.1 * q ^ 4 * 4 + p.2.1 * q ^ 3 * (b + 3 * a) +
+    p.2.2.1 * q ^ 2 * (2 * a * b + 2 * a ^ 2) +
+    p.2.2.2.1 * q * (3 * a ^ 2 * b + a ^ 3) + p.2.2.2.2.1 * (4 * a ^ 3 * b)
+  let c2 : ℤ := p.1 * q ^ 4 * 6 + p.2.1 * q ^ 3 * (3 * b + 3 * a) +
+    p.2.2.1 * q ^ 2 * (b ^ 2 + 4 * a * b + a ^ 2) +
+    p.2.2.2.1 * q * (3 * a * b ^ 2 + 3 * a ^ 2 * b) + p.2.2.2.2.1 * (6 * a ^ 2 * b ^ 2)
+  let c3 : ℤ := p.1 * q ^ 4 * 4 + p.2.1 * q ^ 3 * (3 * b + a) +
+    p.2.2.1 * q ^ 2 * (2 * b ^ 2 + 2 * a * b) +
+    p.2.2.2.1 * q * (b ^ 3 + 3 * a * b ^ 2) + p.2.2.2.2.1 * (4 * a * b ^ 3)
+  let c4 : ℤ := p.1 * q ^ 4 + p.2.1 * q ^ 3 * b + p.2.2.1 * q ^ 2 * b ^ 2 +
+    p.2.2.2.1 * q * b ^ 3 + p.2.2.2.2.1 * b ^ 4
+  have hid : ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 4 * evalPolyR7 p x =
+      (c0 : ℝ) * u ^ 4 + (c1 : ℝ) * u ^ 3 * v + (c2 : ℝ) * u ^ 2 * v ^ 2 +
+      (c3 : ℝ) * u * v ^ 3 + (c4 : ℝ) * v ^ 4 := by
+    unfold evalPolyR7
+    dsimp only [c0, c1, c2, c3, c4]
+    rw [hp5, hp6, hx]
+    have hqne : (q : ℝ) ≠ 0 := ne_of_gt hqR
+    have hLne : (b : ℝ) - (a : ℝ) ≠ 0 := ne_of_gt hL
+    have hbsub : (b : ℝ) - (a : ℝ) = u + v := huv.symm
+    push_cast
+    field_simp [hqne, hLne]
+    rw [hbsub]
+    ring
+  have hpos_rhs : 0 < ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 4 * evalPolyR7 p x := by
+    rw [hid]
+    have hc0 : (0 : ℝ) < (c0 : ℝ) := by exact_mod_cast hb0
+    have hc1 : (0 : ℝ) < (c1 : ℝ) := by exact_mod_cast hb1
+    have hc2 : (0 : ℝ) < (c2 : ℝ) := by exact_mod_cast hb2
+    have hc3 : (0 : ℝ) < (c3 : ℝ) := by exact_mod_cast hb3
+    have hc4 : (0 : ℝ) < (c4 : ℝ) := by exact_mod_cast hb4
+    have h1 : 0 ≤ (c1 : ℝ) * u ^ 3 * v := by positivity
+    have h2 : 0 ≤ (c2 : ℝ) * u ^ 2 * v ^ 2 := by positivity
+    have h3 : 0 ≤ (c3 : ℝ) * u * v ^ 3 := by positivity
+    by_cases hupos : 0 < u
+    · have h0 : 0 < (c0 : ℝ) * u ^ 4 := by positivity
+      have h4 : 0 ≤ (c4 : ℝ) * v ^ 4 := by positivity
+      linarith
+    · have hvpos : 0 < v := by linarith
+      have h0 : 0 ≤ (c0 : ℝ) * u ^ 4 := by positivity
+      have h4 : 0 < (c4 : ℝ) * v ^ 4 := by positivity
+      linarith
+  exact pos_of_mul_pos_right hpos_rhs (le_of_lt hdenom)
+
+private theorem evalPolyR7_pos_of_bernstein6 {p : Poly7} {a b q : ℤ} {x : ℝ}
+    (hab : a < b) (hq : 0 < q) (hlo : (a : ℝ) ≤ (q : ℝ) * x) (hhi : (q : ℝ) * x ≤ (b : ℝ))
+    (hcert : bernstein6Pos p a b q = true) :
+    0 < evalPolyR7 p x := by
+  unfold bernstein6Pos at hcert
+  rw [decide_eq_true_eq] at hcert
+  obtain ⟨hb0, hb1, hb2, hb3, hb4, hb5, hb6⟩ := hcert
+  let u : ℝ := (b : ℝ) - (q : ℝ) * x
+  let v : ℝ := (q : ℝ) * x - (a : ℝ)
+  have hu0 : 0 ≤ u := by dsimp only [u]; linarith
+  have hv0 : 0 ≤ v := by dsimp only [v]; linarith
+  have hL : (0 : ℝ) < (b : ℝ) - (a : ℝ) := by
+    have : (a : ℝ) < (b : ℝ) := by exact_mod_cast hab
+    linarith
+  have hqR : (0 : ℝ) < (q : ℝ) := by exact_mod_cast hq
+  have hdenom : (0 : ℝ) < ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 6 := pow_pos (mul_pos hqR hL) 6
+  have huv : u + v = (b : ℝ) - (a : ℝ) := by dsimp only [u, v]; ring
+  have hqx : (q : ℝ) * ((b : ℝ) - (a : ℝ)) * x = (a : ℝ) * u + (b : ℝ) * v := by
+    dsimp only [u, v]; ring
+  have hx : x = ((a : ℝ) * u + (b : ℝ) * v) / ((q : ℝ) * ((b : ℝ) - (a : ℝ))) := by
+    field_simp [ne_of_gt hqR, ne_of_gt hL]
+    linarith [hqx]
+  let c0 : ℤ := p.1 * q ^ 6 + p.2.1 * q ^ 5 * a + p.2.2.1 * q ^ 4 * a ^ 2 +
+    p.2.2.2.1 * q ^ 3 * a ^ 3 + p.2.2.2.2.1 * q ^ 2 * a ^ 4 + p.2.2.2.2.2.1 * q * a ^ 5 +
+    p.2.2.2.2.2.2 * a ^ 6
+  let c1 : ℤ := p.1 * q ^ 6 * 6 + p.2.1 * q ^ 5 * (b + 5 * a) +
+    p.2.2.1 * q ^ 4 * (2 * a * b + 4 * a ^ 2) +
+    p.2.2.2.1 * q ^ 3 * (3 * a ^ 2 * b + 3 * a ^ 3) +
+    p.2.2.2.2.1 * q ^ 2 * (4 * a ^ 3 * b + 2 * a ^ 4) +
+    p.2.2.2.2.2.1 * q * (5 * a ^ 4 * b + a ^ 5) + p.2.2.2.2.2.2 * (6 * a ^ 5 * b)
+  let c2 : ℤ := p.1 * q ^ 6 * 15 + p.2.1 * q ^ 5 * (5 * b + 10 * a) +
+    p.2.2.1 * q ^ 4 * (b ^ 2 + 8 * a * b + 6 * a ^ 2) +
+    p.2.2.2.1 * q ^ 3 * (3 * a * b ^ 2 + 9 * a ^ 2 * b + 3 * a ^ 3) +
+    p.2.2.2.2.1 * q ^ 2 * (6 * a ^ 2 * b ^ 2 + 8 * a ^ 3 * b + a ^ 4) +
+    p.2.2.2.2.2.1 * q * (10 * a ^ 3 * b ^ 2 + 5 * a ^ 4 * b) +
+    p.2.2.2.2.2.2 * (15 * a ^ 4 * b ^ 2)
+  let c3 : ℤ := p.1 * q ^ 6 * 20 + p.2.1 * q ^ 5 * (10 * b + 10 * a) +
+    p.2.2.1 * q ^ 4 * (4 * b ^ 2 + 12 * a * b + 4 * a ^ 2) +
+    p.2.2.2.1 * q ^ 3 * (b ^ 3 + 9 * a * b ^ 2 + 9 * a ^ 2 * b + a ^ 3) +
+    p.2.2.2.2.1 * q ^ 2 * (4 * a * b ^ 3 + 12 * a ^ 2 * b ^ 2 + 4 * a ^ 3 * b) +
+    p.2.2.2.2.2.1 * q * (10 * a ^ 2 * b ^ 3 + 10 * a ^ 3 * b ^ 2) +
+    p.2.2.2.2.2.2 * (20 * a ^ 3 * b ^ 3)
+  let c4 : ℤ := p.1 * q ^ 6 * 15 + p.2.1 * q ^ 5 * (10 * b + 5 * a) +
+    p.2.2.1 * q ^ 4 * (6 * b ^ 2 + 8 * a * b + a ^ 2) +
+    p.2.2.2.1 * q ^ 3 * (3 * b ^ 3 + 9 * a * b ^ 2 + 3 * a ^ 2 * b) +
+    p.2.2.2.2.1 * q ^ 2 * (b ^ 4 + 8 * a * b ^ 3 + 6 * a ^ 2 * b ^ 2) +
+    p.2.2.2.2.2.1 * q * (5 * a * b ^ 4 + 10 * a ^ 2 * b ^ 3) +
+    p.2.2.2.2.2.2 * (15 * a ^ 2 * b ^ 4)
+  let c5 : ℤ := p.1 * q ^ 6 * 6 + p.2.1 * q ^ 5 * (5 * b + a) +
+    p.2.2.1 * q ^ 4 * (4 * b ^ 2 + 2 * a * b) +
+    p.2.2.2.1 * q ^ 3 * (3 * b ^ 3 + 3 * a * b ^ 2) +
+    p.2.2.2.2.1 * q ^ 2 * (2 * b ^ 4 + 4 * a * b ^ 3) +
+    p.2.2.2.2.2.1 * q * (b ^ 5 + 5 * a * b ^ 4) + p.2.2.2.2.2.2 * (6 * a * b ^ 5)
+  let c6 : ℤ := p.1 * q ^ 6 + p.2.1 * q ^ 5 * b + p.2.2.1 * q ^ 4 * b ^ 2 +
+    p.2.2.2.1 * q ^ 3 * b ^ 3 + p.2.2.2.2.1 * q ^ 2 * b ^ 4 + p.2.2.2.2.2.1 * q * b ^ 5 +
+    p.2.2.2.2.2.2 * b ^ 6
+  have hid : ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 6 * evalPolyR7 p x =
+      (c0 : ℝ) * u ^ 6 + (c1 : ℝ) * u ^ 5 * v + (c2 : ℝ) * u ^ 4 * v ^ 2 +
+      (c3 : ℝ) * u ^ 3 * v ^ 3 + (c4 : ℝ) * u ^ 2 * v ^ 4 + (c5 : ℝ) * u * v ^ 5 +
+      (c6 : ℝ) * v ^ 6 := by
+    unfold evalPolyR7
+    dsimp only [c0, c1, c2, c3, c4, c5, c6]
+    rw [hx]
+    have hqne : (q : ℝ) ≠ 0 := ne_of_gt hqR
+    have hLne : (b : ℝ) - (a : ℝ) ≠ 0 := ne_of_gt hL
+    have hbsub : (b : ℝ) - (a : ℝ) = u + v := huv.symm
+    push_cast
+    field_simp [hqne, hLne]
+    rw [hbsub]
+    ring
+  have hpos_rhs : 0 < ((q : ℝ) * ((b : ℝ) - (a : ℝ))) ^ 6 * evalPolyR7 p x := by
+    rw [hid]
+    have hc0 : (0 : ℝ) < (c0 : ℝ) := by exact_mod_cast hb0
+    have hc1 : (0 : ℝ) < (c1 : ℝ) := by exact_mod_cast hb1
+    have hc2 : (0 : ℝ) < (c2 : ℝ) := by exact_mod_cast hb2
+    have hc3 : (0 : ℝ) < (c3 : ℝ) := by exact_mod_cast hb3
+    have hc4 : (0 : ℝ) < (c4 : ℝ) := by exact_mod_cast hb4
+    have hc5 : (0 : ℝ) < (c5 : ℝ) := by exact_mod_cast hb5
+    have hc6 : (0 : ℝ) < (c6 : ℝ) := by exact_mod_cast hb6
+    have h1 : 0 ≤ (c1 : ℝ) * u ^ 5 * v := by positivity
+    have h2 : 0 ≤ (c2 : ℝ) * u ^ 4 * v ^ 2 := by positivity
+    have h3 : 0 ≤ (c3 : ℝ) * u ^ 3 * v ^ 3 := by positivity
+    have h4 : 0 ≤ (c4 : ℝ) * u ^ 2 * v ^ 4 := by positivity
+    have h5 : 0 ≤ (c5 : ℝ) * u * v ^ 5 := by positivity
+    by_cases hupos : 0 < u
+    · have h0 : 0 < (c0 : ℝ) * u ^ 6 := by positivity
+      have h6 : 0 ≤ (c6 : ℝ) * v ^ 6 := by positivity
+      linarith
+    · have hvpos : 0 < v := by linarith
+      have h0 : 0 ≤ (c0 : ℝ) * u ^ 6 := by positivity
+      have h6 : 0 < (c6 : ℝ) * v ^ 6 := by positivity
+      linarith
+  exact pos_of_mul_pos_right hpos_rhs (le_of_lt hdenom)
+
+private theorem evalPolyR7_sub (p q : Poly7) (x : ℝ) :
+    evalPolyR7 (subPoly7 p q) x = evalPolyR7 p x - evalPolyR7 q x := by
+  unfold evalPolyR7 subPoly7; push_cast; ring
+
+private theorem indepCoeffs3_mem_all23_aux :
+    (List.finRange 8).all (fun r0 => (List.finRange 8).all fun r1 => (List.finRange 8).all fun r2 =>
+      (polyEmpty3 :: polyM1_3 :: polyM2_3 :: polyM3_3 :: polyC6_3 :: nonFullList18).contains
+        (indepCoeffs3 r0 r1 r2)) = true := by
+  decide
+
+private theorem indepCoeffs3_mem_all23 (r0 r1 r2 : Fin 8) :
+    indepCoeffs3 r0 r1 r2 ∈
+      polyEmpty3 :: polyM1_3 :: polyM2_3 :: polyM3_3 :: polyC6_3 :: nonFullList18 := by
+  have h1 := List.all_eq_true.mp indepCoeffs3_mem_all23_aux r0 (List.mem_finRange r0)
+  have h2 := List.all_eq_true.mp h1 r1 (List.mem_finRange r1)
+  have h3 := List.all_eq_true.mp h2 r2 (List.mem_finRange r2)
+  exact List.contains_iff_mem.mp h3
+
+private theorem bernstein6_layered_C6_cert : ∀ p ∈ nonLayeredList20,
+    bernstein6Pos (subPoly7 (normSqCosCoeffs7 polyC6_3) (normSqCosCoeffs7 p)) (-2) (-1) 2 = true := by
+  decide
+
+private theorem bernstein6_layered_M3_cert : ∀ p ∈ nonLayeredList20,
+    bernstein6Pos (subPoly7 (normSqCosCoeffs7 polyM3_3) (normSqCosCoeffs7 p)) (-6) (-1) 12 = true := by
+  decide
+
+private theorem bernstein4_full_C6_cert : ∀ p ∈ nonFullList18,
+    bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 polyC6_3))
+      (normSqCosCoeffs7 (fullOfPoly7 p))) (-8) (-7) 8 = true := by
+  decide
+
+private theorem bernstein4_full_M3_cert : ∀ p ∈ nonFullList18,
+    bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 polyM3_3))
+      (normSqCosCoeffs7 (fullOfPoly7 p))) (-21) (-8) 24 = true := by
+  decide
+
+private theorem bernstein4_full_M2_cert : ∀ p ∈ nonFullList18,
+    bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 polyM2_3))
+      (normSqCosCoeffs7 (fullOfPoly7 p))) (-100) (-87) 300 = true := by
+  decide
+
+private theorem bernstein4_full_M1_cert : ∀ p ∈ nonFullList18,
+    bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 polyM1_3))
+      (normSqCosCoeffs7 (fullOfPoly7 p))) (-29) (-17) 100 = true := by
+  decide
+
+private theorem bernstein4_full_empty_cert : ∀ p ∈ nonFullList18,
+    bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 polyEmpty3))
+      (normSqCosCoeffs7 (fullOfPoly7 p))) (-17) 100 100 = true := by
+  decide
+
+private theorem eval_winners_layered (z : ℂ) :
+    evalPolyC7 polyEmpty3 z = (1 + z) ^ 6 ∧
+    evalPolyC7 polyM3_3 z = (1 + 2 * z) ^ 3 ∧
+    evalPolyC7 polyC6_3 z = 1 + 6 * z + 9 * z ^ 2 + 2 * z ^ 3 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    (simp only [evalPolyC7, polyEmpty3, polyM3_3, polyC6_3]; push_cast; ring)
+
+private theorem eval_winners_full (z : ℂ) :
+    evalPolyC7 (fullOfPoly7 polyEmpty3) z = ((1 + z) ^ 3 - 1) ^ 2 ∧
+    evalPolyC7 (fullOfPoly7 polyM1_3) z = 8 * z ^ 2 + 14 * z ^ 3 + 9 * z ^ 4 + 2 * z ^ 5 ∧
+    evalPolyC7 (fullOfPoly7 polyM2_3) z = 7 * z ^ 2 + 10 * z ^ 3 + 4 * z ^ 4 ∧
+    evalPolyC7 (fullOfPoly7 polyM3_3) z = 6 * z ^ 2 + 6 * z ^ 3 ∧
+    evalPolyC7 (fullOfPoly7 polyC6_3) z = 3 * z ^ 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    (simp only [evalPolyC7, fullOfPoly7, subPoly7, polyEmpty3, polyM1_3, polyM2_3, polyM3_3,
+      polyC6_3]; push_cast; ring)
+
+private theorem norm_c6_three_ge_two (θ : ℝ) :
+    (2 : ℝ) ≤ ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖ := by
+  have hsq : ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖ ^ 2 =
+      80 + 144 * Real.cos θ + 84 * Real.cos θ ^ 2 + 16 * Real.cos θ ^ 3 := by
+    rw [norm_sq_evalPolyC7_eq]
+    unfold evalPolyR7 normSqCosCoeffs7 polyC6_3
+    push_cast; ring
+  have hge4 : (4 : ℝ) ≤ ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖ ^ 2 := by
+    rw [hsq]
+    have hc : -1 ≤ Real.cos θ := Real.neg_one_le_cos θ
+    have hfac : 80 + 144 * Real.cos θ + 84 * Real.cos θ ^ 2 + 16 * Real.cos θ ^ 3 - 4 =
+        4 * (Real.cos θ + 1) * ((2 * Real.cos θ + 17 / 4) ^ 2 + 15 / 16) := by ring
+    have hp : 0 ≤ (Real.cos θ + 1) * ((2 * Real.cos θ + 17 / 4) ^ 2 + 15 / 16) := by
+      exact mul_nonneg (by linarith) (by positivity)
+    linarith
+  have hnn : 0 ≤ ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖ := norm_nonneg _
+  nlinarith
+
+private theorem norm_full_c6_three_eq_three (θ : ℝ) :
+    ‖evalPolyC7 (fullOfPoly7 polyC6_3) (invPhaseOfAngle θ)‖ = 3 := by
+  rw [(eval_winners_full _).2.2.2.2, norm_mul, norm_pow, norm_invPhaseOfAngle]
+  norm_num
+
+private theorem norm_layered_nonwinner_lt (p : Poly7) (hp : p ∈ nonLayeredList20) (θ : ℝ) :
+    (Real.cos θ ≤ -(1 / 2 : ℝ) →
+      ‖evalPolyC7 p (invPhaseOfAngle θ)‖ < ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖) ∧
+    (-(1 / 2 : ℝ) ≤ Real.cos θ → Real.cos θ ≤ -(1 / 12 : ℝ) →
+      ‖evalPolyC7 p (invPhaseOfAngle θ)‖ < ‖evalPolyC7 polyM3_3 (invPhaseOfAngle θ)‖) := by
+  refine ⟨fun hhi => ?_, fun hlo hhi => ?_⟩
+  · have hpos := evalPolyR7_pos_of_bernstein6 (a := -2) (b := -1) (q := 2) (x := Real.cos θ)
+      (by decide) (by decide) (by push_cast; linarith [Real.neg_one_le_cos θ])
+      (by push_cast; linarith) (bernstein6_layered_C6_cert p hp)
+    rw [evalPolyR7_sub, ← norm_sq_evalPolyC7_eq, ← norm_sq_evalPolyC7_eq] at hpos
+    have hnn1 : 0 ≤ ‖evalPolyC7 p (invPhaseOfAngle θ)‖ := norm_nonneg _
+    have hnn2 : 0 ≤ ‖evalPolyC7 polyC6_3 (invPhaseOfAngle θ)‖ := norm_nonneg _
+    nlinarith
+  · have hpos := evalPolyR7_pos_of_bernstein6 (a := -6) (b := -1) (q := 12) (x := Real.cos θ)
+      (by decide) (by decide) (by push_cast; linarith) (by push_cast; linarith)
+      (bernstein6_layered_M3_cert p hp)
+    rw [evalPolyR7_sub, ← norm_sq_evalPolyC7_eq, ← norm_sq_evalPolyC7_eq] at hpos
+    have hnn1 : 0 ≤ ‖evalPolyC7 p (invPhaseOfAngle θ)‖ := norm_nonneg _
+    have hnn2 : 0 ≤ ‖evalPolyC7 polyM3_3 (invPhaseOfAngle θ)‖ := norm_nonneg _
+    nlinarith
+
+private theorem norm_full_nonwinner_lt (p : Poly7) (hp : p ∈ nonFullList18) (θ : ℝ) :
+    ‖evalPolyC7 (fullOfPoly7 p) (invPhaseOfAngle θ)‖ <
+      max ‖evalPolyC7 (fullOfPoly7 polyEmpty3) (invPhaseOfAngle θ)‖
+        (max ‖evalPolyC7 (fullOfPoly7 polyM1_3) (invPhaseOfAngle θ)‖
+          (max ‖evalPolyC7 (fullOfPoly7 polyM2_3) (invPhaseOfAngle θ)‖
+            (max ‖evalPolyC7 (fullOfPoly7 polyM3_3) (invPhaseOfAngle θ)‖
+              ‖evalPolyC7 (fullOfPoly7 polyC6_3) (invPhaseOfAngle θ)‖))) := by
+  have hc_lo : -1 ≤ Real.cos θ := Real.neg_one_le_cos θ
+  have hc_hi : Real.cos θ ≤ 1 := Real.cos_le_one θ
+  have hlt_of : ∀ (w : Poly7) (a b q : ℤ), a < b → 0 < q →
+      (a : ℝ) ≤ (q : ℝ) * Real.cos θ → (q : ℝ) * Real.cos θ ≤ (b : ℝ) →
+      bernstein4Pos (subPoly7 (normSqCosCoeffs7 (fullOfPoly7 w))
+        (normSqCosCoeffs7 (fullOfPoly7 p))) a b q = true →
+      ‖evalPolyC7 (fullOfPoly7 p) (invPhaseOfAngle θ)‖ <
+        ‖evalPolyC7 (fullOfPoly7 w) (invPhaseOfAngle θ)‖ := by
+    intro w a b q hab hq hlo hhi hcert
+    have hpos := evalPolyR7_pos_of_bernstein4 hab hq hlo hhi hcert
+    rw [evalPolyR7_sub, ← norm_sq_evalPolyC7_eq, ← norm_sq_evalPolyC7_eq] at hpos
+    have hnn1 : 0 ≤ ‖evalPolyC7 (fullOfPoly7 p) (invPhaseOfAngle θ)‖ := norm_nonneg _
+    have hnn2 : 0 ≤ ‖evalPolyC7 (fullOfPoly7 w) (invPhaseOfAngle θ)‖ := norm_nonneg _
+    nlinarith
+  by_cases h1 : Real.cos θ ≤ -(7 / 8 : ℝ)
+  · have hlt := hlt_of polyC6_3 (-8) (-7) 8 (by decide) (by decide)
+      (by push_cast; linarith) (by push_cast; linarith) (bernstein4_full_C6_cert p hp)
+    exact lt_of_lt_of_le hlt (le_trans (le_max_right _ _)
+      (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
+  · by_cases h2 : Real.cos θ ≤ -(1 / 3 : ℝ)
+    · have hlt := hlt_of polyM3_3 (-21) (-8) 24 (by decide) (by decide)
+        (by push_cast; linarith) (by push_cast; linarith) (bernstein4_full_M3_cert p hp)
+      exact lt_of_lt_of_le hlt (le_trans (le_max_left _ _)
+        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
+    · by_cases h3 : Real.cos θ ≤ -(29 / 100 : ℝ)
+      · have hlt := hlt_of polyM2_3 (-100) (-87) 300 (by decide) (by decide)
+          (by push_cast; linarith) (by push_cast; linarith) (bernstein4_full_M2_cert p hp)
+        exact lt_of_lt_of_le hlt (le_trans (le_max_left _ _)
+          (le_trans (le_max_right _ _) (le_max_right _ _)))
+      · by_cases h4 : Real.cos θ ≤ -(17 / 100 : ℝ)
+        · have hlt := hlt_of polyM1_3 (-29) (-17) 100 (by decide) (by decide)
+            (by push_cast; linarith) (by push_cast; linarith) (bernstein4_full_M1_cert p hp)
+          exact lt_of_lt_of_le hlt (le_trans (le_max_left _ _) (le_max_right _ _))
+        · have hlt := hlt_of polyEmpty3 (-17) 100 100 (by decide) (by decide)
+            (by push_cast; linarith) (by push_cast; linarith) (bernstein4_full_empty_cert p hp)
+          exact lt_of_lt_of_le hlt (le_max_left _ _)
+
 theorem stdBipartiteIndepMax_three_three_eq (θ : ℝ) :
     stdBipartiteIndepMax 3 3 θ =
       max (‖1 + invPhaseOfAngle θ‖ ^ 6)
@@ -6305,7 +7120,77 @@ theorem stdBipartiteIndepMax_three_three_eq (θ : ℝ) :
           ‖1 + 6 * invPhaseOfAngle θ + 9 * invPhaseOfAngle θ ^ 2 +
             2 * invPhaseOfAngle θ ^ 3‖) ∧
     (2 : ℝ) ≤ stdBipartiteIndepMax 3 3 θ := by
-  sorry
+  let z := invPhaseOfAngle θ
+  let M := max (‖1 + z‖ ^ 6) (max (‖1 + 2 * z‖ ^ 3) ‖1 + 6 * z + 9 * z ^ 2 + 2 * z ^ 3‖)
+  have hev := eval_winners_layered z
+  have hw0 : indepCoeffs3 0 0 0 = polyEmpty3 := by decide
+  have hwM3 : indepCoeffs3 1 2 4 = polyM3_3 := by decide
+  have hwC6 : indepCoeffs3 6 5 3 = polyC6_3 := by decide
+  have heq : stdBipartiteIndepMax 3 3 θ = M := by
+    unfold stdBipartiteIndepMax maxBipartiteIndepNorm
+    refine le_antisymm ?_ ?_
+    · refine Finset.sup'_le _ _ fun D _ => ?_
+      by_cases hgt : (Real.sqrt 2 - 1) / 2 < Real.cos θ
+      · have hle := (norm_bipartiteIndepPoly_le_of_cos_gt_aux hgt 6
+          (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D (by simp)).1
+        exact hle.trans (le_max_left _ _)
+      · by_cases hmid : -(1 / 12 : ℝ) ≤ Real.cos θ
+        · have hle := (norm_bipartiteIndepPoly_le_matching_of_cos_mem 3 D hmid (le_of_not_gt hgt)).1
+          exact hle.trans (le_trans (le_max_left _ _) (le_max_right _ _))
+        · let r := graphToRows3 D
+          have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+          rw [hDr, bipartiteIndepPoly_rowsToGraph3_eq]
+          have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+          simp only [List.mem_cons] at hmem
+          rcases hmem with h | h | h | h | h | h
+          · rw [h, hev.1, norm_pow]; exact le_max_left _ _
+          · have hnl : indepCoeffs3 r.1 r.2.1 r.2.2 ∈ nonLayeredList20 := by
+              rw [h]; exact List.mem_cons_self
+            by_cases hhalf : Real.cos θ ≤ -(1 / 2 : ℝ)
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).1 hhalf
+              rw [hev.2.2] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_right _ _) (le_max_right _ _))
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).2 (le_of_not_ge hhalf) (le_of_not_ge hmid)
+              rw [hev.2.1, norm_pow] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_left _ _) (le_max_right _ _))
+          · have hnl : indepCoeffs3 r.1 r.2.1 r.2.2 ∈ nonLayeredList20 := by
+              rw [h]; exact List.mem_cons_of_mem _ List.mem_cons_self
+            by_cases hhalf : Real.cos θ ≤ -(1 / 2 : ℝ)
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).1 hhalf
+              rw [hev.2.2] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_right _ _) (le_max_right _ _))
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).2 (le_of_not_ge hhalf) (le_of_not_ge hmid)
+              rw [hev.2.1, norm_pow] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_left _ _) (le_max_right _ _))
+          · rw [h, hev.2.1, norm_pow]; exact le_trans (le_max_left _ _) (le_max_right _ _)
+          · rw [h, hev.2.2]; exact le_trans (le_max_right _ _) (le_max_right _ _)
+          · have hnl : indepCoeffs3 r.1 r.2.1 r.2.2 ∈ nonLayeredList20 :=
+              List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
+            by_cases hhalf : Real.cos θ ≤ -(1 / 2 : ℝ)
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).1 hhalf
+              rw [hev.2.2] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_right _ _) (le_max_right _ _))
+            · have hlt := (norm_layered_nonwinner_lt _ hnl θ).2 (le_of_not_ge hhalf) (le_of_not_ge hmid)
+              rw [hev.2.1, norm_pow] at hlt
+              exact (le_of_lt hlt).trans (le_trans (le_max_left _ _) (le_max_right _ _))
+    · refine max_le ?_ (max_le ?_ ?_)
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 0 0 0)))
+        rwa [bipartiteIndepPoly_rowsToGraph3_eq, hw0, hev.1, norm_pow] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 1 2 4)))
+        rwa [bipartiteIndepPoly_rowsToGraph3_eq, hwM3, hev.2.1, norm_pow] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 6 5 3)))
+        rwa [bipartiteIndepPoly_rowsToGraph3_eq, hwC6, hev.2.2] at hle
+  refine ⟨heq, ?_⟩
+  rw [heq]
+  have hc6 := norm_c6_three_ge_two θ
+  rw [hev.2.2] at hc6
+  exact hc6.trans (le_trans (le_max_right _ _) (le_max_right _ _))
 
 theorem stdFullBipartiteIndepMax_three_three_eq (θ : ℝ) :
     stdFullBipartiteIndepMax 3 3 θ =
@@ -6316,7 +7201,1646 @@ theorem stdFullBipartiteIndepMax_three_three_eq (θ : ℝ) :
               4 * invPhaseOfAngle θ ^ 4‖
             (max ‖6 * invPhaseOfAngle θ ^ 2 + 6 * invPhaseOfAngle θ ^ 3‖ 3))) ∧
     (3 : ℝ) ≤ stdFullBipartiteIndepMax 3 3 θ := by
-  sorry
+  let z := invPhaseOfAngle θ
+  let M := max ‖((1 + z) ^ 3 - 1) ^ 2‖
+    (max ‖8 * z ^ 2 + 14 * z ^ 3 + 9 * z ^ 4 + 2 * z ^ 5‖
+      (max ‖7 * z ^ 2 + 10 * z ^ 3 + 4 * z ^ 4‖
+        (max ‖6 * z ^ 2 + 6 * z ^ 3‖ 3)))
+  have hev := eval_winners_full z
+  have hc6n : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ = 3 := norm_full_c6_three_eq_three θ
+  have hw0 : indepCoeffs3 0 0 0 = polyEmpty3 := by decide
+  have hwM1 : indepCoeffs3 1 0 0 = polyM1_3 := by decide
+  have hwM2 : indepCoeffs3 2 1 0 = polyM2_3 := by decide
+  have hwM3 : indepCoeffs3 1 2 4 = polyM3_3 := by decide
+  have hwC6 : indepCoeffs3 6 5 3 = polyC6_3 := by decide
+  have heq : stdFullBipartiteIndepMax 3 3 θ = M := by
+    unfold stdFullBipartiteIndepMax maxFullBipartiteIndepNorm
+    refine le_antisymm ?_ ?_
+    · refine Finset.sup'_le _ _ fun D _ => ?_
+      let r := graphToRows3 D
+      have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+      rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+      have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+      simp only [List.mem_cons] at hmem
+      rcases hmem with h | h | h | h | h | h
+      · rw [h, hev.1]; exact le_max_left _ _
+      · rw [h, hev.2.1]; exact le_trans (le_max_left _ _) (le_max_right _ _)
+      · rw [h, hev.2.2.1]
+        exact le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
+      · rw [h, hev.2.2.2.1]
+        exact le_trans (le_max_left _ _)
+          (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+      · rw [h, hc6n]
+        exact le_trans (le_max_right _ _)
+          (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+      · have hlt := norm_full_nonwinner_lt _ h θ
+        rw [hev.1, hev.2.1, hev.2.2.1, hev.2.2.2.1, hc6n] at hlt
+        exact le_of_lt hlt
+    · refine max_le ?_ (max_le ?_ (max_le ?_ (max_le ?_ ?_)))
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 0 0 0)))
+        rwa [fullBipartiteIndepPoly_rowsToGraph3_eq, hw0, hev.1] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 1 0 0)))
+        rwa [fullBipartiteIndepPoly_rowsToGraph3_eq, hwM1, hev.2.1] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 2 1 0)))
+        rwa [fullBipartiteIndepPoly_rowsToGraph3_eq, hwM2, hev.2.2.1] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 1 2 4)))
+        rwa [fullBipartiteIndepPoly_rowsToGraph3_eq, hwM3, hev.2.2.2.1] at hle
+      · have hle := Finset.le_sup' (f := fun D =>
+          ‖fullBipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z‖)
+          (Finset.mem_powerset.mpr (Finset.subset_univ (rowsToGraph3 6 5 3)))
+        rwa [fullBipartiteIndepPoly_rowsToGraph3_eq, hwC6, hc6n] at hle
+  refine ⟨heq, ?_⟩
+  rw [heq]
+  exact le_trans (le_max_right _ _)
+    (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+
+private def polyDiffAt3 (r0 r1 r2 : Fin 8) (i j : Fin 3) : Poly7 :=
+  let e := eraseRowEdge3 r0 r1 r2 i j
+  subPoly7 (indepCoeffs3 e.1 e.2.1 e.2.2) (indepCoeffs3 r0 r1 r2)
+
+private def jM1_3 : Poly7 := (0, 0, 1, 4, 6, 4, 1)
+private def jM2_3 : Poly7 := (0, 0, 1, 4, 5, 2, 0)
+private def jM3_3 : Poly7 := (0, 0, 1, 4, 4, 0, 0)
+private def jC6_3 : Poly7 := (0, 0, 1, 2, 0, 0, 0)
+
+private def checkRowProps3 (r0 r1 r2 : Fin 8) : Bool :=
+  let p := indepCoeffs3 r0 r1 r2
+  let ec := pop3 r0 + pop3 r1 + pop3 r2
+  let checkJ (jTarget : Poly7) : Bool :=
+    (List.finRange 3).all fun i => (List.finRange 3).all fun j =>
+      !(bit3 (rowAt3 r0 r1 r2 i) j) || decide (polyDiffAt3 r0 r1 r2 i j = jTarget)
+  (!(decide (p = polyEmpty3)) || decide (ec = 0)) &&
+  (!(decide (p = polyM1_3)) || (decide (ec = 1) && checkJ jM1_3)) &&
+  (!(decide (p = polyM2_3)) || (decide (ec = 2) && checkJ jM2_3)) &&
+  (!(decide (p = polyM3_3)) || (decide (ec = 3) && checkJ jM3_3)) &&
+  (!(decide (p = polyC6_3)) || (decide (ec = 6) && checkJ jC6_3))
+
+private theorem checkRowProps3_all :
+    (List.finRange 8).all (fun r0 => (List.finRange 8).all fun r1 =>
+      (List.finRange 8).all fun r2 => checkRowProps3 r0 r1 r2) = true := by
+  decide
+
+private theorem evalPolyC7_sub (p q : Poly7) (z : ℂ) :
+    evalPolyC7 (subPoly7 p q) z = evalPolyC7 p z - evalPolyC7 q z := by
+  unfold evalPolyC7 subPoly7; push_cast; ring
+
+private theorem eval_J_winners (z : ℂ) :
+    evalPolyC7 jM1_3 z = z ^ 2 * (1 + z) ^ 4 ∧
+    evalPolyC7 jM2_3 z = z ^ 2 * (1 + z) ^ 2 * (1 + 2 * z) ∧
+    evalPolyC7 jM3_3 z = z ^ 2 * (1 + 2 * z) ^ 2 ∧
+    evalPolyC7 jC6_3 z = z ^ 2 * (1 + 2 * z) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    (simp only [evalPolyC7, jM1_3, jM2_3, jM3_3, jC6_3]; push_cast; ring)
+
+private theorem winner_class_card_and_J (D : Finset (Fin 3 × Fin 3)) (z : ℂ) :
+    let r := graphToRows3 D
+    let p := indepCoeffs3 r.1 r.2.1 r.2.2
+    (p = polyEmpty3 → D.card = 0) ∧
+    (p = polyM1_3 → D.card = 1 ∧ ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) z -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+        z ^ 2 * (1 + z) ^ 4) ∧
+    (p = polyM2_3 → D.card = 2 ∧ ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) z -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+        z ^ 2 * (1 + z) ^ 2 * (1 + 2 * z)) ∧
+    (p = polyM3_3 → D.card = 3 ∧ ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) z -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+        z ^ 2 * (1 + 2 * z) ^ 2) ∧
+    (p = polyC6_3 → D.card = 6 ∧ ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) z -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+        z ^ 2 * (1 + 2 * z)) := by
+  intro r p
+  have hchk := List.all_eq_true.mp
+    (List.all_eq_true.mp (List.all_eq_true.mp checkRowProps3_all r.1 (List.mem_finRange r.1))
+      r.2.1 (List.mem_finRange r.2.1)) r.2.2 (List.mem_finRange r.2.2)
+  unfold checkRowProps3 at hchk
+  simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    decide_eq_true_eq] at hchk
+  have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+  have hcardD : D.card = pop3 r.1 + pop3 r.2.1 + pop3 r.2.2 := by
+    rw [hDr, card_rowsToGraph3]
+  have hdiff_eq : ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) z -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+        evalPolyC7 (polyDiffAt3 r.1 r.2.1 r.2.2 e.1 e.2) z := by
+    rintro ⟨i, j⟩ he
+    have her := rowsToGraph3_eraseRowEdge3 r.1 r.2.1 r.2.2 i j
+    dsimp only at her
+    rw [hDr, ← her, bipartiteIndepPoly_rowsToGraph3_eq, bipartiteIndepPoly_rowsToGraph3_eq,
+      ← evalPolyC7_sub]
+    rfl
+  have hbit_of_mem : ∀ e ∈ D, bit3 (rowAt3 r.1 r.2.1 r.2.2 e.1) e.2 = true := by
+    rintro ⟨i, j⟩ he
+    rw [hDr, rowsToGraph3, Finset.mem_filter] at he
+    exact he.2
+  have hJ_of : ∀ (jT : Poly7),
+      ((List.finRange 3).all fun i => (List.finRange 3).all fun j =>
+        !bit3 (rowAt3 r.1 r.2.1 r.2.2 i) j || decide (polyDiffAt3 r.1 r.2.1 r.2.2 i j = jT)) = true →
+      ∀ e ∈ D,
+        bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          (D.erase e) z -
+        bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) D z =
+          evalPolyC7 jT z := by
+    intro jT hall e he
+    have h1 := List.all_eq_true.mp (List.all_eq_true.mp hall e.1 (List.mem_finRange e.1))
+      e.2 (List.mem_finRange e.2)
+    have hbt := hbit_of_mem e he
+    rw [hbt] at h1
+    simp only [Bool.not_true, Bool.false_or, decide_eq_true_eq] at h1
+    rw [hdiff_eq e he, h1]
+  have hev := eval_J_winners z
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hp
+    rcases hchk.1.1.1.1 with hne | hec
+    · exact absurd hp hne
+    · rw [hcardD]; exact hec
+  · intro hp
+    rcases hchk.1.1.1.2 with hne | ⟨hec, hj⟩
+    · exact absurd hp hne
+    · refine ⟨by rw [hcardD]; exact hec, fun e he => (hJ_of jM1_3 hj e he).trans hev.1⟩
+  · intro hp
+    rcases hchk.1.1.2 with hne | ⟨hec, hj⟩
+    · exact absurd hp hne
+    · refine ⟨by rw [hcardD]; exact hec, fun e he => (hJ_of jM2_3 hj e he).trans hev.2.1⟩
+  · intro hp
+    rcases hchk.1.2 with hne | ⟨hec, hj⟩
+    · exact absurd hp hne
+    · refine ⟨by rw [hcardD]; exact hec, fun e he => (hJ_of jM3_3 hj e he).trans hev.2.2.1⟩
+  · intro hp
+    rcases hchk.2 with hne | ⟨hec, hj⟩
+    · exact absurd hp hne
+    · refine ⟨by rw [hcardD]; exact hec, fun e he => (hJ_of jC6_3 hj e he).trans hev.2.2.2⟩
+
+private theorem cos_cases_of_pow_eight_eq_one {θ : ℝ} (h8 : phaseOfAngle θ ^ 8 = 1) :
+    Real.cos θ = 1 ∨ Real.cos θ = -1 ∨ Real.cos θ = 0 ∨
+      Real.cos θ = Real.sqrt 2 / 2 ∨ Real.cos θ = -(Real.sqrt 2 / 2) := by
+  let w := phaseOfAngle θ
+  have hw4 : w ^ 4 = 1 ∨ w ^ 4 = -1 := by
+    have hfac : (w ^ 4 - 1) * (w ^ 4 + 1) = 0 := by
+      have : (w ^ 4 - 1) * (w ^ 4 + 1) = w ^ 8 - 1 := by ring
+      rw [this, h8, sub_self]
+    rcases mul_eq_zero.mp hfac with h1 | h2
+    · left; exact sub_eq_zero.mp h1
+    · right; linear_combination h2
+  have hw_eq : w = (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I := by
+    dsimp only [w]; unfold phaseOfAngle
+    rw [mul_comm Complex.I (θ : ℂ), Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  have hw4_re : (w ^ 4).re = 8 * Real.cos θ ^ 4 - 8 * Real.cos θ ^ 2 + 1 := by
+    rw [hw_eq]
+    have hI2 : Complex.I ^ 2 = -1 := Complex.I_sq
+    have hI3 : Complex.I ^ 3 = -Complex.I := by linear_combination Complex.I * hI2
+    have hI4 : Complex.I ^ 4 = 1 := by linear_combination (Complex.I ^ 2 - 1) * hI2
+    have hpow_alg : ∀ c s : ℂ, (c + s * Complex.I) ^ 4 =
+        (c ^ 4 - 6 * c ^ 2 * s ^ 2 + s ^ 4) + (4 * c ^ 3 * s - 4 * c * s ^ 3) * Complex.I :=
+      fun c s => by
+        linear_combination 6 * c ^ 2 * s ^ 2 * hI2 + 4 * c * s ^ 3 * hI3 + s ^ 4 * hI4
+    have hpow : ((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I) ^ 4 =
+        (((Real.cos θ ^ 4 - 6 * Real.cos θ ^ 2 * Real.sin θ ^ 2 + Real.sin θ ^ 4 : ℝ) : ℂ)) +
+        (((4 * Real.cos θ ^ 3 * Real.sin θ - 4 * Real.cos θ * Real.sin θ ^ 3 : ℝ) : ℂ)) *
+          Complex.I := by
+      rw [hpow_alg]
+      simp only [Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_pow,
+        Complex.ofReal_ofNat]
+    rw [hpow, Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
+    nlinarith [Real.sin_sq_add_cos_sq θ]
+  rcases hw4 with h1 | h2
+  · have hre : (w ^ 4).re = 1 := by rw [h1, Complex.one_re]
+    rw [hw4_re] at hre
+    have hfac : Real.cos θ * Real.cos θ * (Real.cos θ - 1) * (Real.cos θ + 1) = 0 := by linarith
+    rcases mul_eq_zero.mp hfac with h12 | h3
+    · rcases mul_eq_zero.mp h12 with h1' | h2'
+      · rcases mul_eq_zero.mp h1' with hc | hc
+        · exact Or.inr (Or.inr (Or.inl hc))
+        · exact Or.inr (Or.inr (Or.inl hc))
+      · exact Or.inl (sub_eq_zero.mp h2')
+    · exact Or.inr (Or.inl (by linarith))
+  · have hre : (w ^ 4).re = -1 := by rw [h2, Complex.neg_re, Complex.one_re]
+    rw [hw4_re] at hre
+    have hsq : (2 * Real.cos θ ^ 2 - 1) ^ 2 = 0 := by linarith
+    have hc2 : 2 * Real.cos θ ^ 2 = 1 := by nlinarith [sq_eq_zero_iff.mp hsq]
+    have hfac : (Real.cos θ - Real.sqrt 2 / 2) * (Real.cos θ + Real.sqrt 2 / 2) = 0 := by
+      have hrt : (Real.sqrt 2 / 2) ^ 2 = 1 / 2 := by
+        rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
+      nlinarith
+    rcases mul_eq_zero.mp hfac with h1' | h2'
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h1'))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (by linarith))))
+
+private theorem bd4Delta_one_ne_zero_of_pow_eight_eq_one_of_cos_ne_one {θ : ℝ}
+    (h8 : phaseOfAngle θ ^ 8 = 1) (hcos : Real.cos θ ≠ 1) :
+    bd4Delta θ 1 ≠ 0 := by
+  intro hd1
+  apply hcos
+  change Complex.exp (Complex.I * (θ : ℂ) * ((9 : ℤ) : ℂ)) - 1 = 0 at hd1
+  have h9 : Complex.exp (Complex.I * (θ : ℂ) * ((9 : ℤ) : ℂ)) =
+      phaseOfAngle θ ^ 8 * phaseOfAngle θ := by
+    unfold phaseOfAngle
+    rw [← Complex.exp_natCast_mul, ← Complex.exp_add]
+    congr 1; push_cast; ring
+  rw [h9, h8, one_mul] at hd1
+  have hph1 : phaseOfAngle θ = 1 := sub_eq_zero.mp hd1
+  have hre := congrArg Complex.re hph1
+  unfold phaseOfAngle at hre
+  rw [mul_comm, Complex.exp_mul_I, Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.one_re] at hre
+  linarith
+
+private theorem bd4Delta_three_ne_zero_of_pow_eight_ne_one {θ : ℝ}
+    (h8 : phaseOfAngle θ ^ 8 ≠ 1) :
+    bd4Delta θ 3 ≠ 0 := by
+  intro hd3
+  apply h8
+  change Complex.exp (Complex.I * (θ : ℂ) * ((8 : ℤ) : ℂ)) - 1 = 0 at hd3
+  have hexp : Complex.exp (Complex.I * (θ : ℂ) * ((8 : ℤ) : ℂ)) = phaseOfAngle θ ^ 8 := by
+    unfold phaseOfAngle
+    rw [← Complex.exp_natCast_mul]
+    congr 1; push_cast; ring
+  rw [hexp] at hd3
+  exact sub_eq_zero.mp hd3
+
+private theorem eventually_ge_pow_of_tendsto_rpow_inv {f : ℕ → ℂ} {K M : ℝ}
+    (hK : 0 < K) (hKM : K < M)
+    (htend : Tendsto (fun b : ℕ => ‖f (b + 1)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M)) :
+    ∀ᶠ b : ℕ in atTop, K ^ b ≤ ‖f b‖ := by
+  have hev := htend.eventually (lt_mem_nhds hKM)
+  rw [Filter.eventually_atTop] at hev ⊢
+  obtain ⟨N, hN⟩ := hev
+  refine ⟨N + 1, fun b hb => ?_⟩
+  have hb1 : 1 ≤ b := by omega
+  have hstep := le_of_lt (hN (b - 1) (by omega))
+  have hb_eq : b - 1 + 1 = b := Nat.sub_add_cancel hb1
+  rw [hb_eq] at hstep
+  have hpow := Real.rpow_le_rpow (le_of_lt hK) hstep (Nat.cast_nonneg b)
+  rw [Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _),
+    one_div_mul_cancel (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one] at hpow
+  exact hpow
+
+private theorem tendsto_atTop_of_eventually_ge_pow {f : ℕ → ℂ} {K : ℝ} (hK : 1 < K)
+    (hev : ∀ᶠ b : ℕ in atTop, K ^ b ≤ ‖f b‖) :
+    Tendsto (fun b : ℕ => ‖f b‖) atTop atTop :=
+  tendsto_atTop_mono' atTop hev (tendsto_pow_atTop_atTop_of_one_lt hK)
+
+private theorem exists_strict_max_lt {α : Type*} (s : Finset α) (g : α → ℝ) {M : ℝ}
+    (hM : 0 < M) (hnn : ∀ x ∈ s, 0 ≤ g x) (hlt : ∀ x ∈ s, g x < M) :
+    ∃ r : ℝ, 0 ≤ r ∧ r < M ∧ ∀ x ∈ s, g x ≤ r := by
+  by_cases hne : s.Nonempty
+  · exact ⟨s.sup' hne g,
+      le_trans (hnn hne.choose hne.choose_spec) (Finset.le_sup' g hne.choose_spec),
+      (Finset.sup'_lt_iff hne).mpr hlt,
+      fun x hx => Finset.le_sup' g hx⟩
+  · exact ⟨0, le_rfl, hM, fun x hx => absurd ⟨x, hx⟩ hne⟩
+
+private theorem dominant_winner_class_asymptotics_three_three
+    (P : Finset (Fin 3 × Fin 3) → ℂ) (θ : ℝ)
+    (W : Finset (Finset (Fin 3 × Fin 3)))
+    (hWsub : W ⊆ ((Finset.univ : Finset (Fin 3)) ×ˢ (Finset.univ : Finset (Fin 3))).powerset)
+    (hWne : W.Nonempty) (eW : ℕ) (hWcard : ∀ D ∈ W, D.card = eW)
+    (lam : ℂ) (hWpoly : ∀ D ∈ W, P D = lam)
+    {M : ℝ} (hM1 : 1 ≤ M) (hlam : ‖lam‖ = M)
+    (Jval : ℂ) (hWJ : ∀ D ∈ W, ∀ e ∈ D,
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (D.erase e) (invPhaseOfAngle θ) -
+      bipartiteIndepPoly (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        D (invPhaseOfAngle θ) = Jval)
+    (hJne : 1 ≤ eW → Jval ≠ 0)
+    (hrest : ∀ D ∈ ((Finset.univ : Finset (Fin 3)) ×ˢ (Finset.univ : Finset (Fin 3))).powerset,
+      D ∉ W → ‖P D‖ < M ∨ (‖P D‖ ≤ M ∧ D.card < eW ∧ phaseOfAngle θ ^ 8 ≠ 1))
+    (hres_d1 : phaseOfAngle θ ^ 8 = 1 → 1 ≤ eW → bd4Delta θ 1 ≠ 0) :
+    let A : Finset (Fin 3) := Finset.univ
+    let f : ℕ → ℂ := fun b =>
+      ∑ D ∈ (A ×ˢ A).powerset,
+        ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
+          (b.choose r : ℂ) * bd4ExpansionCoeff A A D r θ * P D ^ (b - r)
+    Tendsto (fun b : ℕ => ‖f (b + 1)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) ∧
+    (1 ≤ eW → ∀ᶠ b : ℕ in atTop, M ^ b ≤ ‖f b‖) ∧
+    (1 < M → Tendsto (fun b : ℕ => ‖f b‖) atTop atTop) := by
+  classical
+  let A : Finset (Fin 3) := Finset.univ
+  let f : ℕ → ℂ := fun b =>
+    ∑ D ∈ (A ×ˢ A).powerset,
+      ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
+        (b.choose r : ℂ) * bd4ExpansionCoeff A A D r θ * P D ^ (b - r)
+  have hMpos : 0 < M := lt_of_lt_of_le zero_lt_one hM1
+  have hWcard_ne : (W.card : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (Finset.card_pos.mpr hWne))
+  by_cases he0 : eW = 0
+  · subst he0
+    have hW_emp : ∀ D ∈ W, D = ∅ := fun D hD => Finset.card_eq_zero.mp (hWcard D hD)
+    have hW_eq : W = {∅} := by
+      ext D
+      simp only [Finset.mem_singleton]
+      constructor
+      · exact hW_emp D
+      · rintro rfl
+        obtain ⟨D0, hD0⟩ := hWne
+        rwa [hW_emp D0 hD0] at hD0
+    let nonW := (A ×ˢ A).powerset.filter (· ∉ W)
+    have hnonW_lt : ∀ D ∈ nonW, ‖P D‖ < M := by
+      intro D hD
+      obtain ⟨hDpow, hDnW⟩ := Finset.mem_filter.mp hD
+      rcases hrest D hDpow hDnW with hlt | ⟨_, hlt0, _⟩
+      · exact hlt
+      · omega
+    obtain ⟨r, _, hrM, hle_r⟩ := exists_strict_max_lt nonW (fun D => ‖P D‖) hMpos
+      (fun _ _ => norm_nonneg _) hnonW_lt
+    let r' : ℝ := max r (M / 2)
+    have hr'pos : 0 < r' := lt_of_lt_of_le (half_pos hMpos) (le_max_right _ _)
+    have hr'M : r' < M := max_lt hrM (half_lt_self hMpos)
+    let C2 : ℝ := ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
+      ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
+    have hres := tendsto_rpow_inv_of_dominant_term (C1 := 0) (C2 := C2) f hMpos hlam one_ne_zero
+      0 (le_of_lt hr'pos) hr'M 27 le_rfl (by
+        filter_upwards [eventually_ge_atTop 27] with b hb
+        refine ⟨Nat.zero_le b, ?_⟩
+        rw [ite_eq_left rfl, zero_add]
+        have hpart : (A ×ˢ A).powerset = W ∪ nonW := by
+          ext D
+          simp only [nonW, Finset.mem_union, Finset.mem_filter]
+          by_cases h : D ∈ W
+          · exact ⟨fun _ => Or.inl h, fun _ => hWsub h⟩
+          · exact ⟨fun hD => Or.inr ⟨hD, h⟩, fun h1 => h1.elim (fun h' => absurd h' h) And.left⟩
+        have hdisj : Disjoint W nonW := by
+          rw [Finset.disjoint_left]; intro D h1 h2; exact (Finset.mem_filter.mp h2).2 h1
+        have hW_sum : (∑ D ∈ W, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+            (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) = lam ^ b := by
+          rw [hW_eq, Finset.sum_singleton, Finset.card_empty, mul_zero, Nat.min_zero, zero_add,
+            Finset.sum_range_one, Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.sub_zero]
+          have hc0 : bd4ExpansionCoeff A A ∅ 0 θ = 1 := by
+            unfold bd4ExpansionCoeff activeTupleWeight; simp
+          have hP0 : P ∅ = lam := hWpoly ∅ (hW_eq.symm ▸ Finset.mem_singleton_self ∅)
+          rw [hc0, hP0, one_mul]
+        have hdiff : f b - 1 * (b.choose 0 : ℂ) * lam ^ (b - 0) =
+            ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
+          dsimp only [f]
+          rw [hpart, Finset.sum_union hdisj, hW_sum]
+          simp only [Nat.choose_zero_right, Nat.cast_one, mul_one, one_mul, Nat.sub_zero,
+            add_sub_cancel_left]
+        rw [hdiff]
+        refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+        calc
+          ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖
+            ≤ ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
+                (‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j) * (((b : ℝ) + 1) ^ 27 * r' ^ b) := by
+              refine Finset.sum_le_sum fun D hD => ?_
+              have hDcard : D.card ≤ 9 := by
+                have := Finset.card_le_card (Finset.mem_powerset.mp (Finset.mem_filter.mp hD).1)
+                simpa [A, Finset.card_product, Fintype.card_fin] using this
+              have hIle : ‖P D‖ ≤ r' := (hle_r D hD).trans (le_max_left _ _)
+              refine (Finset.sum_le_sum fun j hj => ?_).trans
+                (Finset.sum_le_sum_of_subset_of_nonneg
+                  (Finset.range_mono (Nat.succ_le_succ (min_le_right b (3 * D.card))))
+                  fun _ _ _ => by positivity)
+              have hjb : j ≤ b := by have := Finset.mem_range.mp hj; omega
+              have hjD : j ≤ 3 * D.card := by have := Finset.mem_range.mp hj; omega
+              have hj27 : j ≤ 27 := by omega
+              rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
+              have hpow : ‖P D‖ ^ (b - j) ≤ (1 / r') ^ j * r' ^ b := by
+                have hs1 : ‖P D‖ ^ (b - j) ≤ r' ^ (b - j) :=
+                  pow_le_pow_left₀ (norm_nonneg _) hIle (b - j)
+                have hs2 : r' ^ (b - j) = (1 / r') ^ j * r' ^ b := by
+                  have hmul : r' ^ (b - j) * r' ^ j = r' ^ b := by
+                    rw [← pow_add, Nat.sub_add_cancel hjb]
+                  have hne' : r' ^ j ≠ 0 := ne_of_gt (pow_pos hr'pos j)
+                  rw [one_div, inv_pow]; field_simp [hne']; exact hmul
+                exact hs1.trans_eq hs2
+              have hch := choose_le_add_one_pow b j 27 hj27
+              have hs := mul_le_mul
+                (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                (by positivity) (by positivity)
+              linarith only [hs]
+          _ = C2 * ((b : ℝ) + 1) ^ 27 * r' ^ b := by
+              dsimp only [C2]; simp_rw [← Finset.sum_mul]; ring)
+    exact ⟨hres.1, fun h1 => by omega, hres.2.2⟩
+  · have heW1 : 1 ≤ eW := Nat.pos_of_ne_zero he0
+    have hJne' : Jval ≠ 0 := hJne heW1
+    have heW_le9 : eW ≤ 9 := by
+      obtain ⟨D0, hD0⟩ := hWne
+      have h1 := Finset.card_le_card (Finset.mem_powerset.mp (hWsub hD0))
+      rw [hWcard D0 hD0] at h1
+      simpa [A, Finset.card_product, Fintype.card_fin] using h1
+    by_cases h8 : phaseOfAngle θ ^ 8 = 1
+    · have hd1_ne : bd4Delta θ 1 ≠ 0 := hres_d1 h8 heW1
+      have hcoeff_W : ∀ D ∈ W, bd4ExpansionCoeff A A D eW θ =
+          (eW.factorial : ℂ) * bd4Delta θ 1 ^ eW * Jval ^ eW := by
+        intro D hD
+        have hcard : D.card = eW := hWcard D hD
+        have h := (bd4ExpansionCoeff_of_pow_eight_eq_one A A D h8).2
+        rw [hcard] at h
+        rw [h, Finset.prod_congr rfl fun e he => hWJ D hD e he, Finset.prod_const, hcard]
+      let Aval : ℂ := (W.card : ℂ) * ((eW.factorial : ℂ) * bd4Delta θ 1 ^ eW * Jval ^ eW)
+      have hAne : Aval ≠ 0 := by
+        have hef : (eW.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero eW)
+        exact mul_ne_zero hWcard_ne (mul_ne_zero (mul_ne_zero hef (pow_ne_zero eW hd1_ne))
+          (pow_ne_zero eW hJne'))
+      let nonW := (A ×ˢ A).powerset.filter (· ∉ W)
+      have hnonW_lt : ∀ D ∈ nonW, ‖P D‖ < M := by
+        intro D hD
+        obtain ⟨hDpow, hDnW⟩ := Finset.mem_filter.mp hD
+        rcases hrest D hDpow hDnW with hlt | ⟨_, _, h8ne⟩
+        · exact hlt
+        · exact absurd h8 h8ne
+      obtain ⟨r, _, hrM, hle_r⟩ := exists_strict_max_lt nonW (fun D => ‖P D‖) hMpos
+        (fun _ _ => norm_nonneg _) hnonW_lt
+      let r' : ℝ := max r (M / 2)
+      have hr'pos : 0 < r' := lt_of_lt_of_le (half_pos hMpos) (le_max_right _ _)
+      have hr'M : r' < M := max_lt hrM (half_lt_self hMpos)
+      let C1 : ℝ := ∑ D ∈ W, ∑ j ∈ Finset.range eW, ‖bd4ExpansionCoeff A A D j θ‖
+      let C2 : ℝ := ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
+        ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
+      have hC1nn : 0 ≤ C1 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+      have hres := tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne eW
+        (le_of_lt hr'pos) hr'M 27 hC1nn (by
+          filter_upwards [eventually_ge_atTop 27] with b hb
+          have heWb : eW ≤ b := by omega
+          refine ⟨heWb, ?_⟩
+          rw [ite_eq_right he0]
+          have hpart : (A ×ˢ A).powerset = W ∪ nonW := by
+            ext D
+            simp only [nonW, Finset.mem_union, Finset.mem_filter]
+            by_cases h : D ∈ W
+            · exact ⟨fun _ => Or.inl h, fun _ => hWsub h⟩
+            · exact ⟨fun hD => Or.inr ⟨hD, h⟩, fun h1 => h1.elim (fun h' => absurd h' h) And.left⟩
+          have hdisj : Disjoint W nonW := by
+            rw [Finset.disjoint_left]; intro D h1 h2; exact (Finset.mem_filter.mp h2).2 h1
+          have hW_sum :
+              (∑ D ∈ W, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) -
+              Aval * (b.choose eW : ℂ) * lam ^ (b - eW) =
+              ∑ D ∈ W, ∑ j ∈ Finset.range eW,
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j) := by
+            have hterm : ∀ D ∈ W,
+                (∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                  (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) =
+                (b.choose eW : ℂ) * ((eW.factorial : ℂ) * bd4Delta θ 1 ^ eW * Jval ^ eW) *
+                  lam ^ (b - eW) +
+                ∑ j ∈ Finset.range eW,
+                  (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j) := by
+              intro D hD
+              have hcard : D.card = eW := hWcard D hD
+              have hle : eW + 1 ≤ min b (3 * D.card) + 1 := by omega
+              have hsub_eq :
+                  (∑ j ∈ Finset.range (eW + 1),
+                    (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) =
+                  ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                    (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
+                refine Finset.sum_subset (Finset.range_mono hle) fun j hj hnot => ?_
+                have hjgt : D.card < j := by
+                  have := Finset.mem_range.mp hj
+                  simp only [Finset.mem_range] at hnot
+                  omega
+                rw [(bd4ExpansionCoeff_of_pow_eight_eq_one A A D h8).1 j hjgt, mul_zero, zero_mul]
+              rw [← hsub_eq, Finset.sum_range_succ, hWpoly D hD, hcoeff_W D hD]
+              ring
+            rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+            dsimp only [Aval]
+            ring
+          have hdiff : f b - Aval * (b.choose eW : ℂ) * lam ^ (b - eW) =
+              (∑ D ∈ W, ∑ j ∈ Finset.range eW,
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)) +
+              ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
+            dsimp only [f]
+            rw [hpart, Finset.sum_union hdisj, ← hW_sum]
+            ring
+          rw [hdiff]
+          have h1 : ‖∑ D ∈ W, ∑ j ∈ Finset.range eW,
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)‖ ≤
+              C1 * ((b : ℝ) + 1) ^ (eW - 1) * M ^ b := by
+            refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+            calc
+              ∑ D ∈ W, ∑ j ∈ Finset.range eW,
+                  ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)‖
+                ≤ ∑ D ∈ W, ∑ j ∈ Finset.range eW,
+                    ‖bd4ExpansionCoeff A A D j θ‖ * (((b : ℝ) + 1) ^ (eW - 1) * M ^ b) := by
+                  refine Finset.sum_le_sum fun D _ => Finset.sum_le_sum fun j hj => ?_
+                  have hjk1 : j ≤ eW - 1 := by have := Finset.mem_range.mp hj; omega
+                  rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow, hlam]
+                  have hpow : M ^ (b - j) ≤ M ^ b := pow_le_pow_right₀ hM1 (Nat.sub_le b j)
+                  have hch := choose_le_add_one_pow b j (eW - 1) hjk1
+                  have hs := mul_le_mul
+                    (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                    (by positivity) (by positivity)
+                  linarith only [hs]
+              _ = C1 * ((b : ℝ) + 1) ^ (eW - 1) * M ^ b := by
+                  dsimp only [C1]; simp_rw [← Finset.sum_mul]; ring
+          have h2 : ‖∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖ ≤
+              C2 * ((b : ℝ) + 1) ^ 27 * r' ^ b := by
+            refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+            calc
+              ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                  ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖
+                ≤ ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
+                    (‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j) *
+                      (((b : ℝ) + 1) ^ 27 * r' ^ b) := by
+                  refine Finset.sum_le_sum fun D hD => ?_
+                  have hDcard : D.card ≤ 9 := by
+                    have := Finset.card_le_card (Finset.mem_powerset.mp (Finset.mem_filter.mp hD).1)
+                    simpa [A, Finset.card_product, Fintype.card_fin] using this
+                  have hIle : ‖P D‖ ≤ r' := (hle_r D hD).trans (le_max_left _ _)
+                  refine (Finset.sum_le_sum fun j hj => ?_).trans
+                    (Finset.sum_le_sum_of_subset_of_nonneg
+                      (Finset.range_mono (Nat.succ_le_succ (min_le_right b (3 * D.card))))
+                      fun _ _ _ => by positivity)
+                  have hjb : j ≤ b := by have := Finset.mem_range.mp hj; omega
+                  have hjD : j ≤ 3 * D.card := by have := Finset.mem_range.mp hj; omega
+                  have hj27 : j ≤ 27 := by omega
+                  rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
+                  have hpow : ‖P D‖ ^ (b - j) ≤ (1 / r') ^ j * r' ^ b := by
+                    have hs1 : ‖P D‖ ^ (b - j) ≤ r' ^ (b - j) :=
+                      pow_le_pow_left₀ (norm_nonneg _) hIle (b - j)
+                    have hs2 : r' ^ (b - j) = (1 / r') ^ j * r' ^ b := by
+                      have hmul : r' ^ (b - j) * r' ^ j = r' ^ b := by
+                        rw [← pow_add, Nat.sub_add_cancel hjb]
+                      have hne' : r' ^ j ≠ 0 := ne_of_gt (pow_pos hr'pos j)
+                      rw [one_div, inv_pow]; field_simp [hne']; exact hmul
+                    exact hs1.trans_eq hs2
+                  have hch := choose_le_add_one_pow b j 27 hj27
+                  have hs := mul_le_mul
+                    (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                    (by positivity) (by positivity)
+                  linarith only [hs]
+              _ = C2 * ((b : ℝ) + 1) ^ 27 * r' ^ b := by
+                  dsimp only [C2]; simp_rw [← Finset.sum_mul]; ring
+          exact (norm_add_le _ _).trans (add_le_add h1 h2))
+      exact ⟨hres.1, fun _ => hres.2.1 heW1, hres.2.2⟩
+    · have hd3_ne : bd4Delta θ 3 ≠ 0 := bd4Delta_three_ne_zero_of_pow_eight_ne_one h8
+      have hcoeff_W : ∀ D ∈ W, bd4ExpansionCoeff A A D (3 * eW) θ =
+          ((3 * eW).factorial : ℂ) * bd4Delta θ 3 ^ eW * Jval ^ (3 * eW) / (6 : ℂ) ^ eW := by
+        intro D hD
+        have hcard : D.card = eW := hWcard D hD
+        have h := bd4ExpansionCoeff_top_eq A A D θ
+        rw [hcard, Finset.prod_congr rfl fun e he => by rw [hWJ D hD e he], Finset.prod_const,
+          hcard, ← pow_mul, mul_comm 3 eW] at h
+        have h6 : (6 : ℂ) ^ eW ≠ 0 := pow_ne_zero eW (by norm_num)
+        rw [eq_div_iff h6, mul_comm]
+        exact h
+      let Aval : ℂ := (W.card : ℂ) *
+        (((3 * eW).factorial : ℂ) * bd4Delta θ 3 ^ eW * Jval ^ (3 * eW) / (6 : ℂ) ^ eW)
+      have hAne : Aval ≠ 0 := by
+        have h3f : ((3 * eW).factorial : ℂ) ≠ 0 :=
+          Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (3 * eW))
+        have h6 : (6 : ℂ) ^ eW ≠ 0 := pow_ne_zero eW (by norm_num)
+        exact mul_ne_zero hWcard_ne (div_ne_zero
+          (mul_ne_zero (mul_ne_zero h3f (pow_ne_zero eW hd3_ne)) (pow_ne_zero (3 * eW) hJne')) h6)
+      let SM := (A ×ˢ A).powerset.filter fun D => D ∉ W ∧ M ≤ ‖P D‖
+      let NM := (A ×ˢ A).powerset.filter fun D => D ∉ W ∧ ‖P D‖ < M
+      have hSM_spec : ∀ D ∈ SM, ‖P D‖ ≤ M ∧ D.card < eW := by
+        intro D hD
+        obtain ⟨hDpow, hDnW, hge⟩ := Finset.mem_filter.mp hD
+        rcases hrest D hDpow hDnW with hlt | ⟨hle, hltc, _⟩
+        · exact absurd hlt (not_lt.mpr hge)
+        · exact ⟨hle, hltc⟩
+      have hNM_lt : ∀ D ∈ NM, ‖P D‖ < M := fun D hD => (Finset.mem_filter.mp hD).2.2
+      obtain ⟨r, _, hrM, hle_r⟩ := exists_strict_max_lt NM (fun D => ‖P D‖) hMpos
+        (fun _ _ => norm_nonneg _) hNM_lt
+      let r' : ℝ := max r (M / 2)
+      have hr'pos : 0 < r' := lt_of_lt_of_le (half_pos hMpos) (le_max_right _ _)
+      have hr'M : r' < M := max_lt hrM (half_lt_self hMpos)
+      let C1 : ℝ := (∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW), ‖bd4ExpansionCoeff A A D j θ‖) +
+        ∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖
+      let C2 : ℝ := ∑ D ∈ NM, ∑ j ∈ Finset.range (3 * D.card + 1),
+        ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
+      have hC1nn : 0 ≤ C1 := add_nonneg
+        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+      have hres := tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne
+        (3 * eW) (le_of_lt hr'pos) hr'M 27 hC1nn (by
+          filter_upwards [eventually_ge_atTop 27] with b hb
+          have h3eb : 3 * eW ≤ b := by omega
+          refine ⟨h3eb, ?_⟩
+          rw [ite_eq_right (by omega : 3 * eW ≠ 0)]
+          have hpart1 : (A ×ˢ A).powerset = (W ∪ SM) ∪ NM := by
+            ext D
+            simp only [SM, NM, Finset.mem_union, Finset.mem_filter]
+            by_cases h1 : D ∈ W
+            · exact ⟨fun _ => Or.inl (Or.inl h1), fun _ => hWsub h1⟩
+            · by_cases h2 : M ≤ ‖P D‖
+              · exact ⟨fun hD => Or.inl (Or.inr ⟨hD, h1, h2⟩),
+                  fun h => h.elim (fun h' => h'.elim (fun h'' => absurd h'' h1) And.left) And.left⟩
+              · exact ⟨fun hD => Or.inr ⟨hD, h1, lt_of_not_ge h2⟩,
+                  fun h => h.elim (fun h' => h'.elim (fun h'' => absurd h'' h1) And.left) And.left⟩
+          have hdisj1 : Disjoint (W ∪ SM) NM := by
+            rw [Finset.disjoint_left]; intro D h1 h2
+            obtain ⟨_, hDnW, hlt⟩ := Finset.mem_filter.mp h2
+            rcases Finset.mem_union.mp h1 with hW' | hSM'
+            · exact hDnW hW'
+            · exact not_lt.mpr (Finset.mem_filter.mp hSM').2.2 hlt
+          have hdisj2 : Disjoint W SM := by
+            rw [Finset.disjoint_left]; intro D h1 h2; exact (Finset.mem_filter.mp h2).2.1 h1
+          have hW_sum :
+              (∑ D ∈ W, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) -
+              Aval * (b.choose (3 * eW) : ℂ) * lam ^ (b - 3 * eW) =
+              ∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j) := by
+            have hterm : ∀ D ∈ W,
+                (∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                  (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) =
+                (b.choose (3 * eW) : ℂ) *
+                  (((3 * eW).factorial : ℂ) * bd4Delta θ 3 ^ eW * Jval ^ (3 * eW) / (6 : ℂ) ^ eW) *
+                  lam ^ (b - 3 * eW) +
+                ∑ j ∈ Finset.range (3 * eW),
+                  (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j) := by
+              intro D hD
+              have hcard : D.card = eW := hWcard D hD
+              rw [hcard, min_eq_right h3eb, Finset.sum_range_succ, hWpoly D hD, hcoeff_W D hD]
+              ring
+            rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+            dsimp only [Aval]
+            ring
+          have hdiff : f b - Aval * (b.choose (3 * eW) : ℂ) * lam ^ (b - 3 * eW) =
+              ((∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)) +
+               ∑ D ∈ SM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) +
+              ∑ D ∈ NM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
+            dsimp only [f]
+            rw [hpart1, Finset.sum_union hdisj1, Finset.sum_union hdisj2, ← hW_sum]
+            ring
+          rw [hdiff]
+          have h1a : ‖∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)‖ ≤
+              (∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW), ‖bd4ExpansionCoeff A A D j θ‖) *
+                ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+            refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+            calc
+              ∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+                  ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)‖
+                ≤ ∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+                    ‖bd4ExpansionCoeff A A D j θ‖ * (((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b) := by
+                  refine Finset.sum_le_sum fun D _ => Finset.sum_le_sum fun j hj => ?_
+                  have hjk1 : j ≤ 3 * eW - 1 := by have := Finset.mem_range.mp hj; omega
+                  rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow, hlam]
+                  have hpow : M ^ (b - j) ≤ M ^ b := pow_le_pow_right₀ hM1 (Nat.sub_le b j)
+                  have hch := choose_le_add_one_pow b j (3 * eW - 1) hjk1
+                  have hs := mul_le_mul
+                    (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                    (by positivity) (by positivity)
+                  linarith only [hs]
+              _ = (∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW), ‖bd4ExpansionCoeff A A D j θ‖) *
+                    ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+                  simp_rw [← Finset.sum_mul]; ring
+          have h1b : ‖∑ D ∈ SM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖ ≤
+              (∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖) *
+                ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+            refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+            calc
+              ∑ D ∈ SM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                  ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖
+                ≤ ∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1),
+                    ‖bd4ExpansionCoeff A A D j θ‖ * (((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b) := by
+                  refine Finset.sum_le_sum fun D hD => ?_
+                  obtain ⟨hIle, hDlt⟩ := hSM_spec D hD
+                  refine (Finset.sum_le_sum fun j hj => ?_).trans
+                    (Finset.sum_le_sum_of_subset_of_nonneg
+                      (Finset.range_mono (Nat.succ_le_succ (min_le_right b (3 * D.card))))
+                      fun _ _ _ => by positivity)
+                  have hj3 : j ≤ 3 * eW - 1 := by have := Finset.mem_range.mp hj; omega
+                  rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
+                  have hpow : ‖P D‖ ^ (b - j) ≤ M ^ b :=
+                    (pow_le_pow_left₀ (norm_nonneg _) hIle (b - j)).trans
+                      (pow_le_pow_right₀ hM1 (Nat.sub_le b j))
+                  have hch := choose_le_add_one_pow b j (3 * eW - 1) hj3
+                  have hs := mul_le_mul
+                    (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                    (by positivity) (by positivity)
+                  linarith only [hs]
+              _ = (∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖) *
+                    ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+                  simp_rw [← Finset.sum_mul]; ring
+          have h2 : ‖∑ D ∈ NM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖ ≤
+              C2 * ((b : ℝ) + 1) ^ 27 * r' ^ b := by
+            refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
+            calc
+              ∑ D ∈ NM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+                  ‖(b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖
+                ≤ ∑ D ∈ NM, ∑ j ∈ Finset.range (3 * D.card + 1),
+                    (‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j) *
+                      (((b : ℝ) + 1) ^ 27 * r' ^ b) := by
+                  refine Finset.sum_le_sum fun D hD => ?_
+                  have hDcard : D.card ≤ 9 := by
+                    have := Finset.card_le_card (Finset.mem_powerset.mp (Finset.mem_filter.mp hD).1)
+                    simpa [A, Finset.card_product, Fintype.card_fin] using this
+                  have hIle : ‖P D‖ ≤ r' := (hle_r D hD).trans (le_max_left _ _)
+                  refine (Finset.sum_le_sum fun j hj => ?_).trans
+                    (Finset.sum_le_sum_of_subset_of_nonneg
+                      (Finset.range_mono (Nat.succ_le_succ (min_le_right b (3 * D.card))))
+                      fun _ _ _ => by positivity)
+                  have hjb : j ≤ b := by have := Finset.mem_range.mp hj; omega
+                  have hjD : j ≤ 3 * D.card := by have := Finset.mem_range.mp hj; omega
+                  have hj27 : j ≤ 27 := by omega
+                  rw [norm_mul, norm_mul, Complex.norm_natCast, norm_pow]
+                  have hpow : ‖P D‖ ^ (b - j) ≤ (1 / r') ^ j * r' ^ b := by
+                    have hs1 : ‖P D‖ ^ (b - j) ≤ r' ^ (b - j) :=
+                      pow_le_pow_left₀ (norm_nonneg _) hIle (b - j)
+                    have hs2 : r' ^ (b - j) = (1 / r') ^ j * r' ^ b := by
+                      have hmul : r' ^ (b - j) * r' ^ j = r' ^ b := by
+                        rw [← pow_add, Nat.sub_add_cancel hjb]
+                      have hne' : r' ^ j ≠ 0 := ne_of_gt (pow_pos hr'pos j)
+                      rw [one_div, inv_pow]; field_simp [hne']; exact hmul
+                    exact hs1.trans_eq hs2
+                  have hch := choose_le_add_one_pow b j 27 hj27
+                  have hs := mul_le_mul
+                    (mul_le_mul_of_nonneg_right hch (norm_nonneg (bd4ExpansionCoeff A A D j θ))) hpow
+                    (by positivity) (by positivity)
+                  linarith only [hs]
+              _ = C2 * ((b : ℝ) + 1) ^ 27 * r' ^ b := by
+                  dsimp only [C2]; simp_rw [← Finset.sum_mul]; ring
+          have h1 : ‖(∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)) +
+              ∑ D ∈ SM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
+              (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)‖ ≤
+              C1 * ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+            have hC1_eq :
+                (∑ D ∈ W, ∑ j ∈ Finset.range (3 * eW), ‖bd4ExpansionCoeff A A D j θ‖) *
+                  ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b +
+                (∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖) *
+                  ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b =
+                C1 * ((b : ℝ) + 1) ^ (3 * eW - 1) * M ^ b := by
+              dsimp only [C1]; ring
+            exact ((norm_add_le _ _).trans (add_le_add h1a h1b)).trans_eq hC1_eq
+          exact (norm_add_le _ _).trans (add_le_add h1 h2))
+      exact ⟨hres.1, fun _ => hres.2.1 (by omega), hres.2.2⟩
+
+private theorem norm_one_add_invPhase_sq (θ : ℝ) :
+    ‖1 + invPhaseOfAngle θ‖ ^ 2 = 2 + 2 * Real.cos θ := by
+  rw [invPhaseOfAngle_eq_cos_sub_sin, Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.one_re, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.add_im, Complex.sub_im,
+    Complex.mul_im, Complex.one_im]
+  nlinarith [Real.sin_sq_add_cos_sq θ]
+
+private theorem norm_one_add_two_invPhase_sq (θ : ℝ) :
+    ‖1 + 2 * invPhaseOfAngle θ‖ ^ 2 = 5 + 4 * Real.cos θ := by
+  rw [invPhaseOfAngle_eq_cos_sub_sin, Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.one_re, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.add_im, Complex.sub_im,
+    Complex.mul_im, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]
+  nlinarith [Real.sin_sq_add_cos_sq θ]
+
+private theorem norm_one_add_two_invPhase_ge_one (θ : ℝ) :
+    (1 : ℝ) ≤ ‖1 + 2 * invPhaseOfAngle θ‖ := by
+  have hsq := norm_one_add_two_invPhase_sq θ
+  have hnn : 0 ≤ ‖1 + 2 * invPhaseOfAngle θ‖ := norm_nonneg _
+  nlinarith [Real.neg_one_le_cos θ]
+
+private theorem bernstein6_layered_C6_vs_empty :
+    bernstein6Pos (subPoly7 (normSqCosCoeffs7 polyC6_3) (normSqCosCoeffs7 polyEmpty3)) (-2) (-1) 2 =
+      true := by
+  decide
+
+private theorem bernstein6_layered_M3_vs_empty :
+    bernstein6Pos (subPoly7 (normSqCosCoeffs7 polyM3_3) (normSqCosCoeffs7 polyEmpty3)) (-6) (-1) 12 =
+      true := by
+  decide
+
+private theorem layered_three_three_core {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
+    Tendsto
+      (fun b : ℕ =>
+        ‖stdLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+          ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
+      atTop
+      (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) ∧
+    (∀ᶠ b in atTop, (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) ∧
+    Tendsto (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+  classical
+  let θ := bd4CouplingAngle β
+  let z := invPhaseOfAngle θ
+  have hMspec := stdBipartiteIndepMax_three_three_eq θ
+  change Tendsto _ atTop (𝓝 (stdBipartiteIndepMax 3 3 θ)) ∧ _
+  generalize stdBipartiteIndepMax 3 3 θ = M at hMspec ⊢
+  have hM2 : (2 : ℝ) ≤ M := hMspec.2
+  have hM1 : (1 : ℝ) ≤ M := by linarith only [hM2]
+  have hev := eval_winners_layered z
+  have h12_ge1 : (1 : ℝ) ≤ ‖1 + 2 * z‖ := norm_one_add_two_invPhase_ge_one θ
+  have h12_ne : 1 + 2 * z ≠ 0 := by rw [← norm_ne_zero_iff]; linarith only [h12_ge1]
+  have hzne : z ≠ 0 := by rw [← norm_ne_zero_iff, norm_invPhaseOfAngle]; norm_num
+  have hM3_sub_C6 : ‖evalPolyC7 polyM3_3 z‖ ^ 2 - ‖evalPolyC7 polyC6_3 z‖ ^ 2 =
+      3 * (2 * Real.cos θ + 1) * (2 * Real.cos θ + 3) * (4 * Real.cos θ + 5) := by
+    rw [norm_sq_evalPolyC7_eq, norm_sq_evalPolyC7_eq]
+    simp only [evalPolyR7, normSqCosCoeffs7, polyM3_3, polyC6_3]
+    push_cast; ring
+  have hnorm_eq : ∀ b : ℕ, ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ =
+      ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3)) b θ‖ :=
+    fun b => by
+      rw [stdLayeredOscillatingSum4D_eq_indepPolyExpansion 3 b 3 hK β, norm_mul]
+      have hunit : ‖Complex.exp (Complex.I * (θ : ℂ) * ((3 + b + 3 : ℕ) : ℂ))‖ = 1 := by
+        have heq : Complex.I * (θ : ℂ) * ((3 + b + 3 : ℕ) : ℂ) =
+            ((θ * ((3 + b + 3 : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+        rw [heq, Complex.norm_exp_ofReal_mul_I]
+      rw [hunit, one_mul]
+  by_cases hgt : (Real.sqrt 2 - 1) / 2 < Real.cos θ
+  · have hMeq : M = ‖1 + z‖ ^ 6 := by
+      rw [hMspec.1]
+      have h1 : ‖1 + 2 * z‖ ^ 3 ≤ ‖1 + z‖ ^ 6 := by
+        have h := (norm_bipartiteIndepPoly_le_of_cos_gt_aux hgt 6
+          (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          (rowsToGraph3 1 2 4) (by simp)).1
+        rw [bipartiteIndepPoly_rowsToGraph3_eq,
+          show indepCoeffs3 1 2 4 = polyM3_3 by decide, hev.2.1, norm_pow] at h
+        exact h
+      have h2 : ‖1 + 6 * z + 9 * z ^ 2 + 2 * z ^ 3‖ ≤ ‖1 + z‖ ^ 6 := by
+        have h := (norm_bipartiteIndepPoly_le_of_cos_gt_aux hgt 6
+          (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          (rowsToGraph3 6 5 3) (by simp)).1
+        rw [bipartiteIndepPoly_rowsToGraph3_eq,
+          show indepCoeffs3 6 5 3 = polyC6_3 by decide, hev.2.2] at h
+        exact h
+      exact max_eq_left (max_le h1 h2)
+    have hgt2 : (2 : ℝ) < M := by
+      rw [hMeq]
+      have hu2 : ‖1 + z‖ ^ 2 = 2 + 2 * Real.cos θ := norm_one_add_invPhase_sq θ
+      have hrt : (1 : ℝ) < Real.sqrt 2 := by
+        have h := Real.sqrt_lt_sqrt (by norm_num) (show (1 : ℝ) ^ 2 < 2 by norm_num)
+        rwa [Real.sqrt_sq (by norm_num)] at h
+      have h2lt : (2 : ℝ) < ‖1 + z‖ ^ 2 := by linarith only [hu2, hgt, hrt]
+      have h6 : ‖1 + z‖ ^ 6 = (‖1 + z‖ ^ 2) ^ 3 := by ring
+      rw [h6]
+      have h4lt : (4 : ℝ) < (‖1 + z‖ ^ 2) ^ 2 := by nlinarith only [h2lt]
+      nlinarith only [h2lt, h4lt]
+    have htend : Tendsto
+        (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+          ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) := by
+      have h := stdLayeredOscillatingSum4D_growth_rate_pureLink_window 3 3 hK hgt
+      rwa [show 3 + 3 = 6 by decide, ← norm_one_add_invPhaseOfAngle, ← hMeq] at h
+    have hev2 := eventually_ge_pow_of_tendsto_rpow_inv
+      (f := fun b => stdLayeredOscillatingSum4D 3 b 3 maxK β) (by norm_num) hgt2 htend
+    exact ⟨htend, hev2, tendsto_atTop_of_eventually_ge_pow
+      (f := fun b => stdLayeredOscillatingSum4D 3 b 3 maxK β) (by norm_num) hev2⟩
+  · by_cases hmid : -(1 / 12 : ℝ) ≤ Real.cos θ
+    · have hhi : Real.cos θ ≤ (Real.sqrt 2 - 1) / 2 := le_of_not_gt hgt
+      have hMeq : M = ‖1 + 2 * z‖ ^ 3 := by
+        rw [hMspec.1]
+        have h1 : ‖1 + z‖ ^ 6 ≤ ‖1 + 2 * z‖ ^ 3 := by
+          have h := (norm_bipartiteIndepPoly_le_matching_of_cos_mem 3 (rowsToGraph3 0 0 0) hmid hhi).1
+          rw [bipartiteIndepPoly_rowsToGraph3_eq,
+            show indepCoeffs3 0 0 0 = polyEmpty3 by decide, hev.1, norm_pow] at h
+          exact h
+        have h2 : ‖1 + 6 * z + 9 * z ^ 2 + 2 * z ^ 3‖ ≤ ‖1 + 2 * z‖ ^ 3 := by
+          have h := (norm_bipartiteIndepPoly_le_matching_of_cos_mem 3 (rowsToGraph3 6 5 3) hmid hhi).1
+          rw [bipartiteIndepPoly_rowsToGraph3_eq,
+            show indepCoeffs3 6 5 3 = polyC6_3 by decide, hev.2.2] at h
+          exact h
+        rw [max_eq_left h2, max_eq_right h1]
+      have hgt2 : (2 : ℝ) < M := by
+        rw [hMeq]
+        have hsq : ‖1 + 2 * z‖ ^ 2 = 5 + 4 * Real.cos θ := norm_one_add_two_invPhase_sq θ
+        have h2lt : (2 : ℝ) < ‖1 + 2 * z‖ := by
+          have hnn : 0 ≤ ‖1 + 2 * z‖ := norm_nonneg _
+          nlinarith only [hsq, hmid, hnn]
+        have h4lt : (4 : ℝ) < ‖1 + 2 * z‖ ^ 2 := by nlinarith only [h2lt]
+        nlinarith only [h2lt, h4lt]
+      have htend : Tendsto
+          (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+            ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) := by
+        have h := stdLayeredOscillatingSum4D_growth_rate_matching_window (by decide : 1 ≤ 3) hK hmid hhi
+        rwa [← hMeq] at h
+      have hev2 := eventually_ge_pow_of_tendsto_rpow_inv
+        (f := fun b => stdLayeredOscillatingSum4D 3 b 3 maxK β) (by norm_num) hgt2 htend
+      exact ⟨htend, hev2, tendsto_atTop_of_eventually_ge_pow
+        (f := fun b => stdLayeredOscillatingSum4D 3 b 3 maxK β) (by norm_num) hev2⟩
+    · have hlt_m12 : Real.cos θ < -(1 / 12 : ℝ) := lt_of_not_ge hmid
+      have hcos_ne1 : Real.cos θ ≠ 1 := by linarith only [hlt_m12]
+      let A : Finset (Fin 3) := Finset.univ
+      let P : Finset (Fin 3 × Fin 3) → ℂ := fun D => bipartiteIndepPoly A A D z
+      by_cases hhalf : Real.cos θ ≤ -(1 / 2 : ℝ)
+      · have hC6_gt_emp : ‖evalPolyC7 polyEmpty3 z‖ < ‖evalPolyC7 polyC6_3 z‖ := by
+          have hpos := evalPolyR7_pos_of_bernstein6 (a := -2) (b := -1) (q := 2) (x := Real.cos θ)
+            (by decide) (by decide) (by push_cast; linarith only [Real.neg_one_le_cos θ])
+            (by push_cast; linarith only [hhalf]) bernstein6_layered_C6_vs_empty
+          rw [evalPolyR7_sub, ← norm_sq_evalPolyC7_eq, ← norm_sq_evalPolyC7_eq] at hpos
+          have hnn1 : 0 ≤ ‖evalPolyC7 polyEmpty3 z‖ := norm_nonneg _
+          have hnn2 : 0 ≤ ‖evalPolyC7 polyC6_3 z‖ := norm_nonneg _
+          nlinarith only [hpos, hnn1, hnn2]
+        have hM3_le_C6 : ‖evalPolyC7 polyM3_3 z‖ ≤ ‖evalPolyC7 polyC6_3 z‖ := by
+          have hhc := Real.neg_one_le_cos θ
+          have hpos1 : 0 < 2 * Real.cos θ + 3 := by linarith only [hhc]
+          have hpos2 : 0 < 4 * Real.cos θ + 5 := by linarith only [hhc]
+          have hnonpos : 3 * (2 * Real.cos θ + 1) * (2 * Real.cos θ + 3) * (4 * Real.cos θ + 5) ≤ 0 := by
+            have hle0 : 2 * Real.cos θ + 1 ≤ 0 := by linarith only [hhalf]
+            have hmul := mul_pos hpos1 hpos2
+            nlinarith only [hle0, hmul]
+          have hnn1 : 0 ≤ ‖evalPolyC7 polyM3_3 z‖ := norm_nonneg _
+          have hnn2 : 0 ≤ ‖evalPolyC7 polyC6_3 z‖ := norm_nonneg _
+          nlinarith only [hM3_sub_C6, hnonpos, hnn1, hnn2]
+        have hMeq : M = ‖evalPolyC7 polyC6_3 z‖ := by
+          rw [hMspec.1]
+          have h1 : ‖1 + z‖ ^ 6 ≤ ‖evalPolyC7 polyC6_3 z‖ := by
+            rw [← norm_pow, ← hev.1]; exact le_of_lt hC6_gt_emp
+          have h2 : ‖1 + 2 * z‖ ^ 3 ≤ ‖evalPolyC7 polyC6_3 z‖ := by
+            rw [← norm_pow, ← hev.2.1]; exact hM3_le_C6
+          rw [← hev.2.2, max_eq_right h2, max_eq_right h1]
+        let W := (A ×ˢ A).powerset.filter fun D =>
+          indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyC6_3
+        have hw_mem : rowsToGraph3 6 5 3 ∈ W := by
+          refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+          have hgr : graphToRows3 (rowsToGraph3 6 5 3) = (6, 5, 3) := by decide
+          rw [hgr]; decide
+        have hdom := dominant_winner_class_asymptotics_three_three P θ W
+          (Finset.filter_subset _ _) ⟨rowsToGraph3 6 5 3, hw_mem⟩ 6
+          (fun D hD => (winner_class_card_and_J D z).2.2.2.2 (Finset.mem_filter.mp hD).2 |>.1)
+          (evalPolyC7 polyC6_3 z)
+          (fun D hD => by
+            dsimp only [P]
+            have hDr := (rowsToGraph3_graphToRows3 D).symm
+            rw [hDr, bipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+          hM1 hMeq.symm (z ^ 2 * (1 + 2 * z))
+          (fun D hD e he => (winner_class_card_and_J D z).2.2.2.2
+            (Finset.mem_filter.mp hD).2 |>.2 e he)
+          (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) h12_ne)
+          (fun D hDpow hDnW => by
+            let r := graphToRows3 D
+            have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+            have hPD : P D = evalPolyC7 (indepCoeffs3 r.1 r.2.1 r.2.2) z := by
+              dsimp only [P]; rw [hDr, bipartiteIndepPoly_rowsToGraph3_eq]
+            rw [hPD, hMeq]
+            have hneC6 : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyC6_3 := fun heq =>
+              hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+            have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+            simp only [List.mem_cons] at hmem
+            rcases hmem with h | h | h | h | h | h
+            · left; rw [h]; exact hC6_gt_emp
+            · left
+              exact (norm_layered_nonwinner_lt _ (by rw [h]; exact List.mem_cons_self) θ).1 hhalf
+            · left
+              exact (norm_layered_nonwinner_lt _
+                (by rw [h]; exact List.mem_cons_of_mem _ List.mem_cons_self) θ).1 hhalf
+            · by_cases hlt_half : Real.cos θ < -(1 / 2 : ℝ)
+              · left
+                rw [h]
+                have hhc := Real.neg_one_le_cos θ
+                have hpos1 : 0 < 2 * Real.cos θ + 3 := by linarith only [hhc]
+                have hpos2 : 0 < 4 * Real.cos θ + 5 := by linarith only [hhc]
+                have hneg : 3 * (2 * Real.cos θ + 1) * (2 * Real.cos θ + 3) * (4 * Real.cos θ + 5) < 0 := by
+                  have hlt0 : 2 * Real.cos θ + 1 < 0 := by linarith only [hlt_half]
+                  have hmul := mul_pos hpos1 hpos2
+                  nlinarith only [hlt0, hmul]
+                have hnn1 : 0 ≤ ‖evalPolyC7 polyM3_3 z‖ := norm_nonneg _
+                have hnn2 : 0 ≤ ‖evalPolyC7 polyC6_3 z‖ := norm_nonneg _
+                nlinarith only [hM3_sub_C6, hneg, hnn1, hnn2]
+              · right
+                have hceq : Real.cos θ = -(1 / 2 : ℝ) := by linarith only [hhalf, hlt_half]
+                refine ⟨by rw [h]; exact hM3_le_C6,
+                  by rw [(winner_class_card_and_J D z).2.2.2.1 h |>.1]; omega, fun h8 => ?_⟩
+                rcases cos_cases_of_pow_eight_eq_one h8 with hc | hc | hc | hc | hc
+                · linarith only [hceq, hc]
+                · linarith only [hceq, hc]
+                · linarith only [hceq, hc]
+                · have hnn : (0 : ℝ) ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
+                  linarith only [hceq, hc, hnn]
+                · have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+                  have heq1 : Real.sqrt 2 = 1 := by linarith only [hceq, hc]
+                  nlinarith only [hsq, heq1]
+            · exact absurd h hneC6
+            · left
+              exact (norm_layered_nonwinner_lt _
+                (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)) θ).1 hhalf)
+          (fun h8 _ => bd4Delta_one_ne_zero_of_pow_eight_eq_one_of_cos_ne_one h8 hcos_ne1)
+        simp_rw [hnorm_eq]
+        refine ⟨hdom.1, ?_, hdom.2.2 (by linarith only [hM2])⟩
+        filter_upwards [hdom.2.1 (by omega)] with b hb
+        exact (pow_le_pow_left₀ (by norm_num) hM2 b).trans hb
+      · have hgt_half : -(1 / 2 : ℝ) < Real.cos θ := lt_of_not_ge hhalf
+        have hM3_gt_emp : ‖evalPolyC7 polyEmpty3 z‖ < ‖evalPolyC7 polyM3_3 z‖ := by
+          have hpos := evalPolyR7_pos_of_bernstein6 (a := -6) (b := -1) (q := 12) (x := Real.cos θ)
+            (by decide) (by decide) (by push_cast; linarith only [hgt_half])
+            (by push_cast; linarith only [hlt_m12]) bernstein6_layered_M3_vs_empty
+          rw [evalPolyR7_sub, ← norm_sq_evalPolyC7_eq, ← norm_sq_evalPolyC7_eq] at hpos
+          have hnn1 : 0 ≤ ‖evalPolyC7 polyEmpty3 z‖ := norm_nonneg _
+          have hnn2 : 0 ≤ ‖evalPolyC7 polyM3_3 z‖ := norm_nonneg _
+          nlinarith only [hpos, hnn1, hnn2]
+        have hC6_lt_M3 : ‖evalPolyC7 polyC6_3 z‖ < ‖evalPolyC7 polyM3_3 z‖ := by
+          have hpos0 : 0 < 2 * Real.cos θ + 1 := by linarith only [hgt_half]
+          have hpos1 : 0 < 2 * Real.cos θ + 3 := by linarith only [hgt_half]
+          have hpos2 : 0 < 4 * Real.cos θ + 5 := by linarith only [hgt_half]
+          have hpos : 0 < 3 * (2 * Real.cos θ + 1) * (2 * Real.cos θ + 3) * (4 * Real.cos θ + 5) :=
+            mul_pos (mul_pos (by linarith only [hpos0]) hpos1) hpos2
+          have hnn1 : 0 ≤ ‖evalPolyC7 polyC6_3 z‖ := norm_nonneg _
+          have hnn2 : 0 ≤ ‖evalPolyC7 polyM3_3 z‖ := norm_nonneg _
+          nlinarith only [hM3_sub_C6, hpos, hnn1, hnn2]
+        have hMeq : M = ‖evalPolyC7 polyM3_3 z‖ := by
+          rw [hMspec.1]
+          have h1 : ‖1 + z‖ ^ 6 ≤ ‖evalPolyC7 polyM3_3 z‖ := by
+            rw [← norm_pow, ← hev.1]; exact le_of_lt hM3_gt_emp
+          have h2 : ‖1 + 6 * z + 9 * z ^ 2 + 2 * z ^ 3‖ ≤ ‖evalPolyC7 polyM3_3 z‖ := by
+            rw [← hev.2.2]; exact le_of_lt hC6_lt_M3
+          have h3 : ‖1 + 2 * z‖ ^ 3 = ‖evalPolyC7 polyM3_3 z‖ := by rw [hev.2.1, norm_pow]
+          rw [h3, max_eq_left h2, max_eq_right h1]
+        let W := (A ×ˢ A).powerset.filter fun D =>
+          indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyM3_3
+        have hw_mem : rowsToGraph3 1 2 4 ∈ W := by
+          refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+          have hgr : graphToRows3 (rowsToGraph3 1 2 4) = (1, 2, 4) := by decide
+          rw [hgr]; decide
+        have hdom := dominant_winner_class_asymptotics_three_three P θ W
+          (Finset.filter_subset _ _) ⟨rowsToGraph3 1 2 4, hw_mem⟩ 3
+          (fun D hD => (winner_class_card_and_J D z).2.2.2.1 (Finset.mem_filter.mp hD).2 |>.1)
+          (evalPolyC7 polyM3_3 z)
+          (fun D hD => by
+            dsimp only [P]
+            have hDr := (rowsToGraph3_graphToRows3 D).symm
+            rw [hDr, bipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+          hM1 hMeq.symm (z ^ 2 * (1 + 2 * z) ^ 2)
+          (fun D hD e he => (winner_class_card_and_J D z).2.2.2.1
+            (Finset.mem_filter.mp hD).2 |>.2 e he)
+          (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) (pow_ne_zero 2 h12_ne))
+          (fun D hDpow hDnW => by
+            let r := graphToRows3 D
+            have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+            have hPD : P D = evalPolyC7 (indepCoeffs3 r.1 r.2.1 r.2.2) z := by
+              dsimp only [P]; rw [hDr, bipartiteIndepPoly_rowsToGraph3_eq]
+            rw [hPD, hMeq]
+            have hneM3 : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyM3_3 := fun heq =>
+              hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+            have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+            simp only [List.mem_cons] at hmem
+            left
+            rcases hmem with h | h | h | h | h | h
+            · rw [h]; exact hM3_gt_emp
+            · exact (norm_layered_nonwinner_lt _ (by rw [h]; exact List.mem_cons_self) θ).2
+                (le_of_lt hgt_half) (le_of_lt hlt_m12)
+            · exact (norm_layered_nonwinner_lt _
+                (by rw [h]; exact List.mem_cons_of_mem _ List.mem_cons_self) θ).2
+                (le_of_lt hgt_half) (le_of_lt hlt_m12)
+            · exact absurd h hneM3
+            · rw [h]; exact hC6_lt_M3
+            · exact (norm_layered_nonwinner_lt _
+                (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)) θ).2
+                (le_of_lt hgt_half) (le_of_lt hlt_m12))
+          (fun h8 _ => bd4Delta_one_ne_zero_of_pow_eight_eq_one_of_cos_ne_one h8 hcos_ne1)
+        simp_rw [hnorm_eq]
+        refine ⟨hdom.1, ?_, hdom.2.2 (by linarith only [hM2])⟩
+        filter_upwards [hdom.2.1 (by omega)] with b hb
+        exact (pow_le_pow_left₀ (by norm_num) hM2 b).trans hb
+
+private theorem full_three_three_core {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
+    Tendsto
+      (fun b : ℕ =>
+        ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+          ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
+      atTop
+      (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) ∧
+    (∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) ∧
+    Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+  classical
+  let θ := bd4CouplingAngle β
+  let z := invPhaseOfAngle θ
+  have hMspec := stdFullBipartiteIndepMax_three_three_eq θ
+  change Tendsto _ atTop (𝓝 (stdFullBipartiteIndepMax 3 3 θ)) ∧ _
+  generalize stdFullBipartiteIndepMax 3 3 θ = M at hMspec ⊢
+  have hM3 : (3 : ℝ) ≤ M := hMspec.2
+  have hM1 : (1 : ℝ) ≤ M := by linarith only [hM3]
+  have hev := eval_winners_full z
+  have hc6n : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ = 3 := norm_full_c6_three_eq_three θ
+  have h12_ge1 : (1 : ℝ) ≤ ‖1 + 2 * z‖ := norm_one_add_two_invPhase_ge_one θ
+  have h12_ne : 1 + 2 * z ≠ 0 := by rw [← norm_ne_zero_iff]; linarith only [h12_ge1]
+  have hzne : z ≠ 0 := by rw [← norm_ne_zero_iff, norm_invPhaseOfAngle]; norm_num
+  let A : Finset (Fin 3) := Finset.univ
+  let P : Finset (Fin 3 × Fin 3) → ℂ := fun D => fullBipartiteIndepPoly A A D z
+  have hnorm_eq : ∀ b : ℕ, 1 ≤ b → ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ =
+      ‖bd4FullLayeredExpansion A A b θ‖ := fun b hb => by
+    rw [stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion 3 hb 3 hK β, norm_mul]
+    have hunit : ‖Complex.exp (Complex.I * (θ : ℂ) * ((3 + b + 3 : ℕ) : ℂ))‖ = 1 := by
+      have heq : Complex.I * (θ : ℂ) * ((3 + b + 3 : ℕ) : ℂ) =
+          ((θ * ((3 + b + 3 : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+      rw [heq, Complex.norm_exp_ofReal_mul_I]
+    rw [hunit, one_mul]
+  have hnorm_succ : ∀ b : ℕ, ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ =
+      ‖bd4FullLayeredExpansion A A (b + 1) θ‖ := fun b => hnorm_eq (b + 1) (Nat.succ_pos b)
+  have hwrap : ∀ (ht : Tendsto (fun b : ℕ =>
+        ‖bd4FullLayeredExpansion A A (b + 1) θ‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M))
+      (hge : ∀ᶠ b : ℕ in atTop, (3 : ℝ) ^ b ≤ ‖bd4FullLayeredExpansion A A b θ‖),
+      Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+          ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) ∧
+      (∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) ∧
+      Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+    intro ht hge
+    have ht' : Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+        ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) := by
+      simpa only [hnorm_succ] using ht
+    have hge' : ∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ := by
+      filter_upwards [hge, eventually_ge_atTop 1] with b hb hb1
+      rwa [hnorm_eq b hb1]
+    exact ⟨ht', hge', tendsto_atTop_of_eventually_ge_pow
+      (f := fun b => stdFullLayeredOscillatingSum4D 3 b 3 maxK β) (by norm_num) hge'⟩
+  have hns_empty : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ ^ 2 =
+      169 + 624 * Real.cos θ + 888 * Real.cos θ ^ 2 + 576 * Real.cos θ ^ 3 +
+        144 * Real.cos θ ^ 4 := by
+    rw [norm_sq_evalPolyC7_eq]; simp only [evalPolyR7, normSqCosCoeffs7, fullOfPoly7, subPoly7,
+      polyEmpty3]; push_cast; ring
+  have hns_M1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ ^ 2 =
+      145 + 416 * Real.cos θ + 400 * Real.cos θ ^ 2 + 128 * Real.cos θ ^ 3 := by
+    rw [norm_sq_evalPolyC7_eq]; simp only [evalPolyR7, normSqCosCoeffs7, fullOfPoly7, subPoly7,
+      polyM1_3]; push_cast; ring
+  have hns_M2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ ^ 2 =
+      109 + 220 * Real.cos θ + 112 * Real.cos θ ^ 2 := by
+    rw [norm_sq_evalPolyC7_eq]; simp only [evalPolyR7, normSqCosCoeffs7, fullOfPoly7, subPoly7,
+      polyM2_3]; push_cast; ring
+  have hns_M3 : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ ^ 2 = 72 + 72 * Real.cos θ := by
+    rw [norm_sq_evalPolyC7_eq]; simp only [evalPolyR7, normSqCosCoeffs7, fullOfPoly7, subPoly7,
+      polyM3_3]; push_cast; ring
+  have h1z_ne_of_cos_ne : Real.cos θ ≠ -1 → 1 + z ≠ 0 := by
+    intro hc h0
+    apply hc
+    have hsq : ‖1 + z‖ ^ 2 = 2 + 2 * Real.cos θ := norm_one_add_invPhase_sq θ
+    rw [h0, norm_zero, zero_pow (by decide)] at hsq
+    linarith only [hsq]
+  have hM_max : M = max ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖
+      (max ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖
+        (max ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖
+          (max ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖
+            ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖))) := by
+    rw [hMspec.1, hev.1, hev.2.1, hev.2.2.1, hev.2.2.2.1, hc6n]
+  have hle_M : ∀ p : Poly7,
+      p ∈ [polyEmpty3, polyM1_3, polyM2_3, polyM3_3, polyC6_3] →
+      ‖evalPolyC7 (fullOfPoly7 p) z‖ ≤ M := by
+    intro p hp
+    rw [hM_max]
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl
+    · exact le_max_left _ _
+    · exact le_trans (le_max_left _ _) (le_max_right _ _)
+    · exact le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
+    · exact le_trans (le_max_left _ _)
+        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+    · exact le_trans (le_max_right _ _)
+        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+  have hnon18_lt : ∀ p ∈ nonFullList18, ‖evalPolyC7 (fullOfPoly7 p) z‖ < M := fun p hp => by
+    rw [hM_max]; exact norm_full_nonwinner_lt p hp θ
+  have hwin_empty :
+      (∀ p ∈ [polyM1_3, polyM2_3, polyM3_3, polyC6_3], ‖evalPolyC7 (fullOfPoly7 p) z‖ < M) →
+      ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ = M →
+      Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
+          ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) ∧
+      (∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) ∧
+      Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+    intro hstrict hEq
+    let W := (A ×ˢ A).powerset.filter fun D =>
+      indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyEmpty3
+    have hw_mem : rowsToGraph3 0 0 0 ∈ W := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+      have hgr : graphToRows3 (rowsToGraph3 0 0 0) = (0, 0, 0) := by decide
+      rw [hgr]; decide
+    have hdom := dominant_winner_class_asymptotics_three_three P θ W
+      (Finset.filter_subset _ _) ⟨rowsToGraph3 0 0 0, hw_mem⟩ 0
+      (fun D hD => (winner_class_card_and_J D z).1 (Finset.mem_filter.mp hD).2)
+      (evalPolyC7 (fullOfPoly7 polyEmpty3) z)
+      (fun D hD => by
+        dsimp only [P]
+        have hDr := (rowsToGraph3_graphToRows3 D).symm
+        rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+      hM1 hEq 1 (fun D hD e he => by
+        have h0 := (winner_class_card_and_J D z).1 (Finset.mem_filter.mp hD).2
+        rw [Finset.card_eq_zero.mp h0] at he; exact (Finset.notMem_empty e he).elim)
+      (fun h => by omega)
+      (fun D hDpow hDnW => by
+        let r := graphToRows3 D
+        have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+        have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+          dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+        rw [hPD]
+        have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyEmpty3 := fun heq =>
+          hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+        have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+        simp only [List.mem_cons] at hmem
+        left
+        rcases hmem with h | h | h | h | h | h
+        · exact absurd h hne
+        · rw [h]; exact hstrict polyM1_3 (by simp)
+        · rw [h]; exact hstrict polyM2_3 (by simp)
+        · rw [h]; exact hstrict polyM3_3 (by simp)
+        · rw [h]; exact hstrict polyC6_3 (by simp)
+        · exact hnon18_lt _ h)
+      (fun _ h => by omega)
+    have h3ltM : (3 : ℝ) < M := by
+      have hc6lt := hstrict polyC6_3 (by simp)
+      linarith only [hc6lt, hc6n]
+    exact hwrap hdom.1 (eventually_ge_pow_of_tendsto_rpow_inv
+      (f := fun b => bd4FullLayeredExpansion A A b θ) (by norm_num) h3ltM hdom.1)
+  by_cases h8 : phaseOfAngle θ ^ 8 = 1
+  · have hrt2_lo : (141 / 100 : ℝ) < Real.sqrt 2 := by
+      have h := Real.sqrt_lt_sqrt (by norm_num) (show ((141 / 100 : ℝ) ^ 2) < 2 by norm_num)
+      rwa [Real.sqrt_sq (by norm_num)] at h
+    have hrt2_hi : Real.sqrt 2 < (142 / 100 : ℝ) := by
+      have h := Real.sqrt_lt_sqrt (by norm_num) (show (2 : ℝ) < (142 / 100 : ℝ) ^ 2 by norm_num)
+      rwa [Real.sqrt_sq (by norm_num)] at h
+    have hlt_sq : ∀ p q : Poly7,
+        ‖evalPolyC7 (fullOfPoly7 p) z‖ ^ 2 < ‖evalPolyC7 (fullOfPoly7 q) z‖ ^ 2 →
+        ‖evalPolyC7 (fullOfPoly7 p) z‖ < ‖evalPolyC7 (fullOfPoly7 q) z‖ := fun p q h => by
+      have h1 : 0 ≤ ‖evalPolyC7 (fullOfPoly7 p) z‖ := norm_nonneg _
+      have h2 : 0 ≤ ‖evalPolyC7 (fullOfPoly7 q) z‖ := norm_nonneg _
+      nlinarith only [h, h1, h2]
+    rcases cos_cases_of_pow_eight_eq_one h8 with hcos | hcos | hcos | hcos | hcos
+    · rw [hcos] at hns_empty hns_M1 hns_M2 hns_M3
+      have hlt1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M1])
+      have hlt2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M2])
+      have hlt3 : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M3])
+      have hlt6 : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_empty])
+      have hEq : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ = M := by
+        rw [hM_max, max_eq_left (max_le (le_of_lt hlt1)
+          (max_le (le_of_lt hlt2) (max_le (le_of_lt hlt3) (le_of_lt hlt6))))]
+      exact hwin_empty (fun p hp => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl | rfl
+        · linarith only [hlt1, hEq]
+        · linarith only [hlt2, hEq]
+        · linarith only [hlt3, hEq]
+        · linarith only [hlt6, hEq]) hEq
+    · rw [hcos] at hns_empty hns_M1 hns_M2 hns_M3
+      have hlt0 : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_empty])
+      have hlt1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_M1])
+      have hlt2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_M2])
+      have hlt3 : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_M3])
+      have hEq : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ = M := by
+        rw [hM_max, max_eq_right (le_of_lt hlt3), max_eq_right (le_of_lt hlt2),
+          max_eq_right (le_of_lt hlt1), max_eq_right (le_of_lt hlt0)]
+      let W := (A ×ˢ A).powerset.filter fun D =>
+        indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyC6_3
+      have hw_mem : rowsToGraph3 6 5 3 ∈ W := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+        have hgr : graphToRows3 (rowsToGraph3 6 5 3) = (6, 5, 3) := by decide
+        rw [hgr]; decide
+      have hdom := dominant_winner_class_asymptotics_three_three P θ W
+        (Finset.filter_subset _ _) ⟨rowsToGraph3 6 5 3, hw_mem⟩ 6
+        (fun D hD => (winner_class_card_and_J D z).2.2.2.2 (Finset.mem_filter.mp hD).2 |>.1)
+        (evalPolyC7 (fullOfPoly7 polyC6_3) z)
+        (fun D hD => by
+          dsimp only [P]
+          have hDr := (rowsToGraph3_graphToRows3 D).symm
+          rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+        hM1 hEq (z ^ 2 * (1 + 2 * z))
+        (fun D hD e he => (winner_class_card_and_J D z).2.2.2.2 (Finset.mem_filter.mp hD).2 |>.2 e he)
+        (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) h12_ne)
+        (fun D hDpow hDnW => by
+          let r := graphToRows3 D
+          have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+          have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+            dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+          rw [hPD]
+          have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyC6_3 := fun heq =>
+            hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+          have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+          simp only [List.mem_cons] at hmem
+          left
+          rcases hmem with h | h | h | h | h | h
+          · rw [h, ← hEq]; exact hlt0
+          · rw [h, ← hEq]; exact hlt1
+          · rw [h, ← hEq]; exact hlt2
+          · rw [h, ← hEq]; exact hlt3
+          · exact absurd h hne
+          · exact hnon18_lt _ h)
+        (fun h8' _ => bd4Delta_one_ne_zero_of_pow_eight_eq_one_of_cos_ne_one h8' (by linarith only [hcos]))
+      exact hwrap hdom.1 (by
+        filter_upwards [hdom.2.1 (by omega)] with b hb
+        exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+    · rw [hcos] at hns_empty hns_M1 hns_M2 hns_M3
+      have hlt1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M1])
+      have hlt2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M2])
+      have hlt3 : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M3])
+      have hlt6 : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_empty])
+      have hEq : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ = M := by
+        rw [hM_max, max_eq_left (max_le (le_of_lt hlt1)
+          (max_le (le_of_lt hlt2) (max_le (le_of_lt hlt3) (le_of_lt hlt6))))]
+      exact hwin_empty (fun p hp => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl | rfl
+        · linarith only [hlt1, hEq]
+        · linarith only [hlt2, hEq]
+        · linarith only [hlt3, hEq]
+        · linarith only [hlt6, hEq]) hEq
+    · have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+      have hcb2 : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by
+        calc Real.sqrt 2 ^ 3 = Real.sqrt 2 ^ 2 * Real.sqrt 2 := by ring
+          _ = 2 * Real.sqrt 2 := by rw [hsq2]
+      have hqd2 : Real.sqrt 2 ^ 4 = 4 := by
+        calc Real.sqrt 2 ^ 4 = (Real.sqrt 2 ^ 2) ^ 2 := by ring
+          _ = 4 := by rw [hsq2]; norm_num
+      rw [hcos] at hns_empty hns_M1 hns_M2 hns_M3
+      ring_nf at hns_empty hns_M1 hns_M2 hns_M3
+      simp only [hsq2, hcb2, hqd2] at hns_empty hns_M1 hns_M2 hns_M3
+      have hlt1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M1, hrt2_lo, hrt2_hi])
+      have hlt2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M2, hrt2_lo, hrt2_hi])
+      have hlt3 : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M3, hrt2_lo, hrt2_hi])
+      have hlt6 : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_empty, hrt2_lo, hrt2_hi])
+      have hEq : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ = M := by
+        rw [hM_max, max_eq_left (max_le (le_of_lt hlt1)
+          (max_le (le_of_lt hlt2) (max_le (le_of_lt hlt3) (le_of_lt hlt6))))]
+      exact hwin_empty (fun p hp => by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl | rfl
+        · linarith only [hlt1, hEq]
+        · linarith only [hlt2, hEq]
+        · linarith only [hlt3, hEq]
+        · linarith only [hlt6, hEq]) hEq
+    · have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+      have hcb2 : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by
+        calc Real.sqrt 2 ^ 3 = Real.sqrt 2 ^ 2 * Real.sqrt 2 := by ring
+          _ = 2 * Real.sqrt 2 := by rw [hsq2]
+      have hqd2 : Real.sqrt 2 ^ 4 = 4 := by
+        calc Real.sqrt 2 ^ 4 = (Real.sqrt 2 ^ 2) ^ 2 := by ring
+          _ = 4 := by rw [hsq2]; norm_num
+      rw [hcos] at hns_empty hns_M1 hns_M2 hns_M3
+      ring_nf at hns_empty hns_M1 hns_M2 hns_M3
+      simp only [hsq2, hcb2, hqd2] at hns_empty hns_M1 hns_M2 hns_M3
+      have hlt0 : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_empty, hns_M3, hrt2_lo, hrt2_hi])
+      have hlt1 : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_M1, hns_M3, hrt2_lo, hrt2_hi])
+      have hlt2 : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ :=
+        hlt_sq _ _ (by linarith only [hns_M2, hns_M3, hrt2_lo, hrt2_hi])
+      have hlt6 : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ < ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ :=
+        hlt_sq _ _ (by rw [hc6n]; linarith only [hns_M3, hrt2_lo, hrt2_hi])
+      have hEq : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ = M := by
+        rw [hM_max, max_eq_left (le_of_lt hlt6), max_eq_right (le_of_lt hlt2),
+          max_eq_right (le_of_lt hlt1), max_eq_right (le_of_lt hlt0)]
+      let W := (A ×ˢ A).powerset.filter fun D =>
+        indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyM3_3
+      have hw_mem : rowsToGraph3 1 2 4 ∈ W := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+        have hgr : graphToRows3 (rowsToGraph3 1 2 4) = (1, 2, 4) := by decide
+        rw [hgr]; decide
+      have hdom := dominant_winner_class_asymptotics_three_three P θ W
+        (Finset.filter_subset _ _) ⟨rowsToGraph3 1 2 4, hw_mem⟩ 3
+        (fun D hD => (winner_class_card_and_J D z).2.2.2.1 (Finset.mem_filter.mp hD).2 |>.1)
+        (evalPolyC7 (fullOfPoly7 polyM3_3) z)
+        (fun D hD => by
+          dsimp only [P]
+          have hDr := (rowsToGraph3_graphToRows3 D).symm
+          rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+        hM1 hEq (z ^ 2 * (1 + 2 * z) ^ 2)
+        (fun D hD e he => (winner_class_card_and_J D z).2.2.2.1 (Finset.mem_filter.mp hD).2 |>.2 e he)
+        (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) (pow_ne_zero 2 h12_ne))
+        (fun D hDpow hDnW => by
+          let r := graphToRows3 D
+          have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+          have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+            dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+          rw [hPD]
+          have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyM3_3 := fun heq =>
+            hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+          have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+          simp only [List.mem_cons] at hmem
+          left
+          rcases hmem with h | h | h | h | h | h
+          · rw [h, ← hEq]; exact hlt0
+          · rw [h, ← hEq]; exact hlt1
+          · rw [h, ← hEq]; exact hlt2
+          · exact absurd h hne
+          · rw [h, ← hEq]; exact hlt6
+          · exact hnon18_lt _ h)
+        (fun h8' _ => bd4Delta_one_ne_zero_of_pow_eight_eq_one_of_cos_ne_one h8'
+          (by linarith only [hcos, hrt2_lo]))
+      exact hwrap hdom.1 (by
+        filter_upwards [hdom.2.1 (by omega)] with b hb
+        exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+  · by_cases hC6 : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ = M
+    · let W := (A ×ˢ A).powerset.filter fun D =>
+        indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyC6_3
+      have hw_mem : rowsToGraph3 6 5 3 ∈ W := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+        have hgr : graphToRows3 (rowsToGraph3 6 5 3) = (6, 5, 3) := by decide
+        rw [hgr]; decide
+      have hdom := dominant_winner_class_asymptotics_three_three P θ W
+        (Finset.filter_subset _ _) ⟨rowsToGraph3 6 5 3, hw_mem⟩ 6
+        (fun D hD => (winner_class_card_and_J D z).2.2.2.2 (Finset.mem_filter.mp hD).2 |>.1)
+        (evalPolyC7 (fullOfPoly7 polyC6_3) z)
+        (fun D hD => by
+          dsimp only [P]
+          have hDr := (rowsToGraph3_graphToRows3 D).symm
+          rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+        hM1 hC6 (z ^ 2 * (1 + 2 * z))
+        (fun D hD e he => (winner_class_card_and_J D z).2.2.2.2 (Finset.mem_filter.mp hD).2 |>.2 e he)
+        (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) h12_ne)
+        (fun D hDpow hDnW => by
+          let r := graphToRows3 D
+          have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+          have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+            dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+          rw [hPD]
+          have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyC6_3 := fun heq =>
+            hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+          have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+          simp only [List.mem_cons] at hmem
+          rcases hmem with h | h | h | h | h | h
+          · right; refine ⟨by rw [h]; exact hle_M polyEmpty3 (by simp),
+              by rw [(winner_class_card_and_J D z).1 h]; omega, h8⟩
+          · right; refine ⟨by rw [h]; exact hle_M polyM1_3 (by simp),
+              by rw [(winner_class_card_and_J D z).2.1 h |>.1]; omega, h8⟩
+          · right; refine ⟨by rw [h]; exact hle_M polyM2_3 (by simp),
+              by rw [(winner_class_card_and_J D z).2.2.1 h |>.1]; omega, h8⟩
+          · right; refine ⟨by rw [h]; exact hle_M polyM3_3 (by simp),
+              by rw [(winner_class_card_and_J D z).2.2.2.1 h |>.1]; omega, h8⟩
+          · exact absurd h hne
+          · left; exact hnon18_lt _ h)
+        (fun h8' _ => absurd h8' h8)
+      exact hwrap hdom.1 (by
+        filter_upwards [hdom.2.1 (by omega)] with b hb
+        exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+    · have hC6_lt : ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖ < M :=
+        lt_of_le_of_ne (hle_M polyC6_3 (by simp)) hC6
+      by_cases hM3_eq : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ = M
+      · let W := (A ×ˢ A).powerset.filter fun D =>
+          indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyM3_3
+        have hw_mem : rowsToGraph3 1 2 4 ∈ W := by
+          refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+          have hgr : graphToRows3 (rowsToGraph3 1 2 4) = (1, 2, 4) := by decide
+          rw [hgr]; decide
+        have hdom := dominant_winner_class_asymptotics_three_three P θ W
+          (Finset.filter_subset _ _) ⟨rowsToGraph3 1 2 4, hw_mem⟩ 3
+          (fun D hD => (winner_class_card_and_J D z).2.2.2.1 (Finset.mem_filter.mp hD).2 |>.1)
+          (evalPolyC7 (fullOfPoly7 polyM3_3) z)
+          (fun D hD => by
+            dsimp only [P]
+            have hDr := (rowsToGraph3_graphToRows3 D).symm
+            rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+          hM1 hM3_eq (z ^ 2 * (1 + 2 * z) ^ 2)
+          (fun D hD e he => (winner_class_card_and_J D z).2.2.2.1
+            (Finset.mem_filter.mp hD).2 |>.2 e he)
+          (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) (pow_ne_zero 2 h12_ne))
+          (fun D hDpow hDnW => by
+            let r := graphToRows3 D
+            have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+            have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+              dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+            rw [hPD]
+            have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyM3_3 := fun heq =>
+              hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+            have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+            simp only [List.mem_cons] at hmem
+            rcases hmem with h | h | h | h | h | h
+            · right; refine ⟨by rw [h]; exact hle_M polyEmpty3 (by simp),
+                by rw [(winner_class_card_and_J D z).1 h]; omega, h8⟩
+            · right; refine ⟨by rw [h]; exact hle_M polyM1_3 (by simp),
+                by rw [(winner_class_card_and_J D z).2.1 h |>.1]; omega, h8⟩
+            · right; refine ⟨by rw [h]; exact hle_M polyM2_3 (by simp),
+                by rw [(winner_class_card_and_J D z).2.2.1 h |>.1]; omega, h8⟩
+            · exact absurd h hne
+            · left; rw [h]; exact hC6_lt
+            · left; exact hnon18_lt _ h)
+          (fun h8' _ => absurd h8' h8)
+        exact hwrap hdom.1 (by
+          filter_upwards [hdom.2.1 (by omega)] with b hb
+          exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+      · have hM3_lt : ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖ < M :=
+          lt_of_le_of_ne (hle_M polyM3_3 (by simp)) hM3_eq
+        by_cases hM2_eq : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ = M
+        · have hcos_ne_m1 : Real.cos θ ≠ -1 := by
+            intro hc
+            rw [hc] at hns_M2
+            have hM2sq : M ^ 2 = 1 := by rw [← hM2_eq]; linarith only [hns_M2]
+            nlinarith only [hM2sq, hM3]
+          have h1z_ne : 1 + z ≠ 0 := h1z_ne_of_cos_ne hcos_ne_m1
+          let W := (A ×ˢ A).powerset.filter fun D =>
+            indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyM2_3
+          have hw_mem : rowsToGraph3 2 1 0 ∈ W := by
+            refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+            have hgr : graphToRows3 (rowsToGraph3 2 1 0) = (2, 1, 0) := by decide
+            rw [hgr]; decide
+          have hdom := dominant_winner_class_asymptotics_three_three P θ W
+            (Finset.filter_subset _ _) ⟨rowsToGraph3 2 1 0, hw_mem⟩ 2
+            (fun D hD => (winner_class_card_and_J D z).2.2.1 (Finset.mem_filter.mp hD).2 |>.1)
+            (evalPolyC7 (fullOfPoly7 polyM2_3) z)
+            (fun D hD => by
+              dsimp only [P]
+              have hDr := (rowsToGraph3_graphToRows3 D).symm
+              rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+            hM1 hM2_eq (z ^ 2 * (1 + z) ^ 2 * (1 + 2 * z))
+            (fun D hD e he => (winner_class_card_and_J D z).2.2.1
+              (Finset.mem_filter.mp hD).2 |>.2 e he)
+            (fun _ => mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hzne) (pow_ne_zero 2 h1z_ne)) h12_ne)
+            (fun D hDpow hDnW => by
+              let r := graphToRows3 D
+              have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+              have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+                dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+              rw [hPD]
+              have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyM2_3 := fun heq =>
+                hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+              have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+              simp only [List.mem_cons] at hmem
+              rcases hmem with h | h | h | h | h | h
+              · right; refine ⟨by rw [h]; exact hle_M polyEmpty3 (by simp),
+                  by rw [(winner_class_card_and_J D z).1 h]; omega, h8⟩
+              · right; refine ⟨by rw [h]; exact hle_M polyM1_3 (by simp),
+                  by rw [(winner_class_card_and_J D z).2.1 h |>.1]; omega, h8⟩
+              · exact absurd h hne
+              · left; rw [h]; exact hM3_lt
+              · left; rw [h]; exact hC6_lt
+              · left; exact hnon18_lt _ h)
+            (fun h8' _ => absurd h8' h8)
+          exact hwrap hdom.1 (by
+            filter_upwards [hdom.2.1 (by omega)] with b hb
+            exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+        · have hM2_lt : ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖ < M :=
+            lt_of_le_of_ne (hle_M polyM2_3 (by simp)) hM2_eq
+          by_cases hM1_eq : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ = M
+          · have hcos_ne_m1 : Real.cos θ ≠ -1 := by
+              intro hc
+              rw [hc] at hns_M1
+              have hM1sq : M ^ 2 = 1 := by rw [← hM1_eq]; linarith only [hns_M1]
+              nlinarith only [hM1sq, hM3]
+            have h1z_ne : 1 + z ≠ 0 := h1z_ne_of_cos_ne hcos_ne_m1
+            let W := (A ×ˢ A).powerset.filter fun D =>
+              indepCoeffs3 (graphToRows3 D).1 (graphToRows3 D).2.1 (graphToRows3 D).2.2 = polyM1_3
+            have hw_mem : rowsToGraph3 1 0 0 ∈ W := by
+              refine Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.subset_univ _), ?_⟩
+              have hgr : graphToRows3 (rowsToGraph3 1 0 0) = (1, 0, 0) := by decide
+              rw [hgr]; decide
+            have hdom := dominant_winner_class_asymptotics_three_three P θ W
+              (Finset.filter_subset _ _) ⟨rowsToGraph3 1 0 0, hw_mem⟩ 1
+              (fun D hD => (winner_class_card_and_J D z).2.1 (Finset.mem_filter.mp hD).2 |>.1)
+              (evalPolyC7 (fullOfPoly7 polyM1_3) z)
+              (fun D hD => by
+                dsimp only [P]
+                have hDr := (rowsToGraph3_graphToRows3 D).symm
+                rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq, (Finset.mem_filter.mp hD).2])
+              hM1 hM1_eq (z ^ 2 * (1 + z) ^ 4)
+              (fun D hD e he => (winner_class_card_and_J D z).2.1
+                (Finset.mem_filter.mp hD).2 |>.2 e he)
+              (fun _ => mul_ne_zero (pow_ne_zero 2 hzne) (pow_ne_zero 4 h1z_ne))
+              (fun D hDpow hDnW => by
+                let r := graphToRows3 D
+                have hDr : D = rowsToGraph3 r.1 r.2.1 r.2.2 := (rowsToGraph3_graphToRows3 D).symm
+                have hPD : P D = evalPolyC7 (fullOfPoly7 (indepCoeffs3 r.1 r.2.1 r.2.2)) z := by
+                  dsimp only [P]; rw [hDr, fullBipartiteIndepPoly_rowsToGraph3_eq]
+                rw [hPD]
+                have hne : indepCoeffs3 r.1 r.2.1 r.2.2 ≠ polyM1_3 := fun heq =>
+                  hDnW (Finset.mem_filter.mpr ⟨hDpow, heq⟩)
+                have hmem := indepCoeffs3_mem_all23 r.1 r.2.1 r.2.2
+                simp only [List.mem_cons] at hmem
+                rcases hmem with h | h | h | h | h | h
+                · right; refine ⟨by rw [h]; exact hle_M polyEmpty3 (by simp),
+                    by rw [(winner_class_card_and_J D z).1 h]; omega, h8⟩
+                · exact absurd h hne
+                · left; rw [h]; exact hM2_lt
+                · left; rw [h]; exact hM3_lt
+                · left; rw [h]; exact hC6_lt
+                · left; exact hnon18_lt _ h)
+              (fun h8' _ => absurd h8' h8)
+            exact hwrap hdom.1 (by
+              filter_upwards [hdom.2.1 (by omega)] with b hb
+              exact (pow_le_pow_left₀ (by norm_num) hM3 b).trans hb)
+          · have hM1_lt : ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖ < M :=
+              lt_of_le_of_ne (hle_M polyM1_3 (by simp)) hM1_eq
+            have hEq : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ = M := by
+              have hlt_rest : max ‖evalPolyC7 (fullOfPoly7 polyM1_3) z‖
+                  (max ‖evalPolyC7 (fullOfPoly7 polyM2_3) z‖
+                    (max ‖evalPolyC7 (fullOfPoly7 polyM3_3) z‖
+                      ‖evalPolyC7 (fullOfPoly7 polyC6_3) z‖)) < M :=
+                max_lt hM1_lt (max_lt hM2_lt (max_lt hM3_lt hC6_lt))
+              have hge : M ≤ ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ := by
+                by_contra hlt'
+                have hlt'' : ‖evalPolyC7 (fullOfPoly7 polyEmpty3) z‖ < M := lt_of_not_ge hlt'
+                have hmax_lt := max_lt hlt'' hlt_rest
+                rw [← hM_max] at hmax_lt
+                exact lt_irrefl M hmax_lt
+              exact le_antisymm (hle_M polyEmpty3 (by simp)) hge
+            exact hwin_empty (fun p hp => by
+              simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+              rcases hp with rfl | rfl | rfl | rfl
+              · exact hM1_lt
+              · exact hM2_lt
+              · exact hM3_lt
+              · exact hC6_lt) hEq
 
 theorem stdLayeredOscillatingSum4D_three_three_growth_rate
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
@@ -6325,18 +8849,18 @@ theorem stdLayeredOscillatingSum4D_three_three_growth_rate
         ‖stdLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
           ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
       atTop
-      (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) := by
-  sorry
+      (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) :=
+  (layered_three_three_core hK β).1
 
 theorem stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    ∀ᶠ b in atTop, (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ := by
-  sorry
+    ∀ᶠ b in atTop, (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ :=
+  (layered_three_three_core hK β).2.1
 
 theorem stdLayeredOscillatingSum4D_three_three_tendsto_atTop
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    Tendsto (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
-  sorry
+    Tendsto (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop :=
+  (layered_three_three_core hK β).2.2
 
 theorem stdFullLayeredOscillatingSum4D_three_three_growth_rate
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
@@ -6345,18 +8869,18 @@ theorem stdFullLayeredOscillatingSum4D_three_three_growth_rate
         ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
           ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
       atTop
-      (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) := by
-  sorry
+      (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) :=
+  (full_three_three_core hK β).1
 
 theorem stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    ∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ := by
-  sorry
+    ∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ :=
+  (full_three_three_core hK β).2.1
 
 theorem stdFullLayeredOscillatingSum4D_three_three_tendsto_atTop
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
-  sorry
+    Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop :=
+  (full_three_three_core hK β).2.2
 
 theorem witness_window_and_pi_separation :
     (Real.sqrt 2 - 1) / 2 < Real.cos (bd4CouplingAngle (Real.pi * Real.sqrt 6 / 12)) ∧
@@ -6374,7 +8898,87 @@ theorem witness_window_and_pi_separation :
       (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 3 (Real.pi * Real.sqrt 6 / 4)‖) ∧
     (∀ᶠ b in atTop,
       (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 3 (Real.pi * Real.sqrt 6 / 4)‖) := by
-  sorry
+  have hsq6 : Real.sqrt 6 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+  have hθ1 : bd4CouplingAngle (Real.pi * Real.sqrt 6 / 12) = Real.pi / 3 := by
+    unfold bd4CouplingAngle TwoLayerSuppression.bdCoeff4
+    field_simp [hsq6]; ring
+  have hθ2 : bd4CouplingAngle (Real.pi * Real.sqrt 6 / 8) = Real.pi / 2 := by
+    unfold bd4CouplingAngle TwoLayerSuppression.bdCoeff4
+    field_simp [hsq6]; ring
+  have hθ3 : bd4CouplingAngle (Real.pi * Real.sqrt 6 / 4) = Real.pi := bd4CouplingAngle_pi
+  have hrt2_gt1 : (1 : ℝ) < Real.sqrt 2 := by
+    have h := Real.sqrt_lt_sqrt (by norm_num) (show (1 : ℝ) ^ 2 < 2 by norm_num)
+    rwa [Real.sqrt_sq (by norm_num)] at h
+  have hrt2_lt2 : Real.sqrt 2 < 2 := by
+    have h := Real.sqrt_lt_sqrt (by norm_num) (show (2 : ℝ) < 2 ^ 2 by norm_num)
+    rwa [Real.sqrt_sq (by norm_num)] at h
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow (by decide) _,
+    stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow (by decide) _⟩
+  · rw [hθ1, Real.cos_pi_div_three]; linarith
+  · rw [hθ2, Real.cos_pi_div_two]; norm_num
+  · rw [hθ2, Real.cos_pi_div_two]; linarith
+  · rw [hθ2]
+    have hsq : ‖1 + 2 * invPhaseOfAngle (Real.pi / 2)‖ ^ 2 = 5 := by
+      rw [invPhaseOfAngle_eq_cos_sub_sin, Real.cos_pi_div_two, Real.sin_pi_div_two,
+        Complex.sq_norm, Complex.normSq_apply]
+      simp only [Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.one_re, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.add_im, Complex.sub_im,
+        Complex.mul_im, Complex.one_im, Complex.re_ofNat, Complex.im_ofNat]
+      norm_num
+    rw [← Real.sqrt_sq (norm_nonneg _), hsq]
+  · intro b hb
+    rw [layeredPureLinkSum4D_eq, hθ3]
+    have hexp : Complex.exp (-(Complex.I * (Real.pi : ℂ))) = -1 := by
+      have := invPhaseOfAngle_pi
+      simpa [invPhaseOfAngle] using this
+    have hcard : (stdMidLayer 3 b 3).card * ((stdBotLayer 3 b 3).card + (stdTopLayer 3 b 3).card) ≠ 0 := by
+      rw [(stdLayers_card 3 b 3).1, (stdLayers_card 3 b 3).2.1, (stdLayers_card 3 b 3).2.2.1]
+      omega
+    rw [hexp, add_neg_cancel, zero_pow hcard, mul_zero]
+  · exact stdLayeredOscillatingSum4D_mid_one_pi 2 2 (by decide)
+  · rw [hθ3, (stdBipartiteIndepMax_three_three_eq Real.pi).1, invPhaseOfAngle_pi]
+    norm_num
+  · rw [hθ3, (stdFullBipartiteIndepMax_three_three_eq Real.pi).1, invPhaseOfAngle_pi]
+    norm_num
+
+assert_no_sorry fullBipartiteIndepPoly_eq_sub
+assert_no_sorry bipartiteIndepPoly_empty
+assert_no_sorry fullBipartiteIndepPoly_crown
+assert_no_sorry bipartiteIndepPoly_crown
+assert_no_sorry norm_fullBipartiteIndepPoly_crown
+assert_no_sorry bipartiteIndepPoly_blockCrown3Graph
+assert_no_sorry norm_c6IndepPoly_ge_two
+assert_no_sorry two_pow_le_stdBipartiteIndepMax_mul_three
+assert_no_sorry layeredOscillatingSum4D_eq_indepPolyExpansion
+assert_no_sorry fullLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_no_sorry stdLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_no_sorry stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_no_sorry bd4ExpansionCoeff_top_eq
+assert_no_sorry bd4ExpansionCoeff_of_pow_eight_eq_one
+assert_no_sorry norm_stdLayeredOscillatingSum4D_le_maxIndepPoly
+assert_no_sorry norm_stdFullLayeredOscillatingSum4D_le_maxIndepPoly
+assert_no_sorry stdLayeredOscillatingSum4D_one_mid_one_eq
+assert_no_sorry stdLayeredOscillatingSum4D_one_mid_one_pi
+assert_no_sorry stdLayeredOscillatingSum4D_one_mid_one_growth_rate
+assert_no_sorry stdLayeredOscillatingSum4D_two_mid_two_pi
+assert_no_sorry witness_k1_k2_exact_pi
+assert_no_sorry stdLayeredOscillatingSum4D_mid_one_pi
+assert_no_sorry stdLayeredOscillatingSum4D_mid_two_pi
+assert_no_sorry stdLayeredOscillatingSum4D_mid_three_pi
+assert_no_sorry norm_bipartiteIndepPoly_lt_empty_of_cos_gt
+assert_no_sorry stdLayeredOscillatingSum4D_growth_rate_pureLink_window
+assert_no_sorry norm_bipartiteIndepPoly_le_matching_of_cos_mem
+assert_no_sorry stdLayeredOscillatingSum4D_growth_rate_matching_window
+assert_no_sorry stdBipartiteIndepMax_three_three_eq
+assert_no_sorry stdFullBipartiteIndepMax_three_three_eq
+assert_no_sorry stdLayeredOscillatingSum4D_three_three_growth_rate
+assert_no_sorry stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+assert_no_sorry stdLayeredOscillatingSum4D_three_three_tendsto_atTop
+assert_no_sorry stdFullLayeredOscillatingSum4D_three_three_growth_rate
+assert_no_sorry stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow
+assert_no_sorry stdFullLayeredOscillatingSum4D_three_three_tendsto_atTop
+assert_no_sorry witness_window_and_pi_separation
 
 assert_pure_kernel bd4IntervalWeight
 assert_pure_kernel phaseOfAngle
@@ -6396,5 +9000,109 @@ assert_pure_kernel crownGraph
 assert_pure_kernel blockCrown3Graph
 assert_pure_kernel IsBipartiteMatching
 assert_pure_kernel stdMatchingGraph
+assert_pure_kernel fullBipartiteIndepPoly_eq_sub
+assert_pure_kernel bipartiteIndepPoly_empty
+assert_pure_kernel fullBipartiteIndepPoly_crown
+assert_pure_kernel bipartiteIndepPoly_crown
+assert_pure_kernel norm_fullBipartiteIndepPoly_crown
+assert_pure_kernel bipartiteIndepPoly_blockCrown3Graph
+assert_pure_kernel norm_c6IndepPoly_ge_two
+assert_pure_kernel two_pow_le_stdBipartiteIndepMax_mul_three
+assert_pure_kernel layeredOscillatingSum4D_eq_indepPolyExpansion
+assert_pure_kernel fullLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_pure_kernel stdLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_pure_kernel stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion
+assert_pure_kernel bd4ExpansionCoeff_top_eq
+assert_pure_kernel bd4ExpansionCoeff_of_pow_eight_eq_one
+assert_pure_kernel norm_stdLayeredOscillatingSum4D_le_maxIndepPoly
+assert_pure_kernel norm_stdFullLayeredOscillatingSum4D_le_maxIndepPoly
+assert_pure_kernel stdLayeredOscillatingSum4D_one_mid_one_eq
+assert_pure_kernel stdLayeredOscillatingSum4D_one_mid_one_pi
+assert_pure_kernel stdLayeredOscillatingSum4D_one_mid_one_growth_rate
+assert_pure_kernel stdLayeredOscillatingSum4D_two_mid_two_pi
+assert_pure_kernel witness_k1_k2_exact_pi
+assert_pure_kernel stdLayeredOscillatingSum4D_mid_one_pi
+assert_pure_kernel stdLayeredOscillatingSum4D_mid_two_pi
+assert_pure_kernel stdLayeredOscillatingSum4D_mid_three_pi
+assert_pure_kernel norm_bipartiteIndepPoly_lt_empty_of_cos_gt
+assert_pure_kernel stdLayeredOscillatingSum4D_growth_rate_pureLink_window
+assert_pure_kernel norm_bipartiteIndepPoly_le_matching_of_cos_mem
+assert_pure_kernel stdLayeredOscillatingSum4D_growth_rate_matching_window
+assert_pure_kernel stdBipartiteIndepMax_three_three_eq
+assert_pure_kernel stdFullBipartiteIndepMax_three_three_eq
+assert_pure_kernel stdLayeredOscillatingSum4D_three_three_growth_rate
+assert_pure_kernel stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+assert_pure_kernel stdLayeredOscillatingSum4D_three_three_tendsto_atTop
+assert_pure_kernel stdFullLayeredOscillatingSum4D_three_three_growth_rate
+assert_pure_kernel stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow
+assert_pure_kernel stdFullLayeredOscillatingSum4D_three_three_tendsto_atTop
+assert_pure_kernel witness_window_and_pi_separation
+
+assert_statement_coupled fullBipartiteIndepPoly_eq_sub
+  [fullBipartiteIndepPoly, bipartiteIndepPoly]
+assert_statement_coupled bipartiteIndepPoly_empty [bipartiteIndepPoly]
+assert_statement_coupled fullBipartiteIndepPoly_crown [fullBipartiteIndepPoly, crownGraph]
+assert_statement_coupled bipartiteIndepPoly_crown [bipartiteIndepPoly, crownGraph]
+assert_statement_coupled norm_fullBipartiteIndepPoly_crown
+  [fullBipartiteIndepPoly, crownGraph, invPhaseOfAngle]
+assert_statement_coupled bipartiteIndepPoly_blockCrown3Graph
+  [bipartiteIndepPoly, blockCrown3Graph]
+assert_statement_coupled norm_c6IndepPoly_ge_two [invPhaseOfAngle]
+assert_statement_coupled two_pow_le_stdBipartiteIndepMax_mul_three [stdBipartiteIndepMax]
+assert_statement_coupled layeredOscillatingSum4D_eq_indepPolyExpansion
+  [layeredOscillatingSum4D, bd4LayeredExpansion, bd4CouplingAngle]
+assert_statement_coupled fullLayeredOscillatingSum4D_eq_indepPolyExpansion
+  [fullLayeredOscillatingSum4D, bd4FullLayeredExpansion, bd4CouplingAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_eq_indepPolyExpansion
+  [stdLayeredOscillatingSum4D, bd4LayeredExpansion, bd4CouplingAngle]
+assert_statement_coupled stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion
+  [stdFullLayeredOscillatingSum4D, bd4FullLayeredExpansion, bd4CouplingAngle]
+assert_statement_coupled bd4ExpansionCoeff_top_eq
+  [bd4ExpansionCoeff, bd4Delta, bipartiteIndepPoly, invPhaseOfAngle]
+assert_statement_coupled bd4ExpansionCoeff_of_pow_eight_eq_one
+  [phaseOfAngle, bd4ExpansionCoeff, bd4Delta, bipartiteIndepPoly, invPhaseOfAngle]
+assert_statement_coupled norm_stdLayeredOscillatingSum4D_le_maxIndepPoly
+  [stdLayeredOscillatingSum4D, stdBipartiteIndepMax, bd4CouplingAngle]
+assert_statement_coupled norm_stdFullLayeredOscillatingSum4D_le_maxIndepPoly
+  [stdFullLayeredOscillatingSum4D, stdFullBipartiteIndepMax, bd4CouplingAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_one_mid_one_eq
+  [stdLayeredOscillatingSum4D, invPhaseOfAngle, bd4Delta, bd4CouplingAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_one_mid_one_pi
+  [stdLayeredOscillatingSum4D, stdFullLayeredOscillatingSum4D]
+assert_statement_coupled stdLayeredOscillatingSum4D_one_mid_one_growth_rate
+  [stdLayeredOscillatingSum4D, invPhaseOfAngle, bd4CouplingAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_two_mid_two_pi [stdLayeredOscillatingSum4D]
+assert_statement_coupled witness_k1_k2_exact_pi
+  [stdLayeredOscillatingSum4D, stdFullLayeredOscillatingSum4D]
+assert_statement_coupled stdLayeredOscillatingSum4D_mid_one_pi [stdLayeredOscillatingSum4D]
+assert_statement_coupled stdLayeredOscillatingSum4D_mid_two_pi [stdLayeredOscillatingSum4D]
+assert_statement_coupled stdLayeredOscillatingSum4D_mid_three_pi [stdLayeredOscillatingSum4D]
+assert_statement_coupled norm_bipartiteIndepPoly_lt_empty_of_cos_gt
+  [bipartiteIndepPoly, invPhaseOfAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_growth_rate_pureLink_window
+  [stdLayeredOscillatingSum4D, bd4CouplingAngle]
+assert_statement_coupled norm_bipartiteIndepPoly_le_matching_of_cos_mem
+  [bipartiteIndepPoly, invPhaseOfAngle, IsBipartiteMatching]
+assert_statement_coupled stdLayeredOscillatingSum4D_growth_rate_matching_window
+  [stdLayeredOscillatingSum4D, invPhaseOfAngle, bd4CouplingAngle]
+assert_statement_coupled stdBipartiteIndepMax_three_three_eq
+  [stdBipartiteIndepMax, invPhaseOfAngle]
+assert_statement_coupled stdFullBipartiteIndepMax_three_three_eq
+  [stdFullBipartiteIndepMax, invPhaseOfAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_three_three_growth_rate
+  [stdLayeredOscillatingSum4D, stdBipartiteIndepMax, bd4CouplingAngle]
+assert_statement_coupled stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
+  [stdLayeredOscillatingSum4D]
+assert_statement_coupled stdLayeredOscillatingSum4D_three_three_tendsto_atTop
+  [stdLayeredOscillatingSum4D]
+assert_statement_coupled stdFullLayeredOscillatingSum4D_three_three_growth_rate
+  [stdFullLayeredOscillatingSum4D, stdFullBipartiteIndepMax, bd4CouplingAngle]
+assert_statement_coupled stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow
+  [stdFullLayeredOscillatingSum4D]
+assert_statement_coupled stdFullLayeredOscillatingSum4D_three_three_tendsto_atTop
+  [stdFullLayeredOscillatingSum4D]
+assert_statement_coupled witness_window_and_pi_separation
+  [bd4CouplingAngle, invPhaseOfAngle, layeredPureLinkSum4D, stdLayeredOscillatingSum4D,
+   stdBipartiteIndepMax, stdFullBipartiteIndepMax, stdFullLayeredOscillatingSum4D]
 
 end PhysProof.Pregeometry.ThreeLayerIndepPolyLowerBound4D
