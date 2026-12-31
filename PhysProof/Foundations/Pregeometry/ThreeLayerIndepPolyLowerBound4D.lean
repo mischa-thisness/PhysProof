@@ -2509,7 +2509,7 @@ private theorem tendsto_pos_const_rpow_inv {c : ℝ} (hc : 0 < c) :
   have hinv : Tendsto (fun b : ℕ => ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 0) := by
     have h := tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (1 : ℝ))))
     refine h.congr fun b => ?_
-    simp [Function.comp_def, one_div]
+    simp [one_div]
   have h1 : Tendsto (fun b : ℕ => Real.log c * ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 0) := by
     simpa using hinv.const_mul (Real.log c)
   have hexp : Tendsto (fun b : ℕ => Real.exp (Real.log c * ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))) atTop (𝓝 1) := by
@@ -2525,7 +2525,7 @@ private theorem tendsto_add_one_rpow_inv :
     have hinv : Tendsto (fun b : ℕ => (((b + 1 : ℕ) : ℝ))⁻¹) atTop (𝓝 0) := by
       have h := tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (1 : ℝ))))
       refine h.congr fun b => ?_
-      simp [Function.comp_def]
+      simp
     have h0 : Tendsto (fun b : ℕ => (2 : ℝ) / ((b + 1 : ℕ) : ℝ)) atTop (𝓝 0) := by
       simpa [div_eq_mul_inv] using hinv.const_mul 2
     have hsq : Tendsto (fun b : ℕ => Real.sqrt (2 / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 0) := by
@@ -3093,8 +3093,7 @@ theorem stdLayeredOscillatingSum4D_one_mid_one_pi {b : ℕ} (hb : 1 ≤ b)
           (Finset.univ : Finset (Fin 1)) ∅ r Real.pi *
           fullBipartiteIndepPoly (Finset.univ : Finset (Fin 1))
             (Finset.univ : Finset (Fin 1)) ∅ (-1) ^ (b - r)) = 1 := by
-      simp only [Finset.card_empty, mul_zero, Nat.min_zero, Finset.sum_range_one,
-        Nat.choose_zero_right, Nat.cast_one, one_mul, hf0, one_pow, mul_one]
+      simp only [Finset.card_empty, mul_zero, Nat.min_zero, hf0, one_pow, mul_one]
       unfold bd4ExpansionCoeff activeTupleWeight
       simp
     rw [hterm0, hf1]
@@ -3584,8 +3583,8 @@ private theorem sum_fin3_desc_weights (b m n : ℕ) :
     rw [hc0, hc1]
     cases m <;> cases n
     · simp
-    · simp [Nat.descFactorial_eq_zero_iff_lt]
-    · simp [Nat.descFactorial_eq_zero_iff_lt]
+    · simp
+    · simp
     · rw [Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.succ_pos _),
         Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.succ_pos _),
         Nat.descFactorial_eq_zero_iff_lt.mpr (by omega)]
@@ -3669,7 +3668,19 @@ private theorem sum_fin3_desc_weights (b m n : ℕ) :
         rw [hrw, ih m n]
       rw [h0, h1, h2]
       rw [hdesc_succ b (m + n)]
-      cases m <;> cases n <;> simp <;> push_cast <;> ring
+      cases m with
+      | zero => cases n <;> simp
+      | succ m =>
+        cases n with
+        | zero => simp
+        | succ n =>
+          have h1' : m + 1 - 1 + (n + 1) = m + n + 1 := by omega
+          have h2' : m + 1 + (n + 1 - 1) = m + n + 1 := by omega
+          have h3' : m + 1 + (n + 1) - 1 = m + n + 1 := by omega
+          simp only [Nat.succ_ne_zero, ite_false]
+          rw [h1', h2', h3']
+          push_cast
+          ring
     · intro φ
       dsimp only [e]
       rw [Fin.prod_univ_succ]
@@ -4144,12 +4155,13 @@ theorem stdLayeredOscillatingSum4D_two_mid_two_pi {b : ℕ} (hb : 1 ≤ b)
       funext i
       fin_cases i
       · ext j
-        have hcovj : j ∈ R 0 ∨ j ∈ R 1 := Finset.mem_union.mp (hcov.symm ▸ Finset.mem_univ j)
-        by_cases h0 : j ∈ R 0 <;> by_cases h1 : j ∈ R 1 <;> simp [φ, h0, h1, hcovj]
+        by_cases h0 : j ∈ R 0 <;> by_cases h1 : j ∈ R 1 <;> simp [φ, h0, h1]
       · ext j
         have hcovj : j ∈ R 0 ∨ j ∈ R 1 := Finset.mem_union.mp (hcov.symm ▸ Finset.mem_univ j)
-        by_cases h0 : j ∈ R 0 <;> by_cases h1 : j ∈ R 1 <;> simp [φ, h0, h1]
-        exact (hcovj.elim h0 h1).elim
+        by_cases h0 : j ∈ R 0
+        · by_cases h1 : j ∈ R 1 <;> simp [φ, h0, h1]
+        · have h1 : j ∈ R 1 := hcovj.resolve_left h0
+          simp [φ, h0, h1]
     · intro φ _
       let R0 := Finset.univ.filter fun j : Fin b => φ j ≠ 1
       let R1 := Finset.univ.filter fun j : Fin b => φ j ≠ 0
@@ -4176,7 +4188,7 @@ theorem stdLayeredOscillatingSum4D_two_mid_two_pi {b : ℕ} (hb : 1 ≤ b)
             2 * (b + 2) + (Finset.univ.filter fun j : Fin b => φ j = 2).card := by omega
         rw [hev, pow_add, pow_mul]
         norm_num
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
       change (∏ j : Fin b, if φ j = 2 then (-1 : ℂ) else 1) * _ =
         (-1 : ℂ) ^ (2 + b + 2) * ((-1 : ℂ) ^ (R0.card + R1.card) * F R0 R1 ^ 2)
       rw [← mul_assoc, ← hprod_sign, hF_cover R0 R1 hcov, hs0, hs1]
@@ -4226,7 +4238,7 @@ theorem stdLayeredOscillatingSum4D_two_mid_two_pi {b : ℕ} (hb : 1 ≤ b)
         cases x with
         | zero => simp
         | succ x =>
-          simp only [Nat.descFactorial_succ, Nat.descFactorial_one, Nat.descFactorial_zero,
+          simp only [Nat.descFactorial_succ, Nat.descFactorial_zero,
             Nat.sub_zero, Nat.succ_sub_one, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
           ring
       simp only [hd2, Nat.descFactorial_one, Nat.descFactorial_zero, Nat.cast_one]
@@ -4250,13 +4262,13 @@ theorem stdLayeredOscillatingSum4D_two_mid_two_pi {b : ℕ} (hb : 1 ≤ b)
       rcases b with _ | _ | b
       · simp
       · simp
-      · simp only [Nat.descFactorial_succ, Nat.descFactorial_one, Nat.descFactorial_zero]
+      · simp only [Nat.descFactorial_succ, Nat.descFactorial_zero]
         push_cast; ring
     have hd2 : (b.descFactorial 2 : ℂ) = (b : ℂ) * ((b : ℂ) - 1) := by
       cases b with
       | zero => simp
       | succ b =>
-        simp only [Nat.descFactorial_succ, Nat.descFactorial_one, Nat.descFactorial_zero, Nat.succ_sub_one]
+        simp only [Nat.descFactorial_succ, Nat.descFactorial_zero, Nat.succ_sub_one]
         push_cast; ring
     rw [hd4, hd3, hd2, Nat.descFactorial_zero, Nat.cast_one]
     ring
