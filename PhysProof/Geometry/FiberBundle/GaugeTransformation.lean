@@ -1184,9 +1184,9 @@ private theorem norm_dSu2ToUnits_le (ξ : AdjointLieFiber su2Model TauCeti.SU2) 
 private theorem dSu2ToUnits_leftMaurerCartan
     (g : C^∞⟮𝓡∂ 3, CompactSpace3; su2Model, TauCeti.SU2⟯)
     (b : CompactSpace3) (v : TangentSpace (𝓡∂ 3) b) :
-    dSu2ToUnits ((leftMaurerCartanForm g).1 b ![v]) =
-      ((su2ToUnits (g b))⁻¹ : (Quaternion ℝ)ˣ).val *
-        mvfderiv (𝓡∂ 3) (fun y => su2ToQuat (g y)) b v := by
+    (su2ToUnits (g b)).val * dSu2ToUnits ((leftMaurerCartanForm g).1 b ![v]) =
+      mvfderiv (𝓡∂ 3) (fun y => su2ToQuat (g y)) b v := by
+  refine (Units.eq_inv_mul_iff_mul_eq _).mp ?_
   let φg : C^∞⟮𝓡∂ 3, CompactSpace3; 𝓘(ℝ, Quaternion ℝ), (Quaternion ℝ)ˣ⟯ :=
     ⟨fun y => su2ToUnits (g y), contMDiff_su2ToUnits.comp g.contMDiff⟩
   have h1 := leftMaurerCartanForm_units_apply φg b v
@@ -1261,9 +1261,10 @@ private def pointedGaugeInvQuat (g : PointedSU2GaugeGroup3) (y : CompactSpace3) 
 private theorem mvfderiv_su2ToQuat_of_pointedGaugeAct
     (g : PointedSU2GaugeGroup3) (A A' : SmoothSU2Connection3)
     (hact : pointedGaugeAct g A = A') (b : CompactSpace3) (v : TangentSpace (𝓡∂ 3) b) :
-    mvfderiv (𝓡∂ 3) (pointedGaugeInvQuat g) b v =
-      pointedGaugeInvQuat g b * dSu2ToUnits ((baseForm3 A').1 b ![v]) -
-        dSu2ToUnits ((baseForm3 A).1 b ![v]) * pointedGaugeInvQuat g b := by
+    mvfderiv (𝓡∂ 3) (pointedGaugeInvQuat g) b v +
+        dSu2ToUnits ((baseForm3 A).1 b ![v]) * pointedGaugeInvQuat g b =
+      pointedGaugeInvQuat g b * dSu2ToUnits ((baseForm3 A').1 b ![v]) := by
+  refine eq_sub_iff_add_eq.mp ?_
   dsimp only [pointedGaugeInvQuat]
   let Φ := su2GaugeEquiv3.symm g.1
   have hsmul := mpullback_section_smul_connection_apply
@@ -1294,7 +1295,8 @@ private theorem mvfderiv_su2ToQuat_of_pointedGaugeAct
     rw [← hbase_eq A', ← hbase_eq A, ← hinv]
     exact hsmul
   have hd := congrArg dSu2ToUnits hform
-  rw [map_add, dSu2ToUnits_adjoint, dSu2ToUnits_leftMaurerCartan] at hd
+  rw [map_add, dSu2ToUnits_adjoint,
+    (Units.eq_inv_mul_iff_mul_eq _).mpr (dSu2ToUnits_leftMaurerCartan g⁻¹.1 b v)] at hd
   have hu_mul : (su2ToUnits (g⁻¹.1 b) : Quaternion ℝ) * ((su2ToUnits (g⁻¹.1 b))⁻¹ : (Quaternion ℝ)ˣ).val = 1 :=
     Units.mul_inv (su2ToUnits (g⁻¹.1 b))
   have hmul := congrArg (fun z : Quaternion ℝ => su2ToQuat (g⁻¹.1 b) * z) hd
@@ -1442,9 +1444,9 @@ private theorem hasDerivAt_su2ToQuat_radialSeg
     change ((mfderiv (𝓡∂ 3) 𝓘(ℝ, Quaternion ℝ) (fun y => su2ToQuat (g⁻¹.1 y)) (radialSeg x t)).comp
       (mfderiv 𝓘(ℝ, ℝ) (𝓡∂ 3) (radialSeg x) t)) 1 = _
     rw [ContinuousLinearMap.comp_apply, mfderiv_radialSeg_one x ht]
-    have hmv := mvfderiv_su2ToQuat_of_pointedGaugeAct g A A' hact (radialSeg x t)
+    have hmv := eq_sub_of_add_eq (mvfderiv_su2ToQuat_of_pointedGaugeAct g A A' hact (radialSeg x t)
       ((TauCeti.subtypeValClosedBallTangentEquiv (n := 3) (radialSeg x t)).symm
-        ((x : Space3) - (northPole3 : Space3)))
+        ((x : Space3) - (northPole3 : Space3))))
     rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply] at hmv
     exact hmv
   rwa [hderiv_val] at hcomp
