@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "1218be8c9609704307be6a6d0b8db6238be85f54",
+  "measured_on_top_of": "129d6ff4fdd0f580cdf447f44738b9983c2a94bb",
   "facts": {
     "project_lean_files": {
       "value": "2262",
@@ -75,11 +75,11 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
-      "value": "90417",
+      "value": "91743",
       "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "generated_decls": {
-      "value": "78684",
+      "value": "80438",
       "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "simp_all": {
