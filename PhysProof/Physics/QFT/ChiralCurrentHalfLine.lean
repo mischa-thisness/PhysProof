@@ -7527,27 +7527,47 @@ private theorem chiralGraphProj_add {H : Type*} [NormedAddCommGroup H] [InnerPro
         (S.blockC (WithLp.fstL 2 ℂ H H q) + S.blockD (WithLp.sndL 2 ℂ H H q))
     rw [map_add, map_add]; abel
 
+private theorem chiralGraphProj_pair_zero {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (S : RelativeCyclicSeparatingData H) (x : H) :
+    chiralGraphProj S (HilbertPair.pair x 0) = HilbertPair.pair (S.A x) (S.blockC x) := by
+  unfold chiralGraphProj
+  apply WithLp.ofLp_injective 2
+  ext1
+  · change S.blockA x + S.blockB 0 = S.A x
+    rw [map_zero, add_zero, S.A_apply]
+  · change S.blockC x + S.blockD 0 = S.blockC x
+    rw [map_zero, add_zero]
+
 private theorem chiralGraphProj_mem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (S : RelativeCyclicSeparatingData H) (p : HilbertPair H) :
     chiralGraphProj S p ∈ S.graph := by
+  let : InnerProductSpace ℝ H := InnerProductSpace.complexToReal
+  let : S.graph.HasOrthogonalProjection := S.graph_hasProjection
   rcases p with ⟨x, y⟩
-  have hmem := @Submodule.starProjection_apply_mem ℝ (HilbertPair H) _ _
-    S.graph S.graph_hasProjection (HilbertPair.pair x y)
+  have hmem : S.graph.starProjection (HilbertPair.pair x y) ∈ S.graph :=
+    Submodule.starProjection_apply_mem S.graph (HilbertPair.pair x y)
   rw [S.projection_pair] at hmem
   exact hmem
 
 private theorem chiralGraphProj_orth {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (S : RelativeCyclicSeparatingData H) (p : HilbertPair H) :
     ∀ q ∈ S.graph, (inner ℂ q (p - chiralGraphProj S p)).re = 0 := by
+  let : InnerProductSpace ℝ H := InnerProductSpace.complexToReal
+  let : S.graph.HasOrthogonalProjection := S.graph_hasProjection
   rcases p with ⟨x, y⟩
-  have horth := @Submodule.sub_starProjection_mem_orthogonal ℝ (HilbertPair H) _ _
-    S.graph S.graph_hasProjection (HilbertPair.pair x y)
-  rw [S.projection_pair] at horth
-  intro q hq
-  have h0 := (@Submodule.mem_orthogonal ℝ (HilbertPair H) _ _ S.graph _).mp horth q hq
-  change (inner ℂ (WithLp.fstL 2 ℂ H H q) (x - (S.blockA x + S.blockB y))).re +
-      (inner ℂ (WithLp.sndL 2 ℂ H H q) (y - (S.blockC x + S.blockD y))).re = 0 at h0
-  rw [WithLp.prod_inner_apply, Complex.add_re]
+  rintro ⟨qx, qy⟩ hq
+  have h0 : inner ℝ (HilbertPair.pair qx qy)
+      (HilbertPair.pair x y - S.graph.starProjection (HilbertPair.pair x y)) = 0 :=
+    Submodule.mem_orthogonal.mp
+      (Submodule.sub_starProjection_mem_orthogonal (K := S.graph) (HilbertPair.pair x y))
+      (HilbertPair.pair qx qy) hq
+  rw [S.projection_pair] at h0
+  change (inner ℂ qx (x - (S.blockA x + S.blockB y))).re +
+      (inner ℂ qy (y - (S.blockC x + S.blockD y))).re = 0 at h0
+  change (inner ℂ (HilbertPair.pair qx qy)
+      (HilbertPair.pair (x - (S.blockA x + S.blockB y))
+        (y - (S.blockC x + S.blockD y)))).re = 0
+  rw [HilbertPair.inner_pair, Complex.add_re]
   exact h0
 
 private theorem chiralGraphProj_dist_le {H : Type*} [NormedAddCommGroup H]
@@ -7770,6 +7790,8 @@ private theorem chiral_relative_graph_orth_iff {H : Type*} [NormedAddCommGroup H
       apply closure_minimal
       · rintro _ ⟨b, hb, rfl⟩ p hp
         rcases p with ⟨x, y⟩
+        change (inner ℂ (HilbertPair.pair x y)
+          (HilbertPair.pair (b S.phi) (-((star b) S.psi)))).re = 0
         rw [HilbertPair.inner_pair]
         have hi := S.graph_inner_commutant hp (star b) (star_mem hb)
         rw [star_star] at hi
@@ -7933,8 +7955,10 @@ private theorem chiral_relative_intervalCalculus_real_tendsto {H : Type*} [Norme
   have hA_tend : ∀ x : H, Tendsto (fun i => (S i).A x) l (𝓝 (S₀.A x)) := fun x => by
     have hp := ((WithLp.fstL 2 ℂ H H).continuous.tendsto _).comp
       (chiralGraphProj_tendsto S S₀ hM hphi hpsi (HilbertPair.pair x 0))
-    simpa only [chiralGraphProj, WithLp.fstL_apply, HilbertPair.pair, WithLp.ofLp_toLp,
-      map_zero, add_zero] using hp
+    refine hp.congr' (Eventually.of_forall fun i => ?_) |>.trans ?_
+    · change WithLp.fstL 2 ℂ H H (chiralGraphProj (S i) (HilbertPair.pair x 0)) = (S i).A x
+      rw [chiralGraphProj_pair_zero]; rfl
+    · rw [chiralGraphProj_pair_zero]; exact le_rfl
   induction g using ContinuousMap.induction_on_of_compact with
   | const c =>
     intro x
@@ -8098,7 +8122,12 @@ private theorem chiral_relative_modular_calculus_inner_tendsto {H : Type*} [Norm
               ((S n).intervalCalculus (weightedPullback F) y -
                 S₀.intervalCalculus (weightedPullback F) y) := by
           funext n
-          rw [map_sub, ← (S n).logCalculus_weighted F y, ← S₀.logCalculus_weighted F y]
+          rw [map_sub]
+          have hw_n : (S n).D.calculus F ((S n).K y) =
+              (S n).intervalCalculus (weightedPullback F) y := (S n).logCalculus_weighted F y
+          have hw_0 : S₀.D.calculus F (S₀.K y) =
+              S₀.intervalCalculus (weightedPullback F) y := S₀.logCalculus_weighted F y
+          rw [← hw_n, ← hw_0]
           abel
         rw [heq]
         simpa only [add_zero] using ht1.add ht2
@@ -8249,12 +8278,12 @@ private theorem chiral_commutant_split_D_calculus {H : Type*} [NormedAddCommGrou
       dsimp only [ax, cx]
       rw [chiral_unitary_star_apply huCL]
       have hp := chiralGraphProj_mem S_M (HilbertPair.pair ((star uC) x) 0)
-      simpa only [chiralGraphProj, WithLp.fstL_apply, WithLp.sndL_apply, HilbertPair.pair,
-        WithLp.ofLp_toLp, map_zero, add_zero] using hp
+      rwa [chiralGraphProj_pair_zero] at hp
     have horth : ∀ q ∈ S.graph, (inner ℂ q (HilbertPair.pair (x - ax) (-cx))).re = 0 := by
       rintro ⟨x', y'⟩ hp
       have hp' : HilbertPair.pair ((star uC) x') y' ∈ S_M.graph := (hgraph_iff x' y').mp hp
       have h0 := chiralGraphProj_orth S_M (HilbertPair.pair ((star uC) x) 0) _ hp'
+      rw [chiralGraphProj_pair_zero] at h0
       have hxa : x - ax = uC ((star uC) x - S_M.A ((star uC) x)) := by
         rw [map_sub]
         change x - uC (S_M.A ((star uC) x)) = uC ((star uC) x) - uC (S_M.A ((star uC) x))
@@ -8263,9 +8292,13 @@ private theorem chiral_commutant_split_D_calculus {H : Type*} [NormedAddCommGrou
           inner ℂ ((star uC) x') ((star uC) x - S_M.A ((star uC) x)) := by
         rw [hxa, ← chiral_inner_unitary_apply huCL ((star uC) x')
           ((star uC) x - S_M.A ((star uC) x)), chiral_unitary_apply_star huCR]
+      change (inner ℂ (HilbertPair.pair x' y') (HilbertPair.pair (x - ax) (-cx))).re = 0
       rw [HilbertPair.inner_pair, Complex.add_re, h1]
-      simpa only [chiralGraphProj, WithLp.prod_inner_apply, WithLp.fstL_apply, WithLp.sndL_apply,
-        HilbertPair.pair, WithLp.ofLp_toLp, map_zero, add_zero, zero_sub, Complex.add_re] using h0
+      change (inner ℂ (HilbertPair.pair ((star uC) x') y')
+        (HilbertPair.pair ((star uC) x - S_M.A ((star uC) x)) (0 - S_M.blockC ((star uC) x)))).re =
+        0 at h0
+      rw [HilbertPair.inner_pair, Complex.add_re, zero_sub] at h0
+      exact h0
     have hsplit : HilbertPair.pair x 0 =
         HilbertPair.pair ax cx + HilbertPair.pair (x - ax) (-cx) := by
       apply WithLp.ofLp_injective 2
@@ -8273,9 +8306,8 @@ private theorem chiral_commutant_split_D_calculus {H : Type*} [NormedAddCommGrou
       · change x = ax + (x - ax); abel
       · change (0 : H) = cx + -cx; simp
     have hproj := chiralGraphProj_eq_of_decomp S hsplit hmem horth
-    have hfst := congrArg (WithLp.fstL 2 ℂ H H) hproj
-    simpa only [chiralGraphProj, WithLp.fstL_apply, WithLp.sndL_apply, HilbertPair.pair,
-      WithLp.ofLp_toLp, map_zero, add_zero] using hfst
+    rw [chiralGraphProj_pair_zero] at hproj
+    exact congrArg (WithLp.fstL 2 ℂ H H) hproj
   have hconj_mul (T₁ T₂ : H →L[ℂ] H) :
       (uC * T₁ * star uC) * (uC * T₂ * star uC) = uC * (T₁ * T₂) * star uC := by
     calc (uC * T₁ * star uC) * (uC * T₂ * star uC)
@@ -8635,6 +8667,7 @@ private theorem chiralWeylState_clampedLog_tail_bound (g : ChiralTestFn) {R : �
   have hdiff_eq : -(inner ℂ (chiralWeylState g)
       (halfLineStandardModularData.D.calculus (clampedLog R) (chiralWeylState g))).re - E =
       ∫ s : ℝ, (s - max (-R) (min R s)) ∂μ := by
+    dsimp only [E]
     rw [hcl_eq, integral_sub hint1 hint_cl, ← hmom1]
     ring
   rw [hdiff_eq]
@@ -8676,20 +8709,21 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
     rw [dist_eq_norm, ← hΘ_sub, Θ.norm_map]
     rwa [dist_eq_norm] at hy
   have hΘ_re (x y : H) : (inner ℂ (Θ.toFun x) (Θ.toFun y)).re = (inner ℂ x y).re := by
-    rw [Θ.antiunitary, inner_re_symm (𝕜 := ℂ)]
+    rw [Θ.antiunitary]
+    exact inner_re_symm (𝕜 := ℂ) y x
   have hconj_star (a : H →L[ℂ] H) :
       antiunitaryConj Θ (star a) = star (antiunitaryConj Θ a) := by
     apply ContinuousLinearMap.ext
     intro y
     apply ext_inner_left ℂ
     intro x
-    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-      antiunitaryConj_apply, antiunitaryConj_apply]
-    have h1 := Θ.antiunitary x ((star a) (Θ.toFun y))
+    nth_rw 2 [ContinuousLinearMap.star_eq_adjoint]
+    rw [ContinuousLinearMap.adjoint_inner_right, antiunitaryConj_apply, antiunitaryConj_apply]
+    have h1 := Θ.antiunitary (Θ.toFun x) ((star a) (Θ.toFun y))
     rw [Θ.involution] at h1
-    rw [← h1, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
-    have h2 := Θ.antiunitary (Θ.toFun (a (Θ.toFun x))) (Θ.toFun y)
-    rw [Θ.involution, Θ.involution] at h2
+    rw [h1, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
+    have h2 := Θ.antiunitary (a (Θ.toFun x)) (Θ.toFun y)
+    rw [Θ.involution] at h2
     exact h2.symm
   have hconj_add (a b : H →L[ℂ] H) :
       antiunitaryConj Θ (a + b) = antiunitaryConj Θ a + antiunitaryConj Θ b := by
@@ -8734,8 +8768,10 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
         refine ⟨(a S₁.psi, (star a) S₁.phi), ⟨a, ha, rfl⟩, ?_⟩
         apply Prod.ext
         · have hx : x' = antiunitaryConj Θ a S₂.psi := congrArg Prod.fst hxy
+          change Θ.toFun (a S₁.psi) = x'
           rw [hx, hpsi, antiunitaryConj_apply, Θ.involution]
         · have hy : y' = (star (antiunitaryConj Θ a)) S₂.phi := congrArg Prod.snd hxy
+          change Θ.toFun ((star a) S₁.phi) = y'
           rw [hy, hphi, ← hconj_star, antiunitaryConj_apply, Θ.involution]
       · rintro ⟨_, ⟨a, ha, rfl⟩, hxy⟩
         have hb : antiunitaryConj Θ a ∈ S₂.M := by
@@ -8744,8 +8780,10 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
         refine ⟨antiunitaryConj Θ a, hb, ?_⟩
         apply Prod.ext
         · have hx : Θ.toFun (a S₁.psi) = x' := congrArg Prod.fst hxy
+          dsimp only
           rw [← hx, hpsi, antiunitaryConj_apply, Θ.involution]
         · have hy : Θ.toFun ((star a) S₁.phi) = y' := congrArg Prod.snd hxy
+          dsimp only
           rw [← hy, hphi, ← hconj_star, antiunitaryConj_apply, Θ.involution]
     change (x, y) ∈ closure Core₂ ↔ (Θ.toFun x, Θ.toFun y) ∈ closure Core₁
     rw [hcore, ← T.image_closure]
@@ -8767,18 +8805,21 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
       dsimp only [ax, cx]
       rw [Θ.involution, Θ.involution]
       have hp := chiralGraphProj_mem S₁ (HilbertPair.pair (Θ.toFun x) 0)
-      simpa only [chiralGraphProj, WithLp.fstL_apply, WithLp.sndL_apply, HilbertPair.pair,
-        WithLp.ofLp_toLp, map_zero, add_zero] using hp
+      rwa [chiralGraphProj_pair_zero] at hp
     have horth : ∀ q ∈ S₂.graph, (inner ℂ q (HilbertPair.pair (x - ax) (-cx))).re = 0 := by
       rintro ⟨x', y'⟩ hp
       have hp' : HilbertPair.pair (Θ.toFun x') (Θ.toFun y') ∈ S₁.graph := (hgraph_iff x' y').mp hp
       have h0 := chiralGraphProj_orth S₁ (HilbertPair.pair (Θ.toFun x) 0) _ hp'
+      rw [chiralGraphProj_pair_zero] at h0
+      change (inner ℂ (HilbertPair.pair x' y') (HilbertPair.pair (x - ax) (-cx))).re = 0
       rw [HilbertPair.inner_pair, Complex.add_re, ← hΘ_re x' (x - ax), ← hΘ_re y' (-cx),
         hΘ_sub, hΘ_neg]
       dsimp only [ax, cx]
       rw [Θ.involution, Θ.involution]
-      simpa only [chiralGraphProj, WithLp.prod_inner_apply, WithLp.fstL_apply, WithLp.sndL_apply,
-        HilbertPair.pair, WithLp.ofLp_toLp, map_zero, add_zero, zero_sub, Complex.add_re] using h0
+      change (inner ℂ (HilbertPair.pair (Θ.toFun x') (Θ.toFun y'))
+        (HilbertPair.pair (Θ.toFun x - S₁.A (Θ.toFun x)) (0 - S₁.blockC (Θ.toFun x)))).re = 0 at h0
+      rw [HilbertPair.inner_pair, Complex.add_re, zero_sub] at h0
+      exact h0
     have hsplit : HilbertPair.pair x 0 =
         HilbertPair.pair ax cx + HilbertPair.pair (x - ax) (-cx) := by
       apply WithLp.ofLp_injective 2
@@ -8786,9 +8827,8 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
       · change x = ax + (x - ax); abel
       · change (0 : H) = cx + -cx; simp
     have hproj := chiralGraphProj_eq_of_decomp S₂ hsplit hmem horth
-    have hfst := congrArg (WithLp.fstL 2 ℂ H H) hproj
-    simpa only [chiralGraphProj, WithLp.fstL_apply, WithLp.sndL_apply, HilbertPair.pair,
-      WithLp.ofLp_toLp, map_zero, add_zero] using hfst
+    rw [chiralGraphProj_pair_zero] at hproj
+    exact congrArg (WithLp.fstL 2 ℂ H H) hproj
   have hreal (g : C(UnitInterval, ℝ)) :
       S₂.intervalCalculus (chiralRealToComplexCM g) =
         antiunitaryConj Θ (S₁.intervalCalculus (chiralRealToComplexCM g)) := by
@@ -8848,7 +8888,10 @@ private theorem chiral_arakiRelativeEntropy_antiunitaryConj {H : Type*} [NormedA
             ((r.1 * (1 - r.1) * min (M : ℝ) (kleinFn (intervalLogit r.1)) : ℝ) : ℂ) := by
           push_cast; rfl
         rw [hr, Complex.ofReal_im]
-    rw [← hgR, hreal gR]
+    change S₂.intervalCalculus (weightedPullback (arakiCutoff M)) =
+      antiunitaryConj Θ (S₁.intervalCalculus (weightedPullback (arakiCutoff M)))
+    rw [← hgR]
+    exact hreal gR
   unfold arakiRelativeEntropy
   refine iSup_congr fun M => congrArg ENNReal.ofReal ?_
   unfold arakiApprox
@@ -8860,7 +8903,7 @@ private theorem chiralOneParticleMap_norm_sq_le_add (u : ChiralTestFn) :
   have h4 := chiralOneParticleMap_inner_norm_sq_le u u
   have hinn : ‖inner ℂ (chiralOneParticleMap u) (chiralOneParticleMap u)‖ =
       ‖chiralOneParticleMap u‖ ^ 2 := by
-    rw [inner_self_eq_norm_sq_to_K, norm_pow, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)]
+    simp [inner_self_eq_norm_sq_to_K]
   rw [hinn] at h4
   have hA : 0 ≤ ∫ x : ℝ, (deriv (u : ℝ → ℝ) x) ^ 2 := integral_nonneg fun _ => sq_nonneg _
   have hB : 0 ≤ ∫ x : ℝ, (u x) ^ 2 := integral_nonneg fun _ => sq_nonneg _
@@ -8869,128 +8912,171 @@ private theorem chiralOneParticleMap_norm_sq_le_add (u : ChiralTestFn) :
     sq_nonneg ((∫ x : ℝ, (deriv (u : ℝ → ℝ) x) ^ 2) + (∫ x : ℝ, (u x) ^ 2) -
       4 * ‖chiralOneParticleMap u‖ ^ 2)]
 
+private def dyadicBump : ContDiffBump (0 : ℝ) :=
+  ⟨1, 2, zero_lt_one, one_lt_two⟩
+
+private def dyadicBumpFn : ChiralTestFn :=
+  dyadicBump.hasCompactSupport.toSchwartzMap dyadicBump.contDiff
+
+private theorem dyadicBumpFn_hasCompactSupport : HasCompactSupport (dyadicBumpFn : ℝ → ℝ) :=
+  dyadicBump.hasCompactSupport
+
+private theorem dyadicBumpFn_nonneg (t : ℝ) : 0 ≤ dyadicBumpFn t :=
+  dyadicBump.nonneg' t
+
+private theorem dyadicBumpFn_le_one (t : ℝ) : dyadicBumpFn t ≤ 1 :=
+  dyadicBump.le_one
+
+private theorem dyadicBumpFn_one_of_abs_le_one {t : ℝ} (ht : |t| ≤ 1) : dyadicBumpFn t = 1 :=
+  dyadicBump.one_of_mem_closedBall (by
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
+    exact ht)
+
+private theorem dyadicBumpFn_zero_of_two_le_abs {t : ℝ} (ht : 2 ≤ |t|) : dyadicBumpFn t = 0 :=
+  dyadicBump.zero_of_le_dist (by
+    rw [dist_zero_right, Real.norm_eq_abs]
+    exact ht)
+
+private def irCutoffTestFn (u : ChiralTestFn) (n : ℕ) : ChiralTestFn :=
+  let R : ℝ := (n : ℝ) + 1
+  let hfun : ℝ → ℝ := fun x => u x * dyadicBumpFn (x / R)
+  have hcs : HasCompactSupport hfun := by
+    refine HasCompactSupport.of_support_subset_isCompact
+      (isCompact_closedBall (0 : ℝ) (2 * R)) fun x hx => ?_
+    rw [Function.mem_support] at hx
+    have hφnz : dyadicBumpFn (x / R) ≠ 0 := right_ne_zero_of_mul hx
+    have hmem : x / R ∈ Metric.closedBall (0 : ℝ) 2 :=
+      dyadicBump.tsupport_eq ▸ subset_tsupport (dyadicBumpFn : ℝ → ℝ) hφnz
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < R)] at hmem
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
+    exact (div_le_iff₀ (by positivity : (0 : ℝ) < R)).mp hmem
+  hcs.toSchwartzMap (u.smooth'.mul (dyadicBumpFn.smooth'.comp (contDiff_id.div_const R)))
+
+private theorem irCutoffTestFn_apply (u : ChiralTestFn) (n : ℕ) (x : ℝ) :
+    irCutoffTestFn u n x = u x * dyadicBumpFn (x / ((n : ℝ) + 1)) := rfl
+
+private theorem irCutoffTestFn_hasCompactSupport (u : ChiralTestFn) (n : ℕ) :
+    HasCompactSupport (irCutoffTestFn u n : ℝ → ℝ) := by
+  let R : ℝ := (n : ℝ) + 1
+  refine HasCompactSupport.of_support_subset_isCompact
+    (isCompact_closedBall (0 : ℝ) (2 * R)) fun x hx => ?_
+  rw [Function.mem_support, irCutoffTestFn_apply] at hx
+  have hφnz : dyadicBumpFn (x / R) ≠ 0 := right_ne_zero_of_mul hx
+  have hmem : x / R ∈ Metric.closedBall (0 : ℝ) 2 :=
+    dyadicBump.tsupport_eq ▸ subset_tsupport (dyadicBumpFn : ℝ → ℝ) hφnz
+  rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, abs_div,
+    abs_of_pos (by positivity : (0 : ℝ) < R)] at hmem
+  rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
+  exact (div_le_iff₀ (by positivity : (0 : ℝ) < R)).mp hmem
+
+private theorem irCutoffTestFn_deriv (u : ChiralTestFn) (n : ℕ) (x : ℝ) :
+    deriv (irCutoffTestFn u n : ℝ → ℝ) x =
+      deriv (u : ℝ → ℝ) x * dyadicBumpFn (x / ((n : ℝ) + 1)) +
+        u x * (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) := by
+  have h1 : HasDerivAt (u : ℝ → ℝ) (deriv (u : ℝ → ℝ) x) x := u.differentiableAt.hasDerivAt
+  have hdiv : HasDerivAt (fun t : ℝ => t / ((n : ℝ) + 1)) (((n : ℝ) + 1)⁻¹) x := by
+    simpa only [one_div] using (hasDerivAt_id' x).div_const ((n : ℝ) + 1)
+  have h2 : HasDerivAt (fun t : ℝ => dyadicBumpFn (t / ((n : ℝ) + 1)))
+      (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) x :=
+    dyadicBumpFn.differentiableAt.hasDerivAt.comp x hdiv
+  exact (h1.mul h2).deriv
+
 private theorem chiralWeylUnitary_mem_regionVN_of_tsupport_subset (U : Set ℝ) (u : ChiralTestFn)
     (hu : tsupport (u : ℝ → ℝ) ⊆ U) :
     chiralWeylUnitary u ∈ chiralRegionVN U := by
-  let φb : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, one_lt_two⟩
-  let φ : ChiralTestFn := φb.hasCompactSupport.toSchwartzMap φb.contDiff
-  have hφ_nonneg : ∀ t : ℝ, 0 ≤ φ t := fun t => φb.nonneg' t
-  have hφ_le_one : ∀ t : ℝ, φ t ≤ 1 := fun t => φb.le_one
-  obtain ⟨Cφ', hCφ'⟩ := (derivSchwartz1D φ).decay' 0 0
-  let Mφ' : ℝ := max Cφ' 0
-  have hMφ' : ∀ t : ℝ, |deriv (φ : ℝ → ℝ) t| ≤ Mφ' := fun t => by
+  obtain ⟨Mφ', hMφ'0, hMφ'⟩ : ∃ M : ℝ, 0 ≤ M ∧ ∀ t : ℝ, |deriv (dyadicBumpFn : ℝ → ℝ) t| ≤ M := by
+    obtain ⟨Cφ', hCφ'⟩ := (derivSchwartz1D dyadicBumpFn).decay' 0 0
+    refine ⟨max Cφ' 0, le_max_right _ _, fun t => ?_⟩
     have h := hCφ' t
-    rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs, ← derivSchwartz1D_apply] at h
+    rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
+    change |derivSchwartz1D dyadicBumpFn t| ≤ Cφ' at h
+    rw [derivSchwartz1D_apply] at h
     exact h.trans (le_max_left _ _)
-  let un : ℕ → ChiralTestFn := fun n =>
-    let R : ℝ := (n : ℝ) + 1
-    let hfun : ℝ → ℝ := fun x => u x * φ (x / R)
-    have hcs : HasCompactSupport hfun := by
-      refine HasCompactSupport.of_support_subset_isCompact
-        (isCompact_closedBall (0 : ℝ) (2 * R)) fun x hx => ?_
-      rw [Function.mem_support] at hx
-      have hφnz : φ (x / R) ≠ 0 := right_ne_zero_of_mul hx
-      have hmem : x / R ∈ Metric.closedBall (0 : ℝ) 2 := by
-        have hts := subset_tsupport (φ : ℝ → ℝ) hφnz
-        exact φb.tsupport_eq ▸ hts
-      rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, abs_div,
-        abs_of_pos (by positivity : (0 : ℝ) < R)] at hmem
-      rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-      exact (div_le_iff₀ (by positivity : (0 : ℝ) < R)).mp hmem
-    have hsm : ContDiff ℝ (⊤ : ℕ∞) hfun :=
-      u.smooth'.mul (φ.smooth'.comp (contDiff_id.div_const R))
-    hcs.toSchwartzMap hsm
-  have hun_apply (n : ℕ) (x : ℝ) : un n x = u x * φ (x / ((n : ℝ) + 1)) := rfl
-  have hun_mem (n : ℕ) : chiralWeylUnitary (un n) ∈ chiralRegionVN U := by
-    have hcs : HasCompactSupport (un n : ℝ → ℝ) := by
-      refine HasCompactSupport.of_support_subset_isCompact
-        (isCompact_closedBall (0 : ℝ) (2 * ((n : ℝ) + 1))) fun x hx => ?_
-      rw [Function.mem_support, hun_apply] at hx
-      have hφnz : φ (x / ((n : ℝ) + 1)) ≠ 0 := right_ne_zero_of_mul hx
-      have hmem : x / ((n : ℝ) + 1) ∈ Metric.closedBall (0 : ℝ) 2 :=
-        φb.tsupport_eq ▸ subset_tsupport (φ : ℝ → ℝ) hφnz
-      rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs, abs_div,
-        abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)] at hmem
-      rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-      exact (div_le_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mp hmem
-    have hts : tsupport (un n : ℝ → ℝ) ⊆ U :=
+  have hun_mem (n : ℕ) : chiralWeylUnitary (irCutoffTestFn u n) ∈ chiralRegionVN U := by
+    have hts : tsupport (irCutoffTestFn u n : ℝ → ℝ) ⊆ U :=
       (tsupport_mul_subset_left (f := (u : ℝ → ℝ))
-        (g := fun x => φ (x / ((n : ℝ) + 1)))).trans hu
+        (g := fun x => dyadicBumpFn (x / ((n : ℝ) + 1)))).trans hu
     exact le_bicommutantVN _ (segalLocalAlgebra_generator_mem
-      (K := chiralRegionOneParticle U) _ ⟨un n, hcs, hts, rfl⟩ 1)
-  have hun_deriv (n : ℕ) (x : ℝ) :
-      deriv (un n : ℝ → ℝ) x =
-        deriv (u : ℝ → ℝ) x * φ (x / ((n : ℝ) + 1)) +
-          u x * (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) := by
-    have h1 : HasDerivAt (u : ℝ → ℝ) (deriv (u : ℝ → ℝ) x) x := u.differentiableAt.hasDerivAt
-    have hdiv : HasDerivAt (fun t : ℝ => t / ((n : ℝ) + 1)) (((n : ℝ) + 1)⁻¹) x := by
-      simpa only [one_div] using (hasDerivAt_id' x).div_const ((n : ℝ) + 1)
-    have h2 : HasDerivAt (fun t : ℝ => φ (t / ((n : ℝ) + 1)))
-        (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) x :=
-      φ.differentiableAt.hasDerivAt.comp x hdiv
-    exact (h1.mul h2).deriv
+      (K := chiralRegionOneParticle U) _
+      ⟨irCutoffTestFn u n, irCutoffTestFn_hasCompactSupport u n, hts, rfl⟩ 1)
   have hint_u2 : Integrable (fun x : ℝ => (u x) ^ 2) volume := by
     simpa only [sq] using integrable_schwartz_mul u u
   have hint_du2 : Integrable (fun x : ℝ => (deriv (u : ℝ → ℝ) x) ^ 2) volume := by
     simpa only [sq, derivSchwartz1D_apply] using
       integrable_schwartz_mul (derivSchwartz1D u) (derivSchwartz1D u)
-  have hval_tend : Tendsto (fun n : ℕ => ∫ x : ℝ, (un n x - u x) ^ 2) atTop (𝓝 0) := by
+  have hval_tend : Tendsto (fun n : ℕ => ∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2)
+      atTop (𝓝 0) := by
     have h0 : ∫ _ : ℝ, (0 : ℝ) = 0 := integral_zero ℝ ℝ
     rw [← h0]
+    have hmeas_val (n : ℕ) :
+        AEStronglyMeasurable (fun x : ℝ => (irCutoffTestFn u n x - u x) ^ 2) volume :=
+      ((continuous_pow 2).comp
+        (continuous_sub.comp ((irCutoffTestFn u n).continuous.prodMk u.continuous))).aestronglyMeasurable
     refine tendsto_integral_of_dominated_convergence (fun x => (u x) ^ 2)
-      (fun n => (((un n).continuous.sub u.continuous).pow 2).aestronglyMeasurable) hint_u2
-      (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
-    · rw [Real.norm_of_nonneg (sq_nonneg _), hun_apply]
-      have h1 : |φ (x / ((n : ℝ) + 1)) - 1| ≤ 1 := by
-        rw [abs_le]; exact ⟨by linarith [hφ_nonneg (x / ((n : ℝ) + 1))],
-          by linarith [hφ_le_one (x / ((n : ℝ) + 1))]⟩
-      have hsq : (u x * φ (x / ((n : ℝ) + 1)) - u x) ^ 2 =
-          (u x) ^ 2 * (φ (x / ((n : ℝ) + 1)) - 1) ^ 2 := by ring
+      hmeas_val
+      hint_u2 (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
+    · rw [Real.norm_of_nonneg (sq_nonneg _), irCutoffTestFn_apply]
+      have h1 : |dyadicBumpFn (x / ((n : ℝ) + 1)) - 1| ≤ 1 := by
+        rw [abs_le]; exact ⟨by linarith [dyadicBumpFn_nonneg (x / ((n : ℝ) + 1))],
+          by linarith [dyadicBumpFn_le_one (x / ((n : ℝ) + 1))]⟩
+      have hsq : (u x * dyadicBumpFn (x / ((n : ℝ) + 1)) - u x) ^ 2 =
+          (u x) ^ 2 * (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1) ^ 2 := by ring
       rw [hsq]
-      have hle1 : (φ (x / ((n : ℝ) + 1)) - 1) ^ 2 ≤ 1 := by
-        rw [← sq_abs]; nlinarith [abs_nonneg (φ (x / ((n : ℝ) + 1)) - 1)]
+      have hle1 : (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1) ^ 2 ≤ 1 := by
+        rw [← sq_abs]; nlinarith [abs_nonneg (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1)]
       exact mul_le_of_le_one_right (sq_nonneg _) hle1
     · obtain ⟨N, hN⟩ := exists_nat_gt |x|
       refine tendsto_atTop_of_eventually_const (i₀ := N) fun n hn => ?_
-      rw [hun_apply]
+      rw [irCutoffTestFn_apply]
       have hle : |x / ((n : ℝ) + 1)| ≤ 1 := by
         have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
         rw [abs_div, abs_of_pos hpos, div_le_one hpos]
         have hnR : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn
         linarith
-      have hone : φ (x / ((n : ℝ) + 1)) = 1 :=
-        φb.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right] using hle)
-      rw [hone, mul_one, sub_self, zero_pow two_ne_zero]
-  have hder_tend : Tendsto (fun n : ℕ => ∫ x : ℝ, (deriv ((un n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2)
-      atTop (𝓝 0) := by
+      rw [dyadicBumpFn_one_of_abs_le_one hle, mul_one, sub_self, zero_pow two_ne_zero]
+  have hder_tend : Tendsto (fun n : ℕ =>
+      ∫ x : ℝ, (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) atTop (𝓝 0) := by
     have h0 : ∫ _ : ℝ, (0 : ℝ) = 0 := integral_zero ℝ ℝ
     rw [← h0]
+    have hmeas_der (n : ℕ) :
+        AEStronglyMeasurable (fun x : ℝ =>
+          (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) volume :=
+      ((continuous_pow 2).comp ((derivSchwartz1D (irCutoffTestFn u n - u)).continuous.congr
+        fun x => derivSchwartz1D_apply _ x)).aestronglyMeasurable
+    have hbound_int : Integrable
+        (fun x : ℝ => 2 * (deriv (u : ℝ → ℝ) x) ^ 2 + 2 * Mφ' ^ 2 * (u x) ^ 2) volume :=
+      ((hint_du2.const_mul 2).add (hint_u2.const_mul (2 * Mφ' ^ 2))).congr
+        (ae_of_all _ fun _ => rfl)
     refine tendsto_integral_of_dominated_convergence
       (fun x => 2 * (deriv (u : ℝ → ℝ) x) ^ 2 + 2 * Mφ' ^ 2 * (u x) ^ 2)
-      (fun n => ((derivSchwartz1D (un n - u)).continuous.pow 2).aestronglyMeasurable)
-      ((hint_du2.const_mul 2).add (hint_u2.const_mul (2 * Mφ' ^ 2)))
+      hmeas_der
+      hbound_int
       (fun n => ae_of_all _ fun x => ?_) (ae_of_all _ fun x => ?_)
     · rw [Real.norm_of_nonneg (sq_nonneg _)]
-      have hd : deriv ((un n - u : ChiralTestFn) : ℝ → ℝ) x =
-          deriv (u : ℝ → ℝ) x * (φ (x / ((n : ℝ) + 1)) - 1) +
-            u x * (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) := by
-        change deriv (fun t => un n t - u t) x = _
-        rw [deriv_sub (un n).differentiableAt u.differentiableAt, hun_deriv]; ring
+      have hd : deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x =
+          deriv (u : ℝ → ℝ) x * (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1) +
+            u x * (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) := by
+        change deriv (fun t => irCutoffTestFn u n t - u t) x = _
+        rw [((irCutoffTestFn u n).differentiableAt.hasDerivAt.fun_sub u.differentiableAt.hasDerivAt).deriv,
+          irCutoffTestFn_deriv]; ring
       rw [hd]
-      have h1 : (φ (x / ((n : ℝ) + 1)) - 1) ^ 2 ≤ 1 := by
-        have hab : |φ (x / ((n : ℝ) + 1)) - 1| ≤ 1 := by
-          rw [abs_le]; exact ⟨by linarith [hφ_nonneg (x / ((n : ℝ) + 1))],
-            by linarith [hφ_le_one (x / ((n : ℝ) + 1))]⟩
-        rw [← sq_abs]; nlinarith [abs_nonneg (φ (x / ((n : ℝ) + 1)) - 1)]
-      have h2 : (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) ^ 2 ≤ Mφ' ^ 2 := by
-        have hinv : ((n : ℝ) + 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
-        have hab := hMφ' (x / ((n : ℝ) + 1))
-        have hmul : |deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹| ≤ Mφ' := by
+      have h1 : (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1) ^ 2 ≤ 1 := by
+        have hab : |dyadicBumpFn (x / ((n : ℝ) + 1)) - 1| ≤ 1 := by
+          rw [abs_le]; exact ⟨by linarith [dyadicBumpFn_nonneg (x / ((n : ℝ) + 1))],
+            by linarith [dyadicBumpFn_le_one (x / ((n : ℝ) + 1))]⟩
+        rw [← sq_abs]; nlinarith [abs_nonneg (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1)]
+      have h2 : (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹) ^ 2 ≤
+          Mφ' ^ 2 := by
+        have hinv : ((n : ℝ) + 1)⁻¹ ≤ 1 :=
+          inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+        have hmul : |deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹| ≤ Mφ' := by
           rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < ((n : ℝ) + 1)⁻¹)]
-          exact (mul_le_of_le_one_right (abs_nonneg _) hinv).trans hab
-        rw [← sq_abs]; nlinarith [abs_nonneg (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹)]
-      nlinarith [sq_nonneg (deriv (u : ℝ → ℝ) x * (φ (x / ((n : ℝ) + 1)) - 1) -
-        u x * (deriv (φ : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹)),
+          exact (mul_le_of_le_one_right (abs_nonneg _) hinv).trans (hMφ' _)
+        rw [← sq_abs]
+        nlinarith [abs_nonneg (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹)]
+      nlinarith [sq_nonneg (deriv (u : ℝ → ℝ) x * (dyadicBumpFn (x / ((n : ℝ) + 1)) - 1) -
+        u x * (deriv (dyadicBumpFn : ℝ → ℝ) (x / ((n : ℝ) + 1)) * ((n : ℝ) + 1)⁻¹)),
         sq_nonneg (deriv (u : ℝ → ℝ) x), sq_nonneg (u x)]
     · obtain ⟨N, hN⟩ := exists_nat_gt |x|
       refine tendsto_atTop_of_eventually_const (i₀ := N) fun n hn => ?_
@@ -8999,27 +9085,29 @@ private theorem chiralWeylUnitary_mem_regionVN_of_tsupport_subset (U : Set ℝ) 
         rw [abs_div, abs_of_pos hpos, div_lt_one hpos]
         have hnR : (N : ℝ) ≤ (n : ℝ) := Nat.cast_le.mpr hn
         linarith
-      have hev : (fun t => un n t - u t) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
+      have hev : (fun t => irCutoffTestFn u n t - u t) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
         have hopen : IsOpen {t : ℝ | |t / ((n : ℝ) + 1)| < 1} :=
           isOpen_lt (continuous_abs.comp (continuous_id.div_const _)) continuous_const
         filter_upwards [hopen.mem_nhds hlt] with t ht
-        rw [hun_apply]
-        have hone : φ (t / ((n : ℝ) + 1)) = 1 :=
-          φb.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right] using ht.le)
-        rw [hone, mul_one, sub_self]
-      change (deriv (fun t => un n t - u t) x) ^ 2 = 0
+        rw [irCutoffTestFn_apply, dyadicBumpFn_one_of_abs_le_one ht.le, mul_one, sub_self]
+      change (deriv (fun t => irCutoffTestFn u n t - u t) x) ^ 2 = 0
       rw [hev.deriv_eq, deriv_const, zero_pow two_ne_zero]
-  have hv_tend : Tendsto (fun n : ℕ => chiralOneParticleMap (un n)) atTop
+  have hv_tend : Tendsto (fun n : ℕ => chiralOneParticleMap (irCutoffTestFn u n)) atTop
       (𝓝 (chiralOneParticleMap u)) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
-    have hsq : Tendsto (fun n : ℕ => ‖chiralOneParticleMap (un n) - chiralOneParticleMap u‖ ^ 2)
+    have hsq : Tendsto
+        (fun n : ℕ => ‖chiralOneParticleMap (irCutoffTestFn u n) - chiralOneParticleMap u‖ ^ 2)
         atTop (𝓝 0) := by
-      refine squeeze_zero (fun _ => sq_nonneg _) (fun n => ?_) ?_
+      refine squeeze_zero
+        (g := fun n : ℕ =>
+          ((∫ x : ℝ, (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) +
+            (∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2)) / 4)
+        (fun _ => sq_nonneg _) (fun n => ?_) ?_
       · rw [← chiralOneParticleMap_sub]
-        have hb := chiralOneParticleMap_norm_sq_le_add (un n - u)
-        change ‖chiralOneParticleMap (un n - u)‖ ^ 2 ≤
-          ((∫ x : ℝ, (deriv ((un n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) +
-            (∫ x : ℝ, (un n x - u x) ^ 2)) / 4
+        have hb := chiralOneParticleMap_norm_sq_le_add (irCutoffTestFn u n - u)
+        change ‖chiralOneParticleMap (irCutoffTestFn u n - u)‖ ^ 2 ≤
+          ((∫ x : ℝ, (deriv ((irCutoffTestFn u n - u : ChiralTestFn) : ℝ → ℝ) x) ^ 2) +
+            (∫ x : ℝ, (irCutoffTestFn u n x - u x) ^ 2)) / 4
         linarith
       · have hs := (hder_tend.add hval_tend).div_const 4
         simpa only [add_zero, zero_div] using hs
@@ -9035,14 +9123,15 @@ private def restrictIoiTestFn (g : ChiralTestFn) {r : ℝ} (hr : 0 < r)
     intro x
     by_cases hx : 0 < x
     · have hev : (fun t => if 0 < t then g t else 0) =ᶠ[𝓝 x] (g : ℝ → ℝ) := by
-        filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
-        exact if_pos ht
+        filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (0 : ℝ) from hx)] with t ht
+        exact if_pos (show 0 < t from ht)
       exact g.smooth'.contDiffAt.congr_of_eventuallyEq hev
     · have hxr : x < r := by linarith
       have hev : (fun t => if 0 < t then g t else 0) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-        filter_upwards [isOpen_Iio.mem_nhds hxr] with t ht
+        filter_upwards [isOpen_Iio.mem_nhds (show x ∈ Iio r from hxr)] with t ht
+        have htr : t < r := ht
         split_ifs with htpos
-        · exact hvan t (by rw [abs_of_pos htpos]; exact ht)
+        · exact hvan t (by rw [abs_of_pos htpos]; exact htr)
         · rfl
       exact contDiffAt_const.congr_of_eventuallyEq hev
   decay' := by
@@ -9051,21 +9140,23 @@ private def restrictIoiTestFn (g : ChiralTestFn) {r : ℝ} (hr : 0 < r)
     refine ⟨max C 0, fun x => ?_⟩
     by_cases hx : 0 < x
     · have hev : (fun t => if 0 < t then g t else 0) =ᶠ[𝓝 x] (g : ℝ → ℝ) := by
-        filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
-        exact if_pos ht
-      rw [hev.iteratedFDeriv_eq]
+        filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (0 : ℝ) from hx)] with t ht
+        exact if_pos (show 0 < t from ht)
+      rw [(hev.iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
       exact (hC x).trans (le_max_left _ _)
     · have hxr : x < r := by linarith
       have hev : (fun t => if 0 < t then g t else 0) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-        filter_upwards [isOpen_Iio.mem_nhds hxr] with t ht
+        filter_upwards [isOpen_Iio.mem_nhds (show x ∈ Iio r from hxr)] with t ht
+        have htr : t < r := ht
         split_ifs with htpos
-        · exact hvan t (by rw [abs_of_pos htpos]; exact ht)
+        · exact hvan t (by rw [abs_of_pos htpos]; exact htr)
         · rfl
-      rw [hev.iteratedFDeriv_eq]
+      rw [(hev.iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
       have hz : iteratedFDeriv ℝ n (fun _ : ℝ => (0 : ℝ)) x = 0 := by
         cases n with
         | zero => ext; simp
-        | succ m => exact iteratedFDeriv_const_of_ne (Nat.succ_ne_zero m) (0 : ℝ)
+        | succ m =>
+          exact congrFun (iteratedFDeriv_const_of_ne (𝕜 := ℝ) (E := ℝ) (Nat.succ_ne_zero m) (0 : ℝ)) x
       rw [hz, norm_zero, mul_zero]
       exact le_max_right _ _
 
@@ -9077,12 +9168,13 @@ private def restrictIioTestFn (g : ChiralTestFn) {r : ℝ} (hr : 0 < r)
     intro x
     by_cases hx : x < 0
     · have hev : (fun t => if t < 0 then g t else 0) =ᶠ[𝓝 x] (g : ℝ → ℝ) := by
-        filter_upwards [isOpen_Iio.mem_nhds hx] with t ht
-        exact if_pos ht
+        filter_upwards [isOpen_Iio.mem_nhds (show x ∈ Iio (0 : ℝ) from hx)] with t ht
+        exact if_pos (show t < 0 from ht)
       exact g.smooth'.contDiffAt.congr_of_eventuallyEq hev
     · have hxr : -r < x := by linarith
       have hev : (fun t => if t < 0 then g t else 0) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-        filter_upwards [isOpen_Ioi.mem_nhds hxr] with t ht
+        filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (-r) from hxr)] with t ht
+        have htr : -r < t := ht
         split_ifs with htneg
         · exact hvan t (by rw [abs_of_neg htneg]; linarith)
         · rfl
@@ -9093,21 +9185,23 @@ private def restrictIioTestFn (g : ChiralTestFn) {r : ℝ} (hr : 0 < r)
     refine ⟨max C 0, fun x => ?_⟩
     by_cases hx : x < 0
     · have hev : (fun t => if t < 0 then g t else 0) =ᶠ[𝓝 x] (g : ℝ → ℝ) := by
-        filter_upwards [isOpen_Iio.mem_nhds hx] with t ht
-        exact if_pos ht
-      rw [hev.iteratedFDeriv_eq]
+        filter_upwards [isOpen_Iio.mem_nhds (show x ∈ Iio (0 : ℝ) from hx)] with t ht
+        exact if_pos (show t < 0 from ht)
+      rw [(hev.iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
       exact (hC x).trans (le_max_left _ _)
     · have hxr : -r < x := by linarith
       have hev : (fun t => if t < 0 then g t else 0) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-        filter_upwards [isOpen_Ioi.mem_nhds hxr] with t ht
+        filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (-r) from hxr)] with t ht
+        have htr : -r < t := ht
         split_ifs with htneg
         · exact hvan t (by rw [abs_of_neg htneg]; linarith)
         · rfl
-      rw [hev.iteratedFDeriv_eq]
+      rw [(hev.iteratedFDeriv (𝕜 := ℝ) n).eq_of_nhds]
       have hz : iteratedFDeriv ℝ n (fun _ : ℝ => (0 : ℝ)) x = 0 := by
         cases n with
         | zero => ext; simp
-        | succ m => exact iteratedFDeriv_const_of_ne (Nat.succ_ne_zero m) (0 : ℝ)
+        | succ m =>
+          exact congrFun (iteratedFDeriv_const_of_ne (𝕜 := ℝ) (E := ℝ) (Nat.succ_ne_zero m) (0 : ℝ)) x
       rw [hz, norm_zero, mul_zero]
       exact le_max_right _ _
 
@@ -9171,7 +9265,10 @@ private theorem halfLine_split_cut_properties (gPlus gMinus : ChiralTestFn)
   have hent := (arakiRelativeEntropy_unitary_eq_neg_integral halfLineStandardModularData
     chiralDilationPVM rfl (chiralWeylUnitary gPlus) huM (chiralWeylUnitary_star_mul gPlus)
     (chiralWeylUnitary_mul_star gPlus) hint1).2.1
-  rw [hent, hmom1]
+  rw [hent]
+  change ENNReal.ofReal
+      (-(∫ s : ℝ, s ∂(BorelPVM.scalarPVMMeasureB chiralDilationPVM (chiralWeylState gPlus)))) = _
+  rw [hmom1]
 
 private theorem halfLine_cut_integral_eq_zero_iff (f : ChiralTestFn) :
     (2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x = 0) ↔
@@ -9271,8 +9368,11 @@ private theorem tendsto_weighted_sq_of_L2_diff {a : ℕ → ℝ → ℝ} {b : �
       have hmul : (Real.sqrt ε * |b x| - |a n x - b x| / Real.sqrt ε) ^ 2 =
           ε * (b x) ^ 2 - 2 * |b x| * |a n x - b x| + ε⁻¹ * (a n x - b x) ^ 2 := by
         have hsq1 : Real.sqrt ε ^ 2 = ε := Real.sq_sqrt hε_pos.le
-        field_simp [hspos.ne']
-        rw [hsq1, sq_abs, sq_abs]; ring
+        have h1 : (Real.sqrt ε * |b x| - |a n x - b x| / Real.sqrt ε) ^ 2 =
+            Real.sqrt ε ^ 2 * |b x| ^ 2 - 2 * |b x| * |a n x - b x| +
+              |a n x - b x| ^ 2 / Real.sqrt ε ^ 2 := by
+          field_simp [hspos.ne']; ring
+        rw [h1, hsq1, sq_abs, sq_abs, div_eq_mul_inv]; ring
       linarith
     have hcomb : |(a n x - b x) ^ 2 + 2 * b x * (a n x - b x)| ≤
         (1 + ε⁻¹) * (a n x - b x) ^ 2 + ε * (b x) ^ 2 := by linarith
@@ -9280,6 +9380,7 @@ private theorem tendsto_weighted_sq_of_L2_diff {a : ℕ → ℝ → ℝ} {b : �
     linarith
   have hnorm_le : |∫ x in Ioi (0 : ℝ), (x * (a n x) ^ 2 - x * (b x) ^ 2)| ≤
       ∫ x in Ioi (0 : ℝ), ((1 + ε⁻¹) * (x * (a n x - b x) ^ 2) + ε * (x * (b x) ^ 2)) := by
+    rw [← Real.norm_eq_abs]
     refine (norm_integral_le_integral_norm _).trans ?_
     refine setIntegral_mono_on ((ha_int n).sub hb_int).norm
       (((hdiff_int n).const_mul (1 + ε⁻¹)).add (hb_int.const_mul ε)) measurableSet_Ioi
@@ -9296,6 +9397,781 @@ private theorem tendsto_weighted_sq_of_L2_diff {a : ℕ → ℝ → ℝ} {b : �
       _ = δ / 2 := by field_simp [hc_pos.ne']
   linarith
 
+private theorem dyadicBumpFn_deriv_supp {t : ℝ} (hne : deriv (dyadicBumpFn : ℝ → ℝ) t ≠ 0) :
+    1 < |t| ∧ |t| < 2 := by
+  have hcont : Continuous (deriv (dyadicBumpFn : ℝ → ℝ)) := (derivSchwartz1D dyadicBumpFn).continuous
+  constructor
+  · by_contra hle
+    push Not at hle
+    rcases lt_or_eq_of_le hle with h1 | h1
+    · have hev : (dyadicBumpFn : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+        filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds h1] with s hs
+        exact dyadicBumpFn_one_of_abs_le_one hs.le
+      exact hne (by rw [hev.deriv_eq, deriv_const])
+    · have htend : Tendsto (fun m : ℕ =>
+          deriv (dyadicBumpFn : ℝ → ℝ) ((1 - 1 / ((m : ℝ) + 2)) * t))
+          atTop (𝓝 (deriv (dyadicBumpFn : ℝ → ℝ) t)) := by
+        have hinv : Tendsto (fun m : ℕ => 1 / ((m : ℝ) + 2)) atTop (𝓝 0) :=
+          (tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1)).congr fun m => by
+            dsimp only [Function.comp_apply]; push_cast; ring_nf
+        have hs : Tendsto (fun m : ℕ => (1 - 1 / ((m : ℝ) + 2)) * t) atTop (𝓝 ((1 - 0) * t)) :=
+          (tendsto_const_nhds.sub hinv).mul_const t
+        rw [sub_zero, one_mul] at hs
+        exact (hcont.tendsto t).comp hs
+      have hzero : ∀ m : ℕ, deriv (dyadicBumpFn : ℝ → ℝ) ((1 - 1 / ((m : ℝ) + 2)) * t) = 0 := by
+        intro m
+        have hpos : (0 : ℝ) < 1 - 1 / ((m : ℝ) + 2) := by
+          have h2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
+          have hinv : 1 / ((m : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos h2
+          linarith
+        have hlt1 : |(1 - 1 / ((m : ℝ) + 2)) * t| < 1 := by
+          rw [abs_mul, abs_of_pos hpos, h1, mul_one]
+          have : (0 : ℝ) < 1 / ((m : ℝ) + 2) := by positivity
+          linarith
+        have hev : (dyadicBumpFn : ℝ → ℝ) =ᶠ[𝓝 ((1 - 1 / ((m : ℝ) + 2)) * t)] fun _ => (1 : ℝ) := by
+          filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hlt1] with s hs
+          exact dyadicBumpFn_one_of_abs_le_one hs.le
+        rw [hev.deriv_eq, deriv_const]
+      exact hne (tendsto_nhds_unique htend (tendsto_const_nhds.congr fun m => (hzero m).symm))
+  · by_contra hge
+    push Not at hge
+    rcases lt_or_eq_of_le hge with h2 | h2
+    · have hev : (dyadicBumpFn : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
+        filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_abs).mem_nhds h2] with s hs
+        exact dyadicBumpFn_zero_of_two_le_abs hs.le
+      exact hne (by rw [hev.deriv_eq, deriv_const])
+    · have htend : Tendsto (fun m : ℕ =>
+          deriv (dyadicBumpFn : ℝ → ℝ) ((1 + 1 / ((m : ℝ) + 1)) * t))
+          atTop (𝓝 (deriv (dyadicBumpFn : ℝ → ℝ) t)) := by
+        have hs : Tendsto (fun m : ℕ => (1 + 1 / ((m : ℝ) + 1)) * t) atTop (𝓝 ((1 + 0) * t)) :=
+          (tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat).mul_const t
+        rw [add_zero, one_mul] at hs
+        exact (hcont.tendsto t).comp hs
+      have hzero : ∀ m : ℕ, deriv (dyadicBumpFn : ℝ → ℝ) ((1 + 1 / ((m : ℝ) + 1)) * t) = 0 := by
+        intro m
+        have hgt2 : 2 < |(1 + 1 / ((m : ℝ) + 1)) * t| := by
+          rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 + 1 / ((m : ℝ) + 1)), ← h2]
+          have : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
+          linarith
+        have hev : (dyadicBumpFn : ℝ → ℝ) =ᶠ[𝓝 ((1 + 1 / ((m : ℝ) + 1)) * t)] fun _ => (0 : ℝ) := by
+          filter_upwards [(isOpen_lt (continuous_const (y := (2 : ℝ))) continuous_abs).mem_nhds hgt2] with s hs
+          exact dyadicBumpFn_zero_of_two_le_abs hs.le
+        rw [hev.deriv_eq, deriv_const]
+      exact hne (tendsto_nhds_unique htend (tendsto_const_nhds.congr fun m => (hzero m).symm))
+
+private def dyadicChi (n : ℕ) (x : ℝ) : ℝ :=
+  ((n : ℝ) + 1)⁻¹ * ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * x)
+
+private def dyadicChiDeriv (n : ℕ) (x : ℝ) : ℝ :=
+  ((n : ℝ) + 1)⁻¹ * ∑ k ∈ Finset.range (n + 1),
+    (2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)
+
+private theorem dyadicChi_nonneg (n : ℕ) (x : ℝ) : 0 ≤ dyadicChi n x :=
+  mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => dyadicBumpFn_nonneg _)
+
+private theorem dyadicChi_le_one (n : ℕ) (x : ℝ) : dyadicChi n x ≤ 1 := by
+  unfold dyadicChi
+  have hsum : ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * x) ≤ (n : ℝ) + 1 := by
+    calc ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * x)
+        ≤ ∑ _k ∈ Finset.range (n + 1), (1 : ℝ) :=
+          Finset.sum_le_sum fun _ _ => dyadicBumpFn_le_one _
+      _ = (n : ℝ) + 1 := by simp
+  rw [← div_eq_inv_mul, div_le_one (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+  exact hsum
+
+private theorem dyadicChi_hasDerivAt (n : ℕ) (x : ℝ) :
+    HasDerivAt (dyadicChi n) (dyadicChiDeriv n x) x := by
+  have hterm (k : ℕ) : HasDerivAt (fun t => dyadicBumpFn ((2 : ℝ) ^ k * t))
+      ((2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) x := by
+    have hm : HasDerivAt (fun t => (2 : ℝ) ^ k * t) ((2 : ℝ) ^ k) x := by
+      simpa only [mul_one] using (hasDerivAt_id' x).const_mul ((2 : ℝ) ^ k)
+    exact (dyadicBumpFn.differentiableAt.hasDerivAt.comp x hm).congr_deriv (mul_comm _ _)
+  have hsum : HasDerivAt (fun t => ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * t))
+      (∑ k ∈ Finset.range (n + 1), (2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x))
+      x :=
+    HasDerivAt.fun_sum fun k _ => hterm k
+  exact hsum.const_mul (((n : ℝ) + 1)⁻¹)
+
+private def halfLineCutFn (f : ChiralTestFn) (n : ℕ) : ChiralTestFn :=
+  f - dyadicAvg f dyadicBumpFn dyadicBumpFn_hasCompactSupport 0 n
+
+private theorem halfLineCutFn_vanish (f : ChiralTestFn) (n : ℕ) (x : ℝ)
+    (hx : |x| < ((2 : ℝ) ^ n)⁻¹) : halfLineCutFn f n x = 0 := by
+  change f x - dyadicAvg f dyadicBumpFn dyadicBumpFn_hasCompactSupport 0 n x = 0
+  rw [dyadicAvg_apply]
+  have hterm : ∀ k ∈ Finset.range (n + 1), f x * dyadicBumpFn ((2 : ℝ) ^ k * (x - 0)) = f x := by
+    intro k hk
+    have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+    have hpow : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ n := pow_le_pow_right₀ one_le_two hkn
+    have hle1 : |(2 : ℝ) ^ k * (x - 0)| ≤ 1 := by
+      rw [sub_zero, abs_mul, abs_of_pos (pow_pos two_pos k)]
+      calc (2 : ℝ) ^ k * |x| ≤ (2 : ℝ) ^ n * |x| := mul_le_mul_of_nonneg_right hpow (abs_nonneg _)
+        _ ≤ (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ :=
+            mul_le_mul_of_nonneg_left hx.le (pow_nonneg two_pos.le n)
+        _ = 1 := mul_inv_cancel₀ (pow_ne_zero n two_ne_zero)
+    rw [dyadicBumpFn_one_of_abs_le_one hle1, mul_one]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+    Nat.cast_add, Nat.cast_one, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul, sub_self]
+
+private def halfLineCutPlus (f : ChiralTestFn) (n : ℕ) : ChiralTestFn :=
+  restrictIoiTestFn (halfLineCutFn f n) (by positivity) (halfLineCutFn_vanish f n)
+
+private def halfLineCutMinus (f : ChiralTestFn) (n : ℕ) : ChiralTestFn :=
+  restrictIioTestFn (halfLineCutFn f n) (by positivity) (halfLineCutFn_vanish f n)
+
+private theorem halfLineCutPlus_tsupport (f : ChiralTestFn) (n : ℕ) :
+    tsupport (halfLineCutPlus f n : ℝ → ℝ) ⊆ Ioi (0 : ℝ) := by
+  have hsub : Function.support (halfLineCutPlus f n : ℝ → ℝ) ⊆ Ici ((2 : ℝ) ^ n)⁻¹ := by
+    intro x hx
+    rw [Function.mem_support] at hx
+    change (if 0 < x then halfLineCutFn f n x else 0) ≠ 0 at hx
+    by_contra hlt
+    rw [Set.mem_Ici, not_le] at hlt
+    split_ifs at hx with hpos
+    · exact hx (halfLineCutFn_vanish f n x (by rw [abs_of_pos hpos]; exact hlt))
+    · exact hx rfl
+  exact (closure_minimal hsub isClosed_Ici).trans
+    (fun x hx => lt_of_lt_of_le (by positivity : (0 : ℝ) < ((2 : ℝ) ^ n)⁻¹) hx)
+
+private theorem halfLineCutMinus_tsupport (f : ChiralTestFn) (n : ℕ) :
+    tsupport (halfLineCutMinus f n : ℝ → ℝ) ⊆ Iio (0 : ℝ) := by
+  have hsub : Function.support (halfLineCutMinus f n : ℝ → ℝ) ⊆ Iic (-(((2 : ℝ) ^ n)⁻¹)) := by
+    intro x hx
+    rw [Function.mem_support] at hx
+    change (if x < 0 then halfLineCutFn f n x else 0) ≠ 0 at hx
+    by_contra hgt
+    rw [Set.mem_Iic, not_le] at hgt
+    split_ifs at hx with hneg
+    · exact hx (halfLineCutFn_vanish f n x (by rw [abs_of_neg hneg]; linarith))
+    · exact hx rfl
+  exact (closure_minimal hsub isClosed_Iic).trans
+    (fun x hx => lt_of_le_of_lt hx (neg_lt_zero.mpr (by positivity : (0 : ℝ) < ((2 : ℝ) ^ n)⁻¹)))
+
+private theorem halfLineCut_add (f : ChiralTestFn) (n : ℕ) :
+    halfLineCutPlus f n + halfLineCutMinus f n = halfLineCutFn f n := by
+  ext x
+  change (if 0 < x then halfLineCutFn f n x else 0) +
+      (if x < 0 then halfLineCutFn f n x else 0) = halfLineCutFn f n x
+  rcases lt_trichotomy x 0 with hlt | rfl | hgt
+  · rw [if_neg (not_lt.mpr hlt.le), if_pos hlt, zero_add]
+  · rw [if_neg (lt_irrefl (0 : ℝ)), add_zero]
+    exact (halfLineCutFn_vanish f n 0 (by simp)).symm
+  · rw [if_pos hgt, if_neg (not_lt.mpr hgt.le), add_zero]
+
+private theorem halfLineCutPlus_deriv_Ioi (f : ChiralTestFn) (n : ℕ) (x : ℝ) (hx : 0 < x) :
+    deriv (halfLineCutPlus f n : ℝ → ℝ) x =
+      deriv (f : ℝ → ℝ) x * (1 - dyadicChi n x) - f x * dyadicChiDeriv n x := by
+  have hev : (halfLineCutPlus f n : ℝ → ℝ) =ᶠ[𝓝 x] fun t => f t * (1 - dyadicChi n t) := by
+    filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (0 : ℝ) from hx)] with t ht
+    change (if 0 < t then f t - dyadicAvg f dyadicBumpFn dyadicBumpFn_hasCompactSupport 0 n t
+      else 0) = f t * (1 - dyadicChi n t)
+    rw [if_pos (show 0 < t from ht), dyadicAvg_apply]
+    unfold dyadicChi
+    simp only [sub_zero, ← Finset.mul_sum]
+    ring
+  rw [hev.deriv_eq]
+  have h1 : HasDerivAt (f : ℝ → ℝ) (deriv (f : ℝ → ℝ) x) x := f.differentiableAt.hasDerivAt
+  have h2 : HasDerivAt (fun t => 1 - dyadicChi n t) (-(dyadicChiDeriv n x)) x :=
+    ((hasDerivAt_const x (1 : ℝ)).sub (dyadicChi_hasDerivAt n x)).congr_deriv (by ring)
+  rw [(h1.fun_mul h2).deriv]; ring
+
+private theorem chiral_continuous_finset_sum {ι : Type*} (s : Finset ι) (g : ι → ℝ → ℝ)
+    (hg : ∀ i ∈ s, Continuous (g i)) : Continuous (fun x => ∑ i ∈ s, g i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact continuous_const
+  | insert a s ha ih =>
+    have h1 := hg a (Finset.mem_insert_self a s)
+    have h2 := ih fun i hi => hg i (Finset.mem_insert_of_mem hi)
+    simp only [Finset.sum_insert ha]
+    exact h1.add h2
+
+private theorem chiral_integrable_finset_sum {ι : Type*} {μ : Measure ℝ} (s : Finset ι)
+    (g : ι → ℝ → ℝ) (hg : ∀ i ∈ s, Integrable (g i) μ) :
+    Integrable (fun x => ∑ i ∈ s, g i x) μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact integrable_zero ℝ ℝ μ
+  | insert a s ha ih =>
+    have h1 := hg a (Finset.mem_insert_self a s)
+    have h2 := ih fun i hi => hg i (Finset.mem_insert_of_mem hi)
+    simp only [Finset.sum_insert ha]
+    exact h1.add h2
+
+private theorem chiral_integral_finset_sum {ι : Type*} {μ : Measure ℝ} (s : Finset ι)
+    (g : ι → ℝ → ℝ) (hg : ∀ i ∈ s, Integrable (g i) μ) :
+    ∫ x, ∑ i ∈ s, g i x ∂μ = ∑ i ∈ s, ∫ x, g i x ∂μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp only [Finset.sum_empty, integral_zero]
+  | insert a s ha ih =>
+    have h1 := hg a (Finset.mem_insert_self a s)
+    have h2 := chiral_integrable_finset_sum s g fun i hi => hg i (Finset.mem_insert_of_mem hi)
+    simp only [Finset.sum_insert ha]
+    rw [integral_add h1 h2, ih fun i hi => hg i (Finset.mem_insert_of_mem hi)]
+
+private theorem bounded_of_tendsto_real {u : ℕ → ℝ} {L : ℝ} (h : Tendsto u atTop (𝓝 L)) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ n : ℕ, |u n| ≤ M := by
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp h 1 zero_lt_one
+  let S : ℝ := (Finset.range (N + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
+    (fun k => |u k|)
+  have hS0 : 0 ≤ S := le_trans (abs_nonneg _)
+    (Finset.le_sup' (fun k => |u k|) (Finset.mem_range.mpr (Nat.succ_pos _)))
+  refine ⟨S + |L| + 1, by linarith [abs_nonneg L], fun n => ?_⟩
+  by_cases hn : n < N
+  · have hle := Finset.le_sup' (fun k => |u k|) (Finset.mem_range.mpr (Nat.lt_succ_of_lt hn))
+    linarith [abs_nonneg L]
+  · have hlt := hN n (not_lt.mp hn)
+    rw [Real.dist_eq] at hlt
+    have habs : |u n| ≤ |u n - L| + |L| := by
+      have := abs_add_le (u n - L) L; simpa only [sub_add_cancel] using this
+    linarith
+
+private theorem dyadicChiDeriv_sq_integral (n : ℕ) :
+    ∫ x in Ioi (0 : ℝ), x * (dyadicChiDeriv n x) ^ 2 =
+      (∫ t in Ioi (0 : ℝ), t * (deriv (dyadicBumpFn : ℝ → ℝ) t) ^ 2) / ((n : ℝ) + 1) := by
+  let Cφ : ℝ := ∫ t in Ioi (0 : ℝ), t * (deriv (dyadicBumpFn : ℝ → ℝ) t) ^ 2
+  have hpt : ∀ x ∈ Ioi (0 : ℝ),
+      x * (dyadicChiDeriv n x) ^ 2 =
+        (((n : ℝ) + 1) ^ 2)⁻¹ * ∑ k ∈ Finset.range (n + 1),
+          (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) := by
+    intro x hx
+    unfold dyadicChiDeriv
+    rw [mul_pow, inv_pow, ← mul_assoc, mul_comm x]
+    have hdisj : ∀ i ∈ Finset.range (n + 1), ∀ j ∈ Finset.range (n + 1),
+        (2 : ℝ) ^ i * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ i * x) ≠ 0 →
+        (2 : ℝ) ^ j * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ j * x) ≠ 0 → i = j := by
+      intro i _ j _ hi hj
+      have hdi := dyadicBumpFn_deriv_supp (right_ne_zero_of_mul hi)
+      have hdj := dyadicBumpFn_deriv_supp (right_ne_zero_of_mul hj)
+      rw [abs_of_pos (mul_pos (pow_pos two_pos i) hx)] at hdi
+      rw [abs_of_pos (mul_pos (pow_pos two_pos j) hx)] at hdj
+      have hx0 : 0 < x := hx
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · have hp : (2 : ℝ) ^ (i + 1) ≤ (2 : ℝ) ^ j :=
+          pow_le_pow_right₀ one_le_two (Nat.succ_le_of_lt hlt)
+        rw [pow_succ'] at hp
+        have h2 : 2 * ((2 : ℝ) ^ i * x) ≤ (2 : ℝ) ^ j * x := by nlinarith [hx0]
+        linarith [hdi.1, hdj.2]
+      · have hp : (2 : ℝ) ^ (j + 1) ≤ (2 : ℝ) ^ i :=
+          pow_le_pow_right₀ one_le_two (Nat.succ_le_of_lt hgt)
+        rw [pow_succ'] at hp
+        have h2 : 2 * ((2 : ℝ) ^ j * x) ≤ (2 : ℝ) ^ i * x := by nlinarith [hx0]
+        linarith [hdj.1, hdi.2]
+    rw [finset_sum_sq_eq_of_at_most_one _ _ hdisj, mul_assoc, Finset.mul_sum]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ => by ring
+  have hterm_int (k : ℕ) :
+      IntegrableOn (fun x : ℝ =>
+        (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2))
+        (Ioi (0 : ℝ)) volume ∧
+      ∫ x in Ioi (0 : ℝ),
+        (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) =
+        Cφ := by
+    let a : ℝ := (2 : ℝ) ^ k
+    have hapos : 0 < a := pow_pos two_pos k
+    have hhi : IntegrableOn (fun x : ℝ =>
+        (a * x) * (deriv (dyadicBumpFn : ℝ → ℝ) (a * x)) ^ 2) (Ioi (0 : ℝ)) volume := by
+      have hcont : Continuous (fun x : ℝ =>
+          (a * x) * (deriv (dyadicBumpFn : ℝ → ℝ) (a * x)) ^ 2) :=
+        (continuous_const.mul continuous_id).mul
+          (((derivSchwartz1D dyadicBumpFn).continuous.comp (continuous_const.mul continuous_id)).pow 2)
+      have hcs : HasCompactSupport (fun x : ℝ =>
+          (a * x) * (deriv (dyadicBumpFn : ℝ → ℝ) (a * x)) ^ 2) := by
+        refine HasCompactSupport.of_support_subset_isCompact
+          (isCompact_closedBall (0 : ℝ) 2) fun x hx => ?_
+        rw [Function.mem_support] at hx
+        have hdnz : deriv (dyadicBumpFn : ℝ → ℝ) (a * x) ≠ 0 := by
+          intro hz; exact hx (by rw [hz, zero_pow two_ne_zero, mul_zero])
+        have hlt := (dyadicBumpFn_deriv_supp hdnz).2
+        rw [abs_mul, abs_of_pos hapos] at hlt
+        have ha1 : (1 : ℝ) ≤ a := one_le_pow₀ one_le_two
+        rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
+        nlinarith [abs_nonneg x]
+      exact (hcont.integrable_of_hasCompactSupport hcs).integrableOn
+    refine ⟨hhi.const_mul a, ?_⟩
+    rw [integral_const_mul, ← integral_indicator measurableSet_Ioi]
+    have hcomp := Measure.integral_comp_mul_left
+      (fun t : ℝ => (Ioi (0 : ℝ)).indicator (fun s => s * (deriv (dyadicBumpFn : ℝ → ℝ) s) ^ 2) t)
+      a
+    simp only [abs_inv, abs_of_pos hapos, smul_eq_mul] at hcomp
+    have hind : ∫ x : ℝ, (Ioi (0 : ℝ)).indicator
+        (fun x => a * x * (deriv (dyadicBumpFn : ℝ → ℝ) (a * x)) ^ 2) x =
+        ∫ x : ℝ, (Ioi (0 : ℝ)).indicator
+          (fun s => s * (deriv (dyadicBumpFn : ℝ → ℝ) s) ^ 2) (a * x) := by
+      refine integral_congr_ae (ae_of_all _ fun x => ?_)
+      dsimp only
+      by_cases hx : 0 < x
+      · rw [Set.indicator_of_mem (show x ∈ Ioi (0 : ℝ) from hx),
+          Set.indicator_of_mem (show a * x ∈ Ioi (0 : ℝ) from mul_pos hapos hx)]
+      · have hax : a * x ∉ Ioi (0 : ℝ) := fun h => hx (pos_of_mul_pos_right h hapos.le)
+        rw [Set.indicator_of_notMem (show x ∉ Ioi (0 : ℝ) from hx), Set.indicator_of_notMem hax]
+    rw [hind, hcomp, ← mul_assoc, mul_inv_cancel₀ hapos.ne', one_mul,
+      integral_indicator measurableSet_Ioi]
+  rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul,
+    chiral_integral_finset_sum _ _ fun k _ => (hterm_int k).1]
+  have hsum_eq : ∑ k ∈ Finset.range (n + 1),
+      ∫ x in Ioi (0 : ℝ),
+        (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) =
+      ((n : ℝ) + 1) * Cφ := by
+    simp_rw [fun k => (hterm_int k).2]
+    simp [Nat.cast_add]
+  rw [hsum_eq]
+  have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  dsimp only [Cφ]
+  field_simp [hpos.ne']
+
+private theorem halfLineCutEnergy_tendsto (f : ChiralTestFn) :
+    Tendsto (fun n : ℕ => 2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x)
+      atTop (𝓝 (2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x)) := by
+  have hE_eq_Ioi (n : ℕ) :
+      2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x =
+        Real.pi * ∫ x in Ioi (0 : ℝ), x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x) ^ 2 := by
+    have hsupp : ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x =
+        ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity (halfLineCutPlus f n) x := by
+      refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_).symm
+      have hnot : x ∉ tsupport (halfLineCutPlus f n : ℝ → ℝ) :=
+        fun hm => hx (halfLineCutPlus_tsupport f n hm)
+      have hev : (halfLineCutPlus f n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+        notMem_tsupport_iff_eventuallyEq.mp hnot
+      simp [chiralEnergyDensity, hev.deriv_eq, deriv_const]
+    rw [hsupp]
+    have h1 : (fun x : ℝ => x * chiralEnergyDensity (halfLineCutPlus f n) x) =
+        fun x => (1 / 2 : ℝ) * (x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x) ^ 2) := by
+      funext x; unfold chiralEnergyDensity; ring
+    rw [h1, integral_const_mul]; ring
+  have hE0_rew :
+      2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x =
+        Real.pi * ∫ x in Ioi (0 : ℝ), x * (deriv (f : ℝ → ℝ) x) ^ 2 := by
+    have h1 : (fun x : ℝ => x * chiralEnergyDensity f x) =
+        fun x => (1 / 2 : ℝ) * (x * (deriv (f : ℝ → ℝ) x) ^ 2) := by
+      funext x; unfold chiralEnergyDensity; ring
+    rw [h1, integral_const_mul]; ring
+  obtain ⟨Cf, hCf⟩ := f.decay' 0 0
+  let Mf : ℝ := max Cf 0
+  have hMf : ∀ x : ℝ, |f x| ≤ Mf := fun x => by
+    have h := hCf x
+    rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
+    exact h.trans (le_max_left _ _)
+  have hint_xdf2 : IntegrableOn (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2)
+      (Ioi (0 : ℝ)) volume := by
+    have heq : (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2) =
+        fun x => 2 * (x * chiralEnergyDensity f x) := by funext x; unfold chiralEnergyDensity; ring
+    rw [heq]; exact (integrable_mul_chiralEnergyDensity f).integrableOn.const_mul 2
+  have hcont_χ (n : ℕ) : Continuous (dyadicChi n) := by
+    unfold dyadicChi
+    exact continuous_mul.comp (continuous_const.prodMk
+      (chiral_continuous_finset_sum (Finset.range (n + 1))
+        (fun k x => dyadicBumpFn ((2 : ℝ) ^ k * x)) fun k _ =>
+          dyadicBumpFn.continuous.comp (continuous_mul.comp (continuous_const.prodMk continuous_id))))
+  have hcont_df : Continuous (deriv (f : ℝ → ℝ)) :=
+    (derivSchwartz1D f).continuous.congr fun x => derivSchwartz1D_apply f x
+  have hmeas_t1 (n : ℕ) :
+      AEStronglyMeasurable (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2)
+        (volume.restrict (Ioi (0 : ℝ))) := by
+    have hc : Continuous (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2) := by
+      have h1 := hcont_χ n
+      fun_prop
+    exact hc.aestronglyMeasurable
+  have hterm1 : Tendsto (fun n : ℕ =>
+      ∫ x in Ioi (0 : ℝ), x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2) atTop (𝓝 0) := by
+    rw [show (𝓝 (0 : ℝ)) = 𝓝 (∫ _ in Ioi (0 : ℝ), (0 : ℝ)) by rw [integral_zero]]
+    refine tendsto_integral_of_dominated_convergence (fun x => x * (deriv (f : ℝ → ℝ) x) ^ 2)
+      hmeas_t1
+      hint_xdf2
+      (fun n => by
+        rw [ae_restrict_iff' measurableSet_Ioi]
+        refine ae_of_all _ fun x hx => ?_
+        rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (le_of_lt hx) (sq_nonneg _)) (sq_nonneg _))]
+        exact mul_le_of_le_one_right (mul_nonneg (le_of_lt hx) (sq_nonneg _))
+          (by nlinarith [dyadicChi_nonneg n x, dyadicChi_le_one n x]))
+      (by
+        rw [ae_restrict_iff' measurableSet_Ioi]
+        refine ae_of_all _ fun x hx => ?_
+        obtain ⟨K, hK⟩ := exists_nat_gt (2 / x)
+        have hχ_bound (n : ℕ) : dyadicChi n x ≤ (K : ℝ) / ((n : ℝ) + 1) := by
+          unfold dyadicChi
+          rw [← div_eq_inv_mul]
+          refine div_le_div_of_nonneg_right ?_ (by positivity)
+          have hzero_ge : ∀ k ∈ Finset.range (n + 1), k ∉ Finset.range K →
+              dyadicBumpFn ((2 : ℝ) ^ k * x) = 0 := by
+            intro k _ hk
+            have hge : K ≤ k := Nat.le_of_not_lt (Finset.mem_range.not.mp hk)
+            have h1 : (K : ℝ) ≤ (2 : ℝ) ^ k :=
+              (Nat.cast_le.mpr hge).trans (by exact_mod_cast (Nat.lt_two_pow_self (n := k)).le)
+            have h2k : (2 : ℝ) ≤ (2 : ℝ) ^ k * x := ((div_lt_iff₀ hx).mp (lt_of_lt_of_le hK h1)).le
+            exact dyadicBumpFn_zero_of_two_le_abs
+              (by rwa [abs_of_pos (mul_pos (pow_pos two_pos k) hx)])
+          have hsum : ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * x) ≤
+              ∑ _k ∈ Finset.range K, (1 : ℝ) := by
+            calc ∑ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * x)
+                ≤ ∑ k ∈ Finset.range (n + 1) ∪ Finset.range K, dyadicBumpFn ((2 : ℝ) ^ k * x) :=
+                  Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
+                    fun _ _ _ => dyadicBumpFn_nonneg _
+              _ = ∑ k ∈ Finset.range K, dyadicBumpFn ((2 : ℝ) ^ k * x) :=
+                  (Finset.sum_subset Finset.subset_union_right fun k hk hnot =>
+                    hzero_ge k ((Finset.mem_union.mp hk).resolve_right hnot) hnot).symm
+              _ ≤ ∑ _k ∈ Finset.range K, (1 : ℝ) :=
+                  Finset.sum_le_sum fun _ _ => dyadicBumpFn_le_one _
+          simpa only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] using hsum
+        have hχ_tend : Tendsto (fun n : ℕ => dyadicChi n x) atTop (𝓝 0) :=
+          squeeze_zero (fun n => dyadicChi_nonneg n x) hχ_bound
+            (by simpa only [div_eq_mul_inv, one_mul, mul_zero] using
+              (tendsto_const_nhds (x := (K : ℝ))).mul tendsto_one_div_add_atTop_nhds_zero_nat)
+        simpa only [zero_pow two_ne_zero, mul_zero] using
+          (tendsto_const_nhds (x := x * (deriv (f : ℝ → ℝ) x) ^ 2)).mul (hχ_tend.pow 2))
+  let Cφ : ℝ := ∫ t in Ioi (0 : ℝ), t * (deriv (dyadicBumpFn : ℝ → ℝ) t) ^ 2
+  have hcs_χ' (n : ℕ) : HasCompactSupport (dyadicChiDeriv n) := by
+    refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℝ) 2) fun x hx => ?_
+    rw [Function.mem_support] at hx
+    obtain ⟨k, _, hknz⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul hx)
+    have hlt := (dyadicBumpFn_deriv_supp (right_ne_zero_of_mul hknz)).2
+    rw [abs_mul, abs_of_pos (pow_pos two_pos k)] at hlt
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ one_le_two
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]; nlinarith [abs_nonneg x]
+  have hcont_χ' (n : ℕ) : Continuous (dyadicChiDeriv n) := by
+    unfold dyadicChiDeriv
+    have hdb : Continuous (deriv (dyadicBumpFn : ℝ → ℝ)) :=
+      (derivSchwartz1D dyadicBumpFn).continuous.congr fun t => derivSchwartz1D_apply dyadicBumpFn t
+    exact continuous_mul.comp (continuous_const.prodMk
+      (chiral_continuous_finset_sum (Finset.range (n + 1))
+        (fun k x => (2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) fun k _ =>
+          continuous_mul.comp (continuous_const.prodMk
+            (hdb.comp (continuous_mul.comp (continuous_const.prodMk continuous_id))))))
+  have hdiff_tend : Tendsto (fun n : ℕ =>
+      ∫ x in Ioi (0 : ℝ), x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2)
+      atTop (𝓝 0) := by
+    refine squeeze_zero
+      (fun n => setIntegral_nonneg measurableSet_Ioi fun x hx =>
+        mul_nonneg (le_of_lt hx) (sq_nonneg _))
+      (fun n => ?_)
+      (by
+        have h2t : Tendsto (fun n : ℕ => 2 * (Mf ^ 2 * (Cφ / ((n : ℝ) + 1)))) atTop (𝓝 0) := by
+          have hd : Tendsto (fun n : ℕ => Cφ / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+            simpa only [div_eq_mul_inv, one_mul, mul_zero] using
+              (tendsto_const_nhds (x := Cφ)).mul tendsto_one_div_add_atTop_nhds_zero_nat
+          simpa only [mul_zero] using (hd.const_mul (Mf ^ 2)).const_mul 2
+        simpa only [mul_zero, add_zero] using (hterm1.const_mul 2).add h2t)
+    have hint_d : IntegrableOn
+        (fun x : ℝ => x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2)
+        (Ioi (0 : ℝ)) volume := by
+      have heq : (fun x : ℝ => x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x -
+          deriv (f : ℝ → ℝ) x) ^ 2) = fun x => 2 * (x * chiralEnergyDensity (halfLineCutPlus f n - f) x) := by
+        funext x; unfold chiralEnergyDensity
+        rw [show deriv ((halfLineCutPlus f n - f : ChiralTestFn) : ℝ → ℝ) x =
+          deriv (halfLineCutPlus f n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x from
+          deriv_sub (halfLineCutPlus f n).differentiableAt f.differentiableAt]; ring
+      rw [heq]; exact (integrable_mul_chiralEnergyDensity _).integrableOn.const_mul 2
+    have hint1 : IntegrableOn (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2)
+        (Ioi (0 : ℝ)) volume := by
+      refine hint_xdf2.mono' (hmeas_t1 n) ?_
+      rw [ae_restrict_iff' measurableSet_Ioi]
+      refine ae_of_all _ fun x hx => ?_
+      rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (le_of_lt hx) (sq_nonneg _)) (sq_nonneg _))]
+      exact mul_le_of_le_one_right (mul_nonneg (le_of_lt hx) (sq_nonneg _))
+        (by nlinarith [dyadicChi_nonneg n x, dyadicChi_le_one n x])
+    have hcs_sq : HasCompactSupport (fun x : ℝ => (dyadicChiDeriv n x) ^ 2) :=
+      (hcs_χ' n).comp_left (zero_pow two_ne_zero)
+    have hint2 : IntegrableOn (fun x : ℝ => x * (f x) ^ 2 * (dyadicChiDeriv n x) ^ 2)
+        (Ioi (0 : ℝ)) volume := by
+      have hc : Continuous (fun x : ℝ => x * (f x) ^ 2 * (dyadicChiDeriv n x) ^ 2) := by
+        have h1 := hcont_χ' n; have h2 := f.continuous; fun_prop
+      exact (hc.integrable_of_hasCompactSupport hcs_sq.mul_left).integrableOn
+    have hint_rhs : IntegrableOn (fun x : ℝ => Mf ^ 2 * (x * (dyadicChiDeriv n x) ^ 2))
+        (Ioi (0 : ℝ)) volume := by
+      have hc : Continuous (fun x : ℝ => Mf ^ 2 * (x * (dyadicChiDeriv n x) ^ 2)) := by
+        have h1 := hcont_χ' n; fun_prop
+      exact (hc.integrable_of_hasCompactSupport (hcs_sq.mul_left).mul_left).integrableOn
+    have hint12 : IntegrableOn
+        (fun x : ℝ => 2 * (x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2) +
+          2 * (x * (f x) ^ 2 * (dyadicChiDeriv n x) ^ 2)) (Ioi (0 : ℝ)) volume :=
+      ((hint1.const_mul 2).add (hint2.const_mul 2)).congr (ae_of_all _ fun _ => rfl)
+    have hle1 : ∫ x in Ioi (0 : ℝ),
+          x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2 ≤
+        2 * (∫ x in Ioi (0 : ℝ), x * (deriv (f : ℝ → ℝ) x) ^ 2 * (dyadicChi n x) ^ 2) +
+          2 * (∫ x in Ioi (0 : ℝ), x * (f x) ^ 2 * (dyadicChiDeriv n x) ^ 2) := by
+      have h := setIntegral_mono_on hint_d hint12 measurableSet_Ioi fun x hx => by
+        have hx0 : 0 < x := hx
+        rw [halfLineCutPlus_deriv_Ioi f n x hx0]
+        nlinarith [sq_nonneg (deriv (f : ℝ → ℝ) x * dyadicChi n x - f x * dyadicChiDeriv n x), hx0]
+      rwa [integral_add (hint1.const_mul 2) (hint2.const_mul 2), integral_const_mul,
+        integral_const_mul] at h
+    have hle2 : ∫ x in Ioi (0 : ℝ), x * (f x) ^ 2 * (dyadicChiDeriv n x) ^ 2 ≤
+        Mf ^ 2 * (Cφ / ((n : ℝ) + 1)) := by
+      rw [← dyadicChiDeriv_sq_integral n, ← integral_const_mul]
+      refine setIntegral_mono_on hint2 hint_rhs measurableSet_Ioi fun x hx => ?_
+      have hf2 : (f x) ^ 2 ≤ Mf ^ 2 := by
+        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hMf x) 2
+      nlinarith [mul_nonneg (le_of_lt hx) (sq_nonneg (dyadicChiDeriv n x))]
+    linarith
+  have hsq_tend := tendsto_weighted_sq_of_L2_diff
+    (a := fun n x => deriv (halfLineCutPlus f n : ℝ → ℝ) x) (b := fun x => deriv (f : ℝ → ℝ) x)
+    (fun n => by
+      have heq : (fun x : ℝ => x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x) ^ 2) =
+          fun x => 2 * (x * chiralEnergyDensity (halfLineCutPlus f n) x) := by
+        funext x; unfold chiralEnergyDensity; ring
+      rw [heq]; exact (integrable_mul_chiralEnergyDensity _).integrableOn.const_mul 2)
+    hint_xdf2
+    (fun n => by
+      have heq : (fun x : ℝ => x * (deriv (halfLineCutPlus f n : ℝ → ℝ) x -
+          deriv (f : ℝ → ℝ) x) ^ 2) = fun x => 2 * (x * chiralEnergyDensity (halfLineCutPlus f n - f) x) := by
+        funext x; unfold chiralEnergyDensity
+        rw [show deriv ((halfLineCutPlus f n - f : ChiralTestFn) : ℝ → ℝ) x =
+          deriv (halfLineCutPlus f n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x from
+          deriv_sub (halfLineCutPlus f n).differentiableAt f.differentiableAt]; ring
+      rw [heq]; exact (integrable_mul_chiralEnergyDensity _).integrableOn.const_mul 2)
+    hdiff_tend
+  rw [hE0_rew]
+  exact (hsq_tend.const_mul Real.pi).congr fun n => (hE_eq_Ioi n).symm
+
+private def dyadicEtaPlus : ChiralTestFn :=
+  restrictIoiTestFn (xMulDerivTestFn dyadicBumpFn) zero_lt_one fun t ht => by
+    rw [xMulDerivTestFn_apply]
+    have hev : (dyadicBumpFn : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
+      filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds ht] with s hs
+      exact dyadicBumpFn_one_of_abs_le_one hs.le
+    rw [hev.deriv_eq, deriv_const, mul_zero]
+
+private theorem dyadicEtaPlus_hasCompactSupport : HasCompactSupport (dyadicEtaPlus : ℝ → ℝ) := by
+  refine HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : ℝ) 2) fun t ht => ?_
+  rw [Function.mem_support] at ht
+  change (if 0 < t then xMulDerivTestFn dyadicBumpFn t else 0) ≠ 0 at ht
+  split_ifs at ht with hpos
+  · rw [xMulDerivTestFn_apply] at ht
+    have hlt := (dyadicBumpFn_deriv_supp (right_ne_zero_of_mul ht)).2
+    rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]; exact hlt.le
+  · exact (ht rfl).elim
+
+private theorem halfLineCut_xMulDeriv_norm_bounded (f : ChiralTestFn) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ n : ℕ, ‖chiralOneParticleMap (xMulDerivTestFn (halfLineCutPlus f n))‖ ^ 2 ≤ B := by
+  obtain ⟨Cη, hCη⟩ := (xMulDerivTestFn dyadicBumpFn).decay' 0 0
+  let Mη : ℝ := max Cη 0
+  have hMη : ∀ t : ℝ, |t * deriv (dyadicBumpFn : ℝ → ℝ) t| ≤ Mη := fun t => by
+    have h := hCη t
+    rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
+    change |xMulDerivTestFn dyadicBumpFn t| ≤ Cη at h
+    rw [xMulDerivTestFn_apply] at h
+    exact h.trans (le_max_left _ _)
+  have hχ'x_le (n : ℕ) (x : ℝ) : |x * dyadicChiDeriv n x| ≤ Mη := by
+    unfold dyadicChiDeriv
+    rw [← mul_assoc, mul_comm x, mul_assoc, Finset.mul_sum, abs_mul,
+      abs_of_pos (by positivity : (0 : ℝ) < ((n : ℝ) + 1)⁻¹)]
+    have hsum : |∑ k ∈ Finset.range (n + 1),
+        x * ((2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x))| ≤
+        ((n : ℝ) + 1) * Mη := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      calc ∑ k ∈ Finset.range (n + 1),
+            |x * ((2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x))|
+          ≤ ∑ _k ∈ Finset.range (n + 1), Mη := Finset.sum_le_sum fun k _ => by
+            have hre : x * ((2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) =
+                ((2 : ℝ) ^ k * x) * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x) := by ring
+            rw [hre]; exact hMη _
+        _ = ((n : ℝ) + 1) * Mη := by simp [Nat.cast_add]
+    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    calc ((n : ℝ) + 1)⁻¹ * |∑ k ∈ Finset.range (n + 1),
+          x * ((2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x))|
+        ≤ ((n : ℝ) + 1)⁻¹ * (((n : ℝ) + 1) * Mη) := mul_le_mul_of_nonneg_left hsum (by positivity)
+      _ = Mη := by field_simp [hpos.ne']
+  let wn : ℕ → ChiralTestFn := fun n => dyadicAvg f dyadicEtaPlus dyadicEtaPlus_hasCompactSupport 0 n
+  let vn : ℕ → ChiralTestFn := fun n => xMulDerivTestFn (halfLineCutPlus f n) + wn n
+  have hvn_apply (n : ℕ) (x : ℝ) :
+      vn n x = if 0 < x then x * deriv (f : ℝ → ℝ) x * (1 - dyadicChi n x) else 0 := by
+    change xMulDerivTestFn (halfLineCutPlus f n) x +
+      dyadicAvg f dyadicEtaPlus dyadicEtaPlus_hasCompactSupport 0 n x = _
+    rw [xMulDerivTestFn_apply, dyadicAvg_apply]
+    by_cases hx : 0 < x
+    · rw [if_pos hx, halfLineCutPlus_deriv_Ioi f n x hx]
+      have hsum : ∑ k ∈ Finset.range (n + 1), f x * dyadicEtaPlus ((2 : ℝ) ^ k * (x - 0)) =
+          f x * (x * ∑ k ∈ Finset.range (n + 1),
+            (2 : ℝ) ^ k * deriv (dyadicBumpFn : ℝ → ℝ) ((2 : ℝ) ^ k * x)) := by
+        rw [Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [sub_zero]
+        change f x * (if 0 < (2 : ℝ) ^ k * x then xMulDerivTestFn dyadicBumpFn ((2 : ℝ) ^ k * x)
+          else 0) = _
+        rw [if_pos (mul_pos (pow_pos two_pos k) hx), xMulDerivTestFn_apply]; ring
+      rw [hsum]; unfold dyadicChiDeriv; ring
+    · rw [if_neg hx]
+      have hnot : x ∉ tsupport (halfLineCutPlus f n : ℝ → ℝ) :=
+        fun hm => hx (halfLineCutPlus_tsupport f n hm)
+      have hev : (halfLineCutPlus f n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+        notMem_tsupport_iff_eventuallyEq.mp hnot
+      have hη0 : ∀ k ∈ Finset.range (n + 1), f x * dyadicEtaPlus ((2 : ℝ) ^ k * (x - 0)) = 0 := by
+        intro k _
+        rw [sub_zero]
+        change f x * (if 0 < (2 : ℝ) ^ k * x then xMulDerivTestFn dyadicBumpFn ((2 : ℝ) ^ k * x)
+          else 0) = 0
+        have hle : ¬ (0 < (2 : ℝ) ^ k * x) := by
+          push Not at hx ⊢
+          exact mul_nonpos_of_nonneg_of_nonpos (pow_nonneg two_pos.le k) hx
+        rw [if_neg hle, mul_zero]
+      rw [hev.deriv_eq, deriv_const, mul_zero, zero_add, Finset.sum_eq_zero hη0, mul_zero]
+  have hvn_val_le (n : ℕ) (x : ℝ) : (vn n x) ^ 2 ≤ (xMulDerivTestFn f x) ^ 2 := by
+    rw [hvn_apply, xMulDerivTestFn_apply]
+    split_ifs with hx
+    · have h1 : (1 - dyadicChi n x) ^ 2 ≤ 1 := by
+        nlinarith [dyadicChi_nonneg n x, dyadicChi_le_one n x]
+      have hrew : (x * deriv (f : ℝ → ℝ) x * (1 - dyadicChi n x)) ^ 2 =
+          (x * deriv (f : ℝ → ℝ) x) ^ 2 * (1 - dyadicChi n x) ^ 2 := by ring
+      rw [hrew]; exact mul_le_of_le_one_right (sq_nonneg _) h1
+    · rw [zero_pow two_ne_zero]; exact sq_nonneg _
+  have hvn_deriv_le (n : ℕ) (x : ℝ) :
+      (deriv (vn n : ℝ → ℝ) x) ^ 2 ≤
+        2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
+          2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2 := by
+    by_cases hx : 0 < x
+    · have hev : (vn n : ℝ → ℝ) =ᶠ[𝓝 x] fun t => xMulDerivTestFn f t * (1 - dyadicChi n t) := by
+        filter_upwards [isOpen_Ioi.mem_nhds (show x ∈ Ioi (0 : ℝ) from hx)] with t ht
+        rw [hvn_apply, if_pos (show 0 < t from ht), xMulDerivTestFn_apply]
+      rw [hev.deriv_eq]
+      have h1 : HasDerivAt (xMulDerivTestFn f : ℝ → ℝ)
+          (deriv (xMulDerivTestFn f : ℝ → ℝ) x) x := (xMulDerivTestFn f).differentiableAt.hasDerivAt
+      have h2 : HasDerivAt (fun t => 1 - dyadicChi n t) (-(dyadicChiDeriv n x)) x :=
+        ((hasDerivAt_const x (1 : ℝ)).sub (dyadicChi_hasDerivAt n x)).congr_deriv (by ring)
+      rw [(h1.fun_mul h2).deriv, xMulDerivTestFn_apply]
+      have hrew : deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - dyadicChi n x) +
+          x * deriv (f : ℝ → ℝ) x * -dyadicChiDeriv n x =
+          deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - dyadicChi n x) -
+            deriv (f : ℝ → ℝ) x * (x * dyadicChiDeriv n x) := by ring
+      rw [hrew]
+      have h1sq : (1 - dyadicChi n x) ^ 2 ≤ 1 := by
+        nlinarith [dyadicChi_nonneg n x, dyadicChi_le_one n x]
+      have h2sq : (x * dyadicChiDeriv n x) ^ 2 ≤ Mη ^ 2 := by
+        rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hχ'x_le n x) 2
+      nlinarith [sq_nonneg (deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - dyadicChi n x) +
+          deriv (f : ℝ → ℝ) x * (x * dyadicChiDeriv n x)),
+        sq_nonneg (deriv (xMulDerivTestFn f : ℝ → ℝ) x), sq_nonneg (deriv (f : ℝ → ℝ) x)]
+    · have hxr : x < ((2 : ℝ) ^ n)⁻¹ := lt_of_le_of_lt (not_lt.mp hx) (by positivity)
+      have hev : (vn n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
+        filter_upwards [isOpen_Iio.mem_nhds (show x ∈ Iio (((2 : ℝ) ^ n)⁻¹) from hxr)] with t ht
+        have htr : t < ((2 : ℝ) ^ n)⁻¹ := ht
+        rw [hvn_apply]
+        split_ifs with htpos
+        · have hχ1 : dyadicChi n t = 1 := by
+            unfold dyadicChi
+            have hterm : ∀ k ∈ Finset.range (n + 1), dyadicBumpFn ((2 : ℝ) ^ k * t) = 1 := by
+              intro k hk
+              have hpow : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ n :=
+                pow_le_pow_right₀ one_le_two (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
+              have hle1 : |(2 : ℝ) ^ k * t| ≤ 1 := by
+                rw [abs_of_pos (mul_pos (pow_pos two_pos k) htpos)]
+                calc (2 : ℝ) ^ k * t ≤ (2 : ℝ) ^ n * t := mul_le_mul_of_nonneg_right hpow htpos.le
+                  _ ≤ (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ :=
+                      mul_le_mul_of_nonneg_left htr.le (pow_nonneg two_pos.le n)
+                  _ = 1 := mul_inv_cancel₀ (pow_ne_zero n two_ne_zero)
+              exact dyadicBumpFn_one_of_abs_le_one hle1
+            rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+              mul_one, Nat.cast_add, Nat.cast_one, inv_mul_cancel₀ (by positivity)]
+          rw [hχ1, sub_self, mul_zero]
+        · rfl
+      rw [hev.deriv_eq, deriv_const, zero_pow two_ne_zero]; positivity
+  let Bv : ℝ := ((∫ x : ℝ, (2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
+      2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2)) +
+      (∫ x : ℝ, (xMulDerivTestFn f x) ^ 2)) / 4
+  have hvn_norm_sq (n : ℕ) : ‖chiralOneParticleMap (vn n)‖ ^ 2 ≤ Bv := by
+    have h4 := chiralOneParticleMap_norm_sq_le_add (vn n)
+    have hint_v2 : Integrable (fun x : ℝ => (vn n x) ^ 2) volume := by
+      simpa only [sq] using integrable_schwartz_mul (vn n) (vn n)
+    have hint_dv2 : Integrable (fun x : ℝ => (deriv (vn n : ℝ → ℝ) x) ^ 2) volume := by
+      simpa only [sq, derivSchwartz1D_apply] using
+        integrable_schwartz_mul (derivSchwartz1D (vn n)) (derivSchwartz1D (vn n))
+    have hint_xf2 : Integrable (fun x : ℝ => (xMulDerivTestFn f x) ^ 2) volume := by
+      simpa only [sq] using integrable_schwartz_mul (xMulDerivTestFn f) (xMulDerivTestFn f)
+    have hint_dxf2 : Integrable (fun x : ℝ => (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2)
+        volume := by
+      simpa only [sq, derivSchwartz1D_apply] using
+        integrable_schwartz_mul (derivSchwartz1D (xMulDerivTestFn f))
+          (derivSchwartz1D (xMulDerivTestFn f))
+    have hint_df2 : Integrable (fun x : ℝ => (deriv (f : ℝ → ℝ) x) ^ 2) volume := by
+      simpa only [sq, derivSchwartz1D_apply] using
+        integrable_schwartz_mul (derivSchwartz1D f) (derivSchwartz1D f)
+    have h1 := integral_mono hint_v2 hint_xf2 (hvn_val_le n)
+    have h2 : ∫ x : ℝ, (deriv (vn n : ℝ → ℝ) x) ^ 2 ≤
+        ∫ x : ℝ, (2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
+          2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2) :=
+      integral_mono hint_dv2 ((hint_dxf2.const_mul 2).add (hint_df2.const_mul (2 * Mη ^ 2)))
+        (hvn_deriv_le n)
+    dsimp only [Bv]; linarith
+  have hwn_norm_tend : Tendsto (fun n : ℕ => ‖chiralOneParticleMap (wn n)‖) atTop (𝓝 0) := by
+    have h0 := (tendsto_chiralOneParticleMap_dyadicAvg f dyadicEtaPlus
+      dyadicEtaPlus_hasCompactSupport 0).norm
+    simpa only [norm_zero] using h0
+  obtain ⟨Mw, hMw0, hwn_le_abs⟩ := bounded_of_tendsto_real hwn_norm_tend
+  have hwn_le (n : ℕ) : ‖chiralOneParticleMap (wn n)‖ ≤ Mw := by
+    have h := hwn_le_abs n
+    rwa [abs_of_nonneg (norm_nonneg _)] at h
+  refine ⟨2 * max Bv 0 + 2 * Mw ^ 2, by positivity, fun n => ?_⟩
+  have hgx_eq : xMulDerivTestFn (halfLineCutPlus f n) = vn n - wn n := by dsimp only [vn]; abel
+  rw [hgx_eq, chiralOneParticleMap_sub]
+  have htri : ‖chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)‖ ≤
+      ‖chiralOneParticleMap (vn n)‖ + ‖chiralOneParticleMap (wn n)‖ := norm_sub_le _ _
+  have hsq : ‖chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)‖ ^ 2 ≤
+      2 * ‖chiralOneParticleMap (vn n)‖ ^ 2 + 2 * ‖chiralOneParticleMap (wn n)‖ ^ 2 := by
+    nlinarith [sq_nonneg (‖chiralOneParticleMap (vn n)‖ - ‖chiralOneParticleMap (wn n)‖),
+      norm_nonneg (chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)),
+      norm_nonneg (chiralOneParticleMap (vn n)), norm_nonneg (chiralOneParticleMap (wn n))]
+  have hw2 : ‖chiralOneParticleMap (wn n)‖ ^ 2 ≤ Mw ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) (hwn_le n) 2
+  have hv2 : ‖chiralOneParticleMap (vn n)‖ ^ 2 ≤ max Bv 0 :=
+    (hvn_norm_sq n).trans (le_max_left _ _)
+  linarith
+
+private theorem halfLineCut_seq_energy_nonneg (f : ChiralTestFn) (n : ℕ) :
+    0 ≤ 2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x := by
+  have hsupp : ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x =
+      ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity (halfLineCutPlus f n) x := by
+    refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_).symm
+    have hnot : x ∉ tsupport (halfLineCutPlus f n : ℝ → ℝ) :=
+      fun hm => hx (halfLineCutPlus_tsupport f n hm)
+    have hev : (halfLineCutPlus f n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+      notMem_tsupport_iff_eventuallyEq.mp hnot
+    simp [chiralEnergyDensity, hev.deriv_eq, deriv_const]
+  rw [hsupp]
+  exact mul_nonneg (by positivity) (setIntegral_nonneg measurableSet_Ioi fun x hx =>
+    mul_nonneg (le_of_lt hx) (chiralEnergyDensity_nonneg _ x))
+
+private theorem halfLineCut_seq_psi_tendsto (f : ChiralTestFn) :
+    Tendsto (fun n => (halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n)).psi)
+      atTop (𝓝 (halfLineCutRelativeData f).psi) := by
+  have hv : Tendsto (fun n => chiralOneParticleMap (halfLineCutPlus f n + halfLineCutMinus f n))
+      atTop (𝓝 (chiralOneParticleMap f)) := by
+    have heq : (fun n => chiralOneParticleMap (halfLineCutPlus f n + halfLineCutMinus f n)) =
+        fun n => chiralOneParticleMap f -
+          chiralOneParticleMap (dyadicAvg f dyadicBumpFn dyadicBumpFn_hasCompactSupport 0 n) := by
+      funext n
+      rw [halfLineCut_add f n]
+      exact chiralOneParticleMap_sub f _
+    rw [heq]
+    simpa only [sub_zero] using tendsto_const_nhds.sub
+      (tendsto_chiralOneParticleMap_dyadicAvg f dyadicBumpFn dyadicBumpFn_hasCompactSupport 0)
+  exact segalUnitaryGroup_tendsto_apply hv 1 chiralVacuum
+
+private theorem halfLineCut_seq_tail_bound (f : ChiralTestFn) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ R : ℝ, 1 ≤ R →
+      R * |-(inner ℂ (halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n)).psi
+          ((halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n)).D.calculus
+            (clampedLog R)
+            (halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n)).psi)).re -
+          2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x| ≤ C := by
+  obtain ⟨B, hB0, hB⟩ := halfLineCut_xMulDeriv_norm_bounded f
+  obtain ⟨ME, hME0, hE_le⟩ := bounded_of_tendsto_real (halfLineCutEnergy_tendsto f)
+  refine ⟨ME ^ 2 + 4 * Real.pi ^ 2 * B, by positivity, fun n R hR => ?_⟩
+  have hprops := halfLine_split_cut_properties (halfLineCutPlus f n) (halfLineCutMinus f n)
+    (halfLineCutPlus_tsupport f n) (halfLineCutMinus_tsupport f n)
+  have htb := chiralWeylState_clampedLog_tail_bound (halfLineCutPlus f n)
+    (lt_of_lt_of_le zero_lt_one hR)
+  rw [congrArg Complex.re (hprops.1 (clampedLog R))]
+  refine htb.trans ?_
+  have hEn2 : (2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x) ^ 2 ≤
+      ME ^ 2 := by
+    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hE_le n) 2
+  exact add_le_add hEn2 (mul_le_mul_of_nonneg_left (hB n) (by positivity))
+
 theorem halfLine_cut_coherent_arakiRelativeEntropy (f : ChiralTestFn) :
     0 ≤ chiralHalfLineModularEnergy 0 f ∧
     arakiRelativeEntropy (halfLineCutRelativeData f) =
@@ -9303,785 +10179,33 @@ theorem halfLine_cut_coherent_arakiRelativeEntropy (f : ChiralTestFn) :
     arakiRelativeEntropy (halfLineCutRelativeData f) < ⊤ ∧
     (arakiRelativeEntropy (halfLineCutRelativeData f) = 0 ↔
       ∀ x ∈ Ioi (0 : ℝ), deriv (f : ℝ → ℝ) x = 0) := by
-  let φb : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, one_lt_two⟩
-  let φ : ChiralTestFn := φb.hasCompactSupport.toSchwartzMap φb.contDiff
-  have hφ_cs : HasCompactSupport (φ : ℝ → ℝ) := φb.hasCompactSupport
-  have hφ_nn : ∀ t : ℝ, 0 ≤ φ t := fun t => φb.nonneg' t
-  have hφ_le1 : ∀ t : ℝ, φ t ≤ 1 := fun t => φb.le_one
-  have hφ_deriv_supp : ∀ t : ℝ, deriv (φ : ℝ → ℝ) t ≠ 0 → 1 < |t| ∧ |t| < 2 := by
-    intro t hne
-    constructor
-    · by_contra hle
-      push Not at hle
-      have hlt : |t| < 1 ∨ |t| = 1 := lt_or_eq_of_le hle
-      rcases hlt with h1 | h1
-      · have hev : (φ : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
-          filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds h1] with s hs
-          exact φb.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right] using hs.le)
-        exact hne (by rw [hev.deriv_eq, deriv_const])
-      · have hcont : Continuous (deriv (φ : ℝ → ℝ)) := (derivSchwartz1D φ).continuous
-        have htend : Tendsto (fun m : ℕ => deriv (φ : ℝ → ℝ) ((1 - 1 / ((m : ℝ) + 2)) * t))
-            atTop (𝓝 (deriv (φ : ℝ → ℝ) t)) := by
-          have hs : Tendsto (fun m : ℕ => (1 - 1 / ((m : ℝ) + 2)) * t) atTop (𝓝 ((1 - 0) * t)) :=
-            (tendsto_const_nhds.sub (tendsto_one_div_add_atTop_nhds_zero_nat.comp
-              (tendsto_add_atTop_nat 1))).mul_const t
-          rw [sub_zero, one_mul] at hs
-          exact (hcont.tendsto t).comp hs
-        have hzero : ∀ m : ℕ, deriv (φ : ℝ → ℝ) ((1 - 1 / ((m : ℝ) + 2)) * t) = 0 := fun m => by
-          have hpos : (0 : ℝ) < 1 - 1 / ((m : ℝ) + 2) := by
-            have h2 : (2 : ℝ) ≤ (m : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) m]
-            have hinv : 1 / ((m : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos h2
-            linarith
-          have hlt1 : |(1 - 1 / ((m : ℝ) + 2)) * t| < 1 := by
-            rw [abs_mul, abs_of_pos hpos, h1, mul_one]
-            have : (0 : ℝ) < 1 / ((m : ℝ) + 2) := by positivity
-            linarith
-          have hev : (φ : ℝ → ℝ) =ᶠ[𝓝 ((1 - 1 / ((m : ℝ) + 2)) * t)] fun _ => (1 : ℝ) := by
-            filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds hlt1] with s hs
-            exact φb.one_of_mem_closedBall
-              (by simpa [Metric.mem_closedBall, dist_zero_right] using hs.le)
-          rw [hev.deriv_eq, deriv_const]
-        exact hne (tendsto_nhds_unique htend (by simpa only [hzero] using tendsto_const_nhds))
-    · by_contra hge
-      push Not at hge
-      have hgt : 2 < |t| ∨ |t| = 2 := lt_or_eq_of_le hge
-      rcases hgt with h2 | h2
-      · have hev : (φ : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (0 : ℝ) := by
-          filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds h2] with s hs
-          exact φb.zero_of_le_dist (by simpa [dist_zero_right] using hs.le)
-        exact hne (by rw [hev.deriv_eq, deriv_const])
-      · have hcont : Continuous (deriv (φ : ℝ → ℝ)) := (derivSchwartz1D φ).continuous
-        have htend : Tendsto (fun m : ℕ => deriv (φ : ℝ → ℝ) ((1 + 1 / ((m : ℝ) + 1)) * t))
-            atTop (𝓝 (deriv (φ : ℝ → ℝ) t)) := by
-          have hs : Tendsto (fun m : ℕ => (1 + 1 / ((m : ℝ) + 1)) * t) atTop (𝓝 ((1 + 0) * t)) :=
-            (tendsto_const_nhds.add tendsto_one_div_add_atTop_nhds_zero_nat).mul_const t
-          rw [add_zero, one_mul] at hs
-          exact (hcont.tendsto t).comp hs
-        have hzero : ∀ m : ℕ, deriv (φ : ℝ → ℝ) ((1 + 1 / ((m : ℝ) + 1)) * t) = 0 := fun m => by
-          have hgt2 : 2 < |(1 + 1 / ((m : ℝ) + 1)) * t| := by
-            rw [abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 + 1 / ((m : ℝ) + 1)), h2]
-            have : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
-            linarith
-          have hev : (φ : ℝ → ℝ) =ᶠ[𝓝 ((1 + 1 / ((m : ℝ) + 1)) * t)] fun _ => (0 : ℝ) := by
-            filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds hgt2] with s hs
-            exact φb.zero_of_le_dist (by simpa [dist_zero_right] using hs.le)
-          rw [hev.deriv_eq, deriv_const]
-        exact hne (tendsto_nhds_unique htend (by simpa only [hzero] using tendsto_const_nhds))
-  let gn : ℕ → ChiralTestFn := fun n => f - dyadicAvg f φ hφ_cs 0 n
-  have hgn_van (n : ℕ) (x : ℝ) (hx : |x| < ((2 : ℝ) ^ n)⁻¹) : gn n x = 0 := by
-    change f x - dyadicAvg f φ hφ_cs 0 n x = 0
-    rw [dyadicAvg_apply]
-    have hterm : ∀ k ∈ Finset.range (n + 1), f x * φ ((2 : ℝ) ^ k * (x - 0)) = f x := by
-      intro k hk
-      have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-      have hpow : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ n := pow_le_pow_right₀ one_le_two hkn
-      have hle1 : |(2 : ℝ) ^ k * (x - 0)| ≤ 1 := by
-        rw [sub_zero, abs_mul, abs_of_pos (pow_pos two_pos k)]
-        calc (2 : ℝ) ^ k * |x| ≤ (2 : ℝ) ^ n * |x| := mul_le_mul_of_nonneg_right hpow (abs_nonneg _)
-          _ ≤ (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ :=
-              mul_le_mul_of_nonneg_left hx.le (pow_nonneg two_pos.le n)
-          _ = 1 := mul_inv_cancel₀ (pow_ne_zero n two_ne_zero)
-      have hone : φ ((2 : ℝ) ^ k * (x - 0)) = 1 :=
-        φb.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right] using hle1)
-      rw [hone, mul_one]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-      Nat.cast_add, Nat.cast_one, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul, sub_self]
-  let gnPlus : ℕ → ChiralTestFn := fun n =>
-    restrictIoiTestFn (gn n) (by positivity : (0 : ℝ) < ((2 : ℝ) ^ n)⁻¹) (hgn_van n)
-  let gnMinus : ℕ → ChiralTestFn := fun n =>
-    restrictIioTestFn (gn n) (by positivity : (0 : ℝ) < ((2 : ℝ) ^ n)⁻¹) (hgn_van n)
-  have hgnPlus_supp (n : ℕ) : tsupport (gnPlus n : ℝ → ℝ) ⊆ Ioi (0 : ℝ) := by
-    have hsub : Function.support (gnPlus n : ℝ → ℝ) ⊆ Ici ((2 : ℝ) ^ n)⁻¹ := by
-      intro x hx
-      rw [Function.mem_support] at hx
-      change (if 0 < x then gn n x else 0) ≠ 0 at hx
-      by_contra hlt
-      push Not at hlt
-      split_ifs at hx with hpos
-      · exact hx (hgn_van n x (by rw [abs_of_pos hpos]; exact hlt))
-      · exact hx rfl
-    exact (closure_minimal hsub isClosed_Ici).trans
-      (fun x hx => lt_of_lt_of_le (by positivity) hx)
-  have hgnMinus_supp (n : ℕ) : tsupport (gnMinus n : ℝ → ℝ) ⊆ Iio (0 : ℝ) := by
-    have hsub : Function.support (gnMinus n : ℝ → ℝ) ⊆ Iic (-(((2 : ℝ) ^ n)⁻¹)) := by
-      intro x hx
-      rw [Function.mem_support] at hx
-      change (if x < 0 then gn n x else 0) ≠ 0 at hx
-      by_contra hgt
-      push Not at hgt
-      split_ifs at hx with hneg
-      · exact hx (hgn_van n x (by rw [abs_of_neg hneg]; linarith))
-      · exact hx rfl
-    exact (closure_minimal hsub isClosed_Iic).trans
-      (fun x hx => lt_of_le_of_lt hx (by simp only [neg_lt_zero]; positivity))
-  have hgn_split (n : ℕ) : gnPlus n + gnMinus n = gn n := by
-    ext x
-    change (if 0 < x then gn n x else 0) + (if x < 0 then gn n x else 0) = gn n x
-    rcases lt_trichotomy x 0 with hlt | rfl | hgt
-    · rw [if_neg (not_lt.mpr hlt.le), if_pos hlt, zero_add]
-    · rw [if_neg (lt_irrefl 0), if_neg (lt_irrefl 0), add_zero]
-      exact (hgn_van n 0 (by simp; positivity)).symm
-    · rw [if_pos hgt, if_neg (not_lt.mpr hgt.le), add_zero]
-  let Sn : ℕ → RelativeCyclicSeparatingData ChiralFockSpace :=
-    fun n => halfLineCutRelativeData (gn n)
-  let E : ℕ → ℝ := fun n => 2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (gnPlus n) x
-  let E₀ : ℝ := 2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x
-  have hE_eq_Ioi (n : ℕ) :
-      E n = 2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity (gnPlus n) x := by
-    dsimp only [E]
-    congr 1
-    refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => ?_).symm
-    have hnot : x ∉ tsupport (gnPlus n : ℝ → ℝ) := fun hm => hx (hgnPlus_supp n hm)
-    have hev : (gnPlus n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
-      notMem_tsupport_iff_eventuallyEq.mp hnot
-    simp [chiralEnergyDensity, hev.deriv_eq, deriv_const]
-  have hE_nn (n : ℕ) : 0 ≤ E n := by
-    rw [hE_eq_Ioi]
-    exact mul_nonneg (by positivity) (setIntegral_nonneg measurableSet_Ioi fun x hx =>
-      mul_nonneg (le_of_lt hx) (chiralEnergyDensity_nonneg _ x))
-  have hSn_props (n : ℕ) := halfLine_split_cut_properties (gnPlus n) (gnMinus n)
-    (hgnPlus_supp n) (hgnMinus_supp n)
-  have hSn_ent (n : ℕ) : arakiRelativeEntropy (Sn n) = ENNReal.ofReal (E n) := by
-    dsimp only [Sn]; rw [← hgn_split n]; exact (hSn_props n).2
-  have hpsi_tend : Tendsto (fun n => (Sn n).psi) atTop
-      (𝓝 (halfLineCutRelativeData f).psi) := by
-    have hv : Tendsto (fun n => chiralOneParticleMap (gn n)) atTop
-        (𝓝 (chiralOneParticleMap f)) := by
-      have heq : (fun n => chiralOneParticleMap (gn n)) =
-          fun n => chiralOneParticleMap f - chiralOneParticleMap (dyadicAvg f φ hφ_cs 0 n) := by
-        funext n; exact chiralOneParticleMap_sub f _
-      rw [heq]
-      simpa only [sub_zero] using tendsto_const_nhds.sub
-        (tendsto_chiralOneParticleMap_dyadicAvg f φ hφ_cs 0)
-    exact segalUnitaryGroup_tendsto_apply hv 1 chiralVacuum
-  have hlsc : arakiRelativeEntropy (halfLineCutRelativeData f) ≤
-      Filter.liminf (fun n => arakiRelativeEntropy (Sn n)) atTop :=
-    chiral_arakiRelativeEntropy_le_liminf_seq Sn (halfLineCutRelativeData f)
-      (fun _ => rfl) (fun _ => rfl) hpsi_tend
-  have hlim_clamped (R : ℝ) (_ : 0 < R) :
-      Tendsto (fun n => inner ℂ (Sn n).psi ((Sn n).D.calculus (clampedLog R) (Sn n).psi))
-        atTop (𝓝 (inner ℂ (halfLineCutRelativeData f).psi
-          ((halfLineCutRelativeData f).D.calculus (clampedLog R)
-            (halfLineCutRelativeData f).psi))) :=
-    chiral_relative_modular_calculus_inner_tendsto Sn (halfLineCutRelativeData f)
-      (fun _ => rfl) (fun _ => rfl) hpsi_tend (clampedLog R)
-  let χ : ℕ → ℝ → ℝ := fun n x =>
-    ((n : ℝ) + 1)⁻¹ * ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * x)
-  let χ' : ℕ → ℝ → ℝ := fun n x =>
-    ((n : ℝ) + 1)⁻¹ * ∑ k ∈ Finset.range (n + 1), (2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)
-  have hχ_nn (n : ℕ) (x : ℝ) : 0 ≤ χ n x :=
-    mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ => hφ_nn _)
-  have hχ_le1 (n : ℕ) (x : ℝ) : χ n x ≤ 1 := by
-    dsimp only [χ]
-    have hsum : ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * x) ≤ (n : ℝ) + 1 := by
-      calc ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * x)
-          ≤ ∑ _k ∈ Finset.range (n + 1), (1 : ℝ) := Finset.sum_le_sum fun k _ => hφ_le1 _
-        _ = (n : ℝ) + 1 := by simp
-    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    rw [← div_eq_inv_mul, div_le_one hpos]
-    exact hsum
-  have hχ_deriv (n : ℕ) (x : ℝ) : HasDerivAt (χ n) (χ' n x) x := by
-    have hterm (k : ℕ) : HasDerivAt (fun t => φ ((2 : ℝ) ^ k * t))
-        ((2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) x := by
-      have hm : HasDerivAt (fun t => (2 : ℝ) ^ k * t) ((2 : ℝ) ^ k) x := by
-        simpa only [mul_one] using (hasDerivAt_id' x).const_mul ((2 : ℝ) ^ k)
-      have hc := φ.differentiableAt.hasDerivAt.comp x hm
-      simpa only [mul_comm] using hc
-    have hsum : HasDerivAt (fun t => ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * t))
-        (∑ k ∈ Finset.range (n + 1), (2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) x :=
-      HasDerivAt.fun_sum fun k _ => hterm k
-    exact hsum.const_mul (((n : ℝ) + 1)⁻¹)
-  have hgnPlus_deriv_Ioi (n : ℕ) (x : ℝ) (hx : 0 < x) :
-      deriv (gnPlus n : ℝ → ℝ) x =
-        deriv (f : ℝ → ℝ) x * (1 - χ n x) - f x * χ' n x := by
-    have hev : (gnPlus n : ℝ → ℝ) =ᶠ[𝓝 x] fun t => f t * (1 - χ n t) := by
-      filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
-      change (if 0 < t then f t - dyadicAvg f φ hφ_cs 0 n t else 0) = f t * (1 - χ n t)
-      rw [if_pos ht, dyadicAvg_apply]
-      dsimp only [χ]
-      simp only [sub_zero, ← Finset.mul_sum]
-      ring
-    rw [hev.deriv_eq]
-    have h1 : HasDerivAt (f : ℝ → ℝ) (deriv (f : ℝ → ℝ) x) x := f.differentiableAt.hasDerivAt
-    have h2 : HasDerivAt (fun t => 1 - χ n t) (-(χ' n x)) x :=
-      (hasDerivAt_const x (1 : ℝ)).sub (hχ_deriv n x) |>.congr_deriv (by ring)
-    have hm := h1.mul h2
-    rw [hm.deriv]; ring
-  have hE_lim : Tendsto E atTop (𝓝 E₀) := by
-    have hdiff_tend : Tendsto (fun n : ℕ =>
-        ∫ x in Ioi (0 : ℝ), x * (deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2)
-        atTop (𝓝 0) := by
-      obtain ⟨Cf, hCf⟩ := f.decay' 0 0
-      let Mf : ℝ := max Cf 0
-      have hMf : ∀ x : ℝ, |f x| ≤ Mf := fun x => by
-        have h := hCf x
-        rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs] at h
-        exact h.trans (le_max_left _ _)
-      have hint_xdf2 : IntegrableOn (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2)
-          (Ioi (0 : ℝ)) volume := by
-        have heq : (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2) =
-            fun x => 2 * (x * chiralEnergyDensity f x) := by
-          funext x; unfold chiralEnergyDensity; ring
-        rw [heq]
-        exact (integrable_mul_chiralEnergyDensity f).integrableOn.const_mul 2
-      have hterm1 : Tendsto (fun n : ℕ =>
-          ∫ x in Ioi (0 : ℝ), x * (deriv (f : ℝ → ℝ) x) ^ 2 * (χ n x) ^ 2) atTop (𝓝 0) := by
-        have h0 : ∫ _ in Ioi (0 : ℝ), (0 : ℝ) = 0 := integral_zero _ _
-        rw [← h0]
-        refine tendsto_integral_of_dominated_convergence
-          (fun x => x * (deriv (f : ℝ → ℝ) x) ^ 2)
-          (fun n => by
-            have hc : Continuous (χ n) :=
-              continuous_const.mul (continuous_finset_sum _ fun k _ =>
-                φ.continuous.comp (continuous_const.mul continuous_id))
-            exact ((continuous_id.mul ((derivSchwartz1D f).continuous.pow 2)).mul
-              (hc.pow 2)).aestronglyMeasurable)
-          hint_xdf2
-          (fun n => by
-            rw [ae_restrict_iff' measurableSet_Ioi]
-            refine ae_of_all _ fun x hx => ?_
-            have hnn : 0 ≤ x * (deriv (f : ℝ → ℝ) x) ^ 2 * (χ n x) ^ 2 :=
-              mul_nonneg (mul_nonneg (le_of_lt hx) (sq_nonneg _)) (sq_nonneg _)
-            rw [Real.norm_of_nonneg hnn]
-            have hsq : (χ n x) ^ 2 ≤ 1 := by nlinarith [hχ_nn n x, hχ_le1 n x]
-            exact mul_le_of_le_one_right (mul_nonneg (le_of_lt hx) (sq_nonneg _)) hsq)
-          (by
-            rw [ae_restrict_iff' measurableSet_Ioi]
-            refine ae_of_all _ fun x hx => ?_
-            obtain ⟨K, hK⟩ := exists_nat_gt (2 / x)
-            have hχ_bound (n : ℕ) : χ n x ≤ (K : ℝ) / ((n : ℝ) + 1) := by
-              dsimp only [χ]
-              rw [← div_eq_inv_mul]
-              refine div_le_div_of_nonneg_right ?_ (by positivity)
-              have hsum : ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * x) ≤
-                  ∑ k ∈ Finset.range K, (1 : ℝ) := by
-                have hzero_ge : ∀ k ∈ Finset.range (n + 1), k ∉ Finset.range K →
-                    φ ((2 : ℝ) ^ k * x) = 0 := by
-                  intro k _ hk
-                  have hge : K ≤ k := Nat.le_of_not_lt (Finset.mem_range.not.mp hk)
-                  have h2k : (2 : ℝ) ≤ (2 : ℝ) ^ k * x := by
-                    have h1 : (K : ℝ) ≤ (2 : ℝ) ^ k :=
-                      (Nat.cast_le.mpr hge).trans (by
-                        exact_mod_cast (Nat.lt_two_pow_self (n := k)).le)
-                    have h2 : 2 / x < (2 : ℝ) ^ k := lt_of_lt_of_le hK h1
-                    exact (div_lt_iff₀ hx).mp h2 |>.le
-                  exact φb.zero_of_le_dist (by
-                    rw [dist_zero_right, Real.norm_eq_abs, abs_of_pos (mul_pos (pow_pos two_pos k) hx)]
-                    exact h2k)
-                calc ∑ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * x)
-                    ≤ ∑ k ∈ Finset.range (n + 1) ∪ Finset.range K, φ ((2 : ℝ) ^ k * x) :=
-                      Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left
-                        fun k _ _ => hφ_nn _
-                  _ = ∑ k ∈ Finset.range K, φ ((2 : ℝ) ^ k * x) := by
-                      refine Finset.sum_subset Finset.subset_union_right fun k hk hnot => ?_
-                      have hk1 : k ∈ Finset.range (n + 1) :=
-                        (Finset.mem_union.mp hk).resolve_right hnot
-                      exact hzero_ge k hk1 hnot
-                  _ ≤ ∑ _k ∈ Finset.range K, (1 : ℝ) := Finset.sum_le_sum fun k _ => hφ_le1 _
-              simpa only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] using hsum
-            have hχ_tend : Tendsto (fun n : ℕ => χ n x) atTop (𝓝 0) :=
-              squeeze_zero (fun n => hχ_nn n x) hχ_bound
-                (by simpa only [div_eq_mul_inv] using
-                  (tendsto_const_nhds (x := (K : ℝ))).mul tendsto_one_div_add_atTop_nhds_zero_nat)
-            simpa only [zero_pow two_ne_zero, mul_zero] using
-              (tendsto_const_nhds (x := x * (deriv (f : ℝ → ℝ) x) ^ 2)).mul (hχ_tend.pow 2))
-      let Cφ : ℝ := ∫ t in Ioi (0 : ℝ), t * (deriv (φ : ℝ → ℝ) t) ^ 2
-      have hCφ_int : IntegrableOn (fun t : ℝ => t * (deriv (φ : ℝ → ℝ) t) ^ 2)
-          (Ioi (0 : ℝ)) volume := by
-        have heq : (fun t : ℝ => t * (deriv (φ : ℝ → ℝ) t) ^ 2) =
-            fun t => 2 * (t * chiralEnergyDensity φ t) := by
-          funext t; unfold chiralEnergyDensity; ring
-        rw [heq]
-        exact (integrable_mul_chiralEnergyDensity φ).integrableOn.const_mul 2
-      have hχ'sq_int (n : ℕ) :
-          ∫ x in Ioi (0 : ℝ), x * (χ' n x) ^ 2 = Cφ / ((n : ℝ) + 1) := by
-        have hpt : ∀ x ∈ Ioi (0 : ℝ),
-            x * (χ' n x) ^ 2 =
-              (((n : ℝ) + 1) ^ 2)⁻¹ * ∑ k ∈ Finset.range (n + 1),
-                (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) := by
-          intro x hx
-          dsimp only [χ']
-          rw [mul_pow, inv_pow, ← mul_assoc, mul_comm x]
-          have hdisj : ∀ i ∈ Finset.range (n + 1), ∀ j ∈ Finset.range (n + 1),
-              (2 : ℝ) ^ i * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ i * x) ≠ 0 →
-              (2 : ℝ) ^ j * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ j * x) ≠ 0 → i = j := by
-            intro i _ j _ hi hj
-            have hdi := hφ_deriv_supp ((2 : ℝ) ^ i * x) (right_ne_zero_of_mul hi)
-            have hdj := hφ_deriv_supp ((2 : ℝ) ^ j * x) (right_ne_zero_of_mul hj)
-            rw [abs_of_pos (mul_pos (pow_pos two_pos i) hx)] at hdi
-            rw [abs_of_pos (mul_pos (pow_pos two_pos j) hx)] at hdj
-            by_contra hne
-            rcases lt_or_gt_of_ne hne with hlt | hgt
-            · have h2 : 2 * ((2 : ℝ) ^ i * x) ≤ (2 : ℝ) ^ j * x := by
-                have hp : (2 : ℝ) ^ (i + 1) ≤ (2 : ℝ) ^ j :=
-                  pow_le_pow_right₀ one_le_two (Nat.succ_le_of_lt hlt)
-                rw [pow_succ'] at hp
-                nlinarith
-              linarith [hdi.1, hdj.2]
-            · have h2 : 2 * ((2 : ℝ) ^ j * x) ≤ (2 : ℝ) ^ i * x := by
-                have hp : (2 : ℝ) ^ (j + 1) ≤ (2 : ℝ) ^ i :=
-                  pow_le_pow_right₀ one_le_two (Nat.succ_le_of_lt hgt)
-                rw [pow_succ'] at hp
-                nlinarith
-              linarith [hdj.1, hdi.2]
-          rw [finset_sum_sq_eq_of_at_most_one _ _ hdisj, mul_assoc, Finset.mul_sum]
-          congr 1
-          refine Finset.sum_congr rfl fun k _ => ?_
-          ring
-        have hterm_int (k : ℕ) :
-            IntegrableOn (fun x : ℝ =>
-              (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2))
-              (Ioi (0 : ℝ)) volume ∧
-            ∫ x in Ioi (0 : ℝ),
-              (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) =
-              Cφ := by
-          let a : ℝ := (2 : ℝ) ^ k
-          have hapos : 0 < a := pow_pos two_pos k
-          have hhi : IntegrableOn (fun x : ℝ =>
-              (a * x) * (deriv (φ : ℝ → ℝ) (a * x)) ^ 2) (Ioi (0 : ℝ)) volume := by
-            have hcont : Continuous (fun x : ℝ => (a * x) * (deriv (φ : ℝ → ℝ) (a * x)) ^ 2) :=
-              (continuous_const.mul continuous_id).mul
-                (((derivSchwartz1D φ).continuous.comp (continuous_const.mul continuous_id)).pow 2)
-            have hcs : HasCompactSupport (fun x : ℝ => (a * x) * (deriv (φ : ℝ → ℝ) (a * x)) ^ 2) := by
-              refine HasCompactSupport.of_support_subset_isCompact
-                (isCompact_closedBall (0 : ℝ) 2) fun x hx => ?_
-              rw [Function.mem_support] at hx
-              have hdnz : deriv (φ : ℝ → ℝ) (a * x) ≠ 0 := by
-                intro hz; exact hx (by rw [hz, zero_pow two_ne_zero, mul_zero])
-              have hlt := (hφ_deriv_supp (a * x) hdnz).2
-              rw [abs_mul, abs_of_pos hapos] at hlt
-              have ha1 : (1 : ℝ) ≤ a := one_le_pow₀ one_le_two
-              rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-              nlinarith [abs_nonneg x]
-            exact (hcont.integrable_of_hasCompactSupport hcs).integrableOn
-          refine ⟨hhi.const_mul a, ?_⟩
-          rw [integral_const_mul, ← integral_indicator measurableSet_Ioi]
-          have hcomp := Measure.integral_comp_mul_left
-            (fun t : ℝ => (Ioi (0 : ℝ)).indicator (fun s => s * (deriv (φ : ℝ → ℝ) s) ^ 2) t) a
-          simp only [abs_inv, abs_of_pos hapos, smul_eq_mul] at hcomp
-          have hind : ∫ x : ℝ, (Ioi (0 : ℝ)).indicator
-              (fun x => a * x * (deriv (φ : ℝ → ℝ) (a * x)) ^ 2) x =
-              ∫ x : ℝ, (Ioi (0 : ℝ)).indicator (fun s => s * (deriv (φ : ℝ → ℝ) s) ^ 2) (a * x) := by
-            refine integral_congr_ae (ae_of_all _ fun x => ?_)
-            by_cases hx : 0 < x
-            · rw [Set.indicator_of_mem hx, Set.indicator_of_mem (mul_pos hapos hx)]
-            · have hax : ¬ (0 < a * x) := fun h => hx (pos_of_mul_pos_right h hapos.le)
-              rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hax]
-          rw [hind, hcomp, ← mul_assoc, mul_inv_cancel₀ hapos.ne', one_mul,
-            integral_indicator measurableSet_Ioi]
-        rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul,
-          integral_finset_sum _ fun k _ => (hterm_int k).1]
-        have hsum_eq : ∑ k ∈ Finset.range (n + 1),
-            ∫ x in Ioi (0 : ℝ),
-              (2 : ℝ) ^ k * (((2 : ℝ) ^ k * x) * (deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) ^ 2) =
-            ((n : ℝ) + 1) * Cφ := by
-          simp_rw [fun k => (hterm_int k).2]
-          simp [Nat.cast_add]
-        rw [hsum_eq]
-        have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-        field_simp [hpos.ne']
-      have hterm2_le (n : ℕ) :
-          ∫ x in Ioi (0 : ℝ), x * (f x) ^ 2 * (χ' n x) ^ 2 ≤ Mf ^ 2 * (Cφ / ((n : ℝ) + 1)) := by
-        rw [← hχ'sq_int n, ← integral_const_mul]
-        have hint_rhs : IntegrableOn (fun x : ℝ => Mf ^ 2 * (x * (χ' n x) ^ 2))
-            (Ioi (0 : ℝ)) volume := by
-          have hcont : Continuous (χ' n) :=
-            continuous_const.mul (continuous_finset_sum _ fun k _ =>
-              continuous_const.mul ((derivSchwartz1D φ).continuous.comp
-                (continuous_const.mul continuous_id)))
-          have hcs : HasCompactSupport (fun x : ℝ => Mf ^ 2 * (x * (χ' n x) ^ 2)) := by
-            refine HasCompactSupport.of_support_subset_isCompact
-              (isCompact_closedBall (0 : ℝ) 2) fun x hx => ?_
-            rw [Function.mem_support] at hx
-            have hχ'nz : χ' n x ≠ 0 := by
-              intro hz; exact hx (by rw [hz, zero_pow two_ne_zero, mul_zero, mul_zero])
-            dsimp only [χ'] at hχ'nz
-            have hsumnz : ∑ k ∈ Finset.range (n + 1),
-                (2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x) ≠ 0 :=
-              right_ne_zero_of_mul hχ'nz
-            obtain ⟨k, _, hknz⟩ := Finset.exists_ne_zero_of_sum_ne_zero hsumnz
-            have hlt := (hφ_deriv_supp _ (right_ne_zero_of_mul hknz)).2
-            rw [abs_mul, abs_of_pos (pow_pos two_pos k)] at hlt
-            have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ one_le_two
-            rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-            nlinarith [abs_nonneg x]
-          exact ((continuous_const.mul (continuous_id.mul (hcont.pow 2))).integrable_of_hasCompactSupport
-            hcs).integrableOn
-        have hint_lhs : IntegrableOn (fun x : ℝ => x * (f x) ^ 2 * (χ' n x) ^ 2)
-            (Ioi (0 : ℝ)) volume := by
-          have hcont : Continuous (χ' n) :=
-            continuous_const.mul (continuous_finset_sum _ fun k _ =>
-              continuous_const.mul ((derivSchwartz1D φ).continuous.comp
-                (continuous_const.mul continuous_id)))
-          refine hint_rhs.mono'
-            (((continuous_id.mul (f.continuous.pow 2)).mul (hcont.pow 2)).aestronglyMeasurable) ?_
-          rw [ae_restrict_iff' measurableSet_Ioi]
-          refine ae_of_all _ fun x hx => ?_
-          have hnn : 0 ≤ x * (f x) ^ 2 * (χ' n x) ^ 2 :=
-            mul_nonneg (mul_nonneg (le_of_lt hx) (sq_nonneg _)) (sq_nonneg _)
-          rw [Real.norm_of_nonneg hnn]
-          have hf2 : (f x) ^ 2 ≤ Mf ^ 2 := by
-            rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hMf x) 2
-          nlinarith [mul_nonneg (le_of_lt hx) (sq_nonneg (χ' n x))]
-        refine setIntegral_mono_on hint_lhs hint_rhs measurableSet_Ioi fun x hx => ?_
-        have hf2 : (f x) ^ 2 ≤ Mf ^ 2 := by
-          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hMf x) 2
-        nlinarith [mul_nonneg (le_of_lt hx) (sq_nonneg (χ' n x))]
-      refine squeeze_zero
-        (fun n => setIntegral_nonneg measurableSet_Ioi fun x hx =>
-          mul_nonneg (le_of_lt hx) (sq_nonneg _))
-        (fun n => ?_)
-        (by
-          have h2t : Tendsto (fun n : ℕ => 2 * (Mf ^ 2 * (Cφ / ((n : ℝ) + 1)))) atTop (𝓝 0) := by
-            have hd : Tendsto (fun n : ℕ => Cφ / ((n : ℝ) + 1)) atTop (𝓝 0) := by
-              simpa only [div_eq_mul_inv, mul_zero] using
-                (tendsto_const_nhds (x := Cφ)).mul tendsto_one_div_add_atTop_nhds_zero_nat
-            simpa only [mul_zero] using (hd.const_mul (Mf ^ 2)).const_mul 2
-          simpa only [add_zero] using (hterm1.const_mul 2).add h2t)
-      have hint_d : IntegrableOn
-          (fun x : ℝ => x * (deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2)
-          (Ioi (0 : ℝ)) volume := by
-        have heq : (fun x : ℝ => x * (deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2) =
-            fun x => 2 * (x * chiralEnergyDensity (gnPlus n - f) x) := by
-          funext x
-          unfold chiralEnergyDensity
-          have hd : deriv ((gnPlus n - f : ChiralTestFn) : ℝ → ℝ) x =
-              deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x :=
-            deriv_sub (gnPlus n).differentiableAt f.differentiableAt
-          rw [hd]; ring
-        rw [heq]
-        exact (integrable_mul_chiralEnergyDensity (gnPlus n - f)).integrableOn.const_mul 2
-      have hcont_χ : Continuous (χ n) :=
-        continuous_const.mul (continuous_finset_sum _ fun k _ =>
-          φ.continuous.comp (continuous_const.mul continuous_id))
-      have hcont_χ' : Continuous (χ' n) :=
-        continuous_const.mul (continuous_finset_sum _ fun k _ =>
-          continuous_const.mul ((derivSchwartz1D φ).continuous.comp
-            (continuous_const.mul continuous_id)))
-      have hint1 : IntegrableOn (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2 * (χ n x) ^ 2)
-          (Ioi (0 : ℝ)) volume := by
-        refine hint_xdf2.mono'
-          (((continuous_id.mul ((derivSchwartz1D f).continuous.pow 2)).mul
-            (hcont_χ.pow 2)).aestronglyMeasurable) ?_
-        rw [ae_restrict_iff' measurableSet_Ioi]
-        refine ae_of_all _ fun x hx => ?_
-        rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (le_of_lt hx) (sq_nonneg _)) (sq_nonneg _))]
-        exact mul_le_of_le_one_right (mul_nonneg (le_of_lt hx) (sq_nonneg _))
-          (by nlinarith [hχ_nn n x, hχ_le1 n x])
-      have hint2 : IntegrableOn (fun x : ℝ => x * (f x) ^ 2 * (χ' n x) ^ 2)
-          (Ioi (0 : ℝ)) volume := by
-        have hcs : HasCompactSupport (fun x : ℝ => x * (f x) ^ 2 * (χ' n x) ^ 2) := by
-          refine HasCompactSupport.of_support_subset_isCompact
-            (isCompact_closedBall (0 : ℝ) 2) fun x hx => ?_
-          rw [Function.mem_support] at hx
-          have hχ'nz : χ' n x ≠ 0 := by
-            intro hz; exact hx (by rw [hz, zero_pow two_ne_zero, mul_zero])
-          dsimp only [χ'] at hχ'nz
-          obtain ⟨k, _, hknz⟩ := Finset.exists_ne_zero_of_sum_ne_zero (right_ne_zero_of_mul hχ'nz)
-          have hlt := (hφ_deriv_supp _ (right_ne_zero_of_mul hknz)).2
-          rw [abs_mul, abs_of_pos (pow_pos two_pos k)] at hlt
-          have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ one_le_two
-          rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs]
-          nlinarith [abs_nonneg x]
-        exact (((continuous_id.mul (f.continuous.pow 2)).mul
-          (hcont_χ'.pow 2)).integrable_of_hasCompactSupport hcs).integrableOn
-      have hle_int : ∫ x in Ioi (0 : ℝ),
-            x * (deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2 ≤
-          ∫ x in Ioi (0 : ℝ),
-            (2 * (x * (deriv (f : ℝ → ℝ) x) ^ 2 * (χ n x) ^ 2) +
-              2 * (x * (f x) ^ 2 * (χ' n x) ^ 2)) := by
-        refine setIntegral_mono_on hint_d ((hint1.const_mul 2).add (hint2.const_mul 2))
-          measurableSet_Ioi fun x hx => ?_
-        rw [hgnPlus_deriv_Ioi n x hx]
-        nlinarith [sq_nonneg (deriv (f : ℝ → ℝ) x * χ n x - f x * χ' n x), hx]
-      rw [integral_add (hint1.const_mul 2) (hint2.const_mul 2), integral_const_mul,
-        integral_const_mul] at hle_int
-      linarith [hterm2_le n]
-    have hsq_tend := tendsto_weighted_sq_of_L2_diff
-      (a := fun n x => deriv (gnPlus n : ℝ → ℝ) x) (b := fun x => deriv (f : ℝ → ℝ) x)
-      (fun n => by
-        have heq : (fun x : ℝ => x * (deriv (gnPlus n : ℝ → ℝ) x) ^ 2) =
-            fun x => 2 * (x * chiralEnergyDensity (gnPlus n) x) := by
-          funext x; unfold chiralEnergyDensity; ring
-        rw [heq]; exact (integrable_mul_chiralEnergyDensity (gnPlus n)).integrableOn.const_mul 2)
-      (by
-        have heq : (fun x : ℝ => x * (deriv (f : ℝ → ℝ) x) ^ 2) =
-            fun x => 2 * (x * chiralEnergyDensity f x) := by
-          funext x; unfold chiralEnergyDensity; ring
-        rw [heq]; exact (integrable_mul_chiralEnergyDensity f).integrableOn.const_mul 2)
-      (fun n => by
-        have heq : (fun x : ℝ => x * (deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x) ^ 2) =
-            fun x => 2 * (x * chiralEnergyDensity (gnPlus n - f) x) := by
-          funext x; unfold chiralEnergyDensity
-          have hd : deriv ((gnPlus n - f : ChiralTestFn) : ℝ → ℝ) x =
-              deriv (gnPlus n : ℝ → ℝ) x - deriv (f : ℝ → ℝ) x :=
-            deriv_sub (gnPlus n).differentiableAt f.differentiableAt
-          rw [hd]; ring
-        rw [heq]
-        exact (integrable_mul_chiralEnergyDensity (gnPlus n - f)).integrableOn.const_mul 2)
-      hdiff_tend
-    have hscaled := hsq_tend.const_mul Real.pi
-    have hE_rew (n : ℕ) :
-        E n = Real.pi * ∫ x in Ioi (0 : ℝ), x * (deriv (gnPlus n : ℝ → ℝ) x) ^ 2 := by
-      rw [hE_eq_Ioi n]
-      have h1 : (fun x : ℝ => x * chiralEnergyDensity (gnPlus n) x) =
-          fun x => (1 / 2 : ℝ) * (x * (deriv (gnPlus n : ℝ → ℝ) x) ^ 2) := by
-        funext x; unfold chiralEnergyDensity; ring
-      rw [h1, integral_const_mul]; ring
-    have hE0_rew : E₀ = Real.pi * ∫ x in Ioi (0 : ℝ), x * (deriv (f : ℝ → ℝ) x) ^ 2 := by
-      dsimp only [E₀]
-      have h1 : (fun x : ℝ => x * chiralEnergyDensity f x) =
-          fun x => (1 / 2 : ℝ) * (x * (deriv (f : ℝ → ℝ) x) ^ 2) := by
-        funext x; unfold chiralEnergyDensity; ring
-      rw [h1, integral_const_mul]; ring
-    rw [hE0_rew]
-    exact hscaled.congr fun n => (hE_rew n).symm
-  have htail : ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ R : ℝ, 1 ≤ R →
-      R * |-(inner ℂ (Sn n).psi ((Sn n).D.calculus (clampedLog R) (Sn n).psi)).re - E n| ≤ C := by
-    have hη_van : ∀ t : ℝ, |t| < 1 → xMulDerivTestFn φ t = 0 := fun t ht => by
-      rw [xMulDerivTestFn_apply]
-      have hev : (φ : ℝ → ℝ) =ᶠ[𝓝 t] fun _ => (1 : ℝ) := by
-        filter_upwards [(isOpen_lt continuous_abs continuous_const).mem_nhds ht] with s hs
-        exact φb.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right] using hs.le)
-      rw [hev.deriv_eq, deriv_const, mul_zero]
-    let ηPlus : ChiralTestFn := restrictIoiTestFn (xMulDerivTestFn φ) zero_lt_one hη_van
-    have hηPlus_cs : HasCompactSupport (ηPlus : ℝ → ℝ) := by
-      refine HasCompactSupport.of_support_subset_isCompact
-        (isCompact_closedBall (0 : ℝ) 2) fun t ht => ?_
-      rw [Function.mem_support] at ht
-      change (if 0 < t then xMulDerivTestFn φ t else 0) ≠ 0 at ht
-      split_ifs at ht with hpos
-      · rw [xMulDerivTestFn_apply] at ht
-        have hlt := (hφ_deriv_supp t (right_ne_zero_of_mul ht)).2
-        simpa [Metric.mem_closedBall, dist_zero_right] using hlt.le
-      · exact (ht rfl).elim
-    obtain ⟨Cη, hCη⟩ := (xMulDerivTestFn φ).decay' 0 0
-    let Mη : ℝ := max Cη 0
-    have hMη : ∀ t : ℝ, |t * deriv (φ : ℝ → ℝ) t| ≤ Mη := fun t => by
-      have h := hCη t
-      rw [pow_zero, one_mul, norm_iteratedFDeriv_zero, Real.norm_eq_abs, xMulDerivTestFn_apply] at h
-      exact h.trans (le_max_left _ _)
-    have hχ'x_le (n : ℕ) (x : ℝ) : |x * χ' n x| ≤ Mη := by
-      dsimp only [χ']
-      rw [← mul_assoc, mul_comm x, mul_assoc, Finset.mul_sum, abs_mul,
-        abs_of_pos (by positivity : (0 : ℝ) < ((n : ℝ) + 1)⁻¹)]
-      have hsum : |∑ k ∈ Finset.range (n + 1),
-          x * ((2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x))| ≤ ((n : ℝ) + 1) * Mη := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-        calc ∑ k ∈ Finset.range (n + 1),
-              |x * ((2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x))|
-            ≤ ∑ _k ∈ Finset.range (n + 1), Mη := Finset.sum_le_sum fun k _ => by
-              have hre : x * ((2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x)) =
-                  ((2 : ℝ) ^ k * x) * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x) := by ring
-              rw [hre]; exact hMη _
-          _ = ((n : ℝ) + 1) * Mη := by simp [Nat.cast_add]
-      have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-      calc ((n : ℝ) + 1)⁻¹ * |∑ k ∈ Finset.range (n + 1),
-            x * ((2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x))|
-          ≤ ((n : ℝ) + 1)⁻¹ * (((n : ℝ) + 1) * Mη) :=
-            mul_le_mul_of_nonneg_left hsum (by positivity)
-        _ = Mη := by field_simp [hpos.ne']
-    let wn : ℕ → ChiralTestFn := fun n => dyadicAvg f ηPlus hηPlus_cs 0 n
-    let vn : ℕ → ChiralTestFn := fun n => xMulDerivTestFn (gnPlus n) + wn n
-    have hvn_apply (n : ℕ) (x : ℝ) :
-        vn n x = if 0 < x then x * deriv (f : ℝ → ℝ) x * (1 - χ n x) else 0 := by
-      change xMulDerivTestFn (gnPlus n) x + dyadicAvg f ηPlus hηPlus_cs 0 n x = _
-      rw [xMulDerivTestFn_apply, dyadicAvg_apply]
-      by_cases hx : 0 < x
-      · rw [if_pos hx, hgnPlus_deriv_Ioi n x hx]
-        have hsum : ∑ k ∈ Finset.range (n + 1), f x * ηPlus ((2 : ℝ) ^ k * (x - 0)) =
-            f x * ∑ k ∈ Finset.range (n + 1),
-              ((2 : ℝ) ^ k * x) * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k _ => ?_
-          rw [sub_zero]
-          change f x * (if 0 < (2 : ℝ) ^ k * x then xMulDerivTestFn φ ((2 : ℝ) ^ k * x) else 0) = _
-          rw [if_pos (mul_pos (pow_pos two_pos k) hx), xMulDerivTestFn_apply]
-        rw [hsum]
-        dsimp only [χ']
-        have hsum2 : ∑ k ∈ Finset.range (n + 1),
-            ((2 : ℝ) ^ k * x) * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x) =
-            x * ∑ k ∈ Finset.range (n + 1), (2 : ℝ) ^ k * deriv (φ : ℝ → ℝ) ((2 : ℝ) ^ k * x) := by
-          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ => by ring
-        rw [hsum2]; ring
-      · rw [if_neg hx]
-        have hnot : x ∉ tsupport (gnPlus n : ℝ → ℝ) := fun hm => hx (hgnPlus_supp n hm)
-        have hev : (gnPlus n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
-          notMem_tsupport_iff_eventuallyEq.mp hnot
-        have hη0 : ∀ k ∈ Finset.range (n + 1), f x * ηPlus ((2 : ℝ) ^ k * (x - 0)) = 0 := by
-          intro k _
-          rw [sub_zero]
-          change f x * (if 0 < (2 : ℝ) ^ k * x then xMulDerivTestFn φ ((2 : ℝ) ^ k * x) else 0) = 0
-          have hle : ¬ (0 < (2 : ℝ) ^ k * x) := by
-            push Not at hx ⊢
-            exact mul_nonpos_of_nonneg_of_nonpos (pow_nonneg two_pos.le k) hx
-          rw [if_neg hle, mul_zero]
-        rw [hev.deriv_eq, deriv_const, mul_zero, zero_add, Finset.sum_eq_zero hη0, mul_zero]
-    have hvn_val_le (n : ℕ) (x : ℝ) : (vn n x) ^ 2 ≤ (xMulDerivTestFn f x) ^ 2 := by
-      rw [hvn_apply, xMulDerivTestFn_apply]
-      split_ifs with hx
-      · have h1 : (1 - χ n x) ^ 2 ≤ 1 := by nlinarith [hχ_nn n x, hχ_le1 n x]
-        have hrew : (x * deriv (f : ℝ → ℝ) x * (1 - χ n x)) ^ 2 =
-            (x * deriv (f : ℝ → ℝ) x) ^ 2 * (1 - χ n x) ^ 2 := by ring
-        rw [hrew]; exact mul_le_of_le_one_right (sq_nonneg _) h1
-      · rw [zero_pow two_ne_zero]; exact sq_nonneg _
-    have hvn_deriv_le (n : ℕ) (x : ℝ) :
-        (deriv (vn n : ℝ → ℝ) x) ^ 2 ≤
-          2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
-            2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2 := by
-      by_cases hx : 0 < x
-      · have hev : (vn n : ℝ → ℝ) =ᶠ[𝓝 x] fun t => xMulDerivTestFn f t * (1 - χ n t) := by
-          filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
-          rw [hvn_apply, if_pos ht, xMulDerivTestFn_apply]
-        rw [hev.deriv_eq]
-        have h1 : HasDerivAt (xMulDerivTestFn f : ℝ → ℝ)
-            (deriv (xMulDerivTestFn f : ℝ → ℝ) x) x := (xMulDerivTestFn f).differentiableAt.hasDerivAt
-        have h2 : HasDerivAt (fun t => 1 - χ n t) (-(χ' n x)) x :=
-          ((hasDerivAt_const x (1 : ℝ)).sub (hχ_deriv n x)).congr_deriv (by ring)
-        rw [(h1.mul h2).deriv, xMulDerivTestFn_apply]
-        have hrew : deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - χ n x) +
-            x * deriv (f : ℝ → ℝ) x * -χ' n x =
-            deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - χ n x) -
-              deriv (f : ℝ → ℝ) x * (x * χ' n x) := by ring
-        rw [hrew]
-        have h1sq : (1 - χ n x) ^ 2 ≤ 1 := by nlinarith [hχ_nn n x, hχ_le1 n x]
-        have h2sq : (x * χ' n x) ^ 2 ≤ Mη ^ 2 := by
-          rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hχ'x_le n x) 2
-        nlinarith [sq_nonneg (deriv (xMulDerivTestFn f : ℝ → ℝ) x * (1 - χ n x) +
-            deriv (f : ℝ → ℝ) x * (x * χ' n x)),
-          sq_nonneg (deriv (xMulDerivTestFn f : ℝ → ℝ) x),
-          sq_nonneg (deriv (f : ℝ → ℝ) x)]
-      · have hxr : x < ((2 : ℝ) ^ n)⁻¹ := lt_of_le_of_lt (not_lt.mp hx) (by positivity)
-        have hev : (vn n : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := by
-          filter_upwards [isOpen_Iio.mem_nhds hxr] with t ht
-          rw [hvn_apply]
-          split_ifs with htpos
-          · have hχ1 : χ n t = 1 := by
-              dsimp only [χ]
-              have hterm : ∀ k ∈ Finset.range (n + 1), φ ((2 : ℝ) ^ k * t) = 1 := by
-                intro k hk
-                have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
-                have hpow : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ n := pow_le_pow_right₀ one_le_two hkn
-                have hle1 : |(2 : ℝ) ^ k * t| ≤ 1 := by
-                  rw [abs_of_pos (mul_pos (pow_pos two_pos k) htpos)]
-                  calc (2 : ℝ) ^ k * t ≤ (2 : ℝ) ^ n * t :=
-                        mul_le_mul_of_nonneg_right hpow htpos.le
-                    _ ≤ (2 : ℝ) ^ n * ((2 : ℝ) ^ n)⁻¹ :=
-                        mul_le_mul_of_nonneg_left ht.le (pow_nonneg two_pos.le n)
-                    _ = 1 := mul_inv_cancel₀ (pow_ne_zero n two_ne_zero)
-                exact φb.one_of_mem_closedBall
-                  (by simpa [Metric.mem_closedBall, dist_zero_right] using hle1)
-              rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-                mul_one, Nat.cast_add, Nat.cast_one, inv_mul_cancel₀ (by positivity)]
-            rw [hχ1, sub_self, mul_zero]
-          · rfl
-        rw [hev.deriv_eq, deriv_const, zero_pow two_ne_zero]
-        positivity
-    let Bv : ℝ := ((∫ x : ℝ, (2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
-        2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2)) +
-        (∫ x : ℝ, (xMulDerivTestFn f x) ^ 2)) / 4
-    have hvn_norm_sq (n : ℕ) : ‖chiralOneParticleMap (vn n)‖ ^ 2 ≤ Bv := by
-      have h4 := chiralOneParticleMap_norm_sq_le_add (vn n)
-      have hint_v2 : Integrable (fun x : ℝ => (vn n x) ^ 2) volume := by
-        simpa only [sq] using integrable_schwartz_mul (vn n) (vn n)
-      have hint_dv2 : Integrable (fun x : ℝ => (deriv (vn n : ℝ → ℝ) x) ^ 2) volume := by
-        simpa only [sq, derivSchwartz1D_apply] using
-          integrable_schwartz_mul (derivSchwartz1D (vn n)) (derivSchwartz1D (vn n))
-      have hint_xf2 : Integrable (fun x : ℝ => (xMulDerivTestFn f x) ^ 2) volume := by
-        simpa only [sq] using integrable_schwartz_mul (xMulDerivTestFn f) (xMulDerivTestFn f)
-      have hint_dxf2 : Integrable (fun x : ℝ => (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2)
-          volume := by
-        simpa only [sq, derivSchwartz1D_apply] using
-          integrable_schwartz_mul (derivSchwartz1D (xMulDerivTestFn f))
-            (derivSchwartz1D (xMulDerivTestFn f))
-      have hint_df2 : Integrable (fun x : ℝ => (deriv (f : ℝ → ℝ) x) ^ 2) volume := by
-        simpa only [sq, derivSchwartz1D_apply] using
-          integrable_schwartz_mul (derivSchwartz1D f) (derivSchwartz1D f)
-      have h1 : ∫ x : ℝ, (vn n x) ^ 2 ≤ ∫ x : ℝ, (xMulDerivTestFn f x) ^ 2 :=
-        integral_mono hint_v2 hint_xf2 (hvn_val_le n)
-      have h2 : ∫ x : ℝ, (deriv (vn n : ℝ → ℝ) x) ^ 2 ≤
-          ∫ x : ℝ, (2 * (deriv (xMulDerivTestFn f : ℝ → ℝ) x) ^ 2 +
-            2 * Mη ^ 2 * (deriv (f : ℝ → ℝ) x) ^ 2) :=
-        integral_mono hint_dv2 ((hint_dxf2.const_mul 2).add (hint_df2.const_mul (2 * Mη ^ 2)))
-          (hvn_deriv_le n)
-      dsimp only [Bv]; linarith
-    obtain ⟨Nw, hNw⟩ := Metric.tendsto_atTop.mp
-      (tendsto_chiralOneParticleMap_dyadicAvg f ηPlus hηPlus_cs 0) 1 zero_lt_one
-    let Mw : ℝ := (Finset.range (Nw + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-      (fun k => ‖chiralOneParticleMap (wn k)‖) + 1
-    have hwn_le (n : ℕ) : ‖chiralOneParticleMap (wn n)‖ ≤ Mw := by
-      by_cases hn : n < Nw
-      · have hmem : n ∈ Finset.range (Nw + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_lt hn)
-        have hle := Finset.le_sup' (fun k => ‖chiralOneParticleMap (wn k)‖) hmem
-        dsimp only [Mw]; linarith
-      · have hlt := hNw n (not_lt.mp hn)
-        rw [dist_zero_right] at hlt
-        have h0 : 0 ≤ (Finset.range (Nw + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-            (fun k => ‖chiralOneParticleMap (wn k)‖) :=
-          le_trans (norm_nonneg _)
-            (Finset.le_sup' (fun k => ‖chiralOneParticleMap (wn k)‖)
-              (Finset.mem_range.mpr (Nat.succ_pos _)))
-        dsimp only [Mw]; linarith
-    obtain ⟨NE, hNE⟩ := Metric.tendsto_atTop.mp hE_lim 1 zero_lt_one
-    let ME : ℝ := (Finset.range (NE + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-      (fun k => |E k|) + |E₀| + 1
-    have hE_le (n : ℕ) : |E n| ≤ ME := by
-      by_cases hn : n < NE
-      · have hmem : n ∈ Finset.range (NE + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_lt hn)
-        have hle := Finset.le_sup' (fun k => |E k|) hmem
-        dsimp only [ME]; linarith [abs_nonneg E₀]
-      · have hlt := hNE n (not_lt.mp hn)
-        rw [Real.dist_eq] at hlt
-        have h0 : 0 ≤ (Finset.range (NE + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-            (fun k => |E k|) :=
-          le_trans (abs_nonneg _)
-            (Finset.le_sup' (fun k => |E k|) (Finset.mem_range.mpr (Nat.succ_pos _)))
-        have habs : |E n| ≤ |E n - E₀| + |E₀| := by
-          have := abs_add_le (E n - E₀) E₀; simpa only [sub_add_cancel] using this
-        dsimp only [ME]; linarith
-    let C : ℝ := ME ^ 2 + 4 * Real.pi ^ 2 * (2 * max Bv 0 + 2 * Mw ^ 2)
-    refine ⟨C, by dsimp [C]; positivity, fun n R hR => ?_⟩
-    have hinner_eq := (hSn_props n).1 (clampedLog R)
-    have htb := chiralWeylState_clampedLog_tail_bound (gnPlus n) (lt_of_lt_of_le zero_lt_one hR)
-    have hSn_inner : (inner ℂ (Sn n).psi ((Sn n).D.calculus (clampedLog R) (Sn n).psi)).re =
-        (inner ℂ (chiralWeylState (gnPlus n))
-          (halfLineStandardModularData.D.calculus (clampedLog R)
-            (chiralWeylState (gnPlus n)))).re := by
-      dsimp only [Sn]; rw [← hgn_split n, hinner_eq]
-    rw [hSn_inner]
-    refine htb.trans ?_
-    have hEn2 : (E n) ^ 2 ≤ ME ^ 2 := by
-      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (hE_le n) 2
-    have hgx_eq : xMulDerivTestFn (gnPlus n) = vn n - wn n := by
-      dsimp only [vn]; abel
-    have hgx_norm : ‖chiralOneParticleMap (xMulDerivTestFn (gnPlus n))‖ ^ 2 ≤
-        2 * max Bv 0 + 2 * Mw ^ 2 := by
-      rw [hgx_eq, chiralOneParticleMap_sub]
-      have htri : ‖chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)‖ ≤
-          ‖chiralOneParticleMap (vn n)‖ + ‖chiralOneParticleMap (wn n)‖ := norm_sub_le _ _
-      have hsq : ‖chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)‖ ^ 2 ≤
-          2 * ‖chiralOneParticleMap (vn n)‖ ^ 2 + 2 * ‖chiralOneParticleMap (wn n)‖ ^ 2 := by
-        nlinarith [sq_nonneg (‖chiralOneParticleMap (vn n)‖ - ‖chiralOneParticleMap (wn n)‖),
-          norm_nonneg (chiralOneParticleMap (vn n) - chiralOneParticleMap (wn n)),
-          norm_nonneg (chiralOneParticleMap (vn n)), norm_nonneg (chiralOneParticleMap (wn n))]
-      have hw2 : ‖chiralOneParticleMap (wn n)‖ ^ 2 ≤ Mw ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (hwn_le n) 2
-      have hv2 : ‖chiralOneParticleMap (vn n)‖ ^ 2 ≤ max Bv 0 :=
-        (hvn_norm_sq n).trans (le_max_left _ _)
-      linarith
-    dsimp only [C]
-    nlinarith [sq_nonneg Real.pi]
+  have hSn_ent (n : ℕ) :
+      arakiRelativeEntropy (halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n)) =
+        ENNReal.ofReal (2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x) :=
+    (halfLine_split_cut_properties (halfLineCutPlus f n) (halfLineCutMinus f n)
+      (halfLineCutPlus_tsupport f n) (halfLineCutMinus_tsupport f n)).2
+  have hpsi := halfLineCut_seq_psi_tendsto f
+  have hlsc := chiral_arakiRelativeEntropy_le_liminf_seq
+    (fun n => halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n))
+    (halfLineCutRelativeData f) (fun _ => rfl) (fun _ => rfl) hpsi
+  have hlim_clamped (R : ℝ) (_ : 0 < R) :=
+    chiral_relative_modular_calculus_inner_tendsto
+      (fun n => halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n))
+      (halfLineCutRelativeData f) (fun _ => rfl) (fun _ => rfl) hpsi (clampedLog R)
   obtain ⟨hE₀_nn, hent, hlt⟩ := chiral_arakiRelativeEntropy_eq_of_approx_and_second_moment
-    (halfLineCutRelativeData f) Sn E E₀ hE_nn hE_lim hSn_ent hlsc hlim_clamped htail
-  have hmod_eq : chiralHalfLineModularEnergy 0 f = E₀ := by
-    unfold chiralHalfLineModularEnergy; simp only [sub_zero]; rfl
+    (halfLineCutRelativeData f)
+    (fun n => halfLineCutRelativeData (halfLineCutPlus f n + halfLineCutMinus f n))
+    (fun n => 2 * Real.pi * ∫ x : ℝ, x * chiralEnergyDensity (halfLineCutPlus f n) x)
+    (2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x)
+    (halfLineCut_seq_energy_nonneg f) (halfLineCutEnergy_tendsto f) hSn_ent hlsc hlim_clamped
+    (halfLineCut_seq_tail_bound f)
+  have hmod_eq : chiralHalfLineModularEnergy 0 f =
+      2 * Real.pi * ∫ x in Ioi (0 : ℝ), x * chiralEnergyDensity f x := by
+    unfold chiralHalfLineModularEnergy; simp only [sub_zero]
   refine ⟨hmod_eq ▸ hE₀_nn, hent, hlt, ?_⟩
   rw [hent, ENNReal.ofReal_eq_zero]
-  constructor
-  · intro hle
-    exact (halfLine_cut_integral_eq_zero_iff f).mp (le_antisymm hle hE₀_nn)
-  · intro hd
-    exact le_of_eq ((halfLine_cut_integral_eq_zero_iff f).mpr hd)
+  exact ⟨fun hle => (halfLine_cut_integral_eq_zero_iff f).mp (le_antisymm hle hE₀_nn),
+    fun hd => le_of_eq ((halfLine_cut_integral_eq_zero_iff f).mpr hd)⟩
 
 private def translateTestFn (a : ℝ) (f : ChiralTestFn) : ChiralTestFn where
   toFun x := f (x - a)
@@ -10097,7 +10221,8 @@ private def translateTestFn (a : ℝ) (f : ChiralTestFn) : ChiralTestFn where
         ((Nat.choose k j : ℝ) * ‖a‖ ^ (k - j)) * C j, fun x => ?_⟩
     have hder : iteratedFDeriv ℝ n (fun t : ℝ => f (t - a)) x =
         iteratedFDeriv ℝ n (f : ℝ → ℝ) (x - a) := by
-      simpa only [sub_eq_add_neg] using iteratedFDeriv_comp_add_right n (f : ℝ → ℝ) (-a) x
+      simpa only [sub_eq_add_neg] using
+        iteratedFDeriv_comp_add_right (f := (f : ℝ → ℝ)) n (-a) x
     rw [hder]
     have hnorm : ‖x‖ ^ k ≤ (‖x - a‖ + ‖a‖) ^ k :=
       pow_le_pow_left₀ (norm_nonneg x) (by
@@ -10154,7 +10279,7 @@ private theorem chiralEnergyDensity_translate (a : ℝ) (f : ChiralTestFn) (x : 
     chiralEnergyDensity (translateTestFn a f) x = chiralEnergyDensity f (x - a) := by
   unfold chiralEnergyDensity
   have hd : deriv (translateTestFn a f : ℝ → ℝ) x = deriv (f : ℝ → ℝ) (x - a) := by
-    change deriv (fun t => f (t - a)) x = _
+    change deriv ((f : ℝ → ℝ) ∘ fun t => t - a) x = _
     have h1 : HasDerivAt (fun t : ℝ => t - a) 1 x := (hasDerivAt_id' x).sub_const a
     simpa only [mul_one] using (f.differentiableAt.hasDerivAt.comp x h1).deriv
   rw [hd]
@@ -10184,24 +10309,26 @@ theorem shiftedHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralT
     rw [chiralMobiusFockEquiv_translation_weylState, hfg]
   have hsame : arakiRelativeEntropy (shiftedHalfLineCutRelativeData a f) =
       arakiRelativeEntropy (halfLineCutRelativeData g) := by
-    rw [← arakiRelativeEntropy_conjRelativeData (halfLineCutRelativeData g) U]
+    rw [← arakiRelativeEntropy_conjRelativeData U (halfLineCutRelativeData g)]
     exact arakiRelativeEntropy_eq_of_same_data hM.symm hphi.symm hpsi.symm
   have hmod_eq : chiralHalfLineModularEnergy a f =
       2 * Real.pi * ∫ y in Ioi (0 : ℝ), y * chiralEnergyDensity g y := by
     unfold chiralHalfLineModularEnergy
     congr 1
-    have hcomp := Measure.integral_comp_add_right
+    have hcomp := MeasureTheory.integral_add_right_eq_self (μ := (volume : Measure ℝ))
       (fun x : ℝ => (Ioi a).indicator (fun t => (t - a) * chiralEnergyDensity f t) x) a
     rw [← integral_indicator measurableSet_Ioi, ← hcomp, ← integral_indicator measurableSet_Ioi]
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    dsimp only
     by_cases hy : 0 < y
     · have hya : y + a ∈ Ioi a := by simp only [Set.mem_Ioi]; linarith
-      rw [Set.indicator_of_mem hya, Set.indicator_of_mem hy, add_sub_cancel_right]
+      rw [Set.indicator_of_mem hya, Set.indicator_of_mem (show y ∈ Ioi (0 : ℝ) from hy),
+        add_sub_cancel_right]
       have hdg : chiralEnergyDensity g y = chiralEnergyDensity f (y + a) := by
         dsimp only [g]; rw [chiralEnergyDensity_translate, sub_neg_eq_add]
       rw [hdg]
     · have hya : y + a ∉ Ioi a := by simp only [Set.mem_Ioi]; linarith
-      rw [Set.indicator_of_notMem hya, Set.indicator_of_notMem hy]
+      rw [Set.indicator_of_notMem hya, Set.indicator_of_notMem (show y ∉ Ioi (0 : ℝ) from hy)]
   obtain ⟨hnn0, hent0, hlt0, hzero0⟩ := halfLine_cut_coherent_arakiRelativeEntropy g
   have hnn : 0 ≤ chiralHalfLineModularEnergy a f := by
     rw [hmod_eq]; simpa only [chiralHalfLineModularEnergy, sub_zero] using hnn0
@@ -10216,7 +10343,7 @@ theorem shiftedHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralT
     have hg := h (x - a) hy
     have hd : deriv (g : ℝ → ℝ) (x - a) = deriv (f : ℝ → ℝ) x := by
       dsimp only [g]
-      change deriv (fun t => f (t - (-a))) (x - a) = _
+      change deriv ((f : ℝ → ℝ) ∘ fun t => t - (-a)) (x - a) = _
       have h1 : HasDerivAt (fun t : ℝ => t - (-a)) 1 (x - a) :=
         (hasDerivAt_id' (x - a)).sub_const (-a)
       have h2 := (f.differentiableAt.hasDerivAt.comp (x - a) h1).deriv
@@ -10226,7 +10353,7 @@ theorem shiftedHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralT
     have hx : y + a ∈ Ioi a := by simp only [Set.mem_Ioi] at hy ⊢; linarith
     have hd : deriv (g : ℝ → ℝ) y = deriv (f : ℝ → ℝ) (y + a) := by
       dsimp only [g]
-      change deriv (fun t => f (t - (-a))) y = _
+      change deriv ((f : ℝ → ℝ) ∘ fun t => t - (-a)) y = _
       have h1 : HasDerivAt (fun t : ℝ => t - (-a)) 1 y := (hasDerivAt_id' y).sub_const (-a)
       have h2 := (f.differentiableAt.hasDerivAt.comp y h1).deriv
       simpa only [sub_neg_eq_add, mul_one] using h2
@@ -10301,7 +10428,7 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
     have hT_g (x : ℝ) : chiralEnergyDensity g x = chiralEnergyDensity h (-x) := by
       unfold chiralEnergyDensity
       have hd : deriv (g : ℝ → ℝ) x = -deriv (h : ℝ → ℝ) (-x) := by
-        have hg_eq : (g : ℝ → ℝ) = fun t => h (-t) := by
+        have hg_eq : (g : ℝ → ℝ) = (h : ℝ → ℝ) ∘ Neg.neg := by
           funext t; change -(reflectTestFn h t) = h (-t); rw [reflectTestFn_apply, neg_neg]
         rw [hg_eq]
         simpa only [mul_neg, mul_one] using
@@ -10319,12 +10446,13 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
         simp only [neg_one_mul, inv_neg, inv_one, abs_neg, abs_one, one_smul] at hcomp
         rw [← integral_indicator measurableSet_Iio, ← hcomp, ← integral_indicator measurableSet_Ioi]
         refine integral_congr_ae (ae_of_all _ fun x => ?_)
+        dsimp only
         by_cases hx : 0 < x
         · have hnx : -x ∈ Iio (0 : ℝ) := by simp only [Set.mem_Iio]; linarith
-          rw [Set.indicator_of_mem hnx, Set.indicator_of_mem hx]
+          rw [Set.indicator_of_mem hnx, Set.indicator_of_mem (show x ∈ Ioi (0 : ℝ) from hx)]
           ring
         · have hnx : -x ∉ Iio (0 : ℝ) := by simp only [Set.mem_Iio]; linarith
-          rw [Set.indicator_of_notMem hnx, Set.indicator_of_notMem hx]
+          rw [Set.indicator_of_notMem hnx, Set.indicator_of_notMem (show x ∉ Ioi (0 : ℝ) from hx)]
       rw [hneg]
       refine setIntegral_congr_fun measurableSet_Ioi fun x _ => by rw [hT_g x]
     obtain ⟨hnn0, hent0, hlt0, hzero0⟩ := halfLine_cut_coherent_arakiRelativeEntropy g
@@ -10336,7 +10464,7 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
     refine ⟨hnn, hent, hent.symm ▸ ENNReal.ofReal_lt_top, ?_⟩
     rw [hconj, hzero0]
     have hd_eq (x : ℝ) : deriv (g : ℝ → ℝ) x = -deriv (h : ℝ → ℝ) (-x) := by
-      have hg_eq : (g : ℝ → ℝ) = fun t => h (-t) := by
+      have hg_eq : (g : ℝ → ℝ) = (h : ℝ → ℝ) ∘ Neg.neg := by
         funext t; change -(reflectTestFn h t) = h (-t); rw [reflectTestFn_apply, neg_neg]
       rw [hg_eq]
       simpa only [mul_neg, mul_one] using
@@ -10367,23 +10495,24 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
     rw [chiralMobiusFockEquiv_translation_weylState, hfg]
   have hsame : arakiRelativeEntropy (leftHalfLineCutRelativeData a f) =
       arakiRelativeEntropy (leftHalfLineCutRelativeData 0 g) := by
-    rw [← arakiRelativeEntropy_conjRelativeData (leftHalfLineCutRelativeData 0 g) U]
+    rw [← arakiRelativeEntropy_conjRelativeData U (leftHalfLineCutRelativeData 0 g)]
     exact arakiRelativeEntropy_eq_of_same_data hM.symm hphi.symm hpsi.symm
   have hmod_eq : chiralLeftHalfLineModularEnergy a f = chiralLeftHalfLineModularEnergy 0 g := by
     unfold chiralLeftHalfLineModularEnergy
     congr 1
-    have hcomp := Measure.integral_comp_add_right
+    have hcomp := MeasureTheory.integral_add_right_eq_self (μ := (volume : Measure ℝ))
       (fun x : ℝ => (Iio a).indicator (fun t => (a - t) * chiralEnergyDensity f t) x) a
     rw [← integral_indicator measurableSet_Iio, ← hcomp, ← integral_indicator measurableSet_Iio]
     refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    dsimp only
     by_cases hy : y < 0
     · have hya : y + a ∈ Iio a := by simp only [Set.mem_Iio]; linarith
-      rw [Set.indicator_of_mem hya, Set.indicator_of_mem hy]
+      rw [Set.indicator_of_mem hya, Set.indicator_of_mem (show y ∈ Iio (0 : ℝ) from hy)]
       have hdg : chiralEnergyDensity g y = chiralEnergyDensity f (y + a) := by
         dsimp only [g]; rw [chiralEnergyDensity_translate, sub_neg_eq_add]
       rw [hdg]; ring
     · have hya : y + a ∉ Iio a := by simp only [Set.mem_Iio]; linarith
-      rw [Set.indicator_of_notMem hya, Set.indicator_of_notMem hy]
+      rw [Set.indicator_of_notMem hya, Set.indicator_of_notMem (show y ∉ Iio (0 : ℝ) from hy)]
   obtain ⟨hnn0, hent0, hlt0, hzero0⟩ := hzero_case g
   have hent : arakiRelativeEntropy (leftHalfLineCutRelativeData a f) =
       ENNReal.ofReal (chiralLeftHalfLineModularEnergy a f) := by
@@ -10396,7 +10525,7 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
     have hg := h (x - a) hy
     have hd : deriv (g : ℝ → ℝ) (x - a) = deriv (f : ℝ → ℝ) x := by
       dsimp only [g]
-      change deriv (fun t => f (t - (-a))) (x - a) = _
+      change deriv ((f : ℝ → ℝ) ∘ fun t => t - (-a)) (x - a) = _
       have h1 : HasDerivAt (fun t : ℝ => t - (-a)) 1 (x - a) :=
         (hasDerivAt_id' (x - a)).sub_const (-a)
       simpa only [sub_neg_eq_add, sub_add_cancel, mul_one] using
@@ -10406,7 +10535,7 @@ theorem leftHalfLine_cut_coherent_arakiRelativeEntropy (a : ℝ) (f : ChiralTest
     have hx : y + a ∈ Iio a := by simp only [Set.mem_Iio] at hy ⊢; linarith
     have hd : deriv (g : ℝ → ℝ) y = deriv (f : ℝ → ℝ) (y + a) := by
       dsimp only [g]
-      change deriv (fun t => f (t - (-a))) y = _
+      change deriv ((f : ℝ → ℝ) ∘ fun t => t - (-a)) y = _
       have h1 : HasDerivAt (fun t : ℝ => t - (-a)) 1 y := (hasDerivAt_id' y).sub_const (-a)
       simpa only [sub_neg_eq_add, mul_one] using (f.differentiableAt.hasDerivAt.comp y h1).deriv
     rw [hd]; exact h (y + a) hx
@@ -10420,8 +10549,10 @@ private theorem hasDerivAt_setIntegral_Ioi {h : ℝ → ℝ} (hc : Continuous h)
     rcases le_total a s with has | hsa
     · have hunion : Ioi a = Ioc a s ∪ Ioi s := by
         ext x; simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
-        exact ⟨fun hax => by by_cases hxs : x ≤ s; exact Or.inl ⟨hax, hxs⟩; exact Or.inr (not_le.mp hxs),
-          fun hor => hor.elim (fun h1 => h1.1) (fun h2 => lt_of_le_of_lt has h2)⟩
+        refine ⟨fun hax => ?_, fun hor => hor.elim (fun h1 => h1.1) (fun h2 => lt_of_le_of_lt has h2)⟩
+        by_cases hxs : x ≤ s
+        · exact Or.inl ⟨hax, hxs⟩
+        · exact Or.inr (not_le.mp hxs)
       have hdisj : Disjoint (Ioc a s) (Ioi s) :=
         Set.disjoint_left.mpr fun _ h1 h2 => not_lt.mpr h1.2 h2
       have hadd := setIntegral_union hdisj measurableSet_Ioi hi.integrableOn hi.integrableOn
@@ -10429,8 +10560,10 @@ private theorem hasDerivAt_setIntegral_Ioi {h : ℝ → ℝ} (hc : Continuous h)
       linarith
     · have hunion : Ioi s = Ioc s a ∪ Ioi a := by
         ext x; simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
-        exact ⟨fun hsx => by by_cases hxa : x ≤ a; exact Or.inl ⟨hsx, hxa⟩; exact Or.inr (not_le.mp hxa),
-          fun hor => hor.elim (fun h1 => h1.1) (fun h2 => lt_of_le_of_lt hsa h2)⟩
+        refine ⟨fun hsx => ?_, fun hor => hor.elim (fun h1 => h1.1) (fun h2 => lt_of_le_of_lt hsa h2)⟩
+        by_cases hxa : x ≤ a
+        · exact Or.inl ⟨hsx, hxa⟩
+        · exact Or.inr (not_le.mp hxa)
       have hdisj : Disjoint (Ioc s a) (Ioi a) :=
         Set.disjoint_left.mpr fun _ h1 h2 => not_lt.mpr h1.2 h2
       have hadd := setIntegral_union hdisj measurableSet_Ioi hi.integrableOn hi.integrableOn
@@ -10440,7 +10573,9 @@ private theorem hasDerivAt_setIntegral_Ioi {h : ℝ → ℝ} (hc : Continuous h)
   have hftc : HasDerivAt (fun s : ℝ => ∫ x in a..s, h x) (h a) a :=
     intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable a a)
       (hc.stronglyMeasurableAtFilter volume (𝓝 a)) hc.continuousAt
-  simpa only [zero_sub] using (hasDerivAt_const a (∫ x in Ioi a, h x)).sub hftc
+  have hsub : HasDerivAt (fun s : ℝ => (∫ x in Ioi a, h x) - ∫ x in a..s, h x) (0 - h a) a :=
+    (hasDerivAt_const a (∫ x in Ioi a, h x)).sub hftc
+  simpa only [zero_sub] using hsub
 
 theorem shiftedHalfLine_qnec_derivatives (f : ChiralTestFn) (a : ℝ) :
     HasDerivAt (fun s : ℝ => (arakiRelativeEntropy (shiftedHalfLineCutRelativeData s f)).toReal)
@@ -10525,7 +10660,7 @@ theorem leftHalfLine_excitation_zero_right_araki_witness :
     simp only [Set.mem_Iio]; linarith
   have hright0 : arakiRelativeEntropy (halfLineCutRelativeData f) = 0 := by
     refine (halfLine_cut_coherent_arakiRelativeEntropy f).2.2.2.mpr fun x hx => ?_
-    have hnot : x ∉ tsupport (f : ℝ → ℝ) := fun hm => lt_asymm hx (hts hm)
+    have hnot : x ∉ tsupport (f : ℝ → ℝ) := fun hm => lt_asymm hx (show x < 0 from hts hm)
     have hev : (f : ℝ → ℝ) =ᶠ[𝓝 x] fun _ => (0 : ℝ) := notMem_tsupport_iff_eventuallyEq.mp hnot
     rw [hev.deriv_eq, deriv_const]
   have hleft_ne0 : arakiRelativeEntropy (leftHalfLineCutRelativeData 0 f) ≠ 0 := by
@@ -10611,7 +10746,7 @@ assert_statement_coupled chiralOneParticleMap_im_inner [chiralOneParticleMap]
 assert_statement_coupled chiralCurrent_coherent_expectation
   [chiralWeylState, chiralOneParticleMap]
 assert_statement_coupled chiralCoherent_totalEnergy_eq
-  [chiralEnergyDensity, chiralMomentumFn]
+  [chiralWeylState, chiralMobiusFockEquiv, translationSL2R, chiralEnergyDensity]
 assert_statement_coupled chiralRegionVN_isotony [chiralRegionVN]
 assert_statement_coupled chiralRegionVN_locality [chiralRegionVN]
 assert_statement_coupled chiralMobiusOneParticle_mul [chiralMobiusOneParticle]
