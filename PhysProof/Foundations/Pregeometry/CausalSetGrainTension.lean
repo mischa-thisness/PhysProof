@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Probability.Distributions.Gaussian.CharFun
 import Mathlib.Util.AssertNoSorry
 
-/-! Causal-Set Grain Tension — Two added grain-scale identifications clash under small α (not refuting causal sets); Planck BCC QCA clashes with LHAASO; everpresent-Λ scaling and Model-2 FLRW kinematics only, no data fits. -/
+/-! Causal-Set Grain Tension — Two added grain-scale identifications clash under small α (not refuting causal sets); Planck BCC QCA diagonal clashes with LHAASO; everpresent-Λ scaling and Model-2 FLRW kinematics only, no data fits. -/
 
 namespace PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 
@@ -373,7 +373,7 @@ theorem bccPhotonPair_diagonal_scale_lt_lhaaso_and_refuted :
   · intro E H₀ hE hH₀
     exact linear_lag_photon_pair_diagonal_gt_lhaaso_limit E H₀ hE hH₀
 
-theorem parity_symmetric_quadratic_qca_survives_lhaaso {E H₀ : ℝ}
+theorem productCos_diagonal_quadratic_lag_below_lhaaso {E H₀ : ℝ}
     (hE : 0 < E) (hH₀ : 0 < H₀) :
     (53080000 : ℝ) ^ 2 *
         livCosmologicalLag 2 E productCosDiagonalDerivedEqg2GeV H₀ grb221009aRedshift <
@@ -384,7 +384,7 @@ theorem parity_symmetric_quadratic_qca_survives_lhaaso {E H₀ : ℝ}
   have h := photon_pair_and_product_cos_diagonal_lags E H₀ hE hH₀
   exact ⟨h.2.1, h.2.2⟩
 
-theorem lorentz_invariant_poisson_causal_set_evades_grain_tension {ℓ_cs : ℝ}
+theorem lorentz_invariant_poisson_sprinkling_at_any_grain_scale {ℓ_cs : ℝ}
     (hℓ : 0 < ℓ_cs) :
     (grainSprinklingDensity ℓ_cs : ℝ) = 1 / ℓ_cs ^ 4 ∧
     0 < grainSprinklingDensity ℓ_cs ∧
@@ -410,7 +410,7 @@ theorem poisson_counting_noise_at_any_grain_scale {X : Type*} [MeasurableSpace X
     Var[noisePerVolume (grainSprinklingDensity ℓ_cs) volume A;
         finiteVolumeLaw (grainSprinklingDensity ℓ_cs) volume] =
       1 / (ℓ_cs ^ 4 * volume.real A) := by
-  have hcoe := (lorentz_invariant_poisson_causal_set_evades_grain_tension hℓ).1
+  have hcoe := (lorentz_invariant_poisson_sprinkling_at_any_grain_scale hℓ).1
   rw [variance_noisePerVolume _ volume hA hpos.ne', hcoe, div_div]
 
 theorem concrete_subplanck_and_superplanck_sprinkling_witnesses :
@@ -426,9 +426,9 @@ theorem concrete_subplanck_and_superplanck_sprinkling_witnesses :
       (countingMeasureLaw (grainSprinklingDensity 15)).map
           (fun ν : Measure Spacetime => ν.map (lorentzEuclidean Λ)) =
         countingMeasureLaw (grainSprinklingDensity 15)) := by
-  have h1 := lorentz_invariant_poisson_causal_set_evades_grain_tension
+  have h1 := lorentz_invariant_poisson_sprinkling_at_any_grain_scale
     (show (0 : ℝ) < 603 / 1000 by norm_num)
-  have h2 := lorentz_invariant_poisson_causal_set_evades_grain_tension
+  have h2 := lorentz_invariant_poisson_sprinkling_at_any_grain_scale
     (show (0 : ℝ) < 15 by norm_num)
   exact ⟨⟨h1.2.2.1, h1.2.2.2⟩, ⟨h2.2.2.1, h2.2.2.2⟩⟩
 
@@ -1015,8 +1015,8 @@ assert_no_sorry homsak_veroni_central_grain_bounds
 assert_no_sorry relaxing_either_added_assumption_restores_consistency
 assert_no_sorry added_grain_identifications_sharpness_witness
 assert_no_sorry bccPhotonPair_diagonal_scale_lt_lhaaso_and_refuted
-assert_no_sorry parity_symmetric_quadratic_qca_survives_lhaaso
-assert_no_sorry lorentz_invariant_poisson_causal_set_evades_grain_tension
+assert_no_sorry productCos_diagonal_quadratic_lag_below_lhaaso
+assert_no_sorry lorentz_invariant_poisson_sprinkling_at_any_grain_scale
 assert_no_sorry poisson_counting_noise_at_any_grain_scale
 assert_no_sorry concrete_subplanck_and_superplanck_sprinkling_witnesses
 assert_no_sorry everpresentDiscreteScale_grain_cancellation
@@ -1068,8 +1068,8 @@ assert_pure_kernel homsak_veroni_central_grain_bounds
 assert_pure_kernel relaxing_either_added_assumption_restores_consistency
 assert_pure_kernel added_grain_identifications_sharpness_witness
 assert_pure_kernel bccPhotonPair_diagonal_scale_lt_lhaaso_and_refuted
-assert_pure_kernel parity_symmetric_quadratic_qca_survives_lhaaso
-assert_pure_kernel lorentz_invariant_poisson_causal_set_evades_grain_tension
+assert_pure_kernel productCos_diagonal_quadratic_lag_below_lhaaso
+assert_pure_kernel lorentz_invariant_poisson_sprinkling_at_any_grain_scale
 assert_pure_kernel poisson_counting_noise_at_any_grain_scale
 assert_pure_kernel concrete_subplanck_and_superplanck_sprinkling_witnesses
 assert_pure_kernel everpresentDiscreteScale_grain_cancellation
@@ -1111,10 +1111,10 @@ assert_statement_coupled added_grain_identifications_sharpness_witness
 assert_statement_coupled bccPhotonPair_diagonal_scale_lt_lhaaso_and_refuted
   [lhaasoEqg1GeV, eqg_lower_bound_linear, bccPhotonPairDiagonalEqg1GeV,
     BCCPhotonPairLinearLIVConsistent, livCosmologicalLag]
-assert_statement_coupled parity_symmetric_quadratic_qca_survives_lhaaso
+assert_statement_coupled productCos_diagonal_quadratic_lag_below_lhaaso
   [livCosmologicalLag, productCosDiagonalDerivedEqg2GeV,
     lhaasoEqg2GeV, bccPhotonPairDiagonalEqg1GeV]
-assert_statement_coupled lorentz_invariant_poisson_causal_set_evades_grain_tension
+assert_statement_coupled lorentz_invariant_poisson_sprinkling_at_any_grain_scale
   [grainSprinklingDensity, PoissonMinkowskiLocallyFinite.countingMeasureLaw, lorentzEuclidean]
 assert_statement_coupled poisson_counting_noise_at_any_grain_scale
   [grainSprinklingDensity, noisePerVolume, finiteVolumeLaw]
