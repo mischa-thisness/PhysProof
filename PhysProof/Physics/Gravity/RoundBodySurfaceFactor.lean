@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
 
-/-! Surface Factor for Prisms and Round Bodies — Quantum rules, all places alike, O(3) rotation symmetry, volume-zero invariance, fading sharing cover prisms, polytopes; cylinders and balls also assume convex monotonicity; flat space. -/
+/-! Surface Factor for Prisms and Round Bodies — Limited cells, quantum rules, shift, O(3), null invariance, fading cover bounded polytopes & n-prisms; cylinders & balls also assume convex monotonicity; flat space. -/
 
 open Set Filter Function Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.CellEntropyExamples

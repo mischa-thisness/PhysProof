@@ -9,7 +9,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Convergent-Area Gauge Solutions — Choice of coordinates (non-compact gauge breaking harmonic gauge) makes wedge area finite, not finite-area waves; area stays unbounded below; flat 4D linearized gravity, 1/(4G) assumed. -/
+/-! Convergent-Area Gauge Solutions — Non-compact coordinates give finite wedge area for coherent massive scalar waves (flat 4D weak gravity, 1/(4G) assumed); if T₀₀>0, breaks harmonic gauge & area is unbounded below. -/
 
 noncomputable section
 

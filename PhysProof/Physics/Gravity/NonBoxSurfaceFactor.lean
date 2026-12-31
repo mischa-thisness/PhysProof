@@ -2,7 +2,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 
-/-! Surface Factor for Blocks and Slanted Prisms — Quantum rules, all places alike, fading sharing cover blocks; turned blocks and prisms also assume rotation symmetry and volume-zero invariance; flat space, round bodies open. -/
+/-! Surface Factor for Blocks and Slanted Prisms — Limited cells, quantum rules, shift, axis swaps, fading cover blocks; turned blocks add O(3), right triangular prisms also add null invariance; flat space, round bodies open. -/
 
 open Set Filter Function Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.CellEntropyExamples

@@ -3085,14 +3085,14 @@ headline_scope PhysProof.ItFromBit.closure_ntable_eq_relabeled_nQubitTables_of_c
 
 headline_scope PhysProof.QuantumGravity.Extremal5DEinsteinMaxwell.equalCharge_einstein_maxwell_iff
   (pillar := "gravity-holography")
-  (source := "A known solution that Strominger and Vafa (1996) use: the 5D extremal charged black hole solves Einstein’s equation with an electric field exactly if 2κq² = 3")
+  (source := "A known solution that Strominger and Vafa (1996) use: with three equal charges and a radial electric field A₀ = q/H, the 5D extremal black hole solves Einstein’s equation exactly if 2κq² = 3")
   (grade := special_case "three equal charges, extremal, outside the horizon")
   (axioms := [])
   (not_verified := "The electric field is put in by hand, not derived from strings. Unequal charges, the horizon itself and the entropy are not covered.")
 
 headline_scope PhysProof.Physics.QFT.FreeField.TwoCoherentWaveRelativeEntropy.two_coherent_entropy_areaAccel_iff_linearized_einstein_diff
   (pillar := "gravity-holography")
-  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): relative entropy of two waves sees only their difference. So its balance with area/4G gives gravity of the difference wave")
+  (source := "Longo (2019), Ciolli, Longo and Ruzzi (2020): relative entropy of two coherent waves sees only their difference. It balances with area/4G exactly if weak gravity is that of the difference wave")
   (grade := special_case "weak gravity on flat 4D, free scalar field, coherent")
   (axioms := [])
   (not_verified := "The balance and 1/4G are assumed. It is not the gravity of one wave minus that of the other. Other states, interacting fields.")
@@ -3107,34 +3107,34 @@ headline_scope PhysProof.Gravity.NonBoxSurfaceFactor.entropy_has_triPrism_factor
 headline_scope PhysProof.ConvergentAreaObstruction.convergentAreaSolution_araki_area_balance
   (pillar := "gravity-holography")
   (source := "Entropy and area after Dorau and Much (2026). That one choice of coordinates, without the harmonic rule, makes a wave’s wedge areas finite is ours, as far as we know")
-  (grade := special_case "weak gravity on flat 4D, free scalar waves, coherent")
+  (grade := special_case "weak gravity on flat 4D, massive free scalar coherent waves")
   (axioms := [])
   (not_verified := "It is a choice of coordinates, not a wave of finite total area. With energy, some area falls without bound. 1/4G is assumed.")
 
 headline_scope PhysProof.Gravity.RoundBodySurfaceFactor.entropy_has_roundBody_factor
   (pillar := "gravity-holography")
   (source := "Casini (2002) for the limit by the walls. That cylinders and balls have the same entropy per area as boxes, under one more assumption, is ours, as far as we know")
-  (grade := clauses "cylinders and balls, if larger convex bodies hold more")
+  (grade := clauses "box/prism rules + convex A ⊆ B ⇒ s(A) ≤ s(B), round bodies")
   (axioms := [])
-  (not_verified := "Assumed: finite cells, shares that fade with distance, no preferred direction, and that a larger convex body has no less entropy. Size of the factor.")
+  (not_verified := "Assumed: finite cells, shares that fade with distance, no preferred direction, a convex body has no less entropy than one inside it. Size of the factor.")
 
 headline_scope PhysProof.QuantumGravity.ThreeCharge5DSupergravity.threeCharge_stu_field_equations_iff
   (pillar := "gravity-holography")
   (source := "A known solution, see Cvetič et al. (1999): the 5D hole with three charges obeys Einstein’s and the scalar equations exactly if 2κq² = 1 for each electric field")
-  (grade := special_case "extremal 5D black hole, outside the horizon")
+  (grade := special_case "extremal 5D black hole, outside horizon and angle poles")
   (axioms := [])
   (not_verified := "The three electric fields and the scalars are put in by hand, not derived from strings. The horizon itself and the entropy are not covered.")
 
 headline_scope PhysProof.Pregeometry.PoissonSprinklingGeometryRecovery.conformallyFlat_unlabelled_poissonSprinkling_iff_isometry
   (pillar := "gravity-holography")
-  (source := "A case of the question in Braun (2026): the chances of all causal sets, without labels, from random sprinkling at one density fix the spacetime up to isometry")
-  (grade := special_case "4D, a factor times flat space, finite volume")
+  (source := "A case of the question in Braun (2026): the chances of all causal sets, without labels, from Poisson sprinkling at one density above zero fix the spacetime up to isometry")
+  (grade := special_case "4D, continuous factor Ω > 0 times flat, finite volume")
   (axioms := [])
   (not_verified := "It needs the chances of all causal sets. What a single one fixes stays open (Hauptvermutung). Other curved spacetimes and infinite volume.")
 
 headline_scope PhysProof.MyrheimMeyer4DPoissonConsistency.poisson_dimension_discrimination_2d_vs_4d
   (pillar := "gravity-holography")
-  (source := "The idea of Myrheim (1978) and Meyer (1988) for random sprinkling: as the density grows, the share of related pairs tells a flat 4D diamond from a flat 2D one, with an error chance that tends to 0")
+  (source := "Idea of Myrheim (1978) and Meyer (1988), for Poisson sprinkling: as the density grows, a threshold between 1/10 and 1/2 for related pairs tells flat 4D from flat 2D diamonds, error chance → 0")
   (grade := special_case "flat 2D and 4D diamonds, growing density")
   (axioms := [])
   (not_verified := "Curved spacetime and other dimensions. At every finite density an error stays possible. The points are placed in a given spacetime.")
