@@ -3,8 +3,9 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastDiagonalApproximation
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
+import Mathlib.Util.AssertNoSorry
 
-/-! Entropy Fluctuation Bound — Finite-dimensional `MState (Fin d)` modular variance bound from entropy gap to uniform, near-uniform asymptotics, and a 1-nat spiky contrast; fixes neither regime for physical horizons. -/
+/-! Entropy Fluctuation Bound — Finite-dimensional `MState (Fin d)` modular variance bounds from uniform entropy gap, sharp 1-nat threshold (`V/S < δ + ε` for `D ≤ δ`), and `c / log d` spiky family; spectral math only. -/
 
 noncomputable section
 
@@ -1448,10 +1449,734 @@ theorem entropy_fluctuation_concrete_witnesses :
 
 end ConcreteWitnesses
 
+section SharpThreshold
+
+def spikyUniformProbParam (c : ℝ) (d : ℕ) (hd : 3 ≤ d) : ProbDistribution (Fin d) :=
+  if h : 0 < c ∧ c < Real.log (d : ℝ) then
+    ProbDistribution.mk'
+      (fun i : Fin d =>
+        if i.val = 0 then
+          c / Real.log (d : ℝ)
+        else
+          (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ))
+      (fun i => by
+        have hexp : Real.exp 1 < 3 := by linarith [Real.exp_one_lt_d9]
+        have h3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+        have hlog_gt : (1 : ℝ) < Real.log (d : ℝ) := by
+          calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+            _ < Real.log (d : ℝ) := Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le hexp h3)
+        have hlog_pos : 0 < Real.log (d : ℝ) := lt_trans zero_lt_one hlog_gt
+        have hsub_pos : 0 < 1 - c / Real.log (d : ℝ) :=
+          sub_pos.mpr ((div_lt_one hlog_pos).mpr h.2)
+        have hd1_pos : (0 : ℝ) < ((d - 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+        split_ifs
+        · exact div_nonneg h.1.le hlog_pos.le
+        · exact div_nonneg hsub_pos.le hd1_pos.le)
+      (by
+        let i0 : Fin d := ⟨0, by omega⟩
+        have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin d))
+          (fun i : Fin d =>
+            if i.val = 0 then c / Real.log (d : ℝ)
+            else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ))
+          (Finset.mem_univ i0)
+        rw [← hsplit]
+        have h0 :
+            (if i0.val = 0 then c / Real.log (d : ℝ)
+              else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ)) =
+            c / Real.log (d : ℝ) := by
+          simp [i0]
+        rw [h0]
+        have hconst :
+            ∑ i ∈ Finset.univ.erase i0,
+              (if i.val = 0 then c / Real.log (d : ℝ)
+                else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ)) =
+            ∑ _i ∈ Finset.univ.erase i0,
+              (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ) := by
+          refine Finset.sum_congr rfl fun i hi => ?_
+          have hne : i ≠ i0 := (Finset.mem_erase.mp hi).1
+          have hval : i.val ≠ 0 := fun hz => hne (Fin.ext hz)
+          simp [hval]
+        rw [hconst, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0),
+          Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        have hd1ne : ((d - 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+        rw [mul_div_cancel₀ _ hd1ne]
+        ring)
+  else
+    letI : Nonempty (Fin d) := ⟨⟨0, by omega⟩⟩
+    ProbDistribution.uniform
+
+def spikyUniformStateParam (c : ℝ) (d : ℕ) (hd : 3 ≤ d) : MState (Fin d) :=
+  MState.ofClassical (spikyUniformProbParam c d hd)
+
+theorem modularVariance_le_tailSplit {d : ℕ} (ρ : MState (Fin d)) {t : ℝ} (ht : 1 < t) :
+    0 < d ∧
+    modularVariance ρ ≤
+      (t / (t - 1)) * uniformEntropyGap ρ * Real.log (d : ℝ) + t ^ 2 + 1 := by
+  have hd_pos : 0 < d := d_pos_of_mstate ρ
+  have hd_rpos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr hd_pos
+  have hd_ne : (d : ℝ) ≠ 0 := hd_rpos.ne'
+  have hd_ge1 : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd_pos
+  have hlogd_nn : 0 ≤ Real.log (d : ℝ) := Real.log_nonneg hd_ge1
+  have ht_pos : 0 < t := lt_trans zero_lt_one ht
+  have ht1_pos : 0 < t - 1 := sub_pos.mpr ht
+  let p : Fin d → ℝ := fun i => (ρ.spectrum i : ℝ)
+  let x : Fin d → ℝ := fun i => (d : ℝ) * p i
+  let K : ℝ := Real.exp t
+  have hK_pos : 0 < K := Real.exp_pos t
+  have hK_gt1 : 1 < K := by
+    dsimp only [K]
+    exact Real.one_lt_exp_iff.mpr ht_pos
+  have hp_nn : ∀ i : Fin d, 0 ≤ p i := fun _ => Prob.zero_le_coe
+  have hp_sum : ∑ i : Fin d, p i = 1 := ρ.spectrum.normalized
+  have hinner_spec :
+      ⟪ρ.M, ρ.M.log ^ 2⟫ = ∑ i : Fin d, p i * Real.log (p i) ^ 2 := by
+    rw [log_sq_eq_cfc, HermitianMat.inner_eq_re_trace, HermitianMat.trace_mul_cfc]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    change p i * (if 0 < p i then Real.log (p i) ^ 2 else 0) = p i * Real.log (p i) ^ 2
+    rcases (hp_nn i).eq_or_lt with h0 | hpos
+    · simp [← h0]
+    · simp [hpos]
+  have hS_spec : ∑ i : Fin d, p i * Real.log (p i) = -Sᵥₙ ρ := by
+    unfold Sᵥₙ Hₛ H₁ Real.negMulLog
+    simp only [neg_mul, Finset.sum_neg_distrib, neg_neg]
+    rfl
+  have hgap_sum : uniformEntropyGap ρ = ∑ i : Fin d, p i * Real.log (x i) := by
+    rw [(uniformEntropyGap_eq_sum_scaled_log ρ).2]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    change (if 0 < p i then p i * Real.log (x i) else 0) = p i * Real.log (x i)
+    rcases (hp_nn i).eq_or_lt with h0 | hpos
+    · simp [← h0]
+    · simp [hpos]
+  have hvar_le_sq : modularVariance ρ ≤ ∑ i : Fin d, p i * Real.log (x i) ^ 2 := by
+    have hterm : ∀ i : Fin d,
+        p i * Real.log (x i) ^ 2 =
+          p i * Real.log (p i) ^ 2 +
+            2 * Real.log (d : ℝ) * (p i * Real.log (p i)) +
+            Real.log (d : ℝ) ^ 2 * p i := by
+      intro i
+      by_cases hp0 : p i = 0
+      · simp [hp0]
+      · dsimp only [x]
+        rw [Real.log_mul hd_ne hp0]
+        ring
+    have hsum_eq :
+        ∑ i : Fin d, p i * Real.log (x i) ^ 2 =
+          modularVariance ρ + uniformEntropyGap ρ ^ 2 := by
+      simp_rw [hterm]
+      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+        ← hinner_spec, hS_spec, hp_sum, modularVariance, uniformEntropyGap]
+      ring
+    nlinarith [hsum_eq, sq_nonneg (uniformEntropyGap ρ)]
+  let Shi : Finset (Fin d) := Finset.univ.filter fun i => K < x i
+  let Slo : Finset (Fin d) := Finset.univ.filter fun i => ¬ K < x i
+  have hpart : ∀ f : Fin d → ℝ, (∑ i ∈ Shi, f i) + (∑ i ∈ Slo, f i) = ∑ i : Fin d, f i :=
+    fun f => Finset.sum_filter_add_sum_filter_not Finset.univ (fun i => K < x i) f
+  have hlo_sq : ∑ i ∈ Slo, p i * Real.log (x i) ^ 2 ≤ t ^ 2 + 1 := by
+    let S1 : Finset (Fin d) := Slo.filter fun i => x i ≤ 1
+    let Smid : Finset (Fin d) := Slo.filter fun i => ¬ x i ≤ 1
+    have hsplit_lo :
+        (∑ i ∈ S1, p i * Real.log (x i) ^ 2) + (∑ i ∈ Smid, p i * Real.log (x i) ^ 2) =
+          ∑ i ∈ Slo, p i * Real.log (x i) ^ 2 :=
+      Finset.sum_filter_add_sum_filter_not Slo (fun i => x i ≤ 1)
+        (fun i => p i * Real.log (x i) ^ 2)
+    have hS1_le : ∑ i ∈ S1, p i * Real.log (x i) ^ 2 ≤ 1 := by
+      have hpoint : ∑ i ∈ S1, p i * Real.log (x i) ^ 2 ≤ ∑ _i ∈ S1, (d : ℝ)⁻¹ := by
+        refine Finset.sum_le_sum fun i hi => ?_
+        have hx1 : x i ≤ 1 := (Finset.mem_filter.mp hi).2
+        have hx_nn : 0 ≤ x i := mul_nonneg hd_rpos.le (hp_nn i)
+        have hxl : x i * Real.log (x i) ^ 2 ≤ 1 := by
+          rcases hx_nn.eq_or_lt with h0 | hxpos
+          · simp [← h0]
+          · linarith [mul_log_sq_le_one_sub hxpos hx1]
+        have heq : p i * Real.log (x i) ^ 2 = (d : ℝ)⁻¹ * (x i * Real.log (x i) ^ 2) := by
+          dsimp only [x]
+          rw [← mul_assoc, inv_mul_cancel_left₀ hd_ne]
+        rw [heq]
+        calc (d : ℝ)⁻¹ * (x i * Real.log (x i) ^ 2)
+          _ ≤ (d : ℝ)⁻¹ * 1 := mul_le_mul_of_nonneg_left hxl (inv_nonneg.mpr hd_rpos.le)
+          _ = (d : ℝ)⁻¹ := mul_one _
+      have huniv : ∑ _i ∈ S1, (d : ℝ)⁻¹ ≤ ∑ _i : Fin d, (d : ℝ)⁻¹ :=
+        Finset.sum_le_univ_sum_of_nonneg fun _ => inv_nonneg.mpr hd_rpos.le
+      have hcard : ∑ _i : Fin d, (d : ℝ)⁻¹ = 1 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          mul_inv_cancel₀ hd_ne]
+      linarith
+    have hSmid_le : ∑ i ∈ Smid, p i * Real.log (x i) ^ 2 ≤ t ^ 2 := by
+      have hpoint : ∑ i ∈ Smid, p i * Real.log (x i) ^ 2 ≤ ∑ i ∈ Smid, p i * t ^ 2 := by
+        refine Finset.sum_le_sum fun i hi => ?_
+        have hmem := Finset.mem_filter.mp hi
+        have hx_gt1 : 1 < x i := not_le.mp hmem.2
+        have hx_leK : x i ≤ K := not_lt.mp (Finset.mem_filter.mp hmem.1).2
+        have hx_pos : 0 < x i := lt_trans zero_lt_one hx_gt1
+        have hlog_nn : 0 ≤ Real.log (x i) := Real.log_nonneg hx_gt1.le
+        have hlog_le : Real.log (x i) ≤ t := by
+          calc Real.log (x i)
+            _ ≤ Real.log K := Real.log_le_log hx_pos hx_leK
+            _ = t := Real.log_exp t
+        have hsq : Real.log (x i) ^ 2 ≤ t ^ 2 := by nlinarith
+        exact mul_le_mul_of_nonneg_left hsq (hp_nn i)
+      have huniv : ∑ i ∈ Smid, p i * t ^ 2 ≤ ∑ i : Fin d, p i * t ^ 2 :=
+        Finset.sum_le_univ_sum_of_nonneg fun i => mul_nonneg (hp_nn i) (sq_nonneg t)
+      have htot : ∑ i : Fin d, p i * t ^ 2 = t ^ 2 := by
+        rw [← Finset.sum_mul, hp_sum, one_mul]
+      linarith
+    linarith
+  let m : ℝ := ∑ i ∈ Shi, p i
+  let Dhi : ℝ := ∑ i ∈ Shi, p i * Real.log (x i)
+  let Dlo : ℝ := ∑ i ∈ Slo, p i * Real.log (x i)
+  have hm_lo : ∑ i ∈ Slo, p i = 1 - m := by
+    have hsp := hpart p
+    rw [hp_sum] at hsp
+    dsimp only [m]
+    linarith
+  have hDlo_ge : -m ≤ Dlo := by
+    have hpoint : ∑ i ∈ Slo, (p i - (d : ℝ)⁻¹) ≤ Dlo := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hx_nn : 0 ≤ x i := mul_nonneg hd_rpos.le (hp_nn i)
+      have hxl : x i - 1 ≤ x i * Real.log (x i) := by
+        rcases hx_nn.eq_or_lt with h0 | hxpos
+        · simp [← h0]
+        · linarith [neg_mul_log_le_one_sub hxpos]
+      have hmul := mul_le_mul_of_nonneg_left hxl (inv_nonneg.mpr hd_rpos.le)
+      have hlhs : (d : ℝ)⁻¹ * (x i - 1) = p i - (d : ℝ)⁻¹ := by
+        dsimp only [x]
+        rw [mul_sub, mul_one, inv_mul_cancel_left₀ hd_ne]
+      have hrhs : (d : ℝ)⁻¹ * (x i * Real.log (x i)) = p i * Real.log (x i) := by
+        dsimp only [x]
+        rw [← mul_assoc, inv_mul_cancel_left₀ hd_ne]
+      linarith
+    have hsub : ∑ i ∈ Slo, (p i - (d : ℝ)⁻¹) = (∑ i ∈ Slo, p i) - ∑ _i ∈ Slo, (d : ℝ)⁻¹ :=
+      Finset.sum_sub_distrib p (fun _ => (d : ℝ)⁻¹)
+    have hcard_le : ∑ _i ∈ Slo, (d : ℝ)⁻¹ ≤ 1 := by
+      have huniv : ∑ _i ∈ Slo, (d : ℝ)⁻¹ ≤ ∑ _i : Fin d, (d : ℝ)⁻¹ :=
+        Finset.sum_le_univ_sum_of_nonneg fun _ => inv_nonneg.mpr hd_rpos.le
+      have htot : ∑ _i : Fin d, (d : ℝ)⁻¹ = 1 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+          mul_inv_cancel₀ hd_ne]
+      linarith
+    linarith
+  have hD_split : Dhi + Dlo = uniformEntropyGap ρ := by
+    rw [hgap_sum]
+    exact hpart fun i => p i * Real.log (x i)
+  have hDhi_le_Dm : Dhi ≤ uniformEntropyGap ρ + m := by linarith
+  have hmt_le_Dhi : m * t ≤ Dhi := by
+    dsimp only [m, Dhi]
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun i hi => ?_
+    have hx_gtK : K < x i := (Finset.mem_filter.mp hi).2
+    have hlog_gt : t < Real.log (x i) := by
+      calc t = Real.log K := (Real.log_exp t).symm
+        _ < Real.log (x i) := Real.log_lt_log hK_pos hx_gtK
+    exact mul_le_mul_of_nonneg_left hlog_gt.le (hp_nn i)
+  have hm_le : m ≤ uniformEntropyGap ρ / (t - 1) := by
+    rw [le_div_iff₀ ht1_pos]
+    linarith
+  have hDhi_le : Dhi ≤ (t / (t - 1)) * uniformEntropyGap ρ := by
+    have hrew :
+        uniformEntropyGap ρ + uniformEntropyGap ρ / (t - 1) =
+          (t / (t - 1)) * uniformEntropyGap ρ := by
+      field_simp [ht1_pos.ne']
+      ring
+    linarith
+  have hhi_sq : ∑ i ∈ Shi, p i * Real.log (x i) ^ 2 ≤ Real.log (d : ℝ) * Dhi := by
+    dsimp only [Dhi]
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun i hi => ?_
+    have hx_gtK : K < x i := (Finset.mem_filter.mp hi).2
+    have hx_gt1 : 1 < x i := lt_trans hK_gt1 hx_gtK
+    have hx_pos : 0 < x i := lt_trans zero_lt_one hx_gt1
+    have hx_le_d : x i ≤ (d : ℝ) := by
+      dsimp only [x]
+      have hle1 : p i ≤ 1 := Prob.coe_le_one
+      nlinarith
+    have hlog_nn : 0 ≤ Real.log (x i) := Real.log_nonneg hx_gt1.le
+    have hlog_le : Real.log (x i) ≤ Real.log (d : ℝ) := Real.log_le_log hx_pos hx_le_d
+    have hprod_nn : 0 ≤ p i * Real.log (x i) := mul_nonneg (hp_nn i) hlog_nn
+    calc p i * Real.log (x i) ^ 2
+      _ = Real.log (x i) * (p i * Real.log (x i)) := by ring
+      _ ≤ Real.log (d : ℝ) * (p i * Real.log (x i)) :=
+          mul_le_mul_of_nonneg_right hlog_le hprod_nn
+  have hhi_bound :
+      ∑ i ∈ Shi, p i * Real.log (x i) ^ 2 ≤
+        (t / (t - 1)) * uniformEntropyGap ρ * Real.log (d : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left hDhi_le hlogd_nn
+    linarith
+  have hsplit_sq := hpart fun i => p i * Real.log (x i) ^ 2
+  exact ⟨hd_pos, by linarith⟩
+
+theorem nearUniform_fluctuation_sharp_asymptotics
+    {d : ℕ → ℕ} (hd : Tendsto d atTop atTop) (ρ : ∀ n : ℕ, MState (Fin (d n))) :
+    (∀ δ : ℝ,
+      (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+      ∀ ε : ℝ, 0 < ε →
+      ∀ᶠ n : ℕ in atTop,
+        0 < Sᵥₙ (ρ n) ∧ modularVariance (ρ n) / Sᵥₙ (ρ n) < δ + ε) ∧
+    (∀ δ : ℝ, δ < 1 →
+      (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+      ∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n)) := by
+  have hd_real : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp hd
+  have hlog_top : Tendsto (fun n : ℕ => Real.log (d n : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp hd_real
+  have hpart1 :
+      ∀ δ : ℝ,
+        (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+        ∀ ε : ℝ, 0 < ε →
+        ∀ᶠ n : ℕ in atTop,
+          0 < Sᵥₙ (ρ n) ∧ modularVariance (ρ n) / Sᵥₙ (ρ n) < δ + ε := by
+    intro δ hδ_ev ε hε
+    have hδ_nn : 0 ≤ δ := by
+      obtain ⟨n₀, hn₀⟩ := hδ_ev.exists
+      exact le_trans (modularVariance_le_of_uniformEntropyGap (ρ n₀)).2.1 hn₀
+    set t : ℝ := 2 * δ / ε + 2
+    have ht_gt1 : 1 < t := by
+      dsimp only [t]
+      have hdiv_nn : 0 ≤ 2 * δ / ε := by positivity
+      linarith
+    have ht1_pos : 0 < t - 1 := sub_pos.mpr ht_gt1
+    have hcoef_nn : 0 ≤ t / (t - 1) := div_nonneg (by linarith) ht1_pos.le
+    set α : ℝ := (t / (t - 1)) * δ
+    have hα_lt : α < δ + ε / 2 := by
+      have hdiff : (δ + ε / 2) * (t - 1) - t * δ = ε / 2 := by
+        dsimp only [t]
+        field_simp [hε.ne']
+        ring
+      have hmul_lt : t * δ < (δ + ε / 2) * (t - 1) := by linarith
+      have hrew : α = (t * δ) / (t - 1) := by
+        dsimp only [α]
+        ring
+      rw [hrew, div_lt_iff₀ ht1_pos]
+      exact hmul_lt
+    set η : ℝ := (δ + ε) - α
+    have hη_pos : 0 < η := by
+      dsimp only [η]
+      linarith
+    set M : ℝ := max (δ + 1) (((δ + ε) * δ + t ^ 2 + 2) / η)
+    have hlog_big : ∀ᶠ n : ℕ in atTop, M ≤ Real.log (d n : ℝ) :=
+      hlog_top.eventually (Filter.eventually_ge_atTop M)
+    filter_upwards [hδ_ev, hlog_big] with n hnδ hnlog
+    have hlog_ge_δ1 : δ + 1 ≤ Real.log (d n : ℝ) := le_trans (le_max_left _ _) hnlog
+    have hlog_ge_rhs : ((δ + ε) * δ + t ^ 2 + 2) / η ≤ Real.log (d n : ℝ) :=
+      le_trans (le_max_right _ _) hnlog
+    have hlog_nn : 0 ≤ Real.log (d n : ℝ) := by linarith
+    have hS_eq : Sᵥₙ (ρ n) = Real.log (d n : ℝ) - uniformEntropyGap (ρ n) := by
+      unfold uniformEntropyGap
+      ring
+    have hS_ge : Real.log (d n : ℝ) - δ ≤ Sᵥₙ (ρ n) := by linarith
+    have hS_pos : 0 < Sᵥₙ (ρ n) := by linarith
+    have hbd := (modularVariance_le_tailSplit (ρ n) ht_gt1).2
+    have hV_le : modularVariance (ρ n) ≤ α * Real.log (d n : ℝ) + t ^ 2 + 1 := by
+      have h1 : (t / (t - 1)) * uniformEntropyGap (ρ n) ≤ α :=
+        mul_le_mul_of_nonneg_left hnδ hcoef_nn
+      have h2 :
+          (t / (t - 1)) * uniformEntropyGap (ρ n) * Real.log (d n : ℝ) ≤
+            α * Real.log (d n : ℝ) :=
+        mul_le_mul_of_nonneg_right h1 hlog_nn
+      linarith
+    have hη_mul : (δ + ε) * δ + t ^ 2 + 2 ≤ Real.log (d n : ℝ) * η :=
+      (div_le_iff₀ hη_pos).mp hlog_ge_rhs
+    have hδe_pos : 0 < δ + ε := by linarith
+    have hmul_S : (δ + ε) * (Real.log (d n : ℝ) - δ) ≤ (δ + ε) * Sᵥₙ (ρ n) :=
+      mul_le_mul_of_nonneg_left hS_ge hδe_pos.le
+    have hV_lt : modularVariance (ρ n) < (δ + ε) * Sᵥₙ (ρ n) := by
+      dsimp only [η] at hη_mul
+      linarith
+    exact ⟨hS_pos, (div_lt_iff₀ hS_pos).mpr hV_lt⟩
+  refine ⟨hpart1, ?_⟩
+  intro δ hδ_lt hδ_ev
+  filter_upwards [hpart1 δ hδ_ev (1 - δ) (sub_pos.mpr hδ_lt)] with n ⟨hS_pos, hrat⟩
+  have hrat1 : modularVariance (ρ n) / Sᵥₙ (ρ n) < 1 := by linarith
+  exact (div_lt_one hS_pos).mp hrat1
+
+private lemma spikyUniformStateParam_formulas {c : ℝ} (hc : 0 < c) (d : ℕ) (hd : 3 ≤ d)
+    (hcL : c < Real.log (d : ℝ)) :
+    ∃ L p q r : ℝ,
+      0 < L ∧ 1 < L ∧ L = Real.log (d : ℝ) ∧
+      0 < p ∧ p < 1 ∧ p = c / L ∧
+      0 < ((d - 1 : ℕ) : ℝ) ∧
+      0 < q ∧ q = (1 - p) / ((d - 1 : ℕ) : ℝ) ∧
+      0 < 1 - p ∧ 0 < 1 - 1 / (d : ℝ) ∧
+      r = Real.log (1 - p) - Real.log (1 - 1 / (d : ℝ)) ∧
+      Sᵥₙ (spikyUniformStateParam c d hd) = -(p * Real.log p + (1 - p) * Real.log q) ∧
+      modularVariance (spikyUniformStateParam c d hd) =
+        p * (1 - p) * (Real.log p - Real.log q) ^ 2 ∧
+      uniformEntropyGap (spikyUniformStateParam c d hd) =
+        c + c * (Real.log c / L) - c * (Real.log L / L) + (1 - p) * r ∧
+      modularVariance (spikyUniformStateParam c d hd) =
+        p * (1 - p) * (L + Real.log c - Real.log L - r) ^ 2 := by
+  set L : ℝ := Real.log (d : ℝ)
+  set p : ℝ := c / L
+  set q : ℝ := (1 - c / L) / ((d - 1 : ℕ) : ℝ)
+  set r : ℝ := Real.log (1 - c / L) - Real.log (1 - 1 / (d : ℝ))
+  have hexp : Real.exp 1 < 3 := by linarith [Real.exp_one_lt_d9]
+  have hd3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hd_pos : (0 : ℝ) < (d : ℝ) := by linarith
+  have hL_gt : (1 : ℝ) < L := by
+    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+      _ < Real.log (d : ℝ) := Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le hexp hd3)
+  have hL_pos : 0 < L := lt_trans zero_lt_one hL_gt
+  have hp_pos : 0 < p := div_pos hc hL_pos
+  have hp_lt1 : p < 1 := (div_lt_one hL_pos).mpr hcL
+  have h1p_pos : 0 < 1 - p := sub_pos.mpr hp_lt1
+  have hd1_cast : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
+  have hd1_pos : (0 : ℝ) < ((d - 1 : ℕ) : ℝ) := by rw [hd1_cast]; linarith
+  have hq_pos : 0 < q := div_pos h1p_pos hd1_pos
+  let i0 : Fin d := ⟨0, by omega⟩
+  have hcond : 0 < c ∧ c < Real.log (d : ℝ) := ⟨hc, hcL⟩
+  have hprob_val : ∀ i : Fin d,
+      (spikyUniformProbParam c d hd i : ℝ) = if i = i0 then p else q := by
+    intro i
+    have hsp : spikyUniformProbParam c d hd =
+        ProbDistribution.mk'
+          (fun j : Fin d =>
+            if j.val = 0 then c / Real.log (d : ℝ)
+            else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ))
+          (fun j => by
+            have hsub_pos : 0 < 1 - c / Real.log (d : ℝ) :=
+              sub_pos.mpr ((div_lt_one hL_pos).mpr hcL)
+            split_ifs
+            · exact div_nonneg hc.le hL_pos.le
+            · exact div_nonneg hsub_pos.le hd1_pos.le)
+          (by
+            have hsplit := Finset.add_sum_erase (Finset.univ : Finset (Fin d))
+              (fun j : Fin d =>
+                if j.val = 0 then c / Real.log (d : ℝ)
+                else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ))
+              (Finset.mem_univ i0)
+            rw [← hsplit]
+            have h0 :
+                (if i0.val = 0 then c / Real.log (d : ℝ)
+                  else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ)) =
+                c / Real.log (d : ℝ) := by
+              simp [i0]
+            rw [h0]
+            have hconst :
+                ∑ j ∈ Finset.univ.erase i0,
+                  (if j.val = 0 then c / Real.log (d : ℝ)
+                    else (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ)) =
+                ∑ _j ∈ Finset.univ.erase i0,
+                  (1 - c / Real.log (d : ℝ)) / ((d - 1 : ℕ) : ℝ) := by
+              refine Finset.sum_congr rfl fun j hj => ?_
+              have hne : j ≠ i0 := (Finset.mem_erase.mp hj).1
+              have hval : j.val ≠ 0 := fun hz => hne (Fin.ext hz)
+              simp [hval]
+            rw [hconst, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0),
+              Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+              mul_div_cancel₀ _ hd1_pos.ne']
+            ring) := by
+      unfold spikyUniformProbParam
+      rw [dite_eq_left hcond]
+    rw [hsp]
+    change (if i.val = 0 then p else q) = if i = i0 then p else q
+    have hiff : i.val = 0 ↔ i = i0 := ⟨fun h => Fin.ext h, fun h => by subst h; rfl⟩
+    simp [hiff]
+  have hprob_pos : ∀ i : Fin d, 0 < (spikyUniformProbParam c d hd i : ℝ) := fun i => by
+    rw [hprob_val i]
+    split_ifs
+    · exact hp_pos
+    · exact hq_pos
+  have hcard_erase : ((Finset.univ.erase i0).card : ℝ) = ((d - 1 : ℕ) : ℝ) := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ i0), Finset.card_univ, Fintype.card_fin]
+  have hd1_q : ((d - 1 : ℕ) : ℝ) * q = 1 - p := by
+    dsimp only [q, p]
+    exact mul_div_cancel₀ _ hd1_pos.ne'
+  have hS_eq :
+      Sᵥₙ (spikyUniformStateParam c d hd) = -(p * Real.log p + (1 - p) * Real.log q) := by
+    rw [spikyUniformStateParam, Sᵥₙ_ofClassical]
+    unfold Hₛ H₁ Real.negMulLog
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
+    have h0 :
+        -(spikyUniformProbParam c d hd i0 : ℝ) * Real.log (spikyUniformProbParam c d hd i0 : ℝ) =
+        -(p * Real.log p) := by
+      rw [hprob_val i0]
+      simp
+    have hrest :
+        ∑ i ∈ Finset.univ.erase i0,
+          -(spikyUniformProbParam c d hd i : ℝ) * Real.log (spikyUniformProbParam c d hd i : ℝ) =
+        -((1 - p) * Real.log q) := by
+      have hconst :
+          ∑ i ∈ Finset.univ.erase i0,
+            -(spikyUniformProbParam c d hd i : ℝ) * Real.log (spikyUniformProbParam c d hd i : ℝ) =
+          ∑ _i ∈ Finset.univ.erase i0, -(q * Real.log q) := by
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hne : i ≠ i0 := (Finset.mem_erase.mp hi).1
+        simp [hprob_val i, hne]
+      rw [hconst, Finset.sum_const, nsmul_eq_mul, hcard_erase]
+      calc ((d - 1 : ℕ) : ℝ) * -(q * Real.log q)
+        _ = -(((d - 1 : ℕ) : ℝ) * q * Real.log q) := by ring
+        _ = -((1 - p) * Real.log q) := by rw [hd1_q]
+    rw [h0, hrest]
+    ring
+  have hV_eq :
+      modularVariance (spikyUniformStateParam c d hd) =
+        p * (1 - p) * (Real.log p - Real.log q) ^ 2 := by
+    rw [spikyUniformStateParam, modularVariance_ofClassical]
+    have hS' : Hₛ (spikyUniformProbParam c d hd) = -(p * Real.log p + (1 - p) * Real.log q) := by
+      rw [← Sᵥₙ_ofClassical]
+      exact hS_eq
+    have hdrop :
+        (∑ i : Fin d,
+            if 0 < (spikyUniformProbParam c d hd i : ℝ) then
+              (spikyUniformProbParam c d hd i : ℝ) *
+                Real.log (spikyUniformProbParam c d hd i : ℝ) ^ 2
+            else 0) =
+          ∑ i : Fin d,
+            (spikyUniformProbParam c d hd i : ℝ) *
+              Real.log (spikyUniformProbParam c d hd i : ℝ) ^ 2 :=
+      Finset.sum_congr rfl fun i _ => by simp [hprob_pos i]
+    rw [hS', hdrop, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
+    have h0 :
+        (spikyUniformProbParam c d hd i0 : ℝ) *
+          Real.log (spikyUniformProbParam c d hd i0 : ℝ) ^ 2 =
+        p * Real.log p ^ 2 := by
+      rw [hprob_val i0]
+      simp
+    have hrest :
+        ∑ i ∈ Finset.univ.erase i0,
+          (spikyUniformProbParam c d hd i : ℝ) *
+            Real.log (spikyUniformProbParam c d hd i : ℝ) ^ 2 =
+        (1 - p) * Real.log q ^ 2 := by
+      have hconst :
+          ∑ i ∈ Finset.univ.erase i0,
+            (spikyUniformProbParam c d hd i : ℝ) *
+              Real.log (spikyUniformProbParam c d hd i : ℝ) ^ 2 =
+          ∑ _i ∈ Finset.univ.erase i0, q * Real.log q ^ 2 := by
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hne : i ≠ i0 := (Finset.mem_erase.mp hi).1
+        simp [hprob_val i, hne]
+      rw [hconst, Finset.sum_const, nsmul_eq_mul, hcard_erase, ← mul_assoc, hd1_q]
+    rw [h0, hrest]
+    ring
+  have hlog_p : Real.log p = Real.log c - Real.log L := by
+    dsimp only [p]
+    exact Real.log_div hc.ne' hL_pos.ne'
+  have h1subd_pos : (0 : ℝ) < 1 - 1 / (d : ℝ) := by
+    have : 1 / (d : ℝ) < 1 := (div_lt_one hd_pos).mpr (by linarith)
+    linarith
+  have hd1_prod : ((d - 1 : ℕ) : ℝ) = (d : ℝ) * (1 - 1 / (d : ℝ)) := by
+    rw [hd1_cast]
+    field_simp [hd_pos.ne']
+  have hlog_q : Real.log q = -L + r := by
+    dsimp only [q, r]
+    rw [Real.log_div h1p_pos.ne' hd1_pos.ne', hd1_prod,
+      Real.log_mul hd_pos.ne' h1subd_pos.ne']
+    dsimp only [L]
+    ring
+  have hD_eq :
+      uniformEntropyGap (spikyUniformStateParam c d hd) =
+        c + c * (Real.log c / L) - c * (Real.log L / L) + (1 - p) * r := by
+    rw [uniformEntropyGap, hS_eq, hlog_p, hlog_q]
+    dsimp only [p]
+    field_simp [hL_pos.ne']
+    ring
+  have hV_closed :
+      modularVariance (spikyUniformStateParam c d hd) =
+        p * (1 - p) * (L + Real.log c - Real.log L - r) ^ 2 := by
+    rw [hV_eq, hlog_p, hlog_q]
+    ring
+  exact ⟨L, p, q, r, hL_pos, hL_gt, rfl, hp_pos, hp_lt1, rfl, hd1_pos, hq_pos, rfl,
+    h1p_pos, h1subd_pos, rfl, hS_eq, hV_eq, hD_eq, hV_closed⟩
+
+theorem spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
+    {c : ℝ} (hc : 0 < c) :
+    (∀ᶠ n : ℕ in atTop,
+      0 < Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+      0 < uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+      0 < modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n))) ∧
+    Tendsto
+      (fun n : ℕ =>
+        uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+      atTop (𝓝 c) ∧
+    Tendsto
+      (fun n : ℕ =>
+        fluctuationToEntropyRatio (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+      atTop (𝓝 c) := by
+  have htend_log_div : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
+    have hsqrt_top : Tendsto Real.sqrt atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro b
+      filter_upwards [Filter.eventually_ge_atTop (max 0 b ^ 2)] with x hx
+      have h1 : Real.sqrt (max 0 b ^ 2) ≤ Real.sqrt x := Real.sqrt_le_sqrt hx
+      rw [Real.sqrt_sq (le_max_left 0 b)] at h1
+      exact le_trans (le_max_right 0 b) h1
+    have hupper : Tendsto (fun x : ℝ => 2 * (Real.sqrt x)⁻¹) atTop (𝓝 0) := by
+      simpa [Function.comp_def] using (tendsto_inv_atTop_zero.comp hsqrt_top).const_mul (2 : ℝ)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with x hx
+      exact div_nonneg (Real.log_nonneg hx) (by linarith)
+    · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with x hx
+      have hx_pos : 0 < x := by linarith
+      have hs_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
+      have hlog_sq : Real.log x = 2 * Real.log (Real.sqrt x) := by
+        have hsq : Real.sqrt x ^ 2 = x := Real.sq_sqrt hx_pos.le
+        conv_lhs => rw [← hsq]
+        rw [Real.log_pow]
+        norm_num
+      have hlog_le : Real.log (Real.sqrt x) ≤ Real.sqrt x := by
+        linarith [Real.log_le_sub_one_of_pos hs_pos]
+      have hdiv : Real.log x / x ≤ (2 * Real.sqrt x) / x := by
+        rw [hlog_sq]
+        exact div_le_div_of_nonneg_right (by linarith) hx_pos.le
+      have hsimp : (2 * Real.sqrt x) / x = 2 * (Real.sqrt x)⁻¹ := by
+        have hsq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hx_pos.le
+        rw [div_eq_mul_inv, mul_assoc]
+        congr 1
+        field_simp [hs_pos.ne', hx_pos.ne']
+        linarith
+      linarith
+  let d : ℕ → ℕ := fun n => n + 3
+  let L : ℕ → ℝ := fun n => Real.log ((d n : ℕ) : ℝ)
+  let r : ℕ → ℝ := fun n => Real.log (1 - c / L n) - Real.log (1 - 1 / (d n : ℝ))
+  have hd_top : Tendsto (fun n : ℕ => (d n : ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 3)
+  have hL_top : Tendsto L atTop atTop := Real.tendsto_log_atTop.comp hd_top
+  have hL_pos_all : ∀ n : ℕ, 0 < L n := fun n => by
+    have hexp : Real.exp 1 < 3 := by linarith [Real.exp_one_lt_d9]
+    have h3 : (3 : ℝ) ≤ (d n : ℝ) := by
+      dsimp only [d]
+      exact_mod_cast Nat.le_add_left 3 n
+    have hgt : (1 : ℝ) < L n := by
+      dsimp only [L]
+      calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
+        _ < Real.log (d n : ℝ) := Real.log_lt_log (Real.exp_pos 1) (lt_of_lt_of_le hexp h3)
+    exact lt_trans zero_lt_one hgt
+  have hcL_ev : ∀ᶠ n : ℕ in atTop, c < L n :=
+    hL_top.eventually (Filter.eventually_gt_atTop c)
+  have hinvL : Tendsto (fun n : ℕ => 1 / L n) atTop (𝓝 0) := by
+    simpa [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp hL_top
+  have hc_div_L : Tendsto (fun n : ℕ => c / L n) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv, one_div] using hinvL.const_mul c
+  have hlogc_div_L : Tendsto (fun n : ℕ => Real.log c / L n) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv, one_div] using hinvL.const_mul (Real.log c)
+  have hinvd : Tendsto (fun n : ℕ => 1 / (d n : ℝ)) atTop (𝓝 0) := by
+    simpa [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp hd_top
+  have hlogL_div : Tendsto (fun n : ℕ => Real.log (L n) / L n) atTop (𝓝 0) :=
+    htend_log_div.comp hL_top
+  have h1cL : Tendsto (fun n : ℕ => 1 - c / L n) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hc_div_L
+  have h1d : Tendsto (fun n : ℕ => 1 - 1 / (d n : ℝ)) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hinvd
+  have hlog1cL : Tendsto (fun n : ℕ => Real.log (1 - c / L n)) atTop (𝓝 0) := by
+    have h := (Real.continuousAt_log one_ne_zero).tendsto.comp h1cL
+    rw [Real.log_one] at h
+    exact h
+  have hlog1d : Tendsto (fun n : ℕ => Real.log (1 - 1 / (d n : ℝ))) atTop (𝓝 0) := by
+    have h := (Real.continuousAt_log one_ne_zero).tendsto.comp h1d
+    rw [Real.log_one] at h
+    exact h
+  have hr_zero : Tendsto r atTop (𝓝 0) := by
+    simpa [r] using hlog1cL.sub hlog1d
+  have hD_tend :
+      Tendsto
+        (fun n : ℕ =>
+          uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+        atTop (𝓝 c) := by
+    have hform :
+        Tendsto
+          (fun n : ℕ =>
+            c + c * (Real.log c / L n) - c * (Real.log (L n) / L n) + (1 - c / L n) * r n)
+          atTop (𝓝 c) := by
+      simpa using
+        (((tendsto_const_nhds (x := c)).add (hlogc_div_L.const_mul c)).sub
+          (hlogL_div.const_mul c)).add (h1cL.mul hr_zero)
+    refine hform.congr' ?_
+    filter_upwards [hcL_ev] with n hncL
+    obtain ⟨Ln, pn, _, rn, _, _, hLn, _, _, hpn, _, _, _, _, _, hrn, _, _, hD_eq, _⟩ :=
+      spikyUniformStateParam_formulas hc (n + 3) (Nat.le_add_left 3 n) hncL
+    rw [hD_eq, hpn, hrn, hpn, hLn]
+  have hr_div_L : Tendsto (fun n : ℕ => r n / L n) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv, one_div] using hr_zero.mul hinvL
+  have hV_div_L :
+      Tendsto
+        (fun n : ℕ =>
+          modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) / L n)
+        atTop (𝓝 c) := by
+    have hform :
+        Tendsto
+          (fun n : ℕ =>
+            c * (1 - c / L n) *
+              (1 + Real.log c / L n - Real.log (L n) / L n - r n / L n) ^ 2)
+          atTop (𝓝 c) := by
+      simpa using
+        (h1cL.const_mul c).mul
+          (((((tendsto_const_nhds (x := (1 : ℝ))).add hlogc_div_L).sub hlogL_div).sub
+            hr_div_L).pow 2)
+    refine hform.congr' ?_
+    filter_upwards [hcL_ev] with n hncL
+    obtain ⟨Ln, pn, _, rn, hLn_pos, _, hLn, _, _, hpn, _, _, _, _, _, hrn, _, _, _, hV_eq⟩ :=
+      spikyUniformStateParam_formulas hc (n + 3) (Nat.le_add_left 3 n) hncL
+    have hL_ne : L n ≠ 0 := (hL_pos_all n).ne'
+    rw [hV_eq, hpn, hrn, hpn, hLn]
+    change c * (1 - c / L n) * (1 + Real.log c / L n - Real.log (L n) / L n - r n / L n) ^ 2 =
+      c / L n * (1 - c / L n) * (L n + Real.log c - Real.log (L n) - r n) ^ 2 / L n
+    field_simp [hL_ne]
+  have hS_div_L :
+      Tendsto
+        (fun n : ℕ =>
+          Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) / L n)
+        atTop (𝓝 1) := by
+    have hform :
+        Tendsto
+          (fun n : ℕ =>
+            1 - uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) *
+              (1 / L n))
+          atTop (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (hD_tend.mul hinvL)
+    refine hform.congr fun n => ?_
+    have hL_ne : L n ≠ 0 := (hL_pos_all n).ne'
+    unfold uniformEntropyGap
+    change 1 - (L n - Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n))) * (1 / L n) =
+      Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) / L n
+    field_simp [hL_ne]
+    ring
+  have hratio_tend :
+      Tendsto
+        (fun n : ℕ =>
+          fluctuationToEntropyRatio (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+        atTop (𝓝 c) := by
+    have hquot :
+        Tendsto
+          (fun n : ℕ =>
+            (modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) / L n) /
+              (Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) / L n))
+          atTop (𝓝 c) := by
+      have h := hV_div_L.div hS_div_L one_ne_zero
+      rw [div_one] at h
+      exact h
+    refine hquot.congr fun n => ?_
+    have hL_ne : L n ≠ 0 := (hL_pos_all n).ne'
+    unfold fluctuationToEntropyRatio
+    rw [div_div_div_cancel_right₀ hL_ne]
+  have hpos_ev :
+      ∀ᶠ n : ℕ in atTop,
+        0 < Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+        0 < uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+        0 < modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) := by
+    have hS_ev := hS_div_L.eventually (lt_mem_nhds zero_lt_one)
+    have hD_ev := hD_tend.eventually (lt_mem_nhds hc)
+    have hV_ev := hV_div_L.eventually (lt_mem_nhds hc)
+    filter_upwards [hS_ev, hD_ev, hV_ev] with n hSn hDn hVn
+    have hLn : 0 < L n := hL_pos_all n
+    have hS_pos : 0 < Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) :=
+      (div_pos_iff_of_pos_right hLn).mp hSn
+    have hV_pos : 0 < modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) :=
+      (div_pos_iff_of_pos_right hLn).mp hVn
+    exact ⟨hS_pos, hDn, hV_pos⟩
+  exact ⟨hpos_ev, hD_tend, hratio_tend⟩
+
+end SharpThreshold
+
 assert_pure_kernel modularVariance_le_of_uniformEntropyGap
 assert_pure_kernel nearUniform_fluctuation_asymptotics
 assert_pure_kernel spikyUniformState_gap_and_fluctuationRatio_tendsto_one
 assert_pure_kernel entropy_fluctuation_concrete_witnesses
+assert_no_sorry modularVariance_le_tailSplit
+assert_no_sorry nearUniform_fluctuation_sharp_asymptotics
+assert_no_sorry spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
+assert_pure_kernel modularVariance_le_tailSplit
+assert_pure_kernel nearUniform_fluctuation_sharp_asymptotics
+assert_pure_kernel spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
 
 assert_statement_coupled modularVariance_le_of_uniformEntropyGap
   [uniformEntropyGap, modularVariance, MState]
@@ -1462,5 +2187,11 @@ assert_statement_coupled spikyUniformState_gap_and_fluctuationRatio_tendsto_one
 assert_statement_coupled entropy_fluctuation_concrete_witnesses
   [MState.uniform, perturbedUniformState, spikyUniformState, uniformEntropyGap,
    modularVariance, fluctuationToEntropyRatio, Sᵥₙ]
+assert_statement_coupled modularVariance_le_tailSplit
+  [uniformEntropyGap, modularVariance, MState]
+assert_statement_coupled nearUniform_fluctuation_sharp_asymptotics
+  [uniformEntropyGap, modularVariance, Sᵥₙ, MState]
+assert_statement_coupled spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
+  [spikyUniformStateParam, uniformEntropyGap, modularVariance, fluctuationToEntropyRatio, Sᵥₙ]
 
 end PhysProof.QuantumGravity.EntropyFluctuationBound
