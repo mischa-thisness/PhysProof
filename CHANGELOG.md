@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+**In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
+- **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
+- **Special cases: 6 steps.** Among them are the Born rule for finite systems, the relative entropy of coherent waves of a free field in flat spacetime, the Unruh temperature of a free field in flat spacetime, and conserved energy for classical matter.
+- **Assumed: 2 steps, and the road depends on both.** One is that there is a spacetime at all. The other is that the entropy of a horizon goes with its area, and that every small horizon has a temperature. So this is not a derivation of gravity from information, and `S = A/4G` is not derived.
+- **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
+- **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
+
 ### Added (information to gravity, round six, fourth landing, 31 December 2026)
 - **4 Modules, 3 Headlines `PP-0518` to `PP-0520` (no axioms of the project, no `sorry`):**
   - *The area operator of a quantum code (`OperatorAlgebraAreaOperator.lean`):* for an exact quantum code with sectors in finite dimension, three things are equivalent (Harlow 2017). Each side of the boundary can restore its own part of the inside. The entropy of both sides is the mean of one and the same non-negative central operator plus the entropy of the part inside. The relative entropies outside and inside agree on both sides. The operator is unique and given by the code. Two examples: one operator with two different values, and a code that restores only one side and fails all three.
@@ -17,15 +26,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed (31 December 2026)
 - `SpectralGapTilingBridge.lean`: the energy of a square grid of Wang tiles is now a matrix with its own theorem. Without a valid tiling every unit vector has an energy of at least 1. For the clock, one trial vector orthogonal to the ground state has little energy when the clock is long. The header now says that the module proves no spectral gap and no link from these energies to the undecidable gap.
-
-## [0.6.0] - 2026-12-31
-
-**In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
-- **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
-- **Special cases: 6 steps.** Among them are the Born rule for finite systems, the relative entropy of coherent waves of a free field in flat spacetime, the Unruh temperature of a free field in flat spacetime, and conserved energy for classical matter.
-- **Assumed: 2 steps, and the road depends on both.** One is that there is a spacetime at all. The other is that the entropy of a horizon goes with its area, and that every small horizon has a temperature. So this is not a derivation of gravity from information, and `S = A/4G` is not derived.
-- **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
-- **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
 
 ### Added (permanent archive, 31 December 2026)
 - **Metadata for the Permanent Archive (`.zenodo.json`):** what Zenodo shows for a GitHub release of this repository: title, author, licence, and in plain words what is proved, what is not claimed and what AI models did. The licence there is the Apache License 2.0, because most Lean files are vendored under it and one licence has to hold for the whole archive. PhysProof's own files stay CC0 1.0.
