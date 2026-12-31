@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
 import PhysProof.Foundations.InformationTheory.ShannonEntropy
 
-/-! Causal Order Game — Classical 3-player binary game separating fixed order (5/8), adaptive order (3/4), and non-causal circleRule (1), with 2-player collapse; does not show nature has causal loops or time travel. -/
+/-! Causal Order Game — Deterministic classical 3-player binary game on uniform inputs separating fixed order (5/8), adaptive order (3/4), and consistent circleRule (1), with 2-player collapse; no physical loops claimed. -/
 
 namespace PhysProof.Pregeometry.CausalOrderGame
 
