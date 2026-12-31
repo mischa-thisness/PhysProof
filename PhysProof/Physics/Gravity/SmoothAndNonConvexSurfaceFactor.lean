@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.RoundBodySurfaceFactor
 
-/-! Smooth and Non-Convex Surface Factor — Under round-body rules (shift, O(3), fading, convex monotonicity), convex bodies, separated unions, plane-glued bodies, and convex shells share one factor; flat space, factor size unfixed. -/
+/-! Smooth & Non-Convex Surface Factor — Limited cells, quantum rules, shift, O(3), null, fading & convex monotonicity give one factor on convex bodies, separated unions, plane-glued & strict convex shells; flat space, factor unfixed. -/
 
 open Set Filter Function Topology Asymptotics MeasureTheory PhysProof.Gravity.CellEntropyBound
   PhysProof.Gravity.CellEntropyLimitedFrames PhysProof.Gravity.CellEntropyExamples
@@ -5057,6 +5057,34 @@ theorem nestedBallInShell_has_surface_factor_of_factor {s : Set Space → ℝ} {
   rw [sphericalShellWallArea, nestedBallInShellWallArea]
   ring
 
+private theorem sameInAllDirections_of_rot {s : Set Space → ℝ}
+    (hrot : RotationInvariant s) : SameInAllDirections s := by
+  intro L σ
+  let P : Space ≃ₗᵢ[ℝ] Space :=
+    { toFun := fun x => WithLp.toLp 2 (x ∘ σ)
+      invFun := fun x => WithLp.toLp 2 (x ∘ σ.symm)
+      left_inv := fun x => by ext j; simp
+      right_inv := fun x => by ext j; simp
+      map_add' := fun _ _ => by ext j; rfl
+      map_smul' := fun _ _ => by ext j; rfl
+      norm_map' := fun x => by
+        change ‖(WithLp.toLp 2 (x ∘ σ) : Space)‖ = ‖x‖
+        refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+        rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+        exact Equiv.sum_comp σ fun j => ‖x j‖ ^ 2 }
+  have hbox : box (L ∘ σ) = P '' box L := by
+    ext x
+    constructor
+    · intro hx
+      refine ⟨WithLp.toLp 2 (x ∘ σ.symm), fun j => ?_, ?_⟩
+      · have hj := hx (σ.symm j)
+        simpa [box, cuboid] using hj
+      · ext j; simp [P]
+    · rintro ⟨y, hy, rfl⟩ j
+      exact hy (σ j)
+  rw [hbox]
+  exact hrot P (box L) (measurableSet_cuboid 0 L) (isBounded_cuboid 0 L)
+
 theorem entropy_has_smoothAndNonConvex_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
     {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
     (hcell : ∀ Γ, IsCellEntropyUpTo S ε S₀ Γ) (hreg : IsRegionEntropy (atRest S))
@@ -5096,8 +5124,9 @@ theorem entropy_has_smoothAndNonConvex_factor {S : Set (Fin 4 → ℝ) → ℝ�
         (∀ i j : Fin n, i ≠ j → ∃ δ > 0, ∀ x ∈ K i, ∀ y ∈ K j, δ ≤ ‖x - y‖) →
         Tendsto (perSquare (atRest S) (⋃ i : Fin n, K i)) atTop
           (𝓝 (σ * ∑ i : Fin n, convexWallArea (K i)))) := by
-  obtain ⟨σ, hσ0, hblk, hpos, -, -⟩ :=
-    entropy_has_roundBody_factor hε hS₀ hcell hreg hrot hnull hshare hη hmono
+  have hturn := sameInAllDirections_of_rot hrot
+  obtain ⟨σ, hσ0, -, hblk, hpos⟩ :=
+    entropy_has_block_factor hε hS₀ hcell hreg.toIsBlockEntropy hshare hη hturn
   refine ⟨σ, hσ0, hblk, hpos, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro K hconv mK bK ⟨x₀, r, hr, hball⟩
     exact convexBody_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
@@ -6046,7 +6075,6 @@ theorem inhomogeneous_breaks_universal_factor {ε R : ℝ} (hε : 0 < ε) (hR : 
     exact P.symm.measurePreserving.setIntegral_preimage_emb
       P.symm.toHomeomorph.isOpenEmbedding.measurableEmbedding
       (fun v => halfCutPairs v (box L)) (Metric.closedBall (0 : Space) ε)
-  obtain ⟨σ, hσpos, -, -, -, -, -, -, -⟩ := isotropic_witness_smooth_and_nonconvex hε
   obtain ⟨S₀', hS₀', hcell', hreg', hrot', hnull', hshare', hmono', X', hXblk', hXpos'⟩ :=
     isotropic_witness_meets_all_convex hε
   obtain ⟨σ₀, -, hblk₀, hpos₀, -, hball₀⟩ :=
@@ -6478,5 +6506,67 @@ assert_pure_kernel isotropic_witness_smooth_and_nonconvex
 assert_pure_kernel axis_rules_fail_on_nonconvex_shells
 assert_pure_kernel inhomogeneous_breaks_universal_factor
 assert_pure_kernel irregular_open_set_diverges
+
+assert_statement_coupled separated_shared_isLittleO
+  [IsRegionEntropy, HasBlockSurfaceFactor, grown]
+assert_statement_coupled separated_union_has_surface_factor
+  [IsRegionEntropy, HasBlockSurfaceFactor, perSquare]
+assert_statement_coupled finset_separated_union_has_surface_factor
+  [IsRegionEntropy, HasBlockSurfaceFactor, perSquare]
+assert_statement_coupled plane_gluing_shared_tendsto
+  [IsRegionEntropy, RotationInvariant, HasBlockSurfaceFactor, perSquare, orthoFrame]
+assert_statement_coupled plane_gluing_has_surface_factor
+  [IsRegionEntropy, RotationInvariant, HasBlockSurfaceFactor, perSquare, orthoFrame]
+assert_statement_coupled box_diff_has_surface_factor
+  [IsRegionEntropy, HasBlockSurfaceFactor, perSquare, cuboid, wallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled convexBody_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, convexWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled ellipsoid_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, ellipsoid, convexWallArea]
+set_option maxHeartbeats 2400000 in
+assert_statement_coupled capsule_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, capsule, capsuleWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled convex_shell_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, convexWallArea]
+assert_statement_coupled sphericalShell_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, sphericalShellWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled annularCyl_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, annularCyl, annularCylWallArea]
+assert_statement_coupled spool_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, spool, spoolWallArea]
+set_option maxHeartbeats 1600000 in
+assert_statement_coupled nestedBallInShell_has_surface_factor_of_factor
+  [IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    HasBlockSurfaceFactor, ConvexMonotone, perSquare, nestedBallInShell, nestedBallInShellWallArea]
+set_option maxHeartbeats 3200000 in
+assert_statement_coupled entropy_has_smoothAndNonConvex_factor
+  [IsCellEntropyUpTo, IsRegionEntropy, RotationInvariant, NullInsensitive, ShareFadesAcross,
+    ConvexMonotone, atRest, HasBlockSurfaceFactor, blocks, perSquare, convexWallArea,
+    capsule, capsuleWallArea, sphericalShellWallArea, annularCyl, annularCylWallArea,
+    spool, spoolWallArea, nestedBallInShell, nestedBallInShellWallArea]
+assert_statement_coupled isotropic_witness_smooth_and_nonconvex
+  [repairedIso, atRest, HasBlockSurfaceFactor, perSquare, ellipsoid, convexWallArea,
+    capsule, capsuleWallArea, sphericalShell, sphericalShellWallArea, annularCyl,
+    annularCylWallArea, spool, spoolWallArea, nestedBallInShell, nestedBallInShellWallArea]
+assert_statement_coupled axis_rules_fail_on_nonconvex_shells
+  [repairedAxisRegion, IsCellEntropyUpTo, IsRegionEntropy, NullInsensitive, ShareFadesAcross,
+    SameInAllDirections, ConvexMonotone, HasBlockSurfaceFactor, RotationInvariant, atRest,
+    perSquare, sphericalShell, sphericalShellWallArea, annularCyl, annularCylWallArea]
+assert_statement_coupled inhomogeneous_breaks_universal_factor
+  [repairedHalfIso, IsCellEntropyUpTo, IsRegionEntropy, NullInsensitive, ShareFadesAcross,
+    SameInAllDirections, atRest, perSquare]
+assert_statement_coupled irregular_open_set_diverges
+  [infiniteAreaBalls, box, repairedIso, atRest, perSquare]
 
 end PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor
