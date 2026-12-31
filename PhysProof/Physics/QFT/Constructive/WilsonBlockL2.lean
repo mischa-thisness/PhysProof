@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.Constructive.WilsonBlockConditionalExpectation
 
-/-! L2 projection and variance of actual Wilson block averaging — For a bounded measurable real observable the block heat bath equals Mathlib's `condExpL2` projection almost everywhere, and the variance splits into two parts. -/
+/-! L2 projection and variance of actual Wilson block averaging — The block heat bath of a bounded measurable real observable equals Mathlib's `condExpL2` projection almost everywhere, and the variance splits into two parts. -/
 
 noncomputable section
 namespace PhysProof.WilsonBlockL2
