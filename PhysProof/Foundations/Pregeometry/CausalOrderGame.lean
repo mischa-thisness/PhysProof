@@ -168,10 +168,10 @@ def forwardAndReport : LocalProcessStrategy where
   send := fun _ xj _ => xj
   guess := fun _ _ inBit => inBit
 
-def sampleInputFailCausal : Fin 3 → Bool :=
+def sampleInputWitnessesLose : Fin 3 → Bool :=
   ![false, false, true]
 
-def sampleInputAdaptiveBeatsFixed : Fin 3 → Bool :=
+def sampleInputAdaptiveBeatsFixedWitness : Fin 3 → Bool :=
   ![true, true, true]
 
 theorem circleRule_consistent_and_wins_always :
@@ -187,14 +187,14 @@ theorem circleRule_consistent_and_wins_always :
     (∀ (ι : Type) [Fintype ι] (d : FinDist ι) (s : ι → AdaptiveOrderStrategy),
       expectedWinProb d (fun k => (s k).play) <
         winProb (processPlay circleRule_consistent forwardAndReport)) ∧
-    (¬ winsOn sampleInputFailCausal (fixedOrderWitness.play sampleInputFailCausal) ∧
-      ¬ winsOn sampleInputFailCausal (adaptiveOrderWitness.play sampleInputFailCausal) ∧
-      winsOn sampleInputFailCausal
-        (processPlay circleRule_consistent forwardAndReport sampleInputFailCausal) ∧
-      ¬ winsOn sampleInputAdaptiveBeatsFixed
-        (fixedOrderWitness.play sampleInputAdaptiveBeatsFixed) ∧
-      winsOn sampleInputAdaptiveBeatsFixed
-        (adaptiveOrderWitness.play sampleInputAdaptiveBeatsFixed)) := by
+    (¬ winsOn sampleInputWitnessesLose (fixedOrderWitness.play sampleInputWitnessesLose) ∧
+      ¬ winsOn sampleInputWitnessesLose (adaptiveOrderWitness.play sampleInputWitnessesLose) ∧
+      winsOn sampleInputWitnessesLose
+        (processPlay circleRule_consistent forwardAndReport sampleInputWitnessesLose) ∧
+      ¬ winsOn sampleInputAdaptiveBeatsFixedWitness
+        (fixedOrderWitness.play sampleInputAdaptiveBeatsFixedWitness) ∧
+      winsOn sampleInputAdaptiveBeatsFixedWitness
+        (adaptiveOrderWitness.play sampleInputAdaptiveBeatsFixedWitness)) := by
   sorry
 
 noncomputable def twoPlayerProcessPlay {I O X A : Fin 2 → Type u}
