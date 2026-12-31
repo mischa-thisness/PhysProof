@@ -2716,4 +2716,9 @@ alignment:
       module: PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
       status: special_case
       note: "PP-0522; gravity-holography; entropy-area balance assumed, record model, linearised gravity"
+    - source: "After Jacobson (1995), own proof: on a connected 4D chart, a Clausius relation on every local horizon at the fixed rate 1/(4 G hbar) and conserved energy allow exactly the same smooth metrics and stress-energies as Einstein's equation with some cosmological constant"
+      lean: PhysProof.ChainObservationalEquivalence.nonlinear_chain_solutions_eq_gr_solutions
+      module: PhysProof.Physics.Gravity.ChainObservationalEquivalence
+      status: special_case
+      note: "PP-0523; gravity-holography; Clausius relation assumed, classical, no prediction beyond general relativity"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

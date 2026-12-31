@@ -324,8 +324,9 @@ import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
 import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
 import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
+import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 400 root headlines (439 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 401 root headlines (440 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3230,6 +3231,13 @@ headline_scope PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_
   (axioms := [])
   (not_verified := "That entropy and area balance (assumed), that the field itself makes the records, interactions, strong gravity, and a classical world as a consequence.")
 
+headline_scope PhysProof.ChainObservationalEquivalence.nonlinear_chain_solutions_eq_gr_solutions
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995), own proof: with heat and area on every small horizon at the rate 1/(4Għ) and conserved energy, the same metrics and matter are allowed as by Einstein’s equation with some Λ")
+  (grade := special_case "smooth 4D charts, classical, heat rule assumed")
+  (axioms := [])
+  (not_verified := "The heat rule and its rate (assumed), quantum effects near the horizon, and any prediction of our own: the result says that there is none here.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3299,7 +3307,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 400
+assert_headline_scope_count 401
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

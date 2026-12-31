@@ -979,6 +979,7 @@ import PhysProof.Physics.Gravity.BoxEntropyNoEdges
 import PhysProof.Physics.Gravity.CellEntropyBound
 import PhysProof.Physics.Gravity.CellEntropyExamples
 import PhysProof.Physics.Gravity.CellEntropyLimitedFrames
+import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.ClausiusHorizon

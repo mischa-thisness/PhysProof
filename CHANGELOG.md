@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, fifth landing, 31 December 2026)
+- **3 Modules, 3 Headlines `PP-0521` to `PP-0523` (no axioms of the project, no `sorry`):**
+  - *An area in the action of random points (`FlatFourDimDiamondActionLimit.lean`):* points thrown at random with even density `ρ` into a double cone between two events in flat 4D spacetime. The mean of the 4D layer action of Benincasa and Dowker is worked out exactly at every density. Divided by `√ρ` it stays below `πT²` and tends to it as the density grows, with `T` the time between the events. This is the known formula for the area of the sphere at the waist, entered as a definition.
+  - *What is not shown:* a statement about one single set of points, spacetime with curvature, and why this area should be an entropy.
+  - *One wave behind records and weak gravity (`FieldCoupledClassicalityGravity.lean`):* a coherent wave of one free field with mass, made of parts that don't overlap. It sets the errors in a finite model of records and so the coherence that is left. If the second changes of its relative entropy and of area/4G balance on every wedge, the same wave is the source in the linearised Einstein equation. An example with a wave that isn't zero meets all hypotheses. A second one has records but no such balance, and there the equation fails.
+  - *What is not shown:* the balance itself. For these waves it is equivalent to the linearised equation, so gravity is assumed here and not derived. The records are a model and not made by the motion of the field.
+  - *The chain has the same solutions as general relativity (`ChainObservationalEquivalence.lean`):* on a connected 4D chart, the heat rule `δQ = T δS` on every small horizon at the rate `1/(4Għ)`, together with conserved energy, allows exactly the same smooth metrics and stress-energies as Einstein's equation with some cosmological constant. So nothing that is computed from metric and matter tells the two apart. For five extra assumptions, each with its own number, the changed equation is worked out. With the number set to zero, general relativity comes back. Some of the changes can be hidden in another value of `G`, and the file says which.
+  - *What is not shown:* the heat rule itself, which is assumed, and any of the five extra assumptions. The chain as it stands predicts nothing that general relativity doesn't.
+
+### Changed (31 December 2026)
+- The headers of `FaithfulEmbedding.lean` and `PoissonMinkowskiEmbeddingBoundary.lean` say that the rule `VolumeFaithfulEmbedding` is flawed: it asks that a single point has a volume above zero, so in flat and in conformally flat 4D spacetime no set with at least one point meets it.
+
 ## [0.6.0] - 2026-12-31
 
 **In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
