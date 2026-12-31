@@ -765,6 +765,15 @@ private theorem prod_one_add_eq_sum_powerset {ι : Type*} (s : Finset ι) (f : �
     rw [Finset.prod_insert hnot]
 
 open Classical in
+private def bd4OmegaExpansion {α γ : Type*} [DecidableEq α] [DecidableEq γ]
+    (A : Finset α) (C : Finset γ) (Ω : Finset (Finset α × Finset γ)) (b : ℕ) (θ : ℝ) : ℂ :=
+  ∑ D ∈ (A ×ˢ C).powerset,
+    ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
+      (b.choose r : ℂ) * bd4ExpansionCoeff A C D r θ *
+        (∑ p ∈ Ω.filter (fun p => IsBipartiteIndepSet D p.1 p.2),
+          invPhaseOfAngle θ ^ (p.1.card + p.2.card)) ^ (b - r)
+
+open Classical in
 private theorem sum_piFinset_bd4_eq_expansion
     {α γ : Type*} [DecidableEq α] [DecidableEq γ]
     (A : Finset α) (C : Finset γ) (Ω : Finset (Finset α × Finset γ))
@@ -776,12 +785,9 @@ private theorem sum_piFinset_bd4_eq_expansion
         ∏ e ∈ A ×ˢ C, Complex.exp (Complex.I * (θ : ℂ) *
           (bd4IntervalWeight
             (Finset.univ.filter fun j : Fin b => e.1 ∈ (u j).1 ∧ e.2 ∈ (u j).2).card : ℂ))) =
-    ∑ D ∈ (A ×ˢ C).powerset,
-      ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
-        (b.choose r : ℂ) * bd4ExpansionCoeff A C D r θ *
-          (∑ p ∈ Ω.filter (fun p => IsBipartiteIndepSet D p.1 p.2),
-            invPhaseOfAngle θ ^ (p.1.card + p.2.card)) ^ (b - r) := by
+    bd4OmegaExpansion A C Ω b θ := by
   classical
+  unfold bd4OmegaExpansion
   let z := invPhaseOfAngle θ
   have hstep1 :
       (∑ u ∈ Fintype.piFinset (fun _ : Fin b => Ω),
@@ -1132,11 +1138,7 @@ private theorem sum_layered_via_equiv {α β' γ' : Type*} [Fintype α] [Decidab
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
     (∑ P ∈ target, Complex.exp (Complex.I * (β : ℂ) * (bdActionOfOrder P 4 maxK : ℂ))) =
       Complex.exp (Complex.I * (bd4CouplingAngle β : ℂ) * (Fintype.card α : ℂ)) *
-        ∑ D ∈ (A' ×ˢ C').powerset,
-          ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
-            (b.choose r : ℂ) * bd4ExpansionCoeff A' C' D r (bd4CouplingAngle β) *
-              (∑ p ∈ Ω.filter (fun p => IsBipartiteIndepSet D p.1 p.2),
-                invPhaseOfAngle (bd4CouplingAngle β) ^ (p.1.card + p.2.card)) ^ (b - r) := by
+        bd4OmegaExpansion A' C' Ω b (bd4CouplingAngle β) := by
   classical
   rw [← sum_piFinset_bd4_eq_expansion A' C' Ω hΩsub hΩfull b (bd4CouplingAngle β), Finset.mul_sum]
   symm
@@ -1342,7 +1344,7 @@ theorem layeredOscillatingSum4D_eq_indepPolyExpansion {α : Type*} [Fintype α] 
       · simp [u, ha, hb, eB.apply_symm_apply]
       · simp [u, hb, hc, eB.apply_symm_apply])
     hK β]
-  unfold bd4LayeredExpansion bipartiteIndepPoly
+  unfold bd4OmegaExpansion bd4LayeredExpansion bipartiteIndepPoly
   congr 1
 
 theorem fullLayeredOscillatingSum4D_eq_indepPolyExpansion {α : Type*} [Fintype α] [DecidableEq α]
@@ -1391,7 +1393,7 @@ theorem fullLayeredOscillatingSum4D_eq_indepPolyExpansion {α : Type*} [Fintype 
         · simp [u, ha, hb, eB.apply_symm_apply]
         · simp [u, hb, hc, eB.apply_symm_apply])
     hK β]
-  unfold bd4FullLayeredExpansion fullBipartiteIndepPoly
+  unfold bd4OmegaExpansion bd4FullLayeredExpansion fullBipartiteIndepPoly
   congr 1
 
 private def stdBotEquiv (a b c : ℕ) : (Finset.univ : Finset (Fin a)) ≃ stdBotLayer a b c where
@@ -1448,7 +1450,7 @@ theorem stdLayeredOscillatingSum4D_eq_indepPolyExpansion (a b c : ℕ)
       · simp [u, hv, hy, eB.apply_symm_apply, eC.apply_symm_apply])
     hK β]
   rw [Fintype.card_fin]
-  unfold bd4LayeredExpansion bipartiteIndepPoly
+  unfold bd4OmegaExpansion bd4LayeredExpansion bipartiteIndepPoly
   congr 1
 
 theorem stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion (a : ℕ) {b : ℕ} (hb : 1 ≤ b)
@@ -1524,7 +1526,7 @@ theorem stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion (a : ℕ) {b : ℕ}
         · simp [u, hv, hy, eB.apply_symm_apply, eC.apply_symm_apply])
     hK β]
   rw [Fintype.card_fin]
-  unfold bd4FullLayeredExpansion fullBipartiteIndepPoly
+  unfold bd4OmegaExpansion bd4FullLayeredExpansion fullBipartiteIndepPoly
   congr 1
 
 private theorem sum_single_edge_cover {α γ : Type*} [DecidableEq α] [DecidableEq γ]
@@ -2421,22 +2423,21 @@ theorem norm_stdFullLayeredOscillatingSum4D_le_maxIndepPoly (a c : ℕ)
             simp_rw [← Finset.sum_mul]
             ring
 
-private theorem nat_descFactorial_eq_prod (b d : ℕ) :
-    b.descFactorial d = ∏ i ∈ Finset.range d, (b - i) := by
-  induction d with
-  | zero => simp
-  | succ d ih =>
-    rw [Nat.descFactorial_succ, Finset.prod_range_succ, ih, mul_comm]
-
 private theorem nat_choose_ge_pow_div (d b : ℕ) (hb : 2 * d ≤ b) (hb1 : 1 ≤ b) :
     ((b : ℝ) + 1) ^ d / ((4 : ℝ) ^ d * (d.factorial : ℝ)) ≤ (b.choose d : ℝ) := by
-  have hprod : (b + 1) ^ d ≤ 4 ^ d * b.descFactorial d := by
-    have h1 : (b + 1) ^ d = ∏ _i ∈ Finset.range d, (b + 1) := by simp
-    have h4 : 4 ^ d = ∏ _i ∈ Finset.range d, 4 := by simp
-    rw [nat_descFactorial_eq_prod, h1, h4, ← Finset.prod_mul_distrib]
-    refine Finset.prod_le_prod fun i hi => ?_
-    have hi' : i < d := Finset.mem_range.mp hi
-    omega
+  have hprod_aux : ∀ k : ℕ, 2 * k ≤ b → (b + 1) ^ k ≤ 4 ^ k * b.descFactorial k := by
+    intro k
+    induction k with
+    | zero => intro _; simp
+    | succ k ih =>
+      intro hk
+      have ih' := ih (by omega)
+      rw [pow_succ, pow_succ, Nat.descFactorial_succ]
+      have hstep : b + 1 ≤ 4 * (b - k) := by omega
+      calc (b + 1) ^ k * (b + 1)
+          ≤ (4 ^ k * b.descFactorial k) * (4 * (b - k)) := Nat.mul_le_mul ih' hstep
+        _ = 4 ^ k * 4 * ((b - k) * b.descFactorial k) := by ring
+  have hprod : (b + 1) ^ d ≤ 4 ^ d * b.descFactorial d := hprod_aux d hb
   rw [Nat.descFactorial_eq_factorial_mul_choose] at hprod
   have hR : ((b : ℝ) + 1) ^ d ≤ ((4 : ℝ) ^ d * (d.factorial : ℝ)) * (b.choose d : ℝ) := by
     have hcast : (((b + 1) ^ d : ℕ) : ℝ) ≤ ((4 ^ d * (d.factorial * b.choose d) : ℕ) : ℝ) := by
@@ -2578,7 +2579,6 @@ private theorem tendsto_add_one_rpow_inv :
 private theorem tendsto_rpow_inv_of_dominant_term
     (f : ℕ → ℂ) {M : ℝ} (hM : 0 < M) {lam A : ℂ} (hlam : ‖lam‖ = M) (hA : A ≠ 0)
     (d : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (hrM : r < M) (Dmax : ℕ) {C1 C2 : ℝ}
-    (hC1 : 0 ≤ C1)
     (hbound : ∀ᶠ b : ℕ in atTop, d ≤ b ∧
       ‖f b - A * (b.choose d : ℂ) * lam ^ (b - d)‖ ≤
         (if d = 0 then 0 else C1 * ((b : ℝ) + 1) ^ (d - 1) * M ^ b) +
@@ -2613,8 +2613,8 @@ private theorem tendsto_rpow_inv_of_dominant_term
         conv_lhs => rw [← Nat.sub_add_cancel h1d, pow_succ']
       rw [hpow]
       have hnn : 0 ≤ ((b : ℝ) + 1) ^ (d - 1) * M ^ b := by positivity
-      have hnonneg : 0 ≤ C1 := hC1
-      nlinarith only [hC1le, hnn, hnonneg]
+      have hmul := mul_le_mul_of_nonneg_right hC1le hnn
+      linarith only [hmul]
   have h2_ev : ∀ᶠ b : ℕ in atTop,
       C2 * ((b : ℝ) + 1) ^ Dmax * r ^ b ≤ (cDom / 4) * ((b : ℝ) + 1) ^ d * M ^ b := by
     have hq0 : 0 ≤ r / M := div_nonneg hr0 (le_of_lt hM)
@@ -3195,7 +3195,7 @@ theorem stdLayeredOscillatingSum4D_one_mid_one_growth_rate
     have hMpos : 0 < a1 := by linarith
     let C2 : ℝ := ∑ k ∈ Finset.range 4, ‖bd4Delta θ k‖
     refine (tendsto_rpow_inv_of_dominant_term (C1 := 0) (C2 := C2) f hMpos h1z_norm (one_ne_zero)
-      0 (norm_nonneg (1 + 2 * z)) hlt 3 le_rfl ?_).1
+      0 (norm_nonneg (1 + 2 * z)) hlt 3 ?_).1
     filter_upwards [eventually_ge_atTop 3] with b hb
     refine ⟨Nat.zero_le b, ?_⟩
     rw [ite_eq_left rfl, zero_add]
@@ -3252,8 +3252,7 @@ theorem stdLayeredOscillatingSum4D_one_mid_one_growth_rate
       mul_ne_zero hd3ne (pow_ne_zero 6 (by rw [← norm_ne_zero_iff, hzn]; norm_num))
     let C1 : ℝ := 1 + ∑ k ∈ Finset.range 3, ‖bd4Delta θ k‖
     refine (tendsto_rpow_inv_of_dominant_term (M := a2) (lam := 1 + 2 * z) (r := 0) (C1 := C1)
-      (C2 := 0) f (by linarith) rfl hAne 3 le_rfl (by linarith) 0
-      (add_nonneg zero_le_one (Finset.sum_nonneg fun k _ => norm_nonneg (bd4Delta θ k))) ?_).1
+      (C2 := 0) f (by linarith) rfl hAne 3 le_rfl (by linarith) 0 ?_).1
     filter_upwards [eventually_ge_atTop 3] with b hb
     refine ⟨hb, ?_⟩
     rw [ite_eq_right (by decide : (3 : ℕ) ≠ 0), zero_mul, zero_mul, add_zero]
@@ -3302,8 +3301,7 @@ theorem stdLayeredOscillatingSum4D_one_mid_one_growth_rate
         mul_ne_zero hd3 (pow_ne_zero 6 (by rw [← norm_ne_zero_iff, hzn]; norm_num))
       let C1 : ℝ := ∑ k ∈ Finset.range 3, ‖bd4Delta θ k‖
       refine (tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := 1) f (by linarith) rfl hAne 3
-        (by dsimp only [a1]; positivity) hgt 0
-        (Finset.sum_nonneg fun k _ => norm_nonneg (bd4Delta θ k)) ?_).1
+        (by dsimp only [a1]; positivity) hgt 0 ?_).1
       filter_upwards [eventually_ge_atTop 3] with b hb
       refine ⟨hb, ?_⟩
       rw [ite_eq_right (by decide : (3 : ℕ) ≠ 0), pow_zero, mul_one, one_mul]
@@ -3376,8 +3374,8 @@ theorem stdLayeredOscillatingSum4D_one_mid_one_growth_rate
         nlinarith [ha2_ge1]
       have hAne : bd4Delta θ 1 * z ^ 2 ≠ 0 :=
         mul_ne_zero hd1ne (pow_ne_zero 2 (by rw [← norm_ne_zero_iff, hzn]; norm_num))
-      refine (tendsto_rpow_inv_of_dominant_term (C2 := 1) f (by linarith) rfl hAne 1
-        (by dsimp only [a1]; positivity) hgt 0 (norm_nonneg (bd4Delta θ 0)) ?_).1
+      refine (tendsto_rpow_inv_of_dominant_term (C1 := ‖bd4Delta θ 0‖) (C2 := 1) f (by linarith) rfl
+        hAne 1 (by dsimp only [a1]; positivity) hgt 0 ?_).1
       filter_upwards [eventually_ge_atTop 3] with b hb
       refine ⟨by omega, ?_⟩
       rw [ite_eq_right (by decide : (1 : ℕ) ≠ 0), Nat.sub_self, pow_zero, mul_one, mul_one, one_mul]
@@ -3417,6 +3415,7 @@ private theorem stdLayeredOscillatingSum4D_pi_eq_row_sum (a b c : ℕ)
     (Finset.univ : Finset (Fin a)) (Finset.univ : Finset (Fin c))
     ((Finset.univ : Finset (Fin a)).powerset ×ˢ (Finset.univ : Finset (Fin c)).powerset)
     subset_rfl (fun _ hp _ _ => hp) b Real.pi).symm
+  unfold bd4OmegaExpansion at hpi
   have hbd_eq : bd4LayeredExpansion (Finset.univ : Finset (Fin a)) (Finset.univ : Finset (Fin c))
       b Real.pi =
       ∑ u ∈ Fintype.piFinset (fun _ : Fin b =>
@@ -5335,7 +5334,7 @@ theorem stdLayeredOscillatingSum4D_growth_rate_pureLink_window (a c : ℕ)
       ‖bd4ExpansionCoeff A C D k θ‖ * (1 / r') ^ k)
   have hlam : ‖(1 + z) ^ (a + c)‖ = M := by rw [norm_pow]
   refine (tendsto_rpow_inv_of_dominant_term (C1 := 0) (C2 := C2) f hMpos hlam one_ne_zero 0
-    (le_of_lt hr'pos) hr'M (3 * a * c) le_rfl ?_).1
+    (le_of_lt hr'pos) hr'M (3 * a * c) ?_).1
   filter_upwards [eventually_ge_atTop (3 * a * c)] with b hb
   refine ⟨Nat.zero_le b, ?_⟩
   rw [ite_eq_left rfl, zero_add]
@@ -5953,9 +5952,8 @@ theorem stdLayeredOscillatingSum4D_growth_rate_matching_window {k : ℕ} (hk : 1
     let C1 : ℝ := ∑ D ∈ PM, ∑ j ∈ Finset.range k, ‖bd4ExpansionCoeff A A D j θ‖
     let C2 : ℝ := ∑ D ∈ nonPM, ∑ j ∈ Finset.range (3 * D.card + 1),
       ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
-    have hC1nn : 0 ≤ C1 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
     refine (tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne k
-      (le_of_lt hr'pos) hr'M (3 * k * k) hC1nn ?_).1
+      (le_of_lt hr'pos) hr'M (3 * k * k) ?_).1
     filter_upwards [eventually_ge_atTop (3 * k * k)] with b hb
     have hkb : k ≤ b := by nlinarith
     refine ⟨hkb, ?_⟩
@@ -6123,11 +6121,8 @@ theorem stdLayeredOscillatingSum4D_growth_rate_matching_window {k : ℕ} (hk : 1
       ∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖
     let C2 : ℝ := ∑ D ∈ NM, ∑ j ∈ Finset.range (3 * D.card + 1),
       ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
-    have hC1nn : 0 ≤ C1 := add_nonneg
-      (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
-      (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
     refine (tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne (3 * k)
-      (le_of_lt hr'pos) hr'M (3 * k * k) hC1nn ?_).1
+      (le_of_lt hr'pos) hr'M (3 * k * k) ?_).1
     filter_upwards [eventually_ge_atTop (3 * k * k)] with b hb
     have h3kb : 3 * k ≤ b := by nlinarith
     refine ⟨h3kb, ?_⟩
@@ -6501,7 +6496,7 @@ private theorem card_maskToFinset3 : ∀ m : Fin 8,
   decide
 
 private theorem card_compl_bit3 : ∀ m : Fin 8,
-    (Finset.univ.filter fun y : Fin 3 => bit3 m y = false).card = 3 - pop3 m := by
+    (Finset.univ.filter fun y : Fin 3 => bit3 m y = false).card + pop3 m = 3 := by
   decide
 
 private theorem bit3_or3 : ∀ a b : Fin 8, ∀ j : Fin 3,
@@ -6674,7 +6669,9 @@ private theorem bipartiteIndepPoly_rowsToGraph3_eq (r0 r1 r2 : Fin 8) (z : ℂ) 
           change ¬ bit3 (rowAt3 r0 r1 r2 2) y = true
           simp only [rowAt3, show (2 : Fin 3) ≠ 0 by decide, show (2 : Fin 3) ≠ 1 by decide,
             ite_false, hf2, Bool.false_eq_true, not_false_eq_true]
-    rw [hfil, card_compl_bit3]
+    rw [hfil]
+    have hc := card_compl_bit3 (forb3 r0 r1 r2 sA)
+    omega
   have hconv : (∑ X ∈ (Finset.univ : Finset (Fin 3)).powerset,
         z ^ X.card * (1 + z) ^ ((Finset.univ : Finset (Fin 3)).filter
           fun y => ∀ x ∈ X, (x, y) ∉ rowsToGraph3 r0 r1 r2).card) =
@@ -7508,6 +7505,11 @@ private theorem exists_strict_max_lt {α : Type*} (s : Finset α) (g : α → �
       fun x hx => Finset.le_sup' g hx⟩
   · exact ⟨0, le_rfl, hM, fun x hx => absurd ⟨x, hx⟩ hne⟩
 
+private def bd4CustomPolyExpansion3 (P : Finset (Fin 3 × Fin 3) → ℂ) (θ : ℝ) (b : ℕ) : ℂ :=
+  ∑ D ∈ ((Finset.univ : Finset (Fin 3)) ×ˢ (Finset.univ : Finset (Fin 3))).powerset,
+    ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
+      (b.choose r : ℂ) * bd4ExpansionCoeff Finset.univ Finset.univ D r θ * P D ^ (b - r)
+
 private theorem dominant_winner_class_asymptotics_three_three
     (P : Finset (Fin 3 × Fin 3) → ℂ) (θ : ℝ)
     (W : Finset (Finset (Fin 3 × Fin 3)))
@@ -7524,20 +7526,14 @@ private theorem dominant_winner_class_asymptotics_three_three
     (hrest : ∀ D ∈ ((Finset.univ : Finset (Fin 3)) ×ˢ (Finset.univ : Finset (Fin 3))).powerset,
       D ∉ W → ‖P D‖ < M ∨ (‖P D‖ ≤ M ∧ D.card < eW ∧ phaseOfAngle θ ^ 8 ≠ 1))
     (hres_d1 : phaseOfAngle θ ^ 8 = 1 → 1 ≤ eW → bd4Delta θ 1 ≠ 0) :
-    let A : Finset (Fin 3) := Finset.univ
-    let f : ℕ → ℂ := fun b =>
-      ∑ D ∈ (A ×ˢ A).powerset,
-        ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
-          (b.choose r : ℂ) * bd4ExpansionCoeff A A D r θ * P D ^ (b - r)
-    Tendsto (fun b : ℕ => ‖f (b + 1)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ))) atTop (𝓝 M) ∧
-    (1 ≤ eW → ∀ᶠ b : ℕ in atTop, M ^ b ≤ ‖f b‖) ∧
-    (1 < M → Tendsto (fun b : ℕ => ‖f b‖) atTop atTop) := by
+    Tendsto
+      (fun b : ℕ => ‖bd4CustomPolyExpansion3 P θ (b + 1)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
+      atTop (𝓝 M) ∧
+    (1 ≤ eW → ∀ᶠ b : ℕ in atTop, M ^ b ≤ ‖bd4CustomPolyExpansion3 P θ b‖) ∧
+    (1 < M → Tendsto (fun b : ℕ => ‖bd4CustomPolyExpansion3 P θ b‖) atTop atTop) := by
   classical
   let A : Finset (Fin 3) := Finset.univ
-  let f : ℕ → ℂ := fun b =>
-    ∑ D ∈ (A ×ˢ A).powerset,
-      ∑ r ∈ Finset.range (min b (3 * D.card) + 1),
-        (b.choose r : ℂ) * bd4ExpansionCoeff A A D r θ * P D ^ (b - r)
+  let f : ℕ → ℂ := bd4CustomPolyExpansion3 P θ
   have hMpos : 0 < M := lt_of_lt_of_le zero_lt_one hM1
   have hWcard_ne : (W.card : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt (Finset.card_pos.mpr hWne))
   by_cases he0 : eW = 0
@@ -7566,7 +7562,7 @@ private theorem dominant_winner_class_asymptotics_three_three
     let C2 : ℝ := ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
       ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
     have hres := tendsto_rpow_inv_of_dominant_term (C1 := 0) (C2 := C2) f hMpos hlam one_ne_zero
-      0 (le_of_lt hr'pos) hr'M 27 le_rfl (by
+      0 (le_of_lt hr'pos) hr'M 27 (by
         filter_upwards [eventually_ge_atTop 27] with b hb
         refine ⟨Nat.zero_le b, ?_⟩
         rw [ite_eq_left rfl, zero_add]
@@ -7589,10 +7585,11 @@ private theorem dominant_winner_class_asymptotics_three_three
         have hdiff : f b - 1 * (b.choose 0 : ℂ) * lam ^ (b - 0) =
             ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
               (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
-          dsimp only [f]
+          dsimp only [f, bd4CustomPolyExpansion3]
           rw [hpart, Finset.sum_union hdisj, hW_sum]
           simp only [Nat.choose_zero_right, Nat.cast_one, mul_one, one_mul, Nat.sub_zero,
             add_sub_cancel_left]
+          rfl
         rw [hdiff]
         refine ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)).trans ?_
         calc
@@ -7666,9 +7663,8 @@ private theorem dominant_winner_class_asymptotics_three_three
       let C1 : ℝ := ∑ D ∈ W, ∑ j ∈ Finset.range eW, ‖bd4ExpansionCoeff A A D j θ‖
       let C2 : ℝ := ∑ D ∈ nonW, ∑ j ∈ Finset.range (3 * D.card + 1),
         ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
-      have hC1nn : 0 ≤ C1 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
       have hres := tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne eW
-        (le_of_lt hr'pos) hr'M 27 hC1nn (by
+        (le_of_lt hr'pos) hr'M 27 (by
           filter_upwards [eventually_ge_atTop 27] with b hb
           have heWb : eW ≤ b := by omega
           refine ⟨heWb, ?_⟩
@@ -7718,7 +7714,7 @@ private theorem dominant_winner_class_asymptotics_three_three
                 (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * lam ^ (b - j)) +
               ∑ D ∈ nonW, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
                 (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
-            dsimp only [f]
+            dsimp only [f, bd4CustomPolyExpansion3]
             rw [hpart, Finset.sum_union hdisj, ← hW_sum]
             ring
           rw [hdiff]
@@ -7790,7 +7786,7 @@ private theorem dominant_winner_class_asymptotics_three_three
         have hcard : D.card = eW := hWcard D hD
         have h := bd4ExpansionCoeff_top_eq A A D θ
         rw [hcard, Finset.prod_congr rfl fun e he => by rw [hWJ D hD e he], Finset.prod_const,
-          hcard, ← pow_mul, mul_comm 3 eW] at h
+          hcard, ← pow_mul] at h
         have h6 : (6 : ℂ) ^ eW ≠ 0 := pow_ne_zero eW (by norm_num)
         rw [eq_div_iff h6, mul_comm]
         exact h
@@ -7820,11 +7816,8 @@ private theorem dominant_winner_class_asymptotics_three_three
         ∑ D ∈ SM, ∑ j ∈ Finset.range (3 * D.card + 1), ‖bd4ExpansionCoeff A A D j θ‖
       let C2 : ℝ := ∑ D ∈ NM, ∑ j ∈ Finset.range (3 * D.card + 1),
         ‖bd4ExpansionCoeff A A D j θ‖ * (1 / r') ^ j
-      have hC1nn : 0 ≤ C1 := add_nonneg
-        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
-        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
       have hres := tendsto_rpow_inv_of_dominant_term (C1 := C1) (C2 := C2) f hMpos hlam hAne
-        (3 * eW) (le_of_lt hr'pos) hr'M 27 hC1nn (by
+        (3 * eW) (le_of_lt hr'pos) hr'M 27 (by
           filter_upwards [eventually_ge_atTop 27] with b hb
           have h3eb : 3 * eW ≤ b := by omega
           refine ⟨h3eb, ?_⟩
@@ -7875,7 +7868,7 @@ private theorem dominant_winner_class_asymptotics_three_three
                 (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j)) +
               ∑ D ∈ NM, ∑ j ∈ Finset.range (min b (3 * D.card) + 1),
                 (b.choose j : ℂ) * bd4ExpansionCoeff A A D j θ * P D ^ (b - j) := by
-            dsimp only [f]
+            dsimp only [f, bd4CustomPolyExpansion3]
             rw [hpart1, Finset.sum_union hdisj1, Finset.sum_union hdisj2, ← hW_sum]
             ring
           rw [hdiff]
@@ -8842,6 +8835,83 @@ private theorem full_three_three_core {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) 
               · exact hM3_lt
               · exact hC6_lt) hEq
 
+private theorem norm_stdLayeredOscillatingSum4D_eq_expansion (a b c : ℕ)
+    {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
+    ‖stdLayeredOscillatingSum4D a b c maxK β‖ =
+      ‖bd4LayeredExpansion (Finset.univ : Finset (Fin a)) (Finset.univ : Finset (Fin c))
+        b (bd4CouplingAngle β)‖ := by
+  rw [stdLayeredOscillatingSum4D_eq_indepPolyExpansion a b c hK β, norm_mul]
+  have heq : Complex.I * (bd4CouplingAngle β : ℂ) * ((a + b + c : ℕ) : ℂ) =
+      ((bd4CouplingAngle β * ((a + b + c : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [heq, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+private theorem norm_stdFullLayeredOscillatingSum4D_eq_expansion (a : ℕ) {b : ℕ} (hb : 1 ≤ b)
+    (c : ℕ) {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
+    ‖stdFullLayeredOscillatingSum4D a b c maxK β‖ =
+      ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin a)) (Finset.univ : Finset (Fin c))
+        b (bd4CouplingAngle β)‖ := by
+  rw [stdFullLayeredOscillatingSum4D_eq_indepPolyExpansion a hb c hK β, norm_mul]
+  have heq : Complex.I * (bd4CouplingAngle β : ℂ) * ((a + b + c : ℕ) : ℂ) =
+      ((bd4CouplingAngle β * ((a + b + c : ℕ) : ℝ) : ℝ) : ℂ) * Complex.I := by
+    push_cast; ring
+  rw [heq, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+private theorem bd4Expansion_three_three_cores :
+    (∀ β : ℝ,
+      Tendsto
+        (fun b : ℕ =>
+          ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            (b + 1) (bd4CouplingAngle β)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
+        atTop (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) ∧
+      (∀ᶠ b in atTop,
+        (2 : ℝ) ^ b ≤
+          ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            b (bd4CouplingAngle β)‖) ∧
+      Tendsto
+        (fun b : ℕ =>
+          ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            b (bd4CouplingAngle β)‖)
+        atTop atTop) ∧
+    (∀ β : ℝ,
+      Tendsto
+        (fun b : ℕ =>
+          ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            (b + 1) (bd4CouplingAngle β)‖ ^ ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
+        atTop (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) ∧
+      (∀ᶠ b in atTop,
+        (3 : ℝ) ^ b ≤
+          ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            b (bd4CouplingAngle β)‖) ∧
+      Tendsto
+        (fun b : ℕ =>
+          ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+            b (bd4CouplingAngle β)‖)
+        atTop atTop) := by
+  refine ⟨fun β => ?_, fun β => ?_⟩
+  · have hc := layered_three_three_core (by decide : 3 ≤ 3) β
+    have hnorm : ∀ b, ‖stdLayeredOscillatingSum4D 3 b 3 3 β‖ =
+        ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          b (bd4CouplingAngle β)‖ :=
+      fun b => norm_stdLayeredOscillatingSum4D_eq_expansion 3 b 3 (by decide) β
+    exact ⟨by simpa only [hnorm] using hc.1, by simpa only [hnorm] using hc.2.1,
+      by simpa only [hnorm] using hc.2.2⟩
+  · have hc := full_three_three_core (by decide : 3 ≤ 3) β
+    have hnorm : ∀ b, 1 ≤ b → ‖stdFullLayeredOscillatingSum4D 3 b 3 3 β‖ =
+        ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          b (bd4CouplingAngle β)‖ :=
+      fun b hb => norm_stdFullLayeredOscillatingSum4D_eq_expansion 3 hb 3 (by decide) β
+    have hnorm_succ : ∀ b, ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 3 β‖ =
+        ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+          (b + 1) (bd4CouplingAngle β)‖ :=
+      fun b => hnorm (b + 1) (Nat.succ_pos b)
+    refine ⟨by simpa only [hnorm_succ] using hc.1, ?_, ?_⟩
+    · filter_upwards [hc.2.1, eventually_ge_atTop 1] with b hb hb1
+      rwa [← hnorm b hb1]
+    · refine hc.2.2.congr' ?_
+      filter_upwards [eventually_ge_atTop 1] with b hb1
+      exact hnorm b hb1
+
 theorem stdLayeredOscillatingSum4D_three_three_growth_rate
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
     Tendsto
@@ -8849,18 +8919,30 @@ theorem stdLayeredOscillatingSum4D_three_three_growth_rate
         ‖stdLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
           ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
       atTop
-      (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) :=
-  (layered_three_three_core hK β).1
+      (𝓝 (stdBipartiteIndepMax 3 3 (bd4CouplingAngle β))) := by
+  have hnorm : ∀ b, ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ =
+      ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        b (bd4CouplingAngle β)‖ :=
+    fun b => norm_stdLayeredOscillatingSum4D_eq_expansion 3 b 3 hK β
+  simpa only [hnorm] using (bd4Expansion_three_three_cores.1 β).1
 
 theorem stdLayeredOscillatingSum4D_three_three_eventually_ge_two_pow
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    ∀ᶠ b in atTop, (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ :=
-  (layered_three_three_core hK β).2.1
+    ∀ᶠ b in atTop, (2 : ℝ) ^ b ≤ ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ := by
+  have hnorm : ∀ b, ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ =
+      ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        b (bd4CouplingAngle β)‖ :=
+    fun b => norm_stdLayeredOscillatingSum4D_eq_expansion 3 b 3 hK β
+  simpa only [hnorm] using (bd4Expansion_three_three_cores.1 β).2.1
 
 theorem stdLayeredOscillatingSum4D_three_three_tendsto_atTop
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    Tendsto (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop :=
-  (layered_three_three_core hK β).2.2
+    Tendsto (fun b : ℕ => ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+  have hnorm : ∀ b, ‖stdLayeredOscillatingSum4D 3 b 3 maxK β‖ =
+      ‖bd4LayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        b (bd4CouplingAngle β)‖ :=
+    fun b => norm_stdLayeredOscillatingSum4D_eq_expansion 3 b 3 hK β
+  simpa only [hnorm] using (bd4Expansion_three_three_cores.1 β).2.2
 
 theorem stdFullLayeredOscillatingSum4D_three_three_growth_rate
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
@@ -8869,18 +8951,25 @@ theorem stdFullLayeredOscillatingSum4D_three_three_growth_rate
         ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ ^
           ((1 : ℝ) / ((b + 1 : ℕ) : ℝ)))
       atTop
-      (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) :=
-  (full_three_three_core hK β).1
+      (𝓝 (stdFullBipartiteIndepMax 3 3 (bd4CouplingAngle β))) := by
+  have hnorm : ∀ b, ‖stdFullLayeredOscillatingSum4D 3 (b + 1) 3 maxK β‖ =
+      ‖bd4FullLayeredExpansion (Finset.univ : Finset (Fin 3)) (Finset.univ : Finset (Fin 3))
+        (b + 1) (bd4CouplingAngle β)‖ :=
+    fun b => norm_stdFullLayeredOscillatingSum4D_eq_expansion 3 (Nat.succ_pos b) 3 hK β
+  simpa only [hnorm] using (bd4Expansion_three_three_cores.2 β).1
 
 theorem stdFullLayeredOscillatingSum4D_three_three_eventually_ge_three_pow
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    ∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ :=
-  (full_three_three_core hK β).2.1
+    ∀ᶠ b in atTop, (3 : ℝ) ^ b ≤ ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖ := by
+  filter_upwards [(bd4Expansion_three_three_cores.2 β).2.1, eventually_ge_atTop 1] with b hb hb1
+  rwa [norm_stdFullLayeredOscillatingSum4D_eq_expansion 3 hb1 3 hK β]
 
 theorem stdFullLayeredOscillatingSum4D_three_three_tendsto_atTop
     {maxK : ℕ} (hK : 3 ≤ maxK) (β : ℝ) :
-    Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop :=
-  (full_three_three_core hK β).2.2
+    Tendsto (fun b : ℕ => ‖stdFullLayeredOscillatingSum4D 3 b 3 maxK β‖) atTop atTop := by
+  refine (bd4Expansion_three_three_cores.2 β).2.2.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with b hb1
+  exact (norm_stdFullLayeredOscillatingSum4D_eq_expansion 3 hb1 3 hK β).symm
 
 theorem witness_window_and_pi_separation :
     (Real.sqrt 2 - 1) / 2 < Real.cos (bd4CouplingAngle (Real.pi * Real.sqrt 6 / 12)) ∧
