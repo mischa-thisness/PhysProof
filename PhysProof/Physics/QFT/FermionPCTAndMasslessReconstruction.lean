@@ -8,7 +8,7 @@ import PhysProof.Physics.QFT.FreeField.PCTScalarVectorControl
 import PhysProof.Physics.QFT.PCT.Examples
 import PhysProof.Physics.QFT.Reconstruction.Theorem
 
-/-! Fermion PCT and Massless OS Reconstruction — Graded-local spinor PCT (entire boosts, Θ²=U(0,-1), free Majorana witness) and massless 4D OS reconstruction (spatial clustering, no mass gap, free scalar witness) with controls. -/
+/-! Fermion PCT and Massless OS Reconstruction — Finite normal graded-local PCT (entire boosts, Θ²=U(0,-1), free Majorana) and bosonic 4D OS reconstruction (spatial clustering, no gap, free scalar); no interacting 4D or fermionic OS. -/
 
 noncomputable section
 
@@ -6778,7 +6778,7 @@ def freeMassiveReconstructedTheory :
   let hU := Gap.uniqueVacuum hS one_pos L
   GNS.WightmanData.theory hS hU
 
-theorem freeMassiveReconstructed_isMassless :
+theorem freeMassiveReconstructed_isMasslessReconstruction :
     IsMasslessReconstruction OSSchwartz.scalarType
       (FreeSchwinger.hierarchy 1 one_pos).toFamily freeMassiveReconstructedTheory := by
   let h := FreeSchwinger.freeField_family_meets_reconstruction_hypotheses 1 one_pos
@@ -6804,7 +6804,7 @@ theorem freeMassiveReconstructed_isMassless :
           Bridge.orderedCone_of_tube (hKC y hy)⟩ }
 
 theorem freeMassiveReconstructed_nontrivial : freeMassiveReconstructedTheory.isNontrivial :=
-  freeMassiveReconstructed_isMassless.nontrivial
+  freeMassiveReconstructed_isMasslessReconstruction.nontrivial
 
 theorem freeMassive_isMasslessReconstruction :
     ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
@@ -6812,7 +6812,7 @@ theorem freeMassive_isMasslessReconstruction :
       IsMasslessReconstruction OSSchwartz.scalarType
         (FreeSchwinger.hierarchy 1 one_pos).toFamily qft :=
   ⟨_, inferInstance, inferInstance, inferInstance,
-    freeMassiveReconstructedTheory, freeMassiveReconstructed_isMassless⟩
+    freeMassiveReconstructedTheory, freeMassiveReconstructed_isMasslessReconstruction⟩
 
 private theorem tendsto_inner_of_dense_bounded_local {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (D : Set H) (hD : Dense D) (u : ℝ → H) (C : ℝ) (hC : 0 ≤ C)
@@ -8961,7 +8961,7 @@ assert_pure_kernel massless_family_reconstruction
 assert_pure_kernel massless_oneField_reconstruction
 assert_pure_kernel freeMassiveTubeFamily
 assert_pure_kernel freeMassiveReconstructedTheory
-assert_pure_kernel freeMassiveReconstructed_isMassless
+assert_pure_kernel freeMassiveReconstructed_isMasslessReconstruction
 assert_pure_kernel freeMassiveReconstructed_nontrivial
 assert_pure_kernel freeMassive_isMasslessReconstruction
 assert_pure_kernel masslessGreen
@@ -9017,7 +9017,7 @@ assert_statement_coupled massless_family_reconstruction
 assert_statement_coupled massless_oneField_reconstruction
   [OSSchwartz.Hierarchy, OSSchwartz.OSAxioms, OSSchwartz.HasConnectedTwoPoint,
    HasMasslessReconstructedTheory]
-assert_statement_coupled freeMassiveReconstructed_isMassless
+assert_statement_coupled freeMassiveReconstructed_isMasslessReconstruction
   [OSSchwartz.scalarType, FreeSchwinger.hierarchy, IsMasslessReconstruction]
 assert_statement_coupled freeMassive_isMasslessReconstruction
   [OSSchwartz.scalarType, FreeSchwinger.hierarchy, WightmanTheory]
