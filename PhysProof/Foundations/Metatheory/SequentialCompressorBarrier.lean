@@ -6,7 +6,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Sequential Predictor Barrier — Every computable strictly positive rational sequential binary predictor loses at least one bit per step on some computable deterministic sequence; rational binary predictors only. -/
+/-! Sequential Predictor Barrier — Every strictly positive computable rational additive binary measure incurs at least n bits of KL redundancy on some computable deterministic source; excludes irrational or semimeasure rules. -/
 
 namespace PhysProof.Metatheory.SequentialCompressorBarrier
 
