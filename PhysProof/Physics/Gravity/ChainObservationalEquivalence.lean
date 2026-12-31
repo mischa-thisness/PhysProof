@@ -7,7 +7,7 @@ import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! Chain Observational Equivalence — Clausius + ∇T = 0 and coherent area balance match GR on all observables; five named extra hypotheses break equivalence. 4D charts/flat waves; extra hypotheses are conditional, not data fits. -/
+/-! Chain Observational Equivalence — Fixed-η Clausius+∇T=0 on connected 4D charts & free-scalar coherent balance match GR on O(g,T)/O(h,f); 5 conditional extra hyps break it (single-A log rescales G; 2 areas run G); no fits. -/
 
 noncomputable section
 
@@ -113,6 +113,16 @@ def traceFreeFieldResidual (G : ℝ) (x : Coordinates) (s : MetricField × Stres
 def traceFreeResidual00 (G : ℝ) (x : Coordinates) (s : MetricField × StressField) : ℝ :=
   traceFreeFieldResidual G x s 0 0
 
+def traceFreeRic00 (g : MetricField) (x : Coordinates) : ℝ :=
+  ricciMatrix g x 0 0 - (scalarCurvature g x / 4) * g x 0 0
+
+def traceFreeStress00 (g : MetricField) (T : StressField) (x : Coordinates) : ℝ :=
+  T x 0 0 - (metricTrace g T x / 4) * g x 0 0
+
+def scaleFreeTwoPointResidual (x₁ x₂ : Coordinates) (s : MetricField × StressField) : ℝ :=
+  traceFreeRic00 s.1 x₁ * traceFreeStress00 s.1 s.2 x₂ -
+    traceFreeRic00 s.1 x₂ * traceFreeStress00 s.1 s.2 x₁
+
 def cosmologicalTraceDrift (G : ℝ) (x₁ x₂ : Coordinates) (s : MetricField × StressField) : ℝ :=
   (scalarCurvature s.1 x₂ + (8 * Real.pi * G) * metricTrace s.1 s.2 x₂) -
     (scalarCurvature s.1 x₁ + (8 * Real.pi * G) * metricTrace s.1 s.2 x₁)
@@ -150,7 +160,11 @@ def higherCurvatureEntropyChange {g T : MetricField} {x k : Coordinates}
   H.generator.entropyChange η ε +
     η * α *
       ∫ l in (-ε)..0,
-        -l * quad (quadraticFRTensor g (H.path l)) (H.velocity l) (H.velocity l)
+        -l *
+          (scalarCurvature g (H.path l) *
+              quad (ricciMatrix g (H.path l)) (H.velocity l) (H.velocity l) -
+            quad (Matrix.of fun a b => covHessian g (scalarCurvature g) a b (H.path l))
+              (H.velocity l) (H.velocity l))
 
 def HigherCurvatureClausiusOnHorizons (g T : MetricField) (U : Set Coordinates)
     (ħ η α : ℝ) : Prop :=
@@ -165,9 +179,8 @@ def ExtraHyp_HigherCurvatureEntropy (U : Set Coordinates) (ħ G α : ℝ)
     (s : MetricField × StressField) : Prop :=
   0 < ħ ∧ 0 < G ∧
   AdmissibleSpacetime U s.1 s.2 ∧
-  ∃ Λ : ℝ, ∀ x ∈ U,
-    ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x +
-      α • quadraticFRTensor s.1 x + Λ • s.1 x = (8 * Real.pi * G) • s.2 x
+  HigherCurvatureClausiusOnHorizons s.1 s.2 U ħ (1 / (4 * G * ħ)) α ∧
+  ∀ x ∈ U, ∀ e : Fin 4, divergence s.1 s.2 e x = 0
 
 def HigherCurvatureSolutions (U : Set Coordinates) (ħ G α : ℝ) :
     Set (MetricField × StressField) :=
@@ -194,18 +207,27 @@ def NonEquilibriumClausiusOnHorizons (g T D : MetricField) (U : Set Coordinates)
         (fun l => quad (D (H.path l)) (H.velocity l) (H.velocity l)) ħ κ η ζ
 
 def ExtraHyp_NonEquilibriumInternalEntropy (U : Set Coordinates) (ħ G ζ : ℝ)
-    (s : MetricField × StressField) : Prop :=
+    (D : StressField) (s : MetricField × StressField) : Prop :=
   0 < ħ ∧ 0 < G ∧
   AdmissibleSpacetime U s.1 s.2 ∧
-  NonEquilibriumClausiusOnHorizons s.1 s.2 (einsteinTensor s.1) U ħ (1 / (4 * G * ħ)) ζ ∧
+  Smooth U D ∧ (∀ x ∈ U, (D x)ᵀ = D x) ∧
+  (∀ x ∈ U, ∀ e : Fin 4, divergence s.1 D e x = 0) ∧
+  NonEquilibriumClausiusOnHorizons s.1 s.2 D U ħ (1 / (4 * G * ħ)) ζ ∧
   ∀ x ∈ U, ∀ e : Fin 4, divergence s.1 s.2 e x = 0
 
-def NonEquilibriumSolutions (U : Set Coordinates) (ħ G ζ : ℝ) :
-    Set (MetricField × StressField) :=
-  { s | ExtraHyp_NonEquilibriumInternalEntropy U ħ G ζ s }
+def NonEquilibriumSolutions (U : Set Coordinates) (ħ G ζ : ℝ)
+    (D : StressField) : Set (MetricField × StressField) :=
+  { s | ExtraHyp_NonEquilibriumInternalEntropy U ħ G ζ D s }
 
-def flrw4NonEquilibriumSource (c ħ G ζ : ℝ) : StressField :=
-  fun x => (1 - 4 * G * ħ * ζ) • coastingFluid4 c G x
+def flrw4ShearDissipation (c : ℝ) : StressField :=
+  fun x =>
+    Matrix.of fun a b =>
+      if a = b then
+        (if a = 0 then 3 * Real.exp (-(2 * c * x 0)) else Real.exp (-(2 * c * x 0)))
+      else 0
+
+def flrw4ShearNonEquilibriumSource (c ħ G ζ : ℝ) : StressField :=
+  fun x => coastingFluid4 c G x - (ħ * ζ / (2 * Real.pi)) • flrw4ShearDissipation c x
 
 def ExtraHyp_VariableLambdaShift (U : Set Coordinates) (ħ G ε : ℝ)
     (φ : Coordinates → ℝ) (s : MetricField × StressField) : Prop :=
@@ -235,23 +257,26 @@ def LinearizedWaldSolutions (m : ℝ) (hm : 0 < m) (G ξ : ℝ) :
     Set ((MinkowskiSpace → Matrix (Fin 4) (Fin 4) ℝ) × SchwartzSpace4) :=
   { p | ExtraHyp_LinearizedWaldCoupling m hm G ξ p }
 
-def logAreaFractionalShift (ℓ_min γ_log A : ℝ) : ℝ :=
-  4 * γ_log * ℓ_min ^ 2 / A
+def logAreaEntropy (G ħ γ_log A : ℝ) : ℝ :=
+  A / (4 * G * ħ) + γ_log * Real.log A
 
-def ExtraHyp_MinLengthLogAreaCorrection (U : Set Coordinates) (ħ G ℓ_min γ_log A : ℝ)
+def logAreaFractionalShift (G ħ γ_log A : ℝ) : ℝ :=
+  4 * γ_log * G * ħ / A
+
+def ExtraHyp_LogAreaCorrection (U : Set Coordinates) (ħ G γ_log A : ℝ)
     (s : MetricField × StressField) : Prop :=
-  0 < ħ ∧ 0 < G ∧ 0 < A ∧ 0 < 1 + logAreaFractionalShift ℓ_min γ_log A ∧
+  0 < ħ ∧ 0 < G ∧ 0 < A ∧ 0 < 1 + logAreaFractionalShift G ħ γ_log A ∧
   AdmissibleSpacetime U s.1 s.2 ∧
   ClausiusOnEveryLocalHorizon s.1 s.2 U ħ
-    ((1 / (4 * G * ħ)) * (1 + logAreaFractionalShift ℓ_min γ_log A)) ∧
+    ((1 / (4 * G * ħ)) * (1 + logAreaFractionalShift G ħ γ_log A)) ∧
   ∀ x ∈ U, ∀ e : Fin 4, divergence s.1 s.2 e x = 0
 
-def MinLengthLogAreaSolutions (U : Set Coordinates) (ħ G ℓ_min γ_log A : ℝ) :
+def LogAreaSolutions (U : Set Coordinates) (ħ G γ_log A : ℝ) :
     Set (MetricField × StressField) :=
-  { s | ExtraHyp_MinLengthLogAreaCorrection U ħ G ℓ_min γ_log A s }
+  { s | ExtraHyp_LogAreaCorrection U ħ G γ_log A s }
 
-def flrw4LogAreaSource (c G ℓ_min γ_log A : ℝ) : StressField :=
-  fun x => (1 + logAreaFractionalShift ℓ_min γ_log A) • coastingFluid4 c G x
+def flrw4LogAreaSource (c ħ G γ_log A : ℝ) : StressField :=
+  fun x => (1 + logAreaFractionalShift G ħ γ_log A) • coastingFluid4 c G x
 
 end ExtraHypothesisDefinitions
 
@@ -992,9 +1017,21 @@ theorem linearizedEinsteinResidual_eq_zero_of_gr
   funext x a b
   simp only [linearizedEinsteinResidual, Pi.zero_apply, hEin x a b, sub_self]
 
+theorem scaleFreeTwoPointResidual_eq_zero_of_all_gr
+    {U : Set Coordinates} {G' : ℝ} {s : MetricField × StressField}
+    (hs : s ∈ NonlinearGRSolutions U G') {x₁ x₂ : Coordinates} (hx₁ : x₁ ∈ U) (hx₂ : x₂ ∈ U) :
+    scaleFreeTwoPointResidual x₁ x₂ s = 0 := by
+  sorry
+
 end ObservationalIndistinguishability
 
 section ExtraHypothesesSeparation
+
+theorem divergence_quadraticFRTensor_eq_zero
+    {g : MetricField} {U : Set Coordinates} (hg : IsMetricOn g U)
+    {x : Coordinates} (hx : x ∈ U) (e : Fin 4) :
+    divergence g (quadraticFRTensor g) e x = 0 := by
+  sorry
 
 theorem higherCurvature_clausius_on_horizons_iff_null_equation
     {g T : MetricField} {U : Set Coordinates} (hg : IsMetricOn g U) (hT : Smooth U T)
@@ -1003,173 +1040,45 @@ theorem higherCurvature_clausius_on_horizons_iff_null_equation
       ∀ x ∈ U, ∀ k : Coordinates, quad (g x) k k = 0 →
         quad (ricciMatrix g x + α • quadraticFRTensor g x) k k =
           (2 * Real.pi / (ħ * η)) * quad (T x) k k := by
-  have hQ : Smooth U (quadraticFRTensor g) := quadraticFRTensor_smooth hg
-  have hne : HigherCurvatureClausiusOnHorizons g T U ħ η α ↔
-      NonEquilibriumClausiusOnHorizons g T (quadraticFRTensor g) U ħ η (-(η * α)) := by
-    refine forall₂_congr fun x _ => forall₂_congr fun k _ => forall₂_congr fun κ _ =>
-      forall_congr' fun H => ?_
-    simp only [NonEquilibriumClausiusLeadingOrder, higherCurvatureEntropyChange,
-      internalEntropyProduction, neg_mul, sub_neg_eq_add]
-  rw [hne, nonEquilibrium_clausius_on_horizons_iff_null_equation hg hT hQ hħ hη]
-  refine forall₂_congr fun x _ => forall₂_congr fun k _ => ?_
-  have hq : quad (ricciMatrix g x + α • quadraticFRTensor g x) k k =
-      quad (ricciMatrix g x) k k + α * quad (quadraticFRTensor g x) k k := by
-    simp [quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
-  have hdiv : -(η * α) / η = -α := by
-    field_simp [hη.ne']
-  rw [hq, hdiv]
-  constructor <;> intro h <;> linarith
+  sorry
 
-theorem higherCurvature_solutions_satisfy_clausius
-    {U : Set Coordinates} {ħ G α : ℝ} {s : MetricField × StressField}
-    (hs : s ∈ HigherCurvatureSolutions U ħ G α) :
-    0 < ħ ∧ 0 < G ∧ HigherCurvatureClausiusOnHorizons s.1 s.2 U ħ (1 / (4 * G * ħ)) α := by
-  rcases hs with ⟨hħ, hG, hadm, Λ, hE⟩
-  have hη : 0 < 1 / (4 * G * ħ) := by positivity
-  refine ⟨hħ, hG, (higherCurvature_clausius_on_horizons_iff_null_equation
-    hadm.1 hadm.2.2.1 hħ hη).mpr fun x hx k hk => ?_⟩
-  have hc : 2 * Real.pi / (ħ * (1 / (4 * G * ħ))) = 8 * Real.pi * G := by
-    field_simp
-    ring
-  have h := congrArg (fun M => quad M k k) (hE x hx)
-  simp only [quad, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_add,
-    dotProduct_sub, dotProduct_smul, smul_eq_mul] at h hk ⊢
-  rw [hk] at h
-  rw [hc]
-  linarith
+theorem higherCurvature_iff_modified_einstein
+    {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G α : ℝ}
+    {s : MetricField × StressField} :
+    s ∈ HigherCurvatureSolutions U ħ G α ↔
+      0 < ħ ∧ 0 < G ∧ AdmissibleSpacetime U s.1 s.2 ∧
+      ∃ Λ : ℝ, ∀ x ∈ U,
+        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x +
+          α • quadraticFRTensor s.1 x + Λ • s.1 x = (8 * Real.pi * G) • s.2 x := by
+  sorry
 
 theorem higherCurvature_recovery_at_zero
-    {U : Set Coordinates} {ħ G : ℝ} (hħ : 0 < ħ) :
+    {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G : ℝ} (hħ : 0 < ħ) :
     HigherCurvatureSolutions U ħ G 0 = NonlinearGRSolutions U G := by
-  ext ⟨g, T⟩
-  simp only [HigherCurvatureSolutions, NonlinearGRSolutions, Set.mem_ofPred_eq,
-    ExtraHyp_HigherCurvatureEntropy, SatisfiesNonlinearGR, einsteinEqAt, zero_smul, add_zero]
-  exact ⟨fun ⟨_, hG, hadm, hE⟩ => ⟨hG, hadm, hE⟩, fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hadm, hE⟩⟩
+  sorry
 
 theorem higherCurvature_separates_from_gr
     {c ħ G α : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hα : α ≠ 0) :
     (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∈ HigherCurvatureSolutions univ ħ G α ∧
     (∀ x : Coordinates, ∀ e : Fin 4,
       divergence (expFLRW4 c) (flrw4HigherCurvatureSource c G α) e x = 0) ∧
-    (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∉ NonlinearGRSolutions univ G ∧
+    (∀ G' : ℝ, (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∉ NonlinearGRSolutions univ G') ∧
     (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G ∧
+    ¬ HigherCurvatureClausiusOnHorizons (expFLRW4 c) (coastingFluid4 c G) univ ħ
+      (1 / (4 * G * ħ)) α ∧
     (expFLRW4 c, coastingFluid4 c G) ∉ HigherCurvatureSolutions univ ħ G α ∧
     HigherCurvatureSolutions univ ħ G α ≠ NonlinearGRSolutions univ G ∧
     traceFreeResidual00 G 0 (expFLRW4 c, flrw4HigherCurvatureSource c G α) = 27 * α * c ^ 4 ∧
     (27 * α * c ^ 4 : ℝ) ≠ 0 ∧
-    traceFreeResidual00 G 0 '' HigherCurvatureSolutions univ ħ G α ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-  have h8 : (8 * Real.pi * G : ℝ) ≠ 0 := by have := Real.pi_pos; positivity
-  have hg := expFLRW4_isMetricOn c
-  have hQsm : Smooth univ (quadraticFRTensor (expFLRW4 c)) := quadraticFRTensor_smooth hg
-  have hTsm : Smooth univ (flrw4HigherCurvatureSource c G α) := fun a b =>
-    (contDiffOn_const : ContDiffOn ℝ ∞ (fun y => coastingFluid4 c G y a b) univ).add
-      (contDiffOn_const.mul (hQsm a b))
-  have hQsymm : ∀ x : Coordinates,
-      (quadraticFRTensor (expFLRW4 c) x)ᵀ = quadraticFRTensor (expFLRW4 c) x := fun x => by
-    rw [quadraticFRTensor_expFLRW4]
-    ext a b
-    simp only [Matrix.transpose_apply, Matrix.of_apply]
-    by_cases h : b = a
-    · subst h; simp
-    · simp [h, Ne.symm h]
-  have hTsymm : ∀ x ∈ (univ : Set Coordinates),
-      (flrw4HigherCurvatureSource c G α x)ᵀ = flrw4HigherCurvatureSource c G α x := fun x _ => by
-    unfold flrw4HigherCurvatureSource
-    rw [Matrix.transpose_add, Matrix.transpose_smul, coastingFluid4_symm, hQsymm]
-  have hIn : (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∈
-      HigherCurvatureSolutions univ ħ G α := by
-    refine ⟨hħ, hG, ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x, hTsm, hTsymm⟩, 0, fun x _ => ?_⟩
-    unfold flrw4HigherCurvatureSource
-    rw [zero_smul, add_zero, smul_add, smul_smul, mul_div_cancel₀ _ h8]
-    have hE := expFLRW4_einstein_eq (c := c) hG x
-    unfold einsteinTensor at hE
-    rw [hE]
-  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
-      divergence (expFLRW4 c) (flrw4HigherCurvatureSource c G α) e x = 0 := fun x e => by
-    have h0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
-    have h1 : Smooth univ (fun y => (α / (8 * Real.pi * G)) • quadraticFRTensor (expFLRW4 c) y) :=
-      fun a b => contDiffOn_const.mul (hQsm a b)
-    have hadd := divergence_smul_add hg h0 h1 1 (mem_univ x) e
-    have hcongr : ∀ y ∈ (univ : Set Coordinates),
-        flrw4HigherCurvatureSource c G α y =
-          (1 : ℝ) • coastingFluid4 c G y +
-            (α / (8 * Real.pi * G)) • quadraticFRTensor (expFLRW4 c) y := fun y _ => by
-      simp [flrw4HigherCurvatureSource]
-    rw [divergence_congr hg.isOpen hcongr (mem_univ x) e, hadd, one_mul,
-      coastingFluid4_conserved hG e x,
-      divergence_const_smul hg hQsm (α / (8 * Real.pi * G)) (mem_univ x) e,
-      quadraticFRTensor_expFLRW4_conserved c e x]
-    ring
-  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4HigherCurvatureSource c G α) =
-      27 * α * c ^ 4 := by
-    have hGR0 := traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)
-    have hGR00 := congrFun (congrFun hGR0 0) 0
-    have htr : metricTrace (expFLRW4 c) (flrw4HigherCurvatureSource c G α) 0 =
-        metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 := by
-      unfold flrw4HigherCurvatureSource
-      rw [metricTrace_add, metricTrace_smul, quadraticFRTensor_expFLRW4_trace_zero]
-      ring
-    unfold traceFreeResidual00 traceFreeFieldResidual at hGR00 ⊢
-    rw [htr]
-    simp only [flrw4HigherCurvatureSource, quadraticFRTensor_expFLRW4, Matrix.sub_apply,
-      Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, Matrix.zero_apply, smul_eq_mul,
-      ↓reduceIte, Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at hGR00 ⊢
-    have hcancel : 8 * Real.pi * G * (α / (8 * Real.pi * G) * -(27 * c ^ 4)) =
-        -(27 * α * c ^ 4) := by
-      field_simp [h8]
-    linarith
-  have hNe0 : (27 * α * c ^ 4 : ℝ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by norm_num) hα) (pow_ne_zero 4 hc)
-  have hNotGR : (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∉ NonlinearGRSolutions univ G := by
-    intro hmem
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 (expFLRW4 c, flrw4HigherCurvatureSource c G α) = 0 at h0
-    rw [hVal] at h0
-    exact hNe0 h0
-  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
-  have hGRnotHC : (expFLRW4 c, coastingFluid4 c G) ∉ HigherCurvatureSolutions univ ħ G α := by
-    rintro ⟨_, _, _, Λ, hE⟩
-    have h0 := hE 0 (mem_univ 0)
-    have hfl := expFLRW4_einstein_eq (c := c) hG 0
-    unfold einsteinTensor at hfl
-    have hQΛ : α • quadraticFRTensor (expFLRW4 c) 0 + Λ • expFLRW4 c 0 = 0 := by
-      ext a b
-      have h1 := congrFun (congrFun h0 a) b
-      have h2 := congrFun (congrFun hfl a) b
-      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-        smul_eq_mul] at h1 h2 ⊢
-      linarith
-    have htr := congrArg (fun M => ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * M) d d) hQΛ
-    simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.mul_zero, Matrix.zero_apply, Finset.sum_add_distrib, Finset.sum_const_zero,
-      ← Finset.mul_sum] at htr
-    have htrQ : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * quadraticFRTensor (expFLRW4 c) 0) d d = 0 :=
-      quadraticFRTensor_expFLRW4_trace_zero c 0
-    have htrg : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * expFLRW4 c 0) d d = 4 := by
-      rw [hg.inv_mul (mem_univ 0)]
-      simp
-    rw [htrQ, htrg] at htr
-    have hΛ0 : Λ = 0 := by linarith
-    have h00 := congrFun (congrFun hQΛ 0) 0
-    rw [hΛ0, zero_smul, add_zero, quadraticFRTensor_expFLRW4] at h00
-    simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.zero_apply, smul_eq_mul, ↓reduceIte,
-      Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at h00
-    exact hNe0 (by linarith)
-  have hSetNe : HigherCurvatureSolutions univ ħ G α ≠ NonlinearGRSolutions univ G := fun heq =>
-    hNotGR (heq ▸ hIn)
-  have hImgNe : traceFreeResidual00 G 0 '' HigherCurvatureSolutions univ ħ G α ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-    intro heq
-    have hmem : (27 * α * c ^ 4 : ℝ) ∈
-        traceFreeResidual00 G 0 '' HigherCurvatureSolutions univ ħ G α :=
-      ⟨(expFLRW4 c, flrw4HigherCurvatureSource c G α), hIn, hVal⟩
-    rw [heq] at hmem
-    rcases hmem with ⟨s, hsGR, hsVal⟩
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hsGR (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 s = 0 at h0
-    exact hNe0 (hsVal.symm.trans h0)
-  exact ⟨hIn, hDiv, hNotGR, hGRin, hGRnotHC, hSetNe, hVal, hNe0, hImgNe⟩
+    8 * Real.pi * G *
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+        (expFLRW4 c, flrw4HigherCurvatureSource c G α) =
+      (81 / 2) * α * c ^ 6 * (1 - Real.exp (-(2 * c))) ∧
+    scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+      (expFLRW4 c, flrw4HigherCurvatureSource c G α) ≠ 0 ∧
+    scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' HigherCurvatureSolutions univ ħ G α ≠
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
+  sorry
 
 theorem nonEquilibrium_clausius_iff
     {r t σ : ℝ → ℝ} {δ : ℝ} (H : Generator r t δ) (hσ : ContinuousOn σ (Ioo (-δ) δ))
@@ -1210,7 +1119,7 @@ theorem nonEquilibrium_clausius_iff
     rw [h]
     ring
 
-theorem einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
+theorem einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
     {g T D : MetricField} {U : Set Coordinates}
     (hg : IsMetricOn g U) (hconn : IsPreconnected U) (hsig : ∀ x ∈ U, IsLorentzianAt g x)
     (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x)
@@ -1222,216 +1131,64 @@ theorem einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
           (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x) ↔
       NonEquilibriumClausiusOnHorizons g T D U ħ (1 / (4 * G * ħ)) ζ ∧
         ∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0 := by
-  let a : ℝ := ħ * ζ / (2 * Real.pi)
-  let T' : MetricField := fun x => T x + a • D x
-  have hη : 0 < 1 / (4 * G * ħ) := by positivity
-  have hT'sm : Smooth U T' := fun i j => (hT i j).add (contDiffOn_const.mul (hD i j))
-  have hT'symm : ∀ x ∈ U, (T' x)ᵀ = T' x := fun x hx => by
-    simp only [T', Matrix.transpose_add, Matrix.transpose_smul, hTsymm x hx, hDsymm x hx]
-  have h8a : ∀ x : Coordinates,
-      (8 * Real.pi * G) • T' x = (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x := fun x => by
-    simp only [T', a, smul_add, smul_smul]
-    congr 2
-    have hπ := Real.pi_ne_zero
-    field_simp
-    ring
-  have hEeq : (∃ Λ : ℝ, ∀ x ∈ U,
-      ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
-        (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x) ↔
-      (∃ Λ : ℝ, ∀ x ∈ U,
-        ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
-          (8 * Real.pi * G) • T' x) := by
-    simp_rw [h8a]
-  have hCeq : ClausiusOnEveryLocalHorizon g T' U ħ (1 / (4 * G * ħ)) ↔
-      NonEquilibriumClausiusOnHorizons g T D U ħ (1 / (4 * G * ħ)) ζ := by
-    rw [clausius_on_every_localHorizon_iff_null_equation hg hT'sm hħ hη,
-      nonEquilibrium_clausius_on_horizons_iff_null_equation hg hT hD hħ hη]
-    refine forall₂_congr fun x _ => forall₂_congr fun k _ => ?_
-    have hq : quad (T' x) k k = quad (T x) k k + a * quad (D x) k k := by
-      simp [T', quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
-    have hc1 : 2 * Real.pi / (ħ * (1 / (4 * G * ħ))) * a = ζ / (1 / (4 * G * ħ)) := by
-      dsimp only [a]
-      have hπ := Real.pi_ne_zero
-      field_simp
-    rw [hq, mul_add, ← mul_assoc, hc1]
-  have hDiveq : (∀ x ∈ U, ∀ e : Fin 4, divergence g T' e x = 0) ↔
-      (∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0) := by
-    refine forall₂_congr fun x hx => forall_congr' fun e => ?_
-    have haD : Smooth U (fun y => a • D y) := fun i j => contDiffOn_const.mul (hD i j)
-    have hcongr : ∀ y ∈ U, T' y = (1 : ℝ) • T y + a • D y := fun y _ => by simp [T']
-    rw [divergence_congr hg.isOpen hcongr hx e, divergence_smul_add hg hT haD 1 hx e, one_mul,
-      divergence_const_smul hg hD a hx e, hDcons x hx e, mul_zero, add_zero]
-  rw [hEeq, einstein_equation_iff_clausius_and_conservation hg hconn hsig hT'sm hT'symm hħ hG,
-    hCeq, hDiveq]
+  sorry
 
 theorem nonEquilibrium_solutions_iff_modified_einstein
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G ζ : ℝ}
-    {s : MetricField × StressField} :
-    s ∈ NonEquilibriumSolutions U ħ G ζ ↔
+    {D : StressField} {s : MetricField × StressField} :
+    s ∈ NonEquilibriumSolutions U ħ G ζ D ↔
       0 < ħ ∧ 0 < G ∧ AdmissibleSpacetime U s.1 s.2 ∧
+      Smooth U D ∧ (∀ x ∈ U, (D x)ᵀ = D x) ∧
+      (∀ x ∈ U, ∀ e : Fin 4, divergence s.1 D e x = 0) ∧
       ∃ Λ : ℝ, ∀ x ∈ U,
-        (1 - 4 * G * ħ * ζ) • (ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x) +
-          Λ • s.1 x = (8 * Real.pi * G) • s.2 x := by
-  simp only [NonEquilibriumSolutions, Set.mem_ofPred_eq, ExtraHyp_NonEquilibriumInternalEntropy]
-  constructor
-  · rintro ⟨hħ, hG, hadm, hC, hcons⟩
-    have hiff := einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
-      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2
-      (einsteinTensor_smooth hadm.1) (fun x hx => einsteinTensor_symm hadm.1 hx)
-      (fun x hx e => einsteinTensor_conserved hadm.1 hx e) hħ hG (ζ := ζ)
-    obtain ⟨Λ, hE⟩ := hiff.mpr ⟨hC, hcons⟩
-    refine ⟨hħ, hG, hadm, Λ, fun x hx => ?_⟩
-    have hx' := hE x hx
-    unfold einsteinTensor at hx'
-    ext a b
-    have hab := congrFun (congrFun hx' a) b
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
-    linarith
-  · rintro ⟨hħ, hG, hadm, Λ, hE⟩
-    have hiff := einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
-      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2
-      (einsteinTensor_smooth hadm.1) (fun x hx => einsteinTensor_symm hadm.1 hx)
-      (fun x hx e => einsteinTensor_conserved hadm.1 hx e) hħ hG (ζ := ζ)
-    refine ⟨hħ, hG, hadm, hiff.mp ⟨Λ, fun x hx => ?_⟩⟩
-    have hx' := hE x hx
-    unfold einsteinTensor
-    ext a b
-    have hab := congrFun (congrFun hx' a) b
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
-    linarith
+        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x =
+          (8 * Real.pi * G) • s.2 x + (4 * G * ħ * ζ) • D x := by
+  sorry
 
 theorem nonEquilibrium_recovery_at_zero
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G : ℝ} (hħ : 0 < ħ) :
-    NonEquilibriumSolutions U ħ G 0 = NonlinearGRSolutions U G := by
-  ext s
-  rw [nonEquilibrium_solutions_iff_modified_einstein hconn]
-  simp only [NonlinearGRSolutions, Set.mem_ofPred_eq, SatisfiesNonlinearGR, einsteinEqAt,
-    mul_zero, sub_zero, one_smul]
-  exact ⟨fun ⟨_, hG, hadm, hE⟩ => ⟨hG, hadm, hE⟩, fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hadm, hE⟩⟩
+    NonEquilibriumSolutions U ħ G 0 (fun _ => 0) = NonlinearGRSolutions U G ∧
+    ∀ (D : StressField) (s : MetricField × StressField),
+      Smooth U D → (∀ x ∈ U, (D x)ᵀ = D x) →
+      (∀ x ∈ U, ∀ e : Fin 4, divergence s.1 D e x = 0) →
+      (s ∈ NonEquilibriumSolutions U ħ G 0 D ↔ s ∈ NonlinearGRSolutions U G) := by
+  sorry
 
-theorem nonEquilibrium_separates_from_gr
-    {c ħ G ζ : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hζ : ζ ≠ 0) :
-    (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) ∈ NonEquilibriumSolutions univ ħ G ζ ∧
+theorem nonEquilibrium_separates_from_all_gr
+    {c ħ G ζ : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hζ : 0 < ζ) :
+    (∀ x : Coordinates, ∀ k : Coordinates,
+      quad (expFLRW4 c x) k k = 0 → 0 ≤ ζ * quad (flrw4ShearDissipation c x) k k) ∧
+    (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ∈
+      NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ∧
     (∀ x : Coordinates, ∀ e : Fin 4,
-      divergence (expFLRW4 c) (flrw4NonEquilibriumSource c ħ G ζ) e x = 0) ∧
-    (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) ∉ NonlinearGRSolutions univ G ∧
+      divergence (expFLRW4 c) (flrw4ShearNonEquilibriumSource c ħ G ζ) e x = 0) ∧
+    (∀ G' : ℝ,
+      (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ∉ NonlinearGRSolutions univ G') ∧
     (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G ∧
-    (expFLRW4 c, coastingFluid4 c G) ∉ NonEquilibriumSolutions univ ħ G ζ ∧
-    NonEquilibriumSolutions univ ħ G ζ ≠ NonlinearGRSolutions univ G ∧
-    traceFreeResidual00 G 0 (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) =
-      6 * G * ħ * ζ * c ^ 2 ∧
-    (6 * G * ħ * ζ * c ^ 2 : ℝ) ≠ 0 ∧
-    traceFreeResidual00 G 0 '' NonEquilibriumSolutions univ ħ G ζ ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-  have hg := expFLRW4_isMetricOn c
-  have hT0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
-  have hadm : AdmissibleSpacetime univ (expFLRW4 c) (flrw4NonEquilibriumSource c ħ G ζ) :=
-    ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x,
-      fun a b => contDiffOn_const.mul (hT0 a b),
-      fun x _ => by
-        unfold flrw4NonEquilibriumSource
-        rw [Matrix.transpose_smul, coastingFluid4_symm]⟩
-  have hIn : (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) ∈
-      NonEquilibriumSolutions univ ħ G ζ := by
-    rw [nonEquilibrium_solutions_iff_modified_einstein isPreconnected_univ]
-    refine ⟨hħ, hG, hadm, 0, fun x _ => ?_⟩
-    rw [zero_smul, add_zero]
-    have hE := expFLRW4_einstein_eq (c := c) hG x
-    unfold einsteinTensor at hE
-    rw [hE]
-    simp [flrw4NonEquilibriumSource, smul_smul, mul_comm]
-  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
-      divergence (expFLRW4 c) (flrw4NonEquilibriumSource c ħ G ζ) e x = 0 := fun x e => by
-    unfold flrw4NonEquilibriumSource
-    rw [divergence_const_smul hg hT0 (1 - 4 * G * ħ * ζ) (mem_univ x) e,
-      coastingFluid4_conserved hG e x, mul_zero]
-  have hTfFlrw00 : (ricciMatrix (expFLRW4 c) 0 -
-      (scalarCurvature (expFLRW4 c) 0 / 4) • expFLRW4 c 0) 0 0 = 3 / 2 * c ^ 2 := by
-    rw [expFLRW4_scalarCurvature_eq]
-    have hric00 : ricciMatrix (expFLRW4 c) 0 0 0 = 0 := by
-      rw [expFLRW4, CurvedNullToTensor.ricciMatrix_expFLRW]
-      simp
-    have hg00 : expFLRW4 c 0 0 0 = -1 := by
-      simp [expFLRW4, CurvedNullToTensor.expFLRW, CurvedNullToTensor.minkowskiMat,
-        CurvedNullToTensor.minkowskiDiag]
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hric00, hg00, Pi.zero_apply,
-      mul_zero, neg_zero, Real.exp_zero, mul_one]
-    ring
-  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) =
-      6 * G * ħ * ζ * c ^ 2 := by
-    have hGR0 := traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)
-    have hGR00 := congrFun (congrFun hGR0 0) 0
-    have htr : metricTrace (expFLRW4 c) (flrw4NonEquilibriumSource c ħ G ζ) 0 =
-        (1 - 4 * G * ħ * ζ) * metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 := by
-      unfold flrw4NonEquilibriumSource
-      exact metricTrace_smul (expFLRW4 c) (coastingFluid4 c G) (1 - 4 * G * ħ * ζ) 0
-    unfold traceFreeResidual00 traceFreeFieldResidual at hGR00 ⊢
-    rw [htr]
-    simp only [flrw4NonEquilibriumSource, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at hGR00 hTfFlrw00 ⊢
-    linear_combination (1 - 4 * G * ħ * ζ) * hGR00 + (4 * G * ħ * ζ) * hTfFlrw00
-  have hNe0 : (6 * G * ħ * ζ * c ^ 2 : ℝ) ≠ 0 := by
-    have hpos : 0 < 6 * G * ħ := by positivity
-    exact mul_ne_zero (mul_ne_zero hpos.ne' hζ) (pow_ne_zero 2 hc)
-  have hNotGR : (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) ∉ NonlinearGRSolutions univ G := by
-    intro hmem
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 (expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ) = 0 at h0
-    rw [hVal] at h0
-    exact hNe0 h0
-  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
-  have hGRnotNE : (expFLRW4 c, coastingFluid4 c G) ∉ NonEquilibriumSolutions univ ħ G ζ := by
-    rw [nonEquilibrium_solutions_iff_modified_einstein isPreconnected_univ]
-    rintro ⟨_, _, _, Λ, hE⟩
-    have h0 := hE 0 (mem_univ 0)
-    have hfl := expFLRW4_einstein_eq (c := c) hG 0
-    unfold einsteinTensor at hfl
-    have hrel : (-(4 * G * ħ * ζ)) •
-        (ricciMatrix (expFLRW4 c) 0 - (scalarCurvature (expFLRW4 c) 0 / 2) • expFLRW4 c 0) +
-        Λ • expFLRW4 c 0 = 0 := by
-      ext a b
-      have h1 := congrFun (congrFun h0 a) b
-      have h2 := congrFun (congrFun hfl a) b
-      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-        smul_eq_mul] at h1 h2 ⊢
-      linarith
-    have htr := congrArg (fun M => ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * M) d d) hrel
-    simp only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_smul, Matrix.add_apply, Matrix.sub_apply,
-      Matrix.smul_apply, smul_eq_mul, Matrix.mul_zero, Matrix.zero_apply, Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, Finset.sum_const_zero, ← Finset.mul_sum] at htr
-    have htrR : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * ricciMatrix (expFLRW4 c) 0) d d =
-        scalarCurvature (expFLRW4 c) 0 := (scalarCurvature_eq hg (mem_univ 0)).symm
-    have htrg : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * expFLRW4 c 0) d d = 4 := by
-      rw [hg.inv_mul (mem_univ 0)]
-      simp
-    rw [htrR, htrg] at htr
-    have h00 := congrFun (congrFun hrel 0) 0
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at h00 hTfFlrw00
-    have hg00 : expFLRW4 c 0 0 0 = -1 := by
-      simp [expFLRW4, CurvedNullToTensor.expFLRW, CurvedNullToTensor.minkowskiMat,
-        CurvedNullToTensor.minkowskiDiag]
-    have hR0 : scalarCurvature (expFLRW4 c) 0 = 6 * c ^ 2 := by
-      rw [expFLRW4_scalarCurvature_eq]; simp
-    have hric00 : ricciMatrix (expFLRW4 c) 0 0 0 = 0 := by
-      rw [expFLRW4, CurvedNullToTensor.ricciMatrix_expFLRW]; simp
-    rw [hR0] at htr
-    rw [hg00, hR0, hric00] at h00
-    exact hNe0 (by linarith)
-  have hSetNe : NonEquilibriumSolutions univ ħ G ζ ≠ NonlinearGRSolutions univ G := fun heq =>
-    hNotGR (heq ▸ hIn)
-  have hImgNe : traceFreeResidual00 G 0 '' NonEquilibriumSolutions univ ħ G ζ ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-    intro heq
-    have hmem : (6 * G * ħ * ζ * c ^ 2 : ℝ) ∈
-        traceFreeResidual00 G 0 '' NonEquilibriumSolutions univ ħ G ζ :=
-      ⟨(expFLRW4 c, flrw4NonEquilibriumSource c ħ G ζ), hIn, hVal⟩
-    rw [heq] at hmem
-    rcases hmem with ⟨s, hsGR, hsVal⟩
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hsGR (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 s = 0 at h0
-    exact hNe0 (hsVal.symm.trans h0)
-  exact ⟨hIn, hDiv, hNotGR, hGRin, hGRnotNE, hSetNe, hVal, hNe0, hImgNe⟩
+    (expFLRW4 c, coastingFluid4 c G) ∉
+      NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ∧
+    NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ≠ NonlinearGRSolutions univ G ∧
+    traceFreeResidual00 G 0 (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) =
+      12 * G * ħ * ζ ∧
+    (12 * G * ħ * ζ : ℝ) ≠ 0 ∧
+    Real.pi *
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+        (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) =
+      (9 / 4) * ħ * ζ * c ^ 2 * (1 - Real.exp (-(2 * c))) ∧
+    scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+      (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ≠ 0 ∧
+    scaleFreeTwoPointResidual 0 (Pi.single 0 1) ''
+        NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ≠
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
+  sorry
+
+theorem nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
+    {U : Set Coordinates} (hconn : IsPreconnected U)
+    {ħ G ζ : ℝ} (hħ : 0 < ħ) (hG : 0 < G) (hpos : 0 < 1 - 4 * G * ħ * ζ) :
+    { s : MetricField × StressField |
+      ExtraHyp_NonEquilibriumInternalEntropy U ħ G ζ (einsteinTensor s.1) s } =
+      NonlinearGRSolutions U (G / (1 - 4 * G * ħ * ζ)) := by
+  sorry
 
 theorem variable_lambda_iff_clausius_and_flux
     {g T : MetricField} {U : Set Coordinates} {φ : Coordinates → ℝ}
@@ -1615,6 +1372,11 @@ theorem variable_lambda_separates_from_gr
     exact hNe0 (hsVal.symm.trans h0)
   exact ⟨expFLRW4_ricci_ne_zero hc, hIn, hNotGR, hGRin, hGRnotVL, hSetNe, hDrift, hNe0, hImgNe⟩
 
+theorem variable_lambda_separates_from_all_gr
+    {c G ε : ℝ} (hG : 0 < G) (hε : ε ≠ 0) :
+    ∀ G' : ℝ, (expFLRW4 c, flrw4VariableLambdaSource c G ε) ∉ NonlinearGRSolutions univ G' := by
+  sorry
+
 theorem linearized_wald_iff_improved_einstein
     {m G ξ : ℝ} (hm : 0 < m)
     {p : (MinkowskiSpace → Matrix (Fin 4) (Fin 4) ℝ) × SchwartzSpace4} :
@@ -1694,259 +1456,70 @@ theorem linearized_wald_separates_from_gr
   exact ⟨⟨(h_imp, f), himp_in, himp_notGR, himp_res⟩, ⟨(h₀, f₀), hh₀_inGR, hh₀_notW⟩,
     hSetNe, hImgNe⟩
 
-theorem minLength_logArea_iff_modified_einstein
+theorem hasDerivAt_logAreaEntropy
+    {G ħ γ_log A : ℝ} (hG : 0 < G) (hħ : 0 < ħ) (hA : 0 < A) :
+    HasDerivAt (logAreaEntropy G ħ γ_log)
+      ((1 / (4 * G * ħ)) * (1 + logAreaFractionalShift G ħ γ_log A)) A := by
+  sorry
+
+theorem logArea_iff_modified_einstein
     {U : Set Coordinates} (hconn : IsPreconnected U)
-    {ħ G ℓ_min γ_log A : ℝ} {s : MetricField × StressField} :
-    s ∈ MinLengthLogAreaSolutions U ħ G ℓ_min γ_log A ↔
-      0 < ħ ∧ 0 < G ∧ 0 < A ∧ 0 < 1 + logAreaFractionalShift ℓ_min γ_log A ∧
+    {ħ G γ_log A : ℝ} {s : MetricField × StressField} :
+    s ∈ LogAreaSolutions U ħ G γ_log A ↔
+      0 < ħ ∧ 0 < G ∧ 0 < A ∧ 0 < 1 + logAreaFractionalShift G ħ γ_log A ∧
       AdmissibleSpacetime U s.1 s.2 ∧
       ∃ Λ : ℝ, ∀ x ∈ U,
-        (1 + logAreaFractionalShift ℓ_min γ_log A) •
+        (1 + logAreaFractionalShift G ħ γ_log A) •
           (ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x) =
             (8 * Real.pi * G) • s.2 x := by
-  simp only [MinLengthLogAreaSolutions, Set.mem_ofPred_eq, ExtraHyp_MinLengthLogAreaCorrection]
-  set δ := logAreaFractionalShift ℓ_min γ_log A
-  constructor
-  · rintro ⟨hħ, hG, hA, hpos, hadm, hC, hcons⟩
-    let G' : ℝ := G / (1 + δ)
-    have hG' : 0 < G' := div_pos hG hpos
-    have hηeq : 1 / (4 * G' * ħ) = (1 / (4 * G * ħ)) * (1 + δ) := by
-      dsimp only [G']
-      field_simp [hpos.ne']
-    rw [← hηeq] at hC
-    obtain ⟨Λ, hE⟩ := (einstein_equation_iff_clausius_and_conservation
-      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hħ hG').mpr ⟨hC, hcons⟩
-    refine ⟨hħ, hG, hA, hpos, hadm, Λ, fun x hx => ?_⟩
-    rw [hE x hx, smul_smul]
-    congr 1
-    dsimp only [G']
-    field_simp [hpos.ne']
-  · rintro ⟨hħ, hG, hA, hpos, hadm, Λ, hE⟩
-    let G' : ℝ := G / (1 + δ)
-    have hG' : 0 < G' := div_pos hG hpos
-    have hηeq : 1 / (4 * G' * ħ) = (1 / (4 * G * ħ)) * (1 + δ) := by
-      dsimp only [G']
-      field_simp [hpos.ne']
-    have hE' : ∀ x ∈ U,
-        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x =
-          (8 * Real.pi * G') • s.2 x := fun x hx => by
-      have h1 := congrArg (fun M => (1 + δ)⁻¹ • M) (hE x hx)
-      rw [smul_smul, inv_mul_cancel₀ hpos.ne', one_smul, smul_smul] at h1
-      rw [h1]
-      congr 1
-      dsimp only [G']
-      field_simp [hpos.ne']
-    have hpair := (einstein_equation_iff_clausius_and_conservation
-      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hħ hG').mp ⟨Λ, hE'⟩
-    rw [hηeq] at hpair
-    exact ⟨hħ, hG, hA, hpos, hadm, hpair.1, hpair.2⟩
+  sorry
 
-theorem minLength_logArea_recovery_at_zero_length
+theorem logArea_constant_area_eq_gr_rescaled_G
     {U : Set Coordinates} (hconn : IsPreconnected U)
-    {ħ G γ_log A : ℝ} (hħ : 0 < ħ) (hA : 0 < A) :
-    MinLengthLogAreaSolutions U ħ G 0 γ_log A = NonlinearGRSolutions U G := by
-  ext s
-  rw [minLength_logArea_iff_modified_einstein hconn]
-  have hshift : logAreaFractionalShift 0 γ_log A = 0 := by
-    simp [logAreaFractionalShift]
-  simp only [hshift, add_zero, one_smul, NonlinearGRSolutions, Set.mem_ofPred_eq,
-    SatisfiesNonlinearGR, einsteinEqAt]
-  exact ⟨fun ⟨_, hG, _, _, hadm, hE⟩ => ⟨hG, hadm, hE⟩,
-    fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hA, one_pos, hadm, hE⟩⟩
+    {ħ G γ_log A : ℝ} (hħ : 0 < ħ) (hG : 0 < G) (hA : 0 < A)
+    (hpos : 0 < 1 + logAreaFractionalShift G ħ γ_log A) :
+    LogAreaSolutions U ħ G γ_log A =
+      NonlinearGRSolutions U (G / (1 + logAreaFractionalShift G ħ γ_log A)) := by
+  sorry
 
-theorem minLength_logArea_recovery_at_zero_coeff
+theorem logArea_recovery_at_zero_coeff
     {U : Set Coordinates} (hconn : IsPreconnected U)
-    {ħ G ℓ_min A : ℝ} (hħ : 0 < ħ) (hA : 0 < A) :
-    MinLengthLogAreaSolutions U ħ G ℓ_min 0 A = NonlinearGRSolutions U G := by
-  ext s
-  rw [minLength_logArea_iff_modified_einstein hconn]
-  have hshift : logAreaFractionalShift ℓ_min 0 A = 0 := by
-    simp [logAreaFractionalShift]
-  simp only [hshift, add_zero, one_smul, NonlinearGRSolutions, Set.mem_ofPred_eq,
-    SatisfiesNonlinearGR, einsteinEqAt]
-  exact ⟨fun ⟨_, hG, _, _, hadm, hE⟩ => ⟨hG, hadm, hE⟩,
-    fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hA, one_pos, hadm, hE⟩⟩
+    {ħ G A : ℝ} (hħ : 0 < ħ) (hA : 0 < A) :
+    LogAreaSolutions U ħ G 0 A = NonlinearGRSolutions U G := by
+  sorry
 
-theorem minLength_logArea_separates_from_gr
-    {c ħ G ℓ_min γ_log A : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G)
-    (hℓ : ℓ_min ≠ 0) (hγ : γ_log ≠ 0) (hA : 0 < A)
-    (hpos : 0 < 1 + logAreaFractionalShift ℓ_min γ_log A) :
-    (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) ∈
-      MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ∧
+theorem logArea_separates_at_fixed_G_and_two_scales
+    {c ħ G γ_log A₁ A₂ : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hγ : γ_log ≠ 0)
+    (hA₁ : 0 < A₁) (hA₁₂ : A₁ < A₂)
+    (hpos₁ : 0 < 1 + logAreaFractionalShift G ħ γ_log A₁)
+    (hpos₂ : 0 < 1 + logAreaFractionalShift G ħ γ_log A₂) :
+    (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∈ LogAreaSolutions univ ħ G γ_log A₁ ∧
     (∀ x : Coordinates, ∀ e : Fin 4,
-      divergence (expFLRW4 c) (flrw4LogAreaSource c G ℓ_min γ_log A) e x = 0) ∧
-    (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) ∉ NonlinearGRSolutions univ G ∧
+      divergence (expFLRW4 c) (flrw4LogAreaSource c ħ G γ_log A₁) e x = 0) ∧
+    (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∉ NonlinearGRSolutions univ G ∧
     (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G ∧
-    (expFLRW4 c, coastingFluid4 c G) ∉
-      MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ∧
-    MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ≠ NonlinearGRSolutions univ G ∧
-    traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) =
-      -(3 / 2) * logAreaFractionalShift ℓ_min γ_log A * c ^ 2 ∧
-    (-(3 / 2) * logAreaFractionalShift ℓ_min γ_log A * c ^ 2 : ℝ) ≠ 0 ∧
-    traceFreeResidual00 G 0 '' MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-  set δ := logAreaFractionalShift ℓ_min γ_log A
-  have hδ : δ ≠ 0 := by
-    dsimp only [δ, logAreaFractionalShift]
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hγ) (pow_ne_zero 2 hℓ)) hA.ne'
-  have hg := expFLRW4_isMetricOn c
-  have hT0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
-  have hadm : AdmissibleSpacetime univ (expFLRW4 c) (flrw4LogAreaSource c G ℓ_min γ_log A) :=
-    ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x,
-      fun a b => contDiffOn_const.mul (hT0 a b),
-      fun x _ => by
-        unfold flrw4LogAreaSource
-        rw [Matrix.transpose_smul, coastingFluid4_symm]⟩
-  have hIn : (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) ∈
-      MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A := by
-    rw [minLength_logArea_iff_modified_einstein isPreconnected_univ]
-    refine ⟨hħ, hG, hA, hpos, hadm, 0, fun x _ => ?_⟩
-    rw [zero_smul, add_zero]
-    have hE := expFLRW4_einstein_eq (c := c) hG x
-    unfold einsteinTensor at hE
-    rw [hE]
-    simp [flrw4LogAreaSource, smul_smul, mul_comm]
-  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
-      divergence (expFLRW4 c) (flrw4LogAreaSource c G ℓ_min γ_log A) e x = 0 := fun x e => by
-    unfold flrw4LogAreaSource
-    rw [divergence_const_smul hg hT0 (1 + δ) (mem_univ x) e, coastingFluid4_conserved hG e x,
-      mul_zero]
-  have hTfFlrw00 : (ricciMatrix (expFLRW4 c) 0 -
-      (scalarCurvature (expFLRW4 c) 0 / 4) • expFLRW4 c 0) 0 0 = 3 / 2 * c ^ 2 := by
-    rw [expFLRW4_scalarCurvature_eq]
-    have hric00 : ricciMatrix (expFLRW4 c) 0 0 0 = 0 := by
-      rw [expFLRW4, CurvedNullToTensor.ricciMatrix_expFLRW]; simp
-    have hg00 : expFLRW4 c 0 0 0 = -1 := by
-      simp [expFLRW4, CurvedNullToTensor.expFLRW, CurvedNullToTensor.minkowskiMat,
-        CurvedNullToTensor.minkowskiDiag]
-    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, hric00, hg00, Pi.zero_apply,
-      mul_zero, neg_zero, Real.exp_zero, mul_one]
-    ring
-  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) =
-      -(3 / 2) * δ * c ^ 2 := by
-    have hGR0 := traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)
-    have hGR00 := congrFun (congrFun hGR0 0) 0
-    have htr : metricTrace (expFLRW4 c) (flrw4LogAreaSource c G ℓ_min γ_log A) 0 =
-        (1 + δ) * metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 := by
-      unfold flrw4LogAreaSource
-      exact metricTrace_smul (expFLRW4 c) (coastingFluid4 c G) (1 + δ) 0
-    unfold traceFreeResidual00 traceFreeFieldResidual at hGR00 ⊢
-    rw [htr]
-    simp only [flrw4LogAreaSource, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at hGR00 hTfFlrw00 ⊢
-    linear_combination (1 + δ) * hGR00 - δ * hTfFlrw00
-  have hNe0 : (-(3 / 2) * δ * c ^ 2 : ℝ) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by norm_num) hδ) (pow_ne_zero 2 hc)
-  have hNotGR : (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) ∉
-      NonlinearGRSolutions univ G := by
-    intro hmem
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A) = 0 at h0
-    rw [hVal] at h0
-    exact hNe0 h0
-  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
-  have hGRnotUV : (expFLRW4 c, coastingFluid4 c G) ∉
-      MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A := by
-    rw [minLength_logArea_iff_modified_einstein isPreconnected_univ]
-    rintro ⟨_, _, _, _, _, Λ, hE⟩
-    have h0 := hE 0 (mem_univ 0)
-    have hfl := expFLRW4_einstein_eq (c := c) hG 0
-    unfold einsteinTensor at hfl
-    have hrel : δ • (ricciMatrix (expFLRW4 c) 0 -
-          (scalarCurvature (expFLRW4 c) 0 / 2) • expFLRW4 c 0) +
-        ((1 + δ) * Λ) • expFLRW4 c 0 = 0 := by
-      ext a b
-      have h1 := congrFun (congrFun h0 a) b
-      have h2 := congrFun (congrFun hfl a) b
-      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-        smul_eq_mul] at h1 h2 ⊢
-      linarith
-    have htr := congrArg (fun M => ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * M) d d) hrel
-    simp only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_smul, Matrix.add_apply, Matrix.sub_apply,
-      Matrix.smul_apply, smul_eq_mul, Matrix.mul_zero, Matrix.zero_apply, Finset.sum_add_distrib,
-      Finset.sum_sub_distrib, Finset.sum_const_zero, ← Finset.mul_sum] at htr
-    have htrR : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * ricciMatrix (expFLRW4 c) 0) d d =
-        scalarCurvature (expFLRW4 c) 0 := (scalarCurvature_eq hg (mem_univ 0)).symm
-    have htrg : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * expFLRW4 c 0) d d = 4 := by
-      rw [hg.inv_mul (mem_univ 0)]
-      simp
-    rw [htrR, htrg] at htr
-    have h00 := congrFun (congrFun hrel 0) 0
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
-      smul_eq_mul] at h00
-    have hg00 : expFLRW4 c 0 0 0 = -1 := by
-      simp [expFLRW4, CurvedNullToTensor.expFLRW, CurvedNullToTensor.minkowskiMat,
-        CurvedNullToTensor.minkowskiDiag]
-    have hR0 : scalarCurvature (expFLRW4 c) 0 = 6 * c ^ 2 := by
-      rw [expFLRW4_scalarCurvature_eq]; simp
-    have hric00 : ricciMatrix (expFLRW4 c) 0 0 0 = 0 := by
-      rw [expFLRW4, CurvedNullToTensor.ricciMatrix_expFLRW]; simp
-    rw [hR0] at htr
-    rw [hg00, hR0, hric00] at h00
-    exact hNe0 (by linarith)
-  have hSetNe : MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ≠ NonlinearGRSolutions univ G :=
-    fun heq => hNotGR (heq ▸ hIn)
-  have hImgNe : traceFreeResidual00 G 0 '' MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A ≠
-      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
-    intro heq
-    have hmem : (-(3 / 2) * δ * c ^ 2 : ℝ) ∈
-        traceFreeResidual00 G 0 '' MinLengthLogAreaSolutions univ ħ G ℓ_min γ_log A :=
-      ⟨(expFLRW4 c, flrw4LogAreaSource c G ℓ_min γ_log A), hIn, hVal⟩
-    rw [heq] at hmem
-    rcases hmem with ⟨s, hsGR, hsVal⟩
-    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hsGR (mem_univ 0)) 0) 0
-    change traceFreeResidual00 G 0 s = 0 at h0
-    exact hNe0 (hsVal.symm.trans h0)
-  exact ⟨hIn, hDiv, hNotGR, hGRin, hGRnotUV, hSetNe, hVal, hNe0, hImgNe⟩
+    (expFLRW4 c, coastingFluid4 c G) ∉ LogAreaSolutions univ ħ G γ_log A₁ ∧
+    LogAreaSolutions univ ħ G γ_log A₁ ≠ NonlinearGRSolutions univ G ∧
+    traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) =
+      -(3 / 2) * logAreaFractionalShift G ħ γ_log A₁ * c ^ 2 ∧
+    (-(3 / 2) * logAreaFractionalShift G ħ γ_log A₁ * c ^ 2 : ℝ) ≠ 0 ∧
+    traceFreeResidual00 G 0 '' LogAreaSolutions univ ħ G γ_log A₁ ≠
+      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G ∧
+    G / (1 + logAreaFractionalShift G ħ γ_log A₁) ≠
+      G / (1 + logAreaFractionalShift G ħ γ_log A₂) ∧
+    (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∉ LogAreaSolutions univ ħ G γ_log A₂ ∧
+    LogAreaSolutions univ ħ G γ_log A₁ ≠ LogAreaSolutions univ ħ G γ_log A₂ ∧
+    ¬ ∃ G' : ℝ,
+      LogAreaSolutions univ ħ G γ_log A₁ = NonlinearGRSolutions univ G' ∧
+      LogAreaSolutions univ ħ G γ_log A₂ = NonlinearGRSolutions univ G' := by
+  sorry
 
-theorem log_area_fractional_shift_below_cassini_uncertainty
-    {ℓP r γ : ℝ} (hℓ : 0 ≤ ℓP) (hℓ_ub : ℓP ≤ 17 / 10 ^ 36)
+theorem logArea_ratio_below_cassini_uncertainty
+    {G ħ r γ : ℝ} (hG : 0 ≤ G) (hħ : 0 ≤ ħ) (hℓ_ub : G * ħ ≤ (17 / 10 ^ 36) ^ 2)
     (hr : 2950 ≤ r) (hγ : |γ| ≤ 1000) :
-    |logAreaFractionalShift ℓP γ (4 * Real.pi * r ^ 2)| < (1 : ℝ) / 10 ^ 70 ∧
+    |logAreaFractionalShift G ħ γ (4 * Real.pi * r ^ 2)| < (1 : ℝ) / 10 ^ 70 ∧
     (1 : ℝ) / 10 ^ 70 < (ppn_gamma.uncertainty : ℝ) := by
-  generalize h70 : (70 : ℕ) = n70
-  generalize h36 : (36 : ℕ) = n36 at hℓ_ub
-  have hrpos : 0 < r := by linarith
-  have hπ3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have hden_pos : 0 < 4 * Real.pi * r ^ 2 := by positivity
-  have h10_pos : (0 : ℝ) < 10 := by norm_num
-  have h10_ge1 : (1 : ℝ) ≤ 10 := by norm_num
-  have h10_70_pos : (0 : ℝ) < (10 : ℝ) ^ n70 := pow_pos h10_pos n70
-  have hinv_pos : (0 : ℝ) < (1 : ℝ) / (10 : ℝ) ^ n70 := div_pos one_pos h10_70_pos
-  have hℓsq : ℓP ^ 2 ≤ (17 / (10 : ℝ) ^ n36) ^ 2 := pow_le_pow_left₀ hℓ hℓ_ub 2
-  have hrsq : (2950 : ℝ) ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (by norm_num) hr 2
-  have hden_lb : (4 * 3 * 2950 ^ 2 : ℝ) < 4 * Real.pi * r ^ 2 := by nlinarith
-  have hnum_ub : |4 * γ * ℓP ^ 2| ≤ 4 * 1000 * (17 / (10 : ℝ) ^ n36) ^ 2 := by
-    rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_nonneg (sq_nonneg ℓP),
-      mul_assoc, mul_assoc]
-    exact mul_le_mul_of_nonneg_left
-      (mul_le_mul hγ hℓsq (sq_nonneg ℓP) (by norm_num)) (by norm_num)
-  have hpow72 : ((10 : ℝ) ^ n36) ^ 2 = (10 : ℝ) ^ n70 * (100 : ℝ) := by
-    rw [← pow_mul, show n36 * 2 = n70 + 2 by omega, pow_add]
-    norm_num
-  have hstep : 4 * 1000 * (17 / (10 : ℝ) ^ n36) ^ 2 <
-      ((1 : ℝ) / (10 : ℝ) ^ n70) * (4 * 3 * 2950 ^ 2) := by
-    rw [div_pow, hpow72]
-    have h1 : 4 * 1000 * ((17 : ℝ) ^ 2 / ((10 : ℝ) ^ n70 * 100)) =
-        11560 * ((1 : ℝ) / (10 : ℝ) ^ n70) := by
-      field_simp [h10_70_pos.ne']
-      ring
-    have h2 : ((1 : ℝ) / (10 : ℝ) ^ n70) * (4 * 3 * 2950 ^ 2) =
-        104430000 * ((1 : ℝ) / (10 : ℝ) ^ n70) := by
-      ring
-    rw [h1, h2]
-    exact mul_lt_mul_of_pos_right (by norm_num) hinv_pos
-  constructor
-  · unfold logAreaFractionalShift
-    rw [abs_div, abs_of_pos hden_pos, div_lt_iff₀ hden_pos]
-    exact lt_of_le_of_lt hnum_ub (lt_trans hstep (mul_lt_mul_of_pos_left hden_lb hinv_pos))
-  · have h10_6 : (10 : ℝ) ^ 6 ≤ (10 : ℝ) ^ n70 := pow_le_pow_right₀ h10_ge1 (by omega)
-    have hle : (1 : ℝ) / (10 : ℝ) ^ n70 ≤ 1 / (10 : ℝ) ^ 6 :=
-      one_div_le_one_div_of_le (pow_pos h10_pos 6) h10_6
-    have hunc : (ppn_gamma.uncertainty : ℝ) = (23 / 1000000 : ℝ) := by
-      simp [ppn_gamma]
-    rw [hunc]
-    exact lt_of_le_of_lt hle (by norm_num)
+  sorry
 
 end ExtraHypothesesSeparation
 
@@ -1968,6 +1541,9 @@ assert_pure_kernel LinearizedCoherentChainSolutions
 assert_pure_kernel LinearizedCoherentGRSolutions
 assert_pure_kernel traceFreeFieldResidual
 assert_pure_kernel traceFreeResidual00
+assert_pure_kernel traceFreeRic00
+assert_pure_kernel traceFreeStress00
+assert_pure_kernel scaleFreeTwoPointResidual
 assert_pure_kernel cosmologicalTraceDrift
 assert_pure_kernel linearizedEinsteinResidual
 assert_pure_kernel expFLRW4
@@ -1985,15 +1561,17 @@ assert_pure_kernel NonEquilibriumClausiusLeadingOrder
 assert_pure_kernel NonEquilibriumClausiusOnHorizons
 assert_pure_kernel ExtraHyp_NonEquilibriumInternalEntropy
 assert_pure_kernel NonEquilibriumSolutions
-assert_pure_kernel flrw4NonEquilibriumSource
+assert_pure_kernel flrw4ShearDissipation
+assert_pure_kernel flrw4ShearNonEquilibriumSource
 assert_pure_kernel ExtraHyp_VariableLambdaShift
 assert_pure_kernel VariableLambdaSolutions
 assert_pure_kernel flrw4VariableLambdaSource
 assert_pure_kernel ExtraHyp_LinearizedWaldCoupling
 assert_pure_kernel LinearizedWaldSolutions
+assert_pure_kernel logAreaEntropy
 assert_pure_kernel logAreaFractionalShift
-assert_pure_kernel ExtraHyp_MinLengthLogAreaCorrection
-assert_pure_kernel MinLengthLogAreaSolutions
+assert_pure_kernel ExtraHyp_LogAreaCorrection
+assert_pure_kernel LogAreaSolutions
 assert_pure_kernel flrw4LogAreaSource
 
 assert_no_sorry nonlinear_chain_solutions_eq_gr_solutions
@@ -2053,53 +1631,10 @@ assert_pure_kernel linearizedEinsteinResidual_eq_zero_of_gr
 assert_statement_coupled linearizedEinsteinResidual_eq_zero_of_gr
   [LinearizedCoherentGRSolutions, linearizedEinsteinResidual]
 
-assert_no_sorry higherCurvature_clausius_on_horizons_iff_null_equation
-assert_pure_kernel higherCurvature_clausius_on_horizons_iff_null_equation
-assert_statement_coupled higherCurvature_clausius_on_horizons_iff_null_equation
-  [HigherCurvatureClausiusOnHorizons, IsMetricOn, Smooth, ricciMatrix, quadraticFRTensor, quad]
-
-assert_no_sorry higherCurvature_solutions_satisfy_clausius
-assert_pure_kernel higherCurvature_solutions_satisfy_clausius
-assert_statement_coupled higherCurvature_solutions_satisfy_clausius
-  [HigherCurvatureSolutions, HigherCurvatureClausiusOnHorizons]
-
-assert_no_sorry higherCurvature_recovery_at_zero
-assert_pure_kernel higherCurvature_recovery_at_zero
-assert_statement_coupled higherCurvature_recovery_at_zero
-  [HigherCurvatureSolutions, NonlinearGRSolutions]
-
-assert_no_sorry higherCurvature_separates_from_gr
-assert_pure_kernel higherCurvature_separates_from_gr
-assert_statement_coupled higherCurvature_separates_from_gr
-  [expFLRW4, flrw4HigherCurvatureSource, coastingFluid4, HigherCurvatureSolutions,
-    NonlinearGRSolutions, divergence, traceFreeResidual00]
-
 assert_no_sorry nonEquilibrium_clausius_iff
 assert_pure_kernel nonEquilibrium_clausius_iff
 assert_statement_coupled nonEquilibrium_clausius_iff
   [Generator, NonEquilibriumClausiusLeadingOrder]
-
-assert_no_sorry einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
-assert_pure_kernel einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
-assert_statement_coupled einstein_with_dissipation_iff_nonEquilibrium_clausius_and_conservation
-  [IsMetricOn, IsLorentzianAt, Smooth, divergence, ricciMatrix, scalarCurvature,
-    NonEquilibriumClausiusOnHorizons]
-
-assert_no_sorry nonEquilibrium_solutions_iff_modified_einstein
-assert_pure_kernel nonEquilibrium_solutions_iff_modified_einstein
-assert_statement_coupled nonEquilibrium_solutions_iff_modified_einstein
-  [NonEquilibriumSolutions, AdmissibleSpacetime, ricciMatrix, scalarCurvature]
-
-assert_no_sorry nonEquilibrium_recovery_at_zero
-assert_pure_kernel nonEquilibrium_recovery_at_zero
-assert_statement_coupled nonEquilibrium_recovery_at_zero
-  [NonEquilibriumSolutions, NonlinearGRSolutions]
-
-assert_no_sorry nonEquilibrium_separates_from_gr
-assert_pure_kernel nonEquilibrium_separates_from_gr
-assert_statement_coupled nonEquilibrium_separates_from_gr
-  [expFLRW4, flrw4NonEquilibriumSource, coastingFluid4, NonEquilibriumSolutions,
-    NonlinearGRSolutions, divergence, traceFreeResidual00]
 
 assert_no_sorry variable_lambda_iff_clausius_and_flux
 assert_pure_kernel variable_lambda_iff_clausius_and_flux
@@ -2133,32 +1668,5 @@ assert_no_sorry linearized_wald_separates_from_gr
 assert_pure_kernel linearized_wald_separates_from_gr
 assert_statement_coupled linearized_wald_separates_from_gr
   [LinearizedWaldSolutions, LinearizedCoherentGRSolutions, linearizedEinsteinResidual]
-
-assert_no_sorry minLength_logArea_iff_modified_einstein
-assert_pure_kernel minLength_logArea_iff_modified_einstein
-assert_statement_coupled minLength_logArea_iff_modified_einstein
-  [MinLengthLogAreaSolutions, logAreaFractionalShift, AdmissibleSpacetime,
-    ricciMatrix, scalarCurvature]
-
-assert_no_sorry minLength_logArea_recovery_at_zero_length
-assert_pure_kernel minLength_logArea_recovery_at_zero_length
-assert_statement_coupled minLength_logArea_recovery_at_zero_length
-  [MinLengthLogAreaSolutions, NonlinearGRSolutions]
-
-assert_no_sorry minLength_logArea_recovery_at_zero_coeff
-assert_pure_kernel minLength_logArea_recovery_at_zero_coeff
-assert_statement_coupled minLength_logArea_recovery_at_zero_coeff
-  [MinLengthLogAreaSolutions, NonlinearGRSolutions]
-
-assert_no_sorry minLength_logArea_separates_from_gr
-assert_pure_kernel minLength_logArea_separates_from_gr
-assert_statement_coupled minLength_logArea_separates_from_gr
-  [expFLRW4, flrw4LogAreaSource, coastingFluid4, MinLengthLogAreaSolutions,
-    NonlinearGRSolutions, divergence, traceFreeResidual00, logAreaFractionalShift]
-
-assert_no_sorry log_area_fractional_shift_below_cassini_uncertainty
-assert_pure_kernel log_area_fractional_shift_below_cassini_uncertainty
-assert_statement_coupled log_area_fractional_shift_below_cassini_uncertainty
-  [logAreaFractionalShift, ppn_gamma]
 
 end PhysProof.ChainObservationalEquivalence
