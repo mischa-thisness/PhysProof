@@ -140,8 +140,13 @@ theorem neZero_deSitter4Measure_openInterval {H : ℝ} (hH : 0 < H) {p x : Event
   have hne : (openInterval p x).Nonempty := ⟨_, midpoint_mem_openInterval hpx⟩
   exact (isOpen_openInterval p x).measure_ne_zero volume hne hvol0
 
+private def ds4MetricScaleInv (H t : ℝ) : ℝ := ((H * t) ^ 2)⁻¹
+
+private def ds4VolScaleInv (H t : ℝ) : ℝ := ((H * t) ^ 4)⁻¹
+
 private theorem deSitter4Metric_det (H : ℝ) (x : PhysProof.EinsteinFromClausius.Coordinates) :
-    (deSitter4Metric H x).det = -(((H * x 0) ^ 2)⁻¹ ^ 4) := by
+    (deSitter4Metric H x).det = -(ds4MetricScaleInv H (x 0) ^ 4) := by
+  unfold ds4MetricScaleInv
   rw [deSitter4Metric, Matrix.det_smul, Fintype.card_fin,
     PhysProof.Pregeometry.CurvedVolumeMetricRecovery.minkowskiMat_det]
   ring
@@ -175,13 +180,15 @@ theorem deSitter4Metric_isMetricOn {H : ℝ} (hH : 0 < H) :
       PhysProof.CurvedNullToTensor.minkowskiDiag_symm]
   · intro x hx
     rw [deSitter4Metric_det]
+    unfold ds4MetricScaleInv
     exact neg_ne_zero.mpr (pow_ne_zero 4 (inv_ne_zero (pow_ne_zero 2 (mul_ne_zero hH.ne' hx.ne))))
 
 private theorem volDensity_deSitter4Metric (H : ℝ)
     (x : PhysProof.EinsteinFromClausius.Coordinates) :
     PhysProof.Pregeometry.CurvedVolumeMetricRecovery.volDensity (deSitter4Metric H) x =
-      ((H * x 0) ^ 4)⁻¹ := by
+      ds4VolScaleInv H (x 0) := by
   rw [PhysProof.Pregeometry.CurvedVolumeMetricRecovery.volDensity, deSitter4Metric_det, abs_neg]
+  unfold ds4MetricScaleInv ds4VolScaleInv
   have hsq : ((H * x 0) ^ 2)⁻¹ ^ 4 = (((H * x 0) ^ 2)⁻¹ ^ 2) ^ 2 := by ring
   have hnn : 0 ≤ ((H * x 0) ^ 2)⁻¹ ^ 2 := sq_nonneg _
   rw [hsq, abs_of_nonneg (sq_nonneg _), Real.sqrt_sq hnn]
@@ -200,7 +207,7 @@ theorem deSitter4Measure_eq_lorentzianVolume (H : ℝ) {S : Set Event4} (hS : Me
   rw [← hmp.setLIntegral_comp_emb hemb (fun q => ENNReal.ofReal
     (PhysProof.Pregeometry.CurvedVolumeMetricRecovery.volDensity (deSitter4Metric H) q)) S]
   refine setLIntegral_congr_fun hS fun y _ => ?_
-  rw [volDensity_deSitter4Metric, event4ToCoordinates_zero]
+  rw [volDensity_deSitter4Metric, ds4VolScaleInv, event4ToCoordinates_zero]
 
 private def ds4ScaleTranslate (lam : ℝ) (a : Space3) (z : Event4) : Event4 :=
   (lam * z.1, a + lam • z.2)
@@ -333,10 +340,14 @@ private theorem ds4Inv_mem_pastCone {z : Event4} (hz : z ∈ pastCone) : ds4Inv 
   rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hq.le), ← mul_neg]
   exact mul_lt_mul_of_pos_left h1 (inv_pos.mpr hq)
 
+private def minkQInv (z : Event4) : ℝ := (minkQ z)⁻¹
+
+private def minkQDiv (u v : Event4) : ℝ := minkQ (u - v) / (minkQ u * minkQ v)
+
 private theorem minkQ_ds4Inv {z : Event4} (hz : z ∈ pastCone) :
-    minkQ (ds4Inv z) = (minkQ z)⁻¹ := by
+    minkQ (ds4Inv z) = minkQInv z := by
   have hq : 0 < minkQ z := minkQ_pos_of_mem_pastCone hz
-  unfold minkQ ds4Inv
+  unfold minkQInv minkQ ds4Inv
   simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, norm_smul,
     Real.norm_of_nonneg (inv_nonneg.mpr hq.le), mul_pow, ← mul_sub]
   have hne : minkQ z ≠ 0 := hq.ne'
@@ -346,7 +357,7 @@ private theorem minkQ_ds4Inv {z : Event4} (hz : z ∈ pastCone) :
 private theorem ds4Inv_ds4Inv {z : Event4} (hz : z ∈ pastCone) : ds4Inv (ds4Inv z) = z := by
   have hq : 0 < minkQ z := minkQ_pos_of_mem_pastCone hz
   change (minkQ (ds4Inv z))⁻¹ • ds4Inv z = z
-  rw [minkQ_ds4Inv hz, inv_inv, ds4Inv, smul_smul, mul_inv_cancel₀ hq.ne', one_smul]
+  rw [minkQ_ds4Inv hz, minkQInv, inv_inv, ds4Inv, smul_smul, mul_inv_cancel₀ hq.ne', one_smul]
 
 private theorem minkQ_sub (u v : Event4) :
     minkQ (u - v) = minkQ u + minkQ v - 2 * minkB u v := by
@@ -355,10 +366,10 @@ private theorem minkQ_sub (u v : Event4) :
   ring
 
 private theorem minkQ_ds4Inv_sub {u v : Event4} (hu : u ∈ pastCone) (hv : v ∈ pastCone) :
-    minkQ (ds4Inv u - ds4Inv v) = minkQ (u - v) / (minkQ u * minkQ v) := by
+    minkQ (ds4Inv u - ds4Inv v) = minkQDiv u v := by
   have hqu : minkQ u ≠ 0 := (minkQ_pos_of_mem_pastCone hu).ne'
   have hqv : minkQ v ≠ 0 := (minkQ_pos_of_mem_pastCone hv).ne'
-  rw [minkQ_sub, minkQ_ds4Inv hu, minkQ_ds4Inv hv, minkQ_sub]
+  rw [minkQ_sub, minkQ_ds4Inv hu, minkQ_ds4Inv hv, minkQInv, minkQInv, minkQDiv, minkQ_sub]
   have hb : minkB (ds4Inv u) (ds4Inv v) = minkB u v / (minkQ u * minkQ v) := by
     unfold minkB ds4Inv
     simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, inner_smul_left, inner_smul_right,
@@ -379,7 +390,7 @@ private theorem ds4Inv_chronologicalPast_fwd {u v : Event4} (hu : u ∈ pastCone
     have h0 : 0 ≤ ‖v.2 - u.2‖ := norm_nonneg _
     nlinarith
   have hqinv : 0 < minkQ (ds4Inv u - ds4Inv v) := by
-    rw [minkQ_ds4Inv_sub hu hv]
+    rw [minkQ_ds4Inv_sub hu hv, minkQDiv]
     have hsym : minkQ (u - v) = minkQ (v - u) := by
       unfold minkQ
       simp only [Prod.fst_sub, Prod.snd_sub, norm_sub_rev]
@@ -480,9 +491,11 @@ private def ds4InvRefl (z : Event4) : Event4 →L[ℝ] Event4 :=
       ((ContinuousLinearMap.fst ℝ ℝ Space3).smulRight z.1 -
         (innerSL ℝ z.2).comp (ContinuousLinearMap.snd ℝ ℝ Space3))).smulRight z)
 
+private def ds4InvReflCoeff (z h : Event4) : ℝ := 2 * minkB z h / minkQ z
+
 private theorem ds4InvRefl_apply (z h : Event4) :
-    ds4InvRefl z h = h - (2 * minkB z h / minkQ z) • z := by
-  simp only [ds4InvRefl, minkB]
+    ds4InvRefl z h = h - ds4InvReflCoeff z h • z := by
+  simp only [ds4InvRefl, ds4InvReflCoeff, minkB]
   change h - ((2 / minkQ z) * (h.1 * z.1 - inner ℝ z.2 h.2)) • z = _
   congr 1
   congr 1
@@ -492,13 +505,13 @@ private theorem ds4InvRefl_comp_self {z : Event4} (hz : z ∈ pastCone) :
     (ds4InvRefl z).toLinearMap.comp (ds4InvRefl z).toLinearMap = LinearMap.id := by
   have hq : minkQ z ≠ 0 := (minkQ_pos_of_mem_pastCone hz).ne'
   refine LinearMap.ext fun h => Prod.ext ?_ ?_
-  · simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ds4InvRefl_apply,
+  · simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ds4InvRefl_apply, ds4InvReflCoeff,
       LinearMap.id_apply, Prod.fst_sub, Prod.smul_fst, smul_eq_mul, minkB, Prod.snd_sub,
       Prod.smul_snd, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq]
     unfold minkQ at hq ⊢
     field_simp [hq]
     ring
-  · simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ds4InvRefl_apply,
+  · simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, ds4InvRefl_apply, ds4InvReflCoeff,
       LinearMap.id_apply, Prod.fst_sub, Prod.smul_fst, smul_eq_mul, minkB, Prod.snd_sub,
       Prod.smul_snd, inner_sub_right, inner_smul_right, real_inner_self_eq_norm_sq]
     have hcoeff : 2 * (z.1 * (h.1 - 2 * (z.1 * h.1 - inner ℝ z.2 h.2) / minkQ z * z.1) -
@@ -510,7 +523,7 @@ private theorem ds4InvRefl_comp_self {z : Event4} (hz : z ∈ pastCone) :
     rw [hcoeff, neg_smul, sub_neg_eq_add, sub_add_cancel]
 
 private theorem hasFDerivAt_ds4Inv {z : Event4} (hz : z ∈ pastCone) :
-    HasFDerivAt ds4Inv ((minkQ z)⁻¹ • ds4InvRefl z) z := by
+    HasFDerivAt ds4Inv (minkQInv z • ds4InvRefl z) z := by
   have hq : minkQ z ≠ 0 := (minkQ_pos_of_mem_pastCone hz).ne'
   have h1 : HasFDerivAt (fun w : Event4 => w.1 ^ 2)
       ((2 * z.1) • ContinuousLinearMap.fst ℝ ℝ Space3) z := by
@@ -545,14 +558,15 @@ private theorem hasFDerivAt_ds4Inv {z : Event4} (hz : z ∈ pastCone) :
   change (minkQ z)⁻¹ • h +
       ((2 * (h.1 * z.1 - inner ℝ z.2 h.2)) • (-(minkQ z ^ 2)⁻¹)) • z =
       (minkQ z)⁻¹ • ds4InvRefl z h
-  rw [ds4InvRefl_apply, smul_sub, smul_smul, sub_eq_add_neg ((minkQ z)⁻¹ • h), ← neg_smul]
+  rw [ds4InvRefl_apply, ds4InvReflCoeff, smul_sub, smul_smul,
+    sub_eq_add_neg ((minkQ z)⁻¹ • h), ← neg_smul]
   congr 1
   congr 1
   simp only [smul_eq_mul, minkB]
   field_simp [hq]
 
 private theorem abs_det_ds4Inv {z : Event4} (hz : z ∈ pastCone) :
-    |LinearMap.det ((minkQ z)⁻¹ • ds4InvRefl z).toLinearMap| = (minkQ z)⁻¹ ^ 4 := by
+    |LinearMap.det (minkQInv z • ds4InvRefl z).toLinearMap| = minkQInv z ^ 4 := by
   have hq : 0 < minkQ z := minkQ_pos_of_mem_pastCone hz
   have hsq : (LinearMap.det (ds4InvRefl z).toLinearMap) ^ 2 = 1 := by
     have h := congrArg LinearMap.det (ds4InvRefl_comp_self hz)
@@ -597,7 +611,7 @@ private theorem deSitter4Measure_ds4Inv_openInterval {y x : Event4} (hx : x ∈ 
   have hz1 : z.1 ≠ 0 := by
     have : ‖z.2‖ < -z.1 := hzp
     linarith [norm_nonneg z.2]
-  rw [ContinuousLinearMap.det, abs_det_ds4Inv hzp,
+  rw [ContinuousLinearMap.det, abs_det_ds4Inv hzp, minkQInv,
     ← ENNReal.ofReal_mul (pow_nonneg (inv_nonneg.mpr hq.le) 4)]
   congr 1
   simp only [ds4Inv, Prod.smul_fst, smul_eq_mul, one_mul, mul_pow]
@@ -1082,8 +1096,8 @@ theorem deSitter4Measure_openInterval_eq {H : ℝ} (hH : 0 < H) {y x : Event4}
           have hlt : ‖x2.2 - y2.2‖ < x2.1 - y2.1 := hy2x2
           change ‖y2.2‖ < -y2.1
           linarith
-        have hq2 : minkQ (x3 - y3) = minkQ (y2 - x2) / (minkQ y2 * minkQ x2) :=
-          minkQ_ds4Inv_sub hy2_cone hx2_cone
+        have hq2 : minkQ (x3 - y3) = minkQ (y2 - x2) / (minkQ y2 * minkQ x2) := by
+          simpa only [minkQDiv] using minkQ_ds4Inv_sub hy2_cone hx2_cone
         have hq2x : minkQ x2 ≠ 0 := (minkQ_pos_of_mem_pastCone hx2_cone).ne'
         have hq2y : minkQ y2 ≠ 0 := (minkQ_pos_of_mem_pastCone hy2_cone).ne'
         have hx21 : x2.1 ≠ 0 := by simp [x2, x1, ds4ScaleTranslate]
@@ -1348,6 +1362,16 @@ private theorem ae_forall_mem_of_restrict {μ : Measure Event4} {D : Set Event4}
   rw [← Measure.map_apply measurable_snd hmeas.compl, hsnd]
   exact hall
 
+private def ds4KernelFactor : ℝ := 4 / Real.sqrt 6
+
+private def ds4ScaledBdOp (H : ℝ) (p x : Event4) (φ : Event4 → ℝ) (ρ : ℝ) : ℝ :=
+  ds4KernelFactor * Real.sqrt ρ *
+    (ρ * ∫ y in openInterval p x,
+        layerKernel (ρ * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H - φ x)
+
+private def ds4UnitPast (p x : Event4) : Event4 :=
+  (-1 - (x.1 - p.1) / (-x.1), (-x.1)⁻¹ • (p.2 - x.2))
+
 private theorem expected_sprinkledOperator_deSitter4_eq_integral
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x)
     {φ : Event4 → ℝ} (hφm : Measurable φ) {C : ℝ} (hC : ∀ y ∈ openInterval p x, |φ y| ≤ C)
@@ -1358,10 +1382,8 @@ private theorem expected_sprinkledOperator_deSitter4_eq_integral
       neZero_deSitter4Measure_openInterval hH hx hpx
     ∫ s, sprinkledOperator (ρ : ℝ) φ x s
       ∂finiteVolumeLaw ρ ((deSitter4Measure H).restrict (openInterval p x)) =
-      4 / Real.sqrt 6 * Real.sqrt (ρ : ℝ) *
-        ((ρ : ℝ) * ∫ y in openInterval p x,
-            layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H -
-          φ x) := by
+      ds4ScaledBdOp H p x φ (ρ : ℝ) := by
+  unfold ds4ScaledBdOp ds4KernelFactor
   have hfin : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x)) :=
     isFiniteMeasure_deSitter4Measure_openInterval hH hx
   have hne : NeZero ((deSitter4Measure H).restrict (openInterval p x)) :=
@@ -1508,9 +1530,9 @@ private theorem expected_sprinkledOperator_deSitter4_interior_eq_integral
       neZero_deSitter4Measure_openInterval hH hx₀ hpx₀
     ∫ s, sprinkledOperator (ρ : ℝ) ((openInterval p x₀).indicator (fun _ => (1 : ℝ))) y s
       ∂finiteVolumeLaw ρ ((deSitter4Measure H).restrict (openInterval p x₀)) =
-      4 / Real.sqrt 6 * Real.sqrt (ρ : ℝ) *
-        ((ρ : ℝ) * ∫ z in openInterval p y,
-            layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z y) ∂deSitter4Measure H - 1) := by
+      ds4ScaledBdOp H p y (fun _ => (1 : ℝ)) (ρ : ℝ) := by
+  unfold ds4ScaledBdOp ds4KernelFactor
+  simp only [mul_one]
   have hfin : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x₀)) :=
     isFiniteMeasure_deSitter4Measure_openInterval hH hx₀
   have hne : NeZero ((deSitter4Measure H).restrict (openInterval p x₀)) :=
@@ -1710,19 +1732,22 @@ private theorem deSitter4DiamondVolume_scaleTranslate {lam : ℝ} (hlam : 0 < la
 
 private theorem deSitter4_bd_integral_rescale {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0)
     (φ : Event4 → ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
-    let lam : ℝ := -x.1
-    let p1 : Event4 := (-1 - (x.1 - p.1) / lam, lam⁻¹ • (p.2 - x.2))
-    let x1 : Event4 := (-1, 0)
-    let ρ1 : ℝ := ρ / H ^ 4
-    let ψ : Event4 → ℝ := fun z => φ (ds4ScaleTranslate lam x.2 z)
-    4 / Real.sqrt 6 * Real.sqrt ρ *
+    ds4ScaledBdOp H p x φ ρ =
+      H ^ 2 * ds4ScaledBdOp 1 (ds4UnitPast p x) (-1, 0)
+        (fun z => φ (ds4ScaleTranslate (-x.1) x.2 z)) (ρ / H ^ 4) := by
+  unfold ds4ScaledBdOp ds4KernelFactor ds4UnitPast
+  let lam : ℝ := -x.1
+  let p1 : Event4 := (-1 - (x.1 - p.1) / lam, lam⁻¹ • (p.2 - x.2))
+  let x1 : Event4 := (-1, 0)
+  let ρ1 : ℝ := ρ / H ^ 4
+  let ψ : Event4 → ℝ := fun z => φ (ds4ScaleTranslate lam x.2 z)
+  change 4 / Real.sqrt 6 * Real.sqrt ρ *
       (ρ * ∫ y in openInterval p x,
           layerKernel (ρ * deSitter4DiamondVolume H y x) * φ y ∂deSitter4Measure H - φ x) =
-      H ^ 2 * (4 / Real.sqrt 6 * Real.sqrt ρ1 *
-        (ρ1 * ∫ z in openInterval p1 x1,
-            layerKernel (ρ1 * deSitter4DiamondVolume 1 z x1) * ψ z ∂deSitter4Measure 1 -
-          ψ x1)) := by
-  intro lam p1 x1 ρ1 ψ
+    H ^ 2 * (4 / Real.sqrt 6 * Real.sqrt ρ1 *
+      (ρ1 * ∫ z in openInterval p1 x1,
+          layerKernel (ρ1 * deSitter4DiamondVolume 1 z x1) * ψ z ∂deSitter4Measure 1 -
+        ψ x1))
   have hlam : 0 < lam := neg_pos.mpr hx
   have hmap_p : ds4ScaleTranslate lam x.2 p1 = p := by
     refine Prod.ext ?_ ?_
@@ -2102,10 +2127,12 @@ private theorem cone_integral_of_bound {H : Event4 → ℝ} (hHm : Measurable H)
         rw [← hplane dir, Measure.volume_eq_prod]
         exact (integral_prod _ (i5 dir)).symm
 
+private def ds4FracSubst (F : ℝ → ℝ) (s : ℝ) : ℝ :=
+  (Real.sqrt 2 / (1 - s) ^ 2) * F (Real.sqrt 2 * (s / (1 - s)))
+
 private theorem integral_Ioi_eq_Ioo_frac (F : ℝ → ℝ) :
-    ∫ u in Set.Ioi (0 : ℝ), F u =
-      ∫ s in Set.Ioo (0 : ℝ) 1, (Real.sqrt 2 / (1 - s) ^ 2) *
-        F (Real.sqrt 2 * (s / (1 - s))) := by
+    ∫ u in Set.Ioi (0 : ℝ), F u = ∫ s in Set.Ioo (0 : ℝ) 1, ds4FracSubst F s := by
+  unfold ds4FracSubst
   let g : ℝ → ℝ := fun s => Real.sqrt 2 * (s / (1 - s))
   let g' : ℝ → ℝ := fun s => Real.sqrt 2 / (1 - s) ^ 2
   have himg : g '' Set.Ioo (0 : ℝ) 1 = Set.Ioi (0 : ℝ) := by
@@ -2144,19 +2171,21 @@ private theorem integral_Ioi_eq_Ioo_frac (F : ℝ → ℝ) :
   have hpos : 0 < g' s := div_pos (Real.sqrt_pos.mpr two_pos) (sq_pos_of_pos (sub_pos.mpr hs.2))
   rw [abs_of_pos hpos, smul_eq_mul]
 
+private def ds4STIntegrand (D : Set Event4) (G : Event4 → ℝ) (dir : Sphere2) (s t : ℝ) : ℝ :=
+  D.indicator G (ds4PointST (dir : Space3) s t) * ((t - s) ^ 2 / (1 - s * t) ^ 4)
+
 private theorem integral_openInterval_deSitter4_eq_st {T : ℝ} {dvec : Space3}
-    (hd : ‖dvec‖ < T) {G : Event4 → ℝ} (hGm : Measurable G) {C : ℝ}
+    {G : Event4 → ℝ} (hGm : Measurable G) {C : ℝ}
     (hGb : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |G y| ≤ C) :
     ∫ y in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)), G y ∂deSitter4Measure 1 =
       ∫ dir : Sphere2, (∫ s in Set.Ioo (0 : ℝ) 1, ∫ t in Set.Ioo (0 : ℝ) 1,
-        (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))).indicator G
-          (ds4PointST (dir : Space3) s t) *
-          ((t - s) ^ 2 / (1 - s * t) ^ 4)) ∂sphereMeasure := by
+        ds4STIntegrand (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))) G dir s t)
+        ∂sphereMeasure := by
+  unfold ds4STIntegrand
   let p1 : Event4 := ((-1 - T : ℝ), dvec)
   let x1 : Event4 := ((-1 : ℝ), (0 : Space3))
   let D : Set Event4 := openInterval p1 x1
   have hDm : MeasurableSet D := (isOpen_openInterval p1 x1).measurableSet
-  have hT : 0 < T := (norm_nonneg dvec).trans_lt hd
   let H : Event4 → ℝ := fun z => D.indicator (fun y => (y.1 ^ 4)⁻¹ * G y) (x1 + z)
   have hHm : Measurable H := by
     have h1 : Measurable fun y : Event4 => (y.1 ^ 4)⁻¹ * G y :=
@@ -2234,8 +2263,10 @@ private theorem integral_openInterval_deSitter4_eq_st {T : ℝ} {dvec : Space3}
     dsimp only
     rw [integral_Ioi_eq_Ioo_frac, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioo fun s hs => ?_
+    dsimp only [ds4FracSubst]
     rw [integral_Ioi_eq_Ioo_frac, ← integral_const_mul, ← integral_const_mul]
     refine setIntegral_congr_fun measurableSet_Ioo fun t ht => ?_
+    dsimp only [ds4FracSubst]
     have hs1 : 0 < 1 - s := sub_pos.mpr hs.2
     have ht1 : 0 < 1 - t := sub_pos.mpr ht.2
     have hp1 : 0 < 1 - s * t := by nlinarith [hs.1, hs.2, ht.1, ht.2]
@@ -2375,8 +2406,18 @@ private theorem sqrt_mul_exp_neg_le {ρ V₀ : ℝ} (hρ : 0 ≤ ρ) (hV₀ : 0 
   have hmul := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-(ρ * V₀ / 2))).le
   linarith
 
+private def ds4SqrtExpDecay (V₀ ρ : ℝ) : ℝ :=
+  Real.sqrt ρ * ρ * Real.exp (-(ρ * V₀ / 2))
+
+private def ds4TailTerm (T : ℝ) (dvec : Space3) (q₀ : ℝ) (φ : Event4 → ℝ) (ρ : ℝ) : ℝ :=
+  ds4KernelFactor * Real.sqrt ρ *
+    (ρ * ∫ y in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)) ∩
+        {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)},
+      layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y ∂deSitter4Measure 1)
+
 private theorem tendsto_sqrt_mul_exp_neg_zero {V₀ : ℝ} (hV₀ : 0 < V₀) :
-    Tendsto (fun ρ : ℝ => Real.sqrt ρ * ρ * Real.exp (-(ρ * V₀ / 2))) atTop (𝓝 0) := by
+    Tendsto (ds4SqrtExpDecay V₀) atTop (𝓝 0) := by
+  unfold ds4SqrtExpDecay
   have hc : 0 < V₀ / 2 := by positivity
   have hlin : Tendsto (fun ρ : ℝ => (V₀ / 2) * ρ) atTop atTop :=
     tendsto_id.const_mul_atTop hc
@@ -2415,14 +2456,12 @@ private theorem ds4_tail_integral_bound {T : ℝ} {dvec : Space3} (hd : ‖dvec�
     {q₀ : ℝ} (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) {φ : Event4 → ℝ}
     {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |φ y| ≤ C)
     {ρ : ℝ} (hρ : 0 ≤ ρ) :
-    let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
-    let D_far : Set Event4 := D ∩ {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)}
-    |4 / Real.sqrt 6 * Real.sqrt ρ *
-      (ρ * ∫ y in D_far, layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
-        ∂deSitter4Measure 1)| ≤
-      4 / Real.sqrt 6 * (150 * C * deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0)) *
-        (Real.sqrt ρ * ρ * Real.exp (-(ρ * ds4VolP q₀ / 2))) := by
-  intro D D_far
+    |ds4TailTerm T dvec q₀ φ ρ| ≤
+      ds4KernelFactor * (150 * C * deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0)) *
+        ds4SqrtExpDecay (ds4VolP q₀) ρ := by
+  unfold ds4TailTerm ds4KernelFactor ds4SqrtExpDecay
+  let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
+  let D_far : Set Event4 := D ∩ {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)}
   have hx1 : ((-1 : ℝ), (0 : Space3)).1 < 0 := by norm_num
   have hpx1 : ((-1 - T : ℝ), dvec) ∈ chronologicalPast ((-1 : ℝ), (0 : Space3)) := by
     change ‖(0 : Space3) - dvec‖ < (-1 : ℝ) - (-1 - T)
@@ -2467,14 +2506,9 @@ private theorem ds4_tail_integral_bound {T : ℝ} {dvec : Space3} (hd : ‖dvec�
 private theorem ds4_tail_integral_tendsto_zero {T : ℝ} {dvec : Space3} (hd : ‖dvec‖ < T)
     {q₀ : ℝ} (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) {φ : Event4 → ℝ}
     {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |φ y| ≤ C) :
-    let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
-    let D_far : Set Event4 := D ∩ {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)}
-    Tendsto (fun ρ : ℝ => 4 / Real.sqrt 6 * Real.sqrt ρ *
-      (ρ * ∫ y in D_far, layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
-        ∂deSitter4Measure 1)) atTop (𝓝 0) := by
-  intro D D_far
+    Tendsto (ds4TailTerm T dvec q₀ φ) atTop (𝓝 0) := by
   have hlim := (tendsto_sqrt_mul_exp_neg_zero (ds4VolP_pos hq₀ hq₀1)).const_mul
-    (4 / Real.sqrt 6 * (150 * C * deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0)))
+    (ds4KernelFactor * (150 * C * deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0)))
   rw [mul_zero] at hlim
   refine squeeze_zero_norm' ?_ hlim
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with ρ hρ
@@ -2487,7 +2521,8 @@ private def ds4Profile (D : Set Event4) (φ : Event4 → ℝ) (q : ℝ) : ℝ :=
       ((t - q / t) ^ 2 / (t * (1 - q) ^ 4))) ∂sphereMeasure
 
 private theorem integral_Ioo_kernel_weight_abs_le {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
-    ∫ t in Set.Ioo q 1, (t - q / t) ^ 2 / t ≤ 1 := by
+    ∫ t in Set.Ioo q 1, ds4RadialKernel q t ≤ 1 := by
+  unfold ds4RadialKernel
   have hle : ∀ t ∈ Set.Ioo q 1, (t - q / t) ^ 2 / t ≤ t + q ^ 2 / t ^ 3 := by
     intro t ht
     have ht0 : 0 < t := hq0.trans ht.1
@@ -2531,7 +2566,7 @@ private theorem integral_Ioo_kernel_weight_abs_le {q : ℝ} (hq0 : 0 < q) (hq1 :
     field_simp [hq0.ne']; ring
   linarith [sq_nonneg q]
 
-private theorem integral_openInterval_near_eq_profile {T : ℝ} {dvec : Space3} (hd : ‖dvec‖ < T)
+private theorem integral_openInterval_near_eq_profile {T : ℝ} {dvec : Space3}
     {q₀ : ℝ} (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) {φ : Event4 → ℝ} (hφm : Measurable φ)
     {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |φ y| ≤ C)
     {ρ : ℝ} (hρ : 0 ≤ ρ) :
@@ -2569,7 +2604,8 @@ private theorem integral_openInterval_near_eq_profile {T : ℝ} {dvec : Space3} 
   have hnear_eq : ∫ y in D_near, layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
       ∂deSitter4Measure 1 = ∫ y in D, G y ∂deSitter4Measure 1 := by
     rw [setIntegral_indicator hD_near_m, Set.inter_eq_right.mpr Set.inter_subset_left]
-  rw [hnear_eq, integral_openInterval_deSitter4_eq_st hd hGm hGb]
+  rw [hnear_eq, integral_openInterval_deSitter4_eq_st hGm hGb]
+  dsimp only [ds4STIntegrand]
   let F : Sphere2 → ℝ → ℝ → ℝ := fun dir q t =>
     (Set.Ioo q 1).indicator (fun t =>
       D.indicator φ (ds4PointST (dir : Space3) (q / t) t) *
@@ -3178,6 +3214,12 @@ private theorem ds4PointST_mem_openInterval_of_lt_square {T δ : ℝ} {dvec : Sp
   have habs : |t / (1 - t) - s / (1 - s)| < δ / 4 := abs_lt.mpr ⟨by linarith, by linarith⟩
   linarith
 
+private def ds4PointQT (dir : Space3) (q t : ℝ) : Event4 :=
+  ds4PointST dir (q / t) t
+
+private def ds4InvOneSubPow4 (q : ℝ) : ℝ :=
+  ((1 - q) ^ 4)⁻¹
+
 private theorem ds4PointST_mem_openInterval_wing_iff {T δ : ℝ} {dvec : Space3}
     (hδ : 0 < δ) (hTd : δ ≤ T - ‖dvec‖) (dir : Sphere2)
     {q : ℝ} (hq0 : 0 < q) (hqS : q < (ds4SquareCutoff δ) ^ 2) (hqd : q < δ / (δ + 2)) :
@@ -3185,9 +3227,10 @@ private theorem ds4PointST_mem_openInterval_wing_iff {T δ : ℝ} {dvec : Space3
     let tp := ds4CollarRadius T dvec dir q
     S₀ < tp ∧ tp < 1 ∧
       ∀ t ∈ Set.Ioo S₀ 1,
-        ds4PointST (dir : Space3) (q / t) t ∈
+        ds4PointQT (dir : Space3) q t ∈
             openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)) ↔ t < tp := by
   intro S₀ tp
+  unfold ds4PointQT
   have hS := ds4SquareCutoff_mem_Ioo hδ
   have hS0 : 0 < S₀ := hS.1
   have hS1 : S₀ < 1 := hS.2
@@ -3368,6 +3411,8 @@ private theorem ds4PointST_mem_openInterval_wing_iff {T δ : ℝ} {dvec : Space3
     have hTab : 0 < T - a - b := pos_of_mul_pos_right hstep hden_pos.le
     linarith
 
+private def ds4SquareLow (δ q : ℝ) : ℝ := q / ds4SquareCutoff δ
+
 private theorem ds4Profile_split {T δ : ℝ} {dvec : Space3} (hδ : 0 < δ) (hTd : δ ≤ T - ‖dvec‖)
     {φ : Event4 → ℝ} (hφm : Measurable φ) {C : ℝ} (hC0 : 0 ≤ C)
     (hC : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |φ y| ≤ C)
@@ -3375,12 +3420,13 @@ private theorem ds4Profile_split {T δ : ℝ} {dvec : Space3} (hδ : 0 < δ) (hT
     let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
     let S₀ := ds4SquareCutoff δ
     ds4Profile D φ q =
-      (8 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
-        (∫ dir : Sphere2, (∫ t in Set.Ioo (q / S₀) S₀,
-            φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t)) ∂sphereMeasure +
+      (8 * Real.pi)⁻¹ * ds4InvOneSubPow4 q *
+        (∫ dir : Sphere2, (∫ t in Set.Ioo (ds4SquareLow δ q) S₀,
+            φ (ds4PointQT (dir : Space3) q t) * ds4RadialKernel q t) ∂sphereMeasure +
          2 * ∫ dir : Sphere2, (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
-            φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t)) ∂sphereMeasure) := by
+            φ (ds4PointQT (dir : Space3) q t) * ds4RadialKernel q t) ∂sphereMeasure) := by
   intro D S₀
+  unfold ds4SquareLow ds4InvOneSubPow4 ds4PointQT ds4RadialKernel
   have hS := ds4SquareCutoff_mem_Ioo hδ
   have hS0 : 0 < S₀ := hS.1
   have hS1 : S₀ < 1 := hS.2
@@ -3599,9 +3645,10 @@ private theorem ds4Profile_split {T δ : ℝ} {dvec : Space3} (hδ : 0 < δ) (hT
   ring
 
 private theorem integral_Ioo_kernel_weight_exact {a b q : ℝ} (ha : 0 < a) (hab : a ≤ b) :
-    ∫ t in Set.Ioo a b, (t - q / t) ^ 2 / t =
+    ∫ t in Set.Ioo a b, ds4RadialKernel q t =
       (b ^ 2 - a ^ 2) / 2 - 2 * q * Real.log (b / a) -
         q ^ 2 / 2 * (1 / b ^ 2 - 1 / a ^ 2) := by
+  unfold ds4RadialKernel
   have hb : 0 < b := ha.trans_le hab
   have hcont : ContinuousOn (fun t : ℝ => (t - q / t) ^ 2 / t) (Set.Icc a b) := by
     refine ContinuousOn.div ?_ continuousOn_id fun t (ht : t ∈ Set.Icc a b) =>
@@ -3632,7 +3679,7 @@ private theorem integral_Ioo_kernel_weight_exact {a b q : ℝ} (ha : 0 < a) (hab
   field_simp [ha.ne', hb.ne']
   ring
 
-private theorem sqrt_one_add_approx {x : ℝ} (hx : |x| ≤ 1 / 2) :
+private theorem sqrt_one_add_approx {x : ℝ} (h1x : 0 ≤ 1 + x) (hx : |x| ≤ 1 / 2) :
     |Real.sqrt (1 + x) - (1 + x / 2 - x ^ 2 / 8)| ≤ |x| ^ 3 := by
   have hx1 : -(1 / 2 : ℝ) ≤ x := (abs_le.mp hx).1
   have hx2 : x ≤ 1 / 2 := (abs_le.mp hx).2
@@ -3645,7 +3692,7 @@ private theorem sqrt_one_add_approx {x : ℝ} (hx : |x| ≤ 1 / 2) :
     rwa [Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 1 / 2)] at h2
   have hsum : 1 < Real.sqrt (1 + x) + P := by linarith
   have hdiff : (Real.sqrt (1 + x) - P) * (Real.sqrt (1 + x) + P) = x ^ 3 * (8 - x) / 64 := by
-    have hsq : Real.sqrt (1 + x) ^ 2 = 1 + x := Real.sq_sqrt (by linarith)
+    have hsq : Real.sqrt (1 + x) ^ 2 = 1 + x := Real.sq_sqrt h1x
     dsimp only [P]
     nlinarith [hsq]
   have habs_mul : |Real.sqrt (1 + x) - P| * (Real.sqrt (1 + x) + P) =
@@ -3658,11 +3705,10 @@ private theorem sqrt_one_add_approx {x : ℝ} (hx : |x| ≤ 1 / 2) :
     linarith
   nlinarith [abs_nonneg (Real.sqrt (1 + x) - P)]
 
-private theorem log_one_add_approx {y : ℝ} (hy : |y| ≤ 1 / 2) :
+private theorem log_one_add_approx {y : ℝ} (h1y : 0 < 1 + y) (hy : |y| ≤ 1 / 2) :
     |Real.log (1 + y) - y| ≤ 2 * y ^ 2 := by
   have hy1 : -(1 / 2 : ℝ) ≤ y := (abs_le.mp hy).1
   have hy2 : y ≤ 1 / 2 := (abs_le.mp hy).2
-  have h1y : 0 < 1 + y := by linarith
   have hup : Real.log (1 + y) ≤ y := by
     have := Real.log_le_sub_one_of_pos h1y
     linarith
@@ -3679,7 +3725,8 @@ private theorem log_one_add_approx {y : ℝ} (hy : |y| ≤ 1 / 2) :
   exact abs_le.mpr ⟨hlow, by nlinarith [sq_nonneg y]⟩
 
 private theorem inv_one_sub_pow4_approx {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1 / 2) :
-    |((1 - q) ^ 4)⁻¹ - (1 + 4 * q + 10 * q ^ 2)| ≤ 2000 * q ^ 3 := by
+    |ds4InvOneSubPow4 q - (1 + 4 * q + 10 * q ^ 2)| ≤ 2000 * q ^ 3 := by
+  unfold ds4InvOneSubPow4
   have h1q : 0 < 1 - q := by linarith
   have hid : ((1 - q) ^ 4)⁻¹ - (1 + 4 * q + 10 * q ^ 2) =
       q ^ 3 * (20 - 45 * q + 36 * q ^ 2 - 10 * q ^ 3) / (1 - q) ^ 4 := by
@@ -3696,7 +3743,8 @@ private theorem inv_one_sub_pow4_approx {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1
   nlinarith [pow_nonneg hq0 3]
 
 private theorem inv_one_sub_pow4_deg1_approx {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1 / 2) :
-    |((1 - q) ^ 4)⁻¹ - (1 + 4 * q)| ≤ 800 * q ^ 2 := by
+    |ds4InvOneSubPow4 q - (1 + 4 * q)| ≤ 800 * q ^ 2 := by
+  unfold ds4InvOneSubPow4
   have h1q : 0 < 1 - q := by linarith
   have hid : ((1 - q) ^ 4)⁻¹ - (1 + 4 * q) =
       q ^ 2 * (10 - 20 * q + 15 * q ^ 2 - 4 * q ^ 3) / (1 - q) ^ 4 := by
@@ -3788,24 +3836,42 @@ private theorem poly2_mul_approx {x y a0 a1 a2 b0 b1 b2 Cx Cy M q : ℝ}
     mul_le_mul_of_nonneg_right htail (pow_nonneg hq0 3)
   linarith
 
+private def ds4CollarT0 (T : ℝ) (dvec : Space3) (dir : Sphere2) : ℝ :=
+  let u := inner ℝ (dir : Space3) dvec
+  let b0 := T ^ 2 - ‖dvec‖ ^ 2
+  b0 / (b0 + 2 * (T - u))
+
+private def ds4CollarT1 (T : ℝ) (dvec : Space3) (dir : Sphere2) : ℝ :=
+  let u := inner ℝ (dir : Space3) dvec
+  let b0 := T ^ 2 - ‖dvec‖ ^ 2
+  let A := b0 + 2 * (T - u)
+  let B1 := b0 + 4 * T + 4
+  let C1 := b0 + 2 * (T + u)
+  let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
+  (B1 + b0 * α / 2) / (2 * A)
+
+private def ds4CollarT2 (T : ℝ) (dvec : Space3) (dir : Sphere2) : ℝ :=
+  let u := inner ℝ (dir : Space3) dvec
+  let b0 := T ^ 2 - ‖dvec‖ ^ 2
+  let A := b0 + 2 * (T - u)
+  let B1 := b0 + 4 * T + 4
+  let C1 := b0 + 2 * (T + u)
+  let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
+  let β := B1 ^ 2 / b0 ^ 2
+  b0 * (β / 2 - α ^ 2 / 8) / (2 * A)
+
 private theorem ds4CollarRadius_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT : δ ≤ Tmax) :
     ∃ q1 K1 K3 tmin : ℝ, 0 < q1 ∧ q1 ≤ 1 / 2 ∧ 0 < tmin ∧ 0 ≤ K1 ∧ 0 ≤ K3 ∧
       ∀ (T : ℝ) (dvec : Space3), δ ≤ T - ‖dvec‖ → T ≤ Tmax →
         ∀ (dir : Sphere2),
-          let u := inner ℝ (dir : Space3) dvec
-          let b0 := T ^ 2 - ‖dvec‖ ^ 2
-          let A := b0 + 2 * (T - u)
-          let B1 := b0 + 4 * T + 4
-          let C1 := b0 + 2 * (T + u)
-          let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
-          let β := B1 ^ 2 / b0 ^ 2
-          let t0 := b0 / A
-          let t1 := (B1 + b0 * α / 2) / (2 * A)
-          let t2 := b0 * (β / 2 - α ^ 2 / 8) / (2 * A)
-          tmin ≤ t0 ∧ t0 ≤ 1 ∧ |t1| ≤ K1 ∧ |t2| ≤ K1 ∧
+          tmin ≤ ds4CollarT0 T dvec dir ∧ ds4CollarT0 T dvec dir ≤ 1 ∧
+            |ds4CollarT1 T dvec dir| ≤ K1 ∧ |ds4CollarT2 T dvec dir| ≤ K1 ∧
             ∀ q ∈ Set.Ioo (0 : ℝ) q1,
-              |ds4CollarRadius T dvec dir q - (t0 + t1 * q + t2 * q ^ 2)| ≤ K3 * q ^ 3 ∧
-              |ds4CollarRadius T dvec dir q - t0| ≤ t0 / 2 := by
+              |ds4CollarRadius T dvec dir q -
+                (ds4CollarT0 T dvec dir + ds4CollarT1 T dvec dir * q +
+                  ds4CollarT2 T dvec dir * q ^ 2)| ≤ K3 * q ^ 3 ∧
+              |ds4CollarRadius T dvec dir q - ds4CollarT0 T dvec dir| ≤
+                ds4CollarT0 T dvec dir / 2 := by
   have hTmax : 0 < Tmax := hδ.trans_le hδT
   let M_ab : ℝ := (2 * Tmax ^ 2 * (Tmax ^ 2 + 4 * Tmax + 4) +
       4 * (Tmax ^ 2 + 4 * Tmax) ^ 2 + (Tmax ^ 2 + 4 * Tmax + 4) ^ 2) / δ ^ 4 + 1
@@ -3828,7 +3894,20 @@ private theorem ds4CollarRadius_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT : δ
       linarith
     linarith
   refine ⟨q1, K1, K3, tmin, hq1_pos, hq1_le_half, htmin, hK1, hK3, fun T dvec hTd hTmax_le dir => ?_⟩
-  intro u b0 A B1 C1 α β t0 t1 t2
+  let u := inner ℝ (dir : Space3) dvec
+  let b0 := T ^ 2 - ‖dvec‖ ^ 2
+  let A := b0 + 2 * (T - u)
+  let B1 := b0 + 4 * T + 4
+  let C1 := b0 + 2 * (T + u)
+  let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
+  let β := B1 ^ 2 / b0 ^ 2
+  let t0 := b0 / A
+  let t1 := (B1 + b0 * α / 2) / (2 * A)
+  let t2 := b0 * (β / 2 - α ^ 2 / 8) / (2 * A)
+  change tmin ≤ t0 ∧ t0 ≤ 1 ∧ |t1| ≤ K1 ∧ |t2| ≤ K1 ∧
+    ∀ q ∈ Set.Ioo (0 : ℝ) q1,
+      |ds4CollarRadius T dvec dir q - (t0 + t1 * q + t2 * q ^ 2)| ≤ K3 * q ^ 3 ∧
+      |ds4CollarRadius T dvec dir q - t0| ≤ t0 / 2
   have hd_nn : 0 ≤ ‖dvec‖ := norm_nonneg dvec
   have hT_ge : δ ≤ T := by linarith
   have hT_pos : 0 < T := hδ.trans_le hT_ge
@@ -3957,7 +4036,7 @@ private theorem ds4CollarRadius_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT : δ
     ring
   have happrox : |ds4CollarRadius T dvec dir q - (t0 + t1 * q + t2 * q ^ 2)| ≤ K3 * q ^ 3 := by
     rw [hrad_diff, abs_mul, abs_of_pos (by positivity : 0 < b0 / (2 * A))]
-    have hsq_err := sqrt_one_add_approx hx_half
+    have hsq_err := sqrt_one_add_approx (by linarith [(abs_le.mp hx_half).1]) hx_half
     have hx3 : |x| ^ 3 ≤ 8 * M_ab ^ 3 * q ^ 3 := by
       have h1 := pow_le_pow_left₀ (abs_nonneg x) hx_le 3
       calc |x| ^ 3 ≤ (2 * M_ab * q) ^ 3 := h1
@@ -4048,7 +4127,7 @@ private theorem ds4Collar_wing_const_one_approx
     let C_log := K1 / tmin + K3 / tmin + 2 * (2 * K1 + K3) ^ 2 / tmin ^ 2
     let C_inv := 8 * (2 * K1 + K3) / tmin ^ 4
     let C_w := C_sq / 2 + 2 * C_log + C_inv / 2
-    |(∫ t in Set.Ioo S₀ tp, (1 : ℝ) * ((t - q / t) ^ 2 / t)) -
+    |(∫ t in Set.Ioo S₀ tp, (1 : ℝ) * ds4RadialKernel q t) -
       (((t0 ^ 2 - S₀ ^ 2) / 2) +
         (t0 * t1 - 2 * (Real.log t0 - Real.log S₀)) * q +
         ((t1 ^ 2 + 2 * t0 * t2) / 2 - 2 * (t1 / t0) -
@@ -4060,7 +4139,7 @@ private theorem ds4Collar_wing_const_one_approx
   have htp_pos : t0 / 2 ≤ tp := by
     have := (abs_le.mp htp_half).1
     linarith
-  have hval : ∫ t in Set.Ioo S₀ tp, (1 : ℝ) * ((t - q / t) ^ 2 / t) =
+  have hval : ∫ t in Set.Ioo S₀ tp, (1 : ℝ) * ds4RadialKernel q t =
       (tp ^ 2 - S₀ ^ 2) / 2 - 2 * q * (Real.log tp - Real.log S₀) -
         q ^ 2 / 2 * (1 / tp ^ 2 - 1 / S₀ ^ 2) := by
     simp only [one_mul]
@@ -4107,7 +4186,7 @@ private theorem ds4Collar_wing_const_one_approx
       linarith
     have hlog_split : Real.log tp - Real.log t0 = Real.log (1 + y) := by
       rw [h1y, Real.log_div htp0.ne' ht0p.ne']
-    have hlog_y := log_one_add_approx hy_half
+    have hlog_y := log_one_add_approx (by linarith [(abs_le.mp hy_half).1]) hy_half
     have hy_le : |y| ≤ (2 * K1 + K3) / tmin * q := by
       dsimp only [y]
       rw [abs_div, abs_of_pos ht0p]
@@ -4229,27 +4308,9 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
   have hCE : 0 ≤ C_E := by positivity
   refine ⟨q₀, M_coeff, C_E, hq₀_pos, hq₀_lt1, hMcoeff, hCE, fun T dvec hTd hTmax_le => ?_⟩
   let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
-  let t0f : Sphere2 → ℝ := fun dir =>
-    let u := inner ℝ (dir : Space3) dvec
-    let b0 := T ^ 2 - ‖dvec‖ ^ 2
-    b0 / (b0 + 2 * (T - u))
-  let t1f : Sphere2 → ℝ := fun dir =>
-    let u := inner ℝ (dir : Space3) dvec
-    let b0 := T ^ 2 - ‖dvec‖ ^ 2
-    let A := b0 + 2 * (T - u)
-    let B1 := b0 + 4 * T + 4
-    let C1 := b0 + 2 * (T + u)
-    let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
-    (B1 + b0 * α / 2) / (2 * A)
-  let t2f : Sphere2 → ℝ := fun dir =>
-    let u := inner ℝ (dir : Space3) dvec
-    let b0 := T ^ 2 - ‖dvec‖ ^ 2
-    let A := b0 + 2 * (T - u)
-    let B1 := b0 + 4 * T + 4
-    let C1 := b0 + 2 * (T + u)
-    let α := (2 * b0 * B1 - 4 * A * C1) / b0 ^ 2
-    let β := B1 ^ 2 / b0 ^ 2
-    b0 * (β / 2 - α ^ 2 / 8) / (2 * A)
+  let t0f : Sphere2 → ℝ := ds4CollarT0 T dvec
+  let t1f : Sphere2 → ℝ := ds4CollarT1 T dvec
+  let t2f : Sphere2 → ℝ := ds4CollarT2 T dvec
   let w0f : Sphere2 → ℝ := fun dir => (t0f dir ^ 2 - S₀ ^ 2) / 2
   let w1f : Sphere2 → ℝ := fun dir => t0f dir * t1f dir - 2 * (Real.log (t0f dir) - Real.log S₀)
   let w2f : Sphere2 → ℝ := fun dir =>
@@ -4268,11 +4329,12 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
     rw [mem_sphere_zero_iff_norm.mp dir.property, one_mul] at hcs
     have := (abs_le.mp hcs).2
     linarith
-  have ht0_cont : Continuous t0f :=
-    continuous_const.div (continuous_const.add (continuous_const.mul (continuous_const.sub hu_cont)))
-      hA_ne
+  have ht0_cont : Continuous t0f := by
+    unfold t0f ds4CollarT0
+    exact continuous_const.div (continuous_const.add (continuous_const.mul
+      (continuous_const.sub hu_cont))) hA_ne
   have ht1_cont : Continuous t1f := by
-    unfold t1f
+    unfold t1f ds4CollarT1
     refine Continuous.div ?_ (continuous_const.mul
       (continuous_const.add (continuous_const.mul (continuous_const.sub hu_cont))))
       (fun dir => mul_ne_zero two_ne_zero (hA_ne dir))
@@ -4286,7 +4348,7 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
       ((continuous_const.mul ((continuous_const.sub
         ((continuous_const.mul hA_c).mul hC1_c)).div_const _)).div_const _)
   have ht2_cont : Continuous t2f := by
-    unfold t2f
+    unfold t2f ds4CollarT2
     refine Continuous.div ?_ (continuous_const.mul
       (continuous_const.add (continuous_const.mul (continuous_const.sub hu_cont))))
       (fun dir => mul_ne_zero two_ne_zero (hA_ne dir))
@@ -4453,7 +4515,7 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
   have hq_lt_one : q < 1 := hq_half.trans_lt (by norm_num)
   have hsplit := ds4Profile_split (φ := fun _ => (1 : ℝ)) hδ hTd measurable_const zero_le_one
     (fun _ _ => by norm_num) hq0 hqS hqd
-  dsimp only at hsplit
+  dsimp only [ds4SquareLow, ds4InvOneSubPow4, ds4PointQT, ds4RadialKernel] at hsplit
   have hmid_val : ∫ dir : Sphere2, (∫ t in Set.Ioo (q / S₀) S₀,
       (1 : ℝ) * ((t - q / t) ^ 2 / t)) ∂sphereMeasure =
       4 * Real.pi * (S₀ ^ 2 - 4 * Real.log S₀ * q - 1 / S₀ ^ 2 * q ^ 2 -
@@ -4462,7 +4524,9 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
     have hqS_le : q / S₀ ≤ S₀ := ((div_lt_iff₀ hS0).mpr (by nlinarith)).le
     have h1 : ∫ t in Set.Ioo (q / S₀) S₀, (t - q / t) ^ 2 / t =
         S₀ ^ 2 - 4 * Real.log S₀ * q - 1 / S₀ ^ 2 * q ^ 2 - 2 * q * Real.log (1 / q) := by
-      rw [integral_Ioo_kernel_weight_exact hqS_pos hqS_le]
+      have hex := integral_Ioo_kernel_weight_exact hqS_pos hqS_le (q := q)
+      unfold ds4RadialKernel at hex
+      rw [hex]
       have hlog : Real.log (S₀ / (q / S₀)) = 2 * Real.log S₀ + Real.log (1 / q) := by
         have hdiv : S₀ / (q / S₀) = S₀ ^ 2 * (1 / q) := by field_simp [hS0.ne', hq0.ne']
         rw [hdiv, Real.log_mul (pow_ne_zero 2 hS0.ne') (one_div_ne_zero hq0.ne'), Real.log_pow]
@@ -4568,7 +4632,7 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
     (by norm_num : (0 : ℝ) ≤ 2000) hc0_le hc1_le hc2_le
     (by rw [abs_of_pos one_pos]; linarith) (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 4)]; linarith)
     (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 10)]; linarith)
-    hSsm_err (inv_one_sub_pow4_approx hq0.le hq_half)
+    hSsm_err (by simpa only [ds4InvOneSubPow4] using inv_one_sub_pow4_approx hq0.le hq_half)
   have hprod_eq : S_sm * ((1 - q) ^ 4)⁻¹ - (a₀ + a₁ * q + a₂ * q ^ 2) =
       ((1 - q) ^ 4)⁻¹ * S_sm - (a₀ + a₁ * q + a₂ * q ^ 2) := by ring
   have hsm_part : |((1 - q) ^ 4)⁻¹ * S_sm - (a₀ + a₁ * q + a₂ * q ^ 2)| ≤
@@ -4587,6 +4651,7 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
         -((((1 - q) ^ 4)⁻¹ - (1 + 4 * q)) * (q * Real.log (1 / q))) := by ring
     rw [heq, abs_neg, abs_mul, abs_mul, abs_of_pos hq0, abs_of_nonneg hlog_nn]
     have h1 := inv_one_sub_pow4_deg1_approx hq0.le hq_half
+    unfold ds4InvOneSubPow4 at h1
     have h2 := sqrt_mul_log_inv_le hq0
     have hsq : Real.sqrt q * Real.sqrt q = q := Real.mul_self_sqrt hq0.le
     calc |((1 - q) ^ 4)⁻¹ - (1 + 4 * q)| * (q * Real.log (1 / q))
@@ -4624,22 +4689,34 @@ private theorem ds4Profile_const_one_approx {δ Tmax : ℝ} (hδ : 0 < δ) (hδT
   dsimp only [C_E]
   linarith
 
-private theorem deSitter4_bd_unit_split {T : ℝ} {dvec : Space3} (hd : ‖dvec‖ < T)
+private def ds4NearTerm (G : ℝ → ℝ) (q₀ b₁ ρ : ℝ) : ℝ :=
+  4 * Real.sqrt ρ / Real.sqrt 6 *
+    (ρ * (8 * Real.pi * ∫ q in Set.Ioo (0 : ℝ) q₀, G q * layerKernel (ρ * ds4VolP q)) + b₁)
+
+private def ds4AsympPoly (A₀ A₁ A₂ B₁ B₂ β : ℝ) : ℝ :=
+  |A₀| * β + |A₁| * Real.sqrt β + |A₂| +
+    |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
+    |B₂| * (|Real.log (Real.sqrt β)| + 2)
+
+private def ds4AsympRhs (A₀ A₁ A₂ B₁ B₂ C_pull w₀ β : ℝ) : ℝ :=
+  (2 / Real.sqrt Real.pi) *
+    (48000 * ds4AsympPoly A₀ A₁ A₂ B₁ B₂ β * Real.exp (-(β * w₀ ^ 2) / 2) +
+      3072 * C_pull / Real.sqrt (Real.sqrt β))
+
+private def ds4AsympRhsConst (A₀ A₁ A₂ B₁ B₂ C_pull w₀ : ℝ) : ℝ :=
+  (2 / Real.sqrt Real.pi) *
+    (48000 * (|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * (8 / w₀ ^ 4) + 3072 * C_pull)
+
+private theorem deSitter4_bd_unit_split {T : ℝ} {dvec : Space3}
     {q₀ : ℝ} (hq₀ : 0 < q₀) (hq₀1 : q₀ < 1) {φ : Event4 → ℝ} (hφm : Measurable φ)
     {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ y ∈ openInterval (-1 - T, dvec) (-1, 0), |φ y| ≤ C)
     {ρ : ℝ} (hρ : 0 ≤ ρ) :
     let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
-    let D_far : Set Event4 := D ∩ {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)}
-    4 / Real.sqrt 6 * Real.sqrt ρ *
-        (ρ * ∫ y in D, layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
-          ∂deSitter4Measure 1 - φ (-1, 0)) =
-      4 * Real.sqrt ρ / Real.sqrt 6 *
-        (ρ * (8 * Real.pi * ∫ q in Set.Ioo (0 : ℝ) q₀,
-          ds4Profile D φ q * layerKernel (ρ * ds4VolP q)) + (-φ (-1, 0))) +
-      4 / Real.sqrt 6 * Real.sqrt ρ *
-        (ρ * ∫ y in D_far, layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
-          ∂deSitter4Measure 1) := by
-  intro D D_far
+    ds4ScaledBdOp 1 ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)) φ ρ =
+      ds4NearTerm (ds4Profile D φ) q₀ (-φ (-1, 0)) ρ + ds4TailTerm T dvec q₀ φ ρ := by
+  intro D
+  unfold ds4ScaledBdOp ds4NearTerm ds4TailTerm ds4KernelFactor
+  let D_far : Set Event4 := D ∩ {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)}
   let D_near : Set Event4 := D ∩ {y | deSitter4DiamondVolume 1 y (-1, 0) < ds4VolP q₀}
   let F : Event4 → ℝ := fun y => layerKernel (ρ * deSitter4DiamondVolume 1 y (-1, 0)) * φ y
   have hDm : MeasurableSet D := (isOpen_openInterval _ _).measurableSet
@@ -4649,7 +4726,7 @@ private theorem deSitter4_bd_unit_split {T : ℝ} {dvec : Space3} (hd : ‖dvec�
     hDm.inter (measurableSet_le measurable_const hV_meas)
   have hFm : Measurable F :=
     (continuous_cubicKernel.measurable.comp (measurable_const.mul hV_meas)).mul hφm
-  haveI : IsFiniteMeasure ((deSitter4Measure 1).restrict D) :=
+  have : IsFiniteMeasure ((deSitter4Measure 1).restrict D) :=
     isFiniteMeasure_deSitter4Measure_openInterval one_pos (by norm_num)
   have hIntD : IntegrableOn F D (deSitter4Measure 1) := by
     refine Integrable.mono' (integrable_const (150 * C)) hFm.aestronglyMeasurable ?_
@@ -4679,7 +4756,7 @@ private theorem deSitter4_bd_unit_split {T : ℝ} {dvec : Space3} (hd : ‖dvec�
     conv_lhs => rw [hD_eq]
     exact setIntegral_union hdisj hD_far_m
       (hIntD.mono_set Set.inter_subset_left) (hIntD.mono_set Set.inter_subset_left)
-  have hnear := integral_openInterval_near_eq_profile hd hq₀ hq₀1 hφm hC0 hC hρ
+  have hnear := integral_openInterval_near_eq_profile hq₀ hq₀1 hφm hC0 hC hρ
   dsimp only at hnear
   change 4 / Real.sqrt 6 * Real.sqrt ρ * (ρ * ∫ y in D, F y ∂deSitter4Measure 1 - φ (-1, 0)) = _
   rw [hsplit]
@@ -4719,10 +4796,9 @@ private theorem sq_mul_exp_neg_le {β w₀ : ℝ} (hβ : 0 ≤ β) (hw₀ : 0 < 
   linarith [show 4 / w₀ ^ 4 * 2 = 8 / w₀ ^ 4 by ring]
 
 private theorem asymptotic_q_rhs_poly_le {A₀ A₁ A₂ B₁ B₂ β : ℝ} (hβ1 : 1 ≤ β) :
-    |A₀| * β + |A₁| * Real.sqrt β + |A₂| +
-      |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-      |B₂| * (|Real.log (Real.sqrt β)| + 2) ≤
+    ds4AsympPoly A₀ A₁ A₂ B₁ B₂ β ≤
       (|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * β ^ 2 := by
+  unfold ds4AsympPoly
   have hβ0 : 0 ≤ β := zero_le_one.trans hβ1
   have h1 : 1 ≤ Real.sqrt β := by rw [Real.one_le_sqrt]; exact hβ1
   have h2 : Real.sqrt β ≤ β := by nlinarith [Real.mul_self_sqrt hβ0]
@@ -4748,20 +4824,12 @@ private theorem asymptotic_q_rhs_poly_le {A₀ A₁ A₂ B₁ B₂ β : ℝ} (h�
 
 private theorem asymptotic_q_rhs_le_const {A₀ A₁ A₂ B₁ B₂ C_pull w₀ β : ℝ}
     (hw₀ : 0 < w₀) (hC_pull : 0 ≤ C_pull) (hβ1 : 1 ≤ β) :
-    (2 / Real.sqrt Real.pi) *
-      (48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
-        |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-        |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) +
-      3072 * C_pull / Real.sqrt (Real.sqrt β)) ≤
-      (2 / Real.sqrt Real.pi) *
-        (48000 * (|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * (8 / w₀ ^ 4) +
-          3072 * C_pull) := by
+    ds4AsympRhs A₀ A₁ A₂ B₁ B₂ C_pull w₀ β ≤ ds4AsympRhsConst A₀ A₁ A₂ B₁ B₂ C_pull w₀ := by
+  unfold ds4AsympRhs ds4AsympRhsConst
   have hpoly := asymptotic_q_rhs_poly_le (A₀ := A₀) (A₁ := A₁) (A₂ := A₂) (B₁ := B₁) (B₂ := B₂) hβ1
   have hexp := sq_mul_exp_neg_le (zero_le_one.trans hβ1) hw₀
   have hM : 0 ≤ |A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂| := by positivity
-  have h1 : 48000 * (|A₀| * β + |A₁| * Real.sqrt β + |A₂| +
-        |B₁| * (Real.sqrt β * (|Real.log (Real.sqrt β)| + 1)) +
-        |B₂| * (|Real.log (Real.sqrt β)| + 2)) * Real.exp (-(β * w₀ ^ 2) / 2) ≤
+  have h1 : 48000 * ds4AsympPoly A₀ A₁ A₂ B₁ B₂ β * Real.exp (-(β * w₀ ^ 2) / 2) ≤
       48000 * (|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * (8 / w₀ ^ 4) := by
     calc _ ≤ 48000 * ((|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * β ^ 2) *
               Real.exp (-(β * w₀ ^ 2) / 2) :=
@@ -4783,10 +4851,8 @@ private theorem asymptotic_q_tendsto_of_bound {G : ℝ → ℝ} {q₀ a₀ a₁ 
     (hG : ∀ q ∈ Set.Ioo (0 : ℝ) q₀,
       |G q - (a₀ + a₁ * q + a₂ * q ^ 2 + (b₁ * q + b₂ * q ^ 2) * Real.log (1 / q))| ≤
         C_E * (q ^ 2 * Real.sqrt q)) :
-    Tendsto (fun ρ : ℝ => 4 * Real.sqrt ρ / Real.sqrt 6 *
-        (ρ * (8 * Real.pi * ∫ q in Set.Ioo (0 : ℝ) q₀,
-          G q * layerKernel (ρ * ds4VolP q)) + b₁))
-      atTop (𝓝 (2 * (b₂ - b₁))) := by
+    Tendsto (ds4NearTerm G q₀ b₁) atTop (𝓝 (2 * (b₂ - b₁))) := by
+  unfold ds4NearTerm
   let w₀ := deSitterVolScale q₀
   have hw₀ : 0 < w₀ := deSitterVolScale_pos hq₀ hq₀1
   let A₀ := a₀
@@ -4847,8 +4913,12 @@ private theorem asymptotic_q_tendsto_of_bound {G : ℝ → ℝ} {q₀ a₀ a₁ 
     linarith
   have hbd := asymptotic_q_bound hq₀ hq₀1 hCE hρ0 hGmeas hG
   dsimp only at hbd
+  rw [Real.sqrt_div hρ0.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt (by positivity : 0 ≤ ρ * (2 * Real.pi / 3)),
+    Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv] at hbd
   have hpoly := asymptotic_q_rhs_poly_le (A₀ := A₀) (A₁ := A₁) (A₂ := A₂)
     (B₁ := B₁) (B₂ := B₂) hβ1
+  unfold ds4AsympPoly at hpoly
   have hstep : (2 / Real.sqrt Real.pi) *
       (48000 * (|A₀| * (ρ * (2 * Real.pi / 3)) + |A₁| * Real.sqrt (ρ * (2 * Real.pi / 3)) +
         |A₂| + |B₁| * (Real.sqrt (ρ * (2 * Real.pi / 3)) *
@@ -4924,14 +4994,11 @@ theorem expected_sprinkledOperator_deSitter4_const_one_tendsto
   have hnear_lim := asymptotic_q_tendsto_of_bound hq₀ hq₀1 hCE hmeas hG
   have htail_lim := ds4_tail_integral_tendsto_zero (φ := fun _ => (1 : ℝ)) hnorm_lt hq₀ hq₀1
     zero_le_one (fun _ _ => by norm_num)
-  have hunit_lim : Tendsto (fun ρ₁ : ℝ => 4 / Real.sqrt 6 * Real.sqrt ρ₁ *
-      (ρ₁ * ∫ z in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)),
-          layerKernel (ρ₁ * deSitter4DiamondVolume 1 z (-1, 0)) * (1 : ℝ)
-            ∂deSitter4Measure 1 - 1))
-      atTop (𝓝 (2 * ((-4 : ℝ) - (-1)) + 0)) := by
+  have hunit_lim : Tendsto (ds4ScaledBdOp 1 ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
+      (fun _ => (1 : ℝ))) atTop (𝓝 (2 * ((-4 : ℝ) - (-1)) + 0)) := by
     refine (hnear_lim.add htail_lim).congr' ?_
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with ρ₁ hρ₁
-    exact (deSitter4_bd_unit_split (φ := fun _ => (1 : ℝ)) hnorm_lt hq₀ hq₀1
+    exact (deSitter4_bd_unit_split (φ := fun _ => (1 : ℝ)) hq₀ hq₀1
       measurable_const zero_le_one (fun _ _ => by norm_num) hρ₁).symm
   have hρ_top : Tendsto (fun ρ : ℝ≥0 => (ρ : ℝ) / H ^ 4) atTop atTop := by
     refine Filter.tendsto_atTop_atTop.mpr fun B =>
@@ -4944,6 +5011,7 @@ theorem expected_sprinkledOperator_deSitter4_const_one_tendsto
   rw [expected_sprinkledOperator_deSitter4_eq_integral hH hx hpx measurable_const
     (fun _ _ => by norm_num : ∀ y ∈ openInterval p x, |(1 : ℝ)| ≤ 1) ρ,
     deSitter4_bd_integral_rescale hH hx (fun _ => (1 : ℝ)) (NNReal.coe_nonneg ρ)]
+  rfl
 
 theorem expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x) :
@@ -5068,13 +5136,14 @@ private theorem ds4Wing_smooth_approx {T δ : ℝ} {dvec : Space3}
     let S₀ := ds4SquareCutoff δ
     ∃ q_w W₀ W₁ W₂ C_W : ℝ, 0 < q_w ∧ q_w ≤ 1 / 2 ∧ 0 ≤ C_W ∧
       ∀ q ∈ Set.Ioo (0 : ℝ) q_w,
-        |(4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+        |(4 * Real.pi)⁻¹ * ds4InvOneSubPow4 q *
           (∫ dir : Sphere2,
             (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
-              φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t))
+              φ (ds4PointQT (dir : Space3) q t) * ds4RadialKernel q t)
             ∂sphereMeasure) -
           (W₀ + W₁ * q + W₂ * q ^ 2)| ≤ C_W * q ^ 3 := by
   intro S₀
+  unfold ds4InvOneSubPow4 ds4PointQT ds4RadialKernel
   have hS := ds4SquareCutoff_mem_Ioo hδ
   have hS0 : 0 < S₀ := hS.1
   have hS1 : S₀ < 1 := hS.2
@@ -5430,7 +5499,7 @@ private theorem ds4Wing_smooth_approx {T δ : ℝ} {dvec : Space3}
     (by rw [abs_of_pos one_pos]; linarith)
     (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 4)]; linarith)
     (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 10)]; linarith)
-    hraw_err (inv_one_sub_pow4_approx hq0.le hq_half)
+    hraw_err (by simpa only [ds4InvOneSubPow4] using inv_one_sub_pow4_approx hq0.le hq_half)
   rw [hI_eq]
   have heq : (4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ * ∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP -
       (W₀ + W₁ * q + W₂ * q ^ 2) =
@@ -5569,7 +5638,7 @@ private theorem ds4Profile_smooth_approx {T δ : ℝ} {dvec : Space3}
   have hqd : q < δ / (δ + 2) := hq.2.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   have hq_lt1 : q < 1 := hq.2.trans hq₀_lt1
   have hsplit := ds4Profile_split hδ hTd hφ.continuous.measurable hMφ0 hMφ hq0 hqS hqd
-  dsimp only at hsplit
+  dsimp only [ds4SquareLow, ds4InvOneSubPow4, ds4PointQT, ds4RadialKernel] at hsplit
   have hsq_eq : (8 * Real.pi)⁻¹ * ds4SquareProfile S₀ φ q =
       (8 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
         ∫ dir : Sphere2, (∫ t in Set.Ioo (q / S₀) S₀,
@@ -5602,6 +5671,7 @@ private theorem ds4Profile_smooth_approx {T δ : ℝ} {dvec : Space3}
     ring
   have h1 := hsq q ⟨hq0, hqS2⟩
   have h2 := hwing q ⟨hq0, hq_w⟩
+  dsimp only [ds4InvOneSubPow4, ds4PointQT, ds4RadialKernel] at h2
   have hq3_le : q ^ 3 ≤ q ^ 2 * Real.sqrt q := by
     have hq2_le : q ^ 2 ≤ q := by rw [sq]; exact mul_le_of_le_one_right hq0.le hq_lt1.le
     have hs : q ≤ Real.sqrt q := by
@@ -5648,6 +5718,36 @@ private theorem ds4Profile_smooth_approx {T δ : ℝ} {dvec : Space3}
   dsimp only [C_E]
   linarith
 
+private theorem expected_sprinkledOperator_deSitter4_unit_tendsto
+    {T : ℝ} {dvec : Space3} (hnorm_lt : ‖dvec‖ < T)
+    {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ) :
+    Tendsto (ds4ScaledBdOp 1 ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)) ψ)
+      atTop (𝓝 (waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0) - 6 * ψ (-1, 0))) := by
+  let δ : ℝ := T - ‖dvec‖
+  have hδ : 0 < δ := sub_pos.mpr hnorm_lt
+  have hTd : δ ≤ T - ‖dvec‖ := le_refl _
+  obtain ⟨C_ψ, hCψ0, hCψ⟩ :=
+    exists_bound_on_openInterval (p := (-1 - T, dvec)) (x := (-1, 0)) hψ.continuous
+  obtain ⟨q₀, a₀, a₁, a₂, C_E, hq₀, hq₀1, hCE, hG⟩ := ds4Profile_smooth_approx hδ hTd hψ
+  let box_val : ℝ := waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0)
+  have hmeas : AEStronglyMeasurable
+      (ds4Profile (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))) ψ)
+      (volume.restrict (Set.Ioo (0 : ℝ) q₀)) :=
+    aestronglyMeasurable_ds4Profile (isOpen_openInterval _ _).measurableSet
+      hψ.continuous.measurable q₀
+  have hnear_lim := asymptotic_q_tendsto_of_bound hq₀ hq₀1 hCE hmeas hG
+  have htail_lim := ds4_tail_integral_tendsto_zero (φ := ψ) hnorm_lt hq₀ hq₀1 hCψ0 hCψ
+  have hsum := hnear_lim.add htail_lim
+  have hval : 2 * ((-4 * ψ (-1, 0) + box_val / 2) - (-ψ (-1, 0))) + 0 =
+      waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0) - 6 * ψ (-1, 0) := by
+    dsimp only [box_val]
+    ring
+  rw [hval] at hsum
+  refine hsum.congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with ρ₁ hρ₁
+  exact (deSitter4_bd_unit_split (φ := ψ) hq₀ hq₀1
+    hψ.continuous.measurable hCψ0 hCψ hρ₁).symm
+
 theorem expected_sprinkledOperator_deSitter4_tendsto
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x)
     {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
@@ -5680,50 +5780,28 @@ theorem expected_sprinkledOperator_deSitter4_tendsto
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hlam), norm_sub_rev,
       inv_mul_eq_div]
     exact div_lt_div_of_pos_right hp hlam
-  let δ : ℝ := T - ‖dvec‖
-  have hδ : 0 < δ := sub_pos.mpr hnorm_lt
-  have hTd : δ ≤ T - ‖dvec‖ := le_refl _
   obtain ⟨C_φ, _, hCφ⟩ := exists_bound_on_openInterval (p := p) (x := x) hφ.continuous
-  obtain ⟨C_ψ, hCψ0, hCψ⟩ :=
-    exists_bound_on_openInterval (p := (-1 - T, dvec)) (x := (-1, 0)) hψ_smooth.continuous
-  obtain ⟨q₀, a₀, a₁, a₂, C_E, hq₀, hq₀1, hCE, hG⟩ := ds4Profile_smooth_approx hδ hTd hψ_smooth
-  let box_val : ℝ := waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0)
-  have hmeas : AEStronglyMeasurable
-      (ds4Profile (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))) ψ)
-      (volume.restrict (Set.Ioo (0 : ℝ) q₀)) :=
-    aestronglyMeasurable_ds4Profile (isOpen_openInterval _ _).measurableSet
-      hψ_smooth.continuous.measurable q₀
-  have hnear_lim := asymptotic_q_tendsto_of_bound hq₀ hq₀1 hCE hmeas hG
-  have htail_lim := ds4_tail_integral_tendsto_zero (φ := ψ) hnorm_lt hq₀ hq₀1 hCψ0 hCψ
-  have hunit_lim : Tendsto (fun ρ₁ : ℝ => 4 / Real.sqrt 6 * Real.sqrt ρ₁ *
-      (ρ₁ * ∫ z in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)),
-          layerKernel (ρ₁ * deSitter4DiamondVolume 1 z (-1, 0)) * ψ z
-            ∂deSitter4Measure 1 - ψ (-1, 0)))
-      atTop (𝓝 (2 * ((-4 * ψ (-1, 0) + box_val / 2) - (-ψ (-1, 0))) + 0)) := by
-    refine (hnear_lim.add htail_lim).congr' ?_
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with ρ₁ hρ₁
-    exact (deSitter4_bd_unit_split (φ := ψ) hnorm_lt hq₀ hq₀1
-      hψ_smooth.continuous.measurable hCψ0 hCψ hρ₁).symm
+  have hunit_lim := expected_sprinkledOperator_deSitter4_unit_tendsto hnorm_lt hψ_smooth
   have hρ_top : Tendsto (fun ρ : ℝ≥0 => (ρ : ℝ) / H ^ 4) atTop atTop := by
     refine Filter.tendsto_atTop_atTop.mpr fun B =>
       ⟨⟨max B 0 * H ^ 4, by positivity⟩, fun ρ hρ => ?_⟩
     have h1 : max B 0 * H ^ 4 ≤ (ρ : ℝ) := hρ
     exact (le_max_left B 0).trans ((le_div_iff₀ (pow_pos hH 4)).mpr h1)
-  have htarget : H ^ 2 * (2 * ((-4 * ψ (-1, 0) + box_val / 2) - (-ψ (-1, 0))) + 0) =
+  have htarget : H ^ 2 *
+      (waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0) - 6 * ψ (-1, 0)) =
       PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric H)
           (fun q => φ (event4ToCoordinates.symm q)) (event4ToCoordinates x) -
         PhysProof.CoordinateCurvature.scalarCurvature (deSitter4Metric H)
           (event4ToCoordinates x) / 2 * φ x := by
     rw [← covariantDalembertian_rescale hH hx hφ,
       covariantDalembertian_deSitter4Metric_one_eq_waveOperator hψ_smooth]
-    dsimp only [box_val]
-    ring
   have hfull := (hunit_lim.comp hρ_top).const_mul (H ^ 2)
   rw [htarget] at hfull
   refine hfull.congr fun ρ => ?_
   dsimp only [Function.comp_apply]
   rw [expected_sprinkledOperator_deSitter4_eq_integral hH hx hpx hφ.continuous.measurable hCφ ρ,
     deSitter4_bd_integral_rescale hH hx φ (NNReal.coe_nonneg ρ)]
+  rfl
 
 private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
     (hδ : 0 < δ) (hδT : δ ≤ Tmax) (hVmax : 0 ≤ Vmax) :
@@ -5731,10 +5809,8 @@ private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
       ∀ (T : ℝ) (dvec : Space3), δ ≤ T - ‖dvec‖ → T ≤ Tmax →
         deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0) ≤ Vmax →
         ∀ {ρ₁ : ℝ}, 3 / (2 * Real.pi) ≤ ρ₁ →
-          |4 / Real.sqrt 6 * Real.sqrt ρ₁ *
-            (ρ₁ * ∫ z in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)),
-                layerKernel (ρ₁ * deSitter4DiamondVolume 1 z (-1, 0)) * (1 : ℝ)
-                  ∂deSitter4Measure 1 - 1)| ≤ K := by
+          |ds4ScaledBdOp 1 ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
+            (fun _ => (1 : ℝ)) ρ₁| ≤ K := by
   obtain ⟨q₀, M_coeff, C_E, hq₀, hq₀1, hMc, hCE, hprof⟩ := ds4Profile_const_one_approx hδ hδT
   let w₀ := deSitterVolScale q₀
   have hw₀ : 0 < w₀ := deSitterVolScale_pos hq₀ hq₀1
@@ -5757,11 +5833,14 @@ private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
       (ds4Profile (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))) (fun _ => (1 : ℝ)))
       (volume.restrict (Set.Ioo (0 : ℝ) q₀)) :=
     aestronglyMeasurable_ds4Profile (isOpen_openInterval _ _).measurableSet measurable_const q₀
-  have hsplit := deSitter4_bd_unit_split (φ := fun _ => (1 : ℝ)) hnorm_lt hq₀ hq₀1
+  have hsplit := deSitter4_bd_unit_split (T := T) (dvec := dvec) (φ := fun _ => (1 : ℝ)) hq₀ hq₀1
     measurable_const zero_le_one (fun _ _ => by norm_num) hρ₁_pos.le
   dsimp only at hsplit
   have hnear_bd := asymptotic_q_bound hq₀ hq₀1 hCE hρ₁_pos hmeas hG
   dsimp only at hnear_bd
+  rw [Real.sqrt_div hρ₁_pos.le 6, ← mul_div_assoc, Real.sqrt_inv, ← div_eq_mul_inv,
+    ← Real.log_sqrt (by positivity : 0 ≤ ρ₁ * (2 * Real.pi / 3)),
+    Real.sqrt_inv, Real.sqrt_inv, ← div_eq_mul_inv] at hnear_bd
   let A₀ := a₀
   let A₁ := a₁ - 2 / 3 * a₀
   let B₁ : ℝ := -1
@@ -5794,6 +5873,7 @@ private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
     exact div_le_div_of_nonneg_right (by linarith) (by positivity)
   have hrhs1 := asymptotic_q_rhs_le_const (A₀ := A₀) (A₁ := A₁) (A₂ := A₂)
     (B₁ := B₁) (B₂ := B₂) (C_pull := C_pull) hw₀ (by positivity) hβ1
+  unfold ds4AsympRhs ds4AsympRhsConst ds4AsympPoly at hrhs1
   have hrhs2 : (2 / Real.sqrt Real.pi) *
       (48000 * (|A₀| + |A₁| + |A₂| + 2 * |B₁| + 3 * |B₂|) * (8 / w₀ ^ 4) + 3072 * C_pull) ≤
       K_asymp := by
@@ -5817,13 +5897,10 @@ private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
     linarith
   have htail_bd := ds4_tail_integral_bound (φ := fun _ => (1 : ℝ)) hnorm_lt hq₀ hq₀1
     zero_le_one (fun _ _ => by norm_num) hρ₁_pos.le
-  dsimp only at htail_bd
+  dsimp only [ds4TailTerm, ds4KernelFactor, ds4SqrtExpDecay] at htail_bd
   have hexp_tail := sqrt_mul_exp_neg_le hρ₁_pos.le hV₀
-  have htail_abs : |4 / Real.sqrt 6 * Real.sqrt ρ₁ *
-      (ρ₁ * ∫ y in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)) ∩
-        {y | ds4VolP q₀ ≤ deSitter4DiamondVolume 1 y (-1, 0)},
-        layerKernel (ρ₁ * deSitter4DiamondVolume 1 y (-1, 0)) * (1 : ℝ)
-          ∂deSitter4Measure 1)| ≤ K_tail := by
+  have htail_abs : |ds4TailTerm T dvec q₀ (fun _ => (1 : ℝ)) ρ₁| ≤ K_tail := by
+    unfold ds4TailTerm ds4KernelFactor
     dsimp only [K_tail]
     have hV_nn : 0 ≤ deSitter4DiamondVolume 1 (-1 - T, dvec) (-1, 0) := by
       have hx1 : ((-1 : ℝ), (0 : Space3)).1 < 0 := by norm_num
@@ -5840,7 +5917,11 @@ private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
         hexp_tail (by positivity) (by positivity)
     exact htail_bd.trans h1
   rw [hsplit]
-  exact (abs_add_le _ _).trans (by linarith)
+  exact (abs_add_le _ _).trans (by
+    change |ds4NearTerm (ds4Profile (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)))
+      (fun _ => (1 : ℝ))) q₀ (-1) ρ₁| + |ds4TailTerm T dvec q₀ (fun _ => (1 : ℝ)) ρ₁| ≤ _
+    unfold ds4NearTerm
+    linarith)
 
 theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
     {H : ℝ} (hH : 0 < H) {p x₀ : Event4} (hx₀ : x₀.1 < 0) (hpx₀ : p ∈ chronologicalPast x₀)
@@ -5963,7 +6044,8 @@ theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
     let M_dom : ℝ := 2 * H ^ 2 * K_unif * Dmax
     have hK_meas : MeasurableSet K := hK.isClosed.measurableSet
     have hK_lt_top : volume K < ⊤ := hK.measure_lt_top
-    have : IsFiniteMeasure (volume.restrict K) := ⟨by rw [Measure.restrict_apply_univ]; exact hK_lt_top⟩
+    have : IsFiniteMeasure (volume.restrict K) :=
+      ⟨by rw [Measure.restrict_apply_univ]; exact hK_lt_top⟩
     unfold PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn
     refine tendsto_integral_filter_of_dominated_convergence (fun _ => M_dom) ?_ ?_
       (integrable_const M_dom) ?_
@@ -6024,6 +6106,8 @@ theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
       filter_upwards [ae_restrict_mem hK_meas] with q hq
       have hy := hmem_open q hq
       rw [expected_sprinkledOperator_deSitter4_interior_eq_integral hH hx₀ hpx₀ hy ρ]
+      unfold ds4ScaledBdOp ds4KernelFactor
+      simp only [mul_one]
       congr 3
       have hsub : openInterval p (yOf q) ⊆ openInterval p x₀ := fun z hz => by
         refine ⟨hz.1, ?_⟩
@@ -6043,35 +6127,27 @@ theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
       have hy := hmem_open q hq
       have hq0 := hq0_neg q hq
       have hy0 : (yOf q).1 = q 0 := hyOf_fst q
-      rw [Real.norm_eq_abs, expected_sprinkledOperator_deSitter4_interior_eq_integral hH hx₀ hpx₀ hy ρ]
-      have hmul1 : ∫ z in openInterval p (yOf q),
-          layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z (yOf q)) ∂deSitter4Measure H =
-          ∫ z in openInterval p (yOf q),
-          layerKernel ((ρ : ℝ) * deSitter4DiamondVolume H z (yOf q)) * (1 : ℝ)
-            ∂deSitter4Measure H := by simp only [mul_one]
-      rw [hmul1, deSitter4_bd_integral_rescale hH (by rw [hy0]; exact hq0) (fun _ => (1 : ℝ))
-        (NNReal.coe_nonneg ρ)]
-      dsimp only
+      rw [Real.norm_eq_abs,
+        expected_sprinkledOperator_deSitter4_interior_eq_integral hH hx₀ hpx₀ hy ρ,
+        deSitter4_bd_integral_rescale hH (by rw [hy0]; exact hq0) (fun _ => (1 : ℝ))
+          (NNReal.coe_nonneg ρ)]
       have hρ₁ : 3 / (2 * Real.pi) ≤ (ρ : ℝ) / H ^ 4 := by
         have h1 : 3 / (2 * Real.pi) * H ^ 4 ≤ (ρ : ℝ) := hρ
         exact (le_div_iff₀ (pow_pos hH 4)).mpr h1
       have hbd := hK_unif (TOf q) (dvecOf q) (hq_gap_min hq) (hq_T_max hq)
         ((hq_V_max hq).trans (le_max_left _ _)) hρ₁
-      have hEq_p : (-1 - ((yOf q).1 - p.1) / -(yOf q).1, (-(yOf q).1)⁻¹ • (p.2 - (yOf q).2)) =
-          (-1 - TOf q, dvecOf q) := by
-        dsimp only [TOf, dvecOf]; rw [hy0]
+      have hEq_p : ds4UnitPast p (yOf q) = (-1 - TOf q, dvecOf q) := by
+        unfold ds4UnitPast; dsimp only [TOf, dvecOf]; rw [hy0]
       rw [hEq_p]
       have hdens_nn : 0 ≤ densOf q := by
-        dsimp only [densOf]; rw [volDensity_deSitter4Metric]; positivity
+        dsimp only [densOf]; rw [volDensity_deSitter4Metric]; unfold ds4VolScaleInv; positivity
       have hdens_le : densOf q ≤ Dmax := (hq_D_max hq).trans (le_max_left _ _)
       rw [abs_mul, abs_mul, abs_neg, abs_of_pos (a := (2 : ℝ)) two_pos, abs_mul,
         abs_of_pos (sq_pos_of_pos hH), abs_of_nonneg hdens_nn]
       dsimp only [M_dom]
-      have hstep : 2 * (H ^ 2 * |4 / Real.sqrt 6 * Real.sqrt ((ρ : ℝ) / H ^ 4) *
-          ((ρ : ℝ) / H ^ 4 * ∫ z in openInterval ((-1 - TOf q : ℝ), dvecOf q)
-              ((-1 : ℝ), (0 : Space3)),
-            layerKernel ((ρ : ℝ) / H ^ 4 * deSitter4DiamondVolume 1 z (-1, 0)) * (1 : ℝ)
-              ∂deSitter4Measure 1 - 1)|) ≤ 2 * H ^ 2 * K_unif := by
+      have hstep : 2 * (H ^ 2 * |ds4ScaledBdOp 1 ((-1 - TOf q : ℝ), dvecOf q)
+          ((-1 : ℝ), (0 : Space3)) (fun _ => (1 : ℝ)) ((ρ : ℝ) / H ^ 4)|) ≤
+          2 * H ^ 2 * K_unif := by
         have := mul_le_mul_of_nonneg_left hbd (by positivity : 0 ≤ 2 * H ^ 2)
         linarith
       exact mul_le_mul hstep hdens_le hdens_nn (by positivity)
@@ -6092,7 +6168,6 @@ theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
       rw [expected_sprinkledOperator_deSitter4_eq_integral hH (by rw [hy0]; exact hq0) hy.1
         measurable_const (fun _ _ => by norm_num : ∀ z ∈ openInterval p (yOf q), |(1 : ℝ)| ≤ 1) ρ,
         expected_sprinkledOperator_deSitter4_interior_eq_integral hH hx₀ hpx₀ hy ρ]
-      simp only [mul_one, densOf]
   · rw [Set.not_nonempty_iff_eq_empty.mp hKne]
     simp [PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn]
 
