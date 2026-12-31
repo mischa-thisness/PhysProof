@@ -2681,4 +2681,14 @@ alignment:
       module: PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
       status: special_case
       note: "PP-0515; quantum-info; every finite number of levels, six rules assumed"
+    - source: "After Reeh and Schlieder (1961), Araki (1975) and Longo (2019), own proof: for a smooth coherent wave the relative entropy to the vacuum in bounded regions is finite and tends to its value on the wedge if the regions grow and fill it"
+      lean: PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+      module: PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
+      status: special_case
+      note: "PP-0516; qft-gauge-geometry; coherent waves, massive free scalar, flat 4D"
+    - source: "After Strominger and Vafa (1996), who gave the count and the radii: a mixed state on the counted states matches area/4G for large momentum exactly if its relative entropy to the even mixture stays small against the area"
+      lean: PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+      module: PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy
+      status: special_case
+      note: "PP-0517; gravity-holography; one extremal 5D black hole, momentum to infinity"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
