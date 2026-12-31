@@ -174,7 +174,7 @@ theorem plane_gluing_shared_tendsto {s : Set Space → ℝ} {σ : ℝ}
     (hthick : ∀ y ∈ U, ∃ r > 0,
       (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ioo (d - r) d,
         orthoFrame v (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ X₁) ∧
-      (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ioo d (d + r),
+      (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ico d (d + r),
         orthoFrame v (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ X₂))
     (hnull_bd : volume ({y : Fin 2 → ℝ |
       orthoFrame v (WithLp.toLp 2 ![y 0, y 1, d]) ∈ closure X₁ ∩ closure X₂} \ U) = 0) :
@@ -192,7 +192,7 @@ theorem plane_gluing_has_surface_factor {s : Set Space → ℝ} {σ L₁ L₂ : 
     (hthick : ∀ y ∈ U, ∃ r > 0,
       (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ioo (d - r) d,
         orthoFrame v (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ X₁) ∧
-      (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ioo d (d + r),
+      (∀ y' : Fin 2 → ℝ, dist y' y < r → ∀ z ∈ Ico d (d + r),
         orthoFrame v (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ X₂))
     (hnull_bd : volume ({y : Fin 2 → ℝ |
       orthoFrame v (WithLp.toLp 2 ![y 0, y 1, d]) ∈ closure X₁ ∩ closure X₂} \ U) = 0)
