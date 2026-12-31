@@ -300,6 +300,7 @@ import PhysProof.Physics.Gravity.EntropyAreaControls
 import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy
 import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.SurfaceFactorSize
@@ -319,7 +320,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
 import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 394 root headlines (433 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 395 root headlines (434 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3182,6 +3183,13 @@ headline_scope PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.boun
   (axioms := [])
   (not_verified := "A formula for the value inside a bounded region, a missing density matrix there, massless or interacting fields, curved spacetime.")
 
+headline_scope PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+  (pillar := "gravity-holography")
+  (source := "Strominger and Vafa (1996) count the states of one 5D black hole. A mixed state on that many states has −tr ρ log ρ close to area/4G for large N exactly if its deficit stays small against the area")
+  (grade := special_case "one kind of extremal 5D black hole, momentum N → ∞")
+  (axioms := [])
+  (not_verified := "The count and the radii are taken from string theory. Why the black hole should be in an almost evenly mixed state, and why the factor is 1/4G.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3251,7 +3259,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 394
+assert_headline_scope_count 395
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

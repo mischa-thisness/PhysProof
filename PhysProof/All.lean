@@ -1577,6 +1577,7 @@ import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.QuantumGravity.QuadraticQCALIV
 import PhysProof.Physics.QuantumGravity.ThreeCharge5DSupergravity

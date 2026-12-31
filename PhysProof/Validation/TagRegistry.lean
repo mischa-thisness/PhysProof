@@ -218,6 +218,7 @@ import PhysProof.Physics.Gravity.EntropyAreaControls
 import PhysProof.Physics.Gravity.EntropyToGravityEndToEndChain
 import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
+import PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy
 import PhysProof.Physics.Gravity.EntropyAcrossFlatHorizon
 import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
@@ -5469,6 +5470,11 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeFiel
 add_to_lit_ref BIB "Araki1975" "smaller algebras" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
 add_to_lit_ref BIB "Longo2019Coherent" "value on the wedge" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
 assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+
+add_to_phys_tag "PP-0517" "One count as an entropy" PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+add_to_lit_ref BIB "StromingerVafa1996" "counting string states" PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
+assert_premises_not_refutable PhysProof.QuantumGravity.Extremal5DMicrostateEntropy.microstate_family_matches_5D_horizonArea_iff_subarea_relativeEntropy
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
