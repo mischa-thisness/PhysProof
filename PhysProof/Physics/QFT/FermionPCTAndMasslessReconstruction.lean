@@ -976,6 +976,204 @@ theorem freeMassive_isMasslessReconstruction :
   ⟨_, inferInstance, inferInstance, inferInstance,
     freeMassiveReconstructedTheory, freeMassiveReconstructed_isMassless⟩
 
+private theorem tendsto_inner_of_dense_bounded_local {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (D : Set H) (hD : Dense D) (u : ℝ → H) (C : ℝ) (hC : 0 ≤ C)
+    (hu : ∀ t, ‖u t‖ ≤ C) (hlim : ∀ y ∈ D, Tendsto (fun t => ⟪y, u t⟫_ℂ) atTop (𝓝 0)) (x : H) :
+    Tendsto (fun t => ⟪x, u t⟫_ℂ) atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  obtain ⟨y, hy, hxy⟩ := Metric.mem_closure_iff.mp (hD x) (ε / (2 * (C + 1))) (by positivity)
+  have hsmall : ‖x - y‖ * C < ε / 2 := by
+    rw [dist_eq_norm] at hxy
+    have hlt : ‖x - y‖ * (C + 1) < ε / 2 := by
+      have h1 := (lt_div_iff₀ (show 0 < 2 * (C + 1) by positivity)).mp hxy
+      nlinarith
+    nlinarith [norm_nonneg (x - y)]
+  have hy' : ∀ᶠ t in atTop, ‖⟪y, u t⟫_ℂ‖ < ε / 2 := by
+    simpa only [dist_zero_right] using
+      (Metric.tendsto_nhds.mp (hlim y hy) (ε / 2) (by positivity))
+  filter_upwards [hy'] with t ht
+  rw [dist_zero_right]
+  have hb : ‖⟪x - y, u t⟫_ℂ‖ ≤ ‖x - y‖ * C :=
+    (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hu t) (norm_nonneg _))
+  have he : ⟪x, u t⟫_ℂ = ⟪x - y, u t⟫_ℂ + ⟪y, u t⟫_ℂ := by
+    rw [inner_sub_left, sub_add_cancel]
+  rw [he]
+  exact (norm_add_le _ _).trans_lt (by linarith)
+
+private def shiftSpatial {n : ℕ} (t : ℝ) (a : Gap.Pt) (g : GNS.NTest n) : GNS.NTest n :=
+  SchwartzMap.compSubConstCLM ℂ (fun _ : Fin n => t • a) g
+
+private theorem shiftSpatial_apply {n : ℕ} (t : ℝ) (a : Gap.Pt) (g : GNS.NTest n)
+    (y : Fin n → Gap.Pt) :
+    shiftSpatial t a g y = g fun i => y i - t • a := rfl
+
+private theorem support_shiftSpatial {n : ℕ} (t : ℝ) {a : Gap.Pt} (ha0 : a 0 = 0)
+    {g : GNS.NTest n} (hc : HasCompactSupport g) (hg : tsupport g ⊆ Gap.timeOrdered n) :
+    HasCompactSupport (shiftSpatial t a g) ∧
+      tsupport (shiftSpatial t a g) ⊆ Gap.timeOrdered n := by
+  let S : (Fin n → Gap.Pt) → (Fin n → Gap.Pt) := fun y i => y i + t • a
+  have hS : Continuous S := continuous_pi fun i => (continuous_apply i).add continuous_const
+  have hK : IsCompact (S '' tsupport g) := hc.isCompact.image hS
+  have h1 : Function.support (shiftSpatial t a g) ⊆ S '' tsupport g := fun y hy =>
+    ⟨fun i => y i - t • a, subset_tsupport _ hy,
+      funext fun i => funext fun μ => sub_add_cancel _ _⟩
+  refine ⟨HasCompactSupport.of_support_subset_isCompact hK h1,
+    (closure_minimal h1 hK.isClosed).trans ?_⟩
+  rintro _ ⟨y, hy, rfl⟩
+  have h2 := hg hy
+  have h3 : ∀ i, S y i 0 = y i 0 := fun i => by
+    change y i 0 + t * a 0 = y i 0
+    rw [ha0, mul_zero, add_zero]
+  exact ⟨fun i => by rw [h3]; exact h2.1 i, fun i j hij => by rw [h3, h3]; exact h2.2 i j hij⟩
+
+private theorem euclid_add_spatial {n : ℕ} {a : Gap.Pt} (ha0 : a 0 = 0) (t : ℝ)
+    (y : Fin n → Gap.Pt) :
+    Gap.euclid (fun i => y i + t • a) = fun i μ => Gap.euclid y i μ + ((t • a) μ : ℂ) := by
+  funext i μ
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [Gap.euclid, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul, ha0, mul_zero,
+      add_zero, Complex.ofReal_zero]
+  · simp only [Gap.euclid, ite_false, hμ, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Complex.ofReal_add, Complex.ofReal_mul]
+
+private theorem bridge_osConjTensor_vanishes {m n : ℕ}
+    (f : SchwartzNPoint 3 m) (g : SchwartzNPoint 3 n)
+    (hf : tsupport f ⊆ Gap.timeOrdered m) (hg : tsupport g ⊆ Gap.timeOrdered n) :
+    Bridge.VanishesToInfiniteOrderOnCoincidence
+      (SchwartzNPoint.osConjTensorProduct (d := 3) f g) := by
+  refine Bridge.VanishesToInfiniteOrderOnCoincidence_of_tsupport_disjoint _
+    (Set.disjoint_left.mpr fun x hx hc => ?_)
+  have hcont1 : Continuous (splitFirst m n : NPointDomain 3 (m + n) → NPointDomain 3 m) := by
+    unfold splitFirst; fun_prop
+  have hcont2 : Continuous (splitLast m n : NPointDomain 3 (m + n) → NPointDomain 3 n) := by
+    unfold splitLast; fun_prop
+  have hcontR : Continuous (timeReflectionN 3 (n := m)) :=
+    (Bridge.reflectionCLE m).continuous.congr fun x => Bridge.reflectionCLE_apply x
+  have hsub1 : tsupport (SchwartzNPoint.osConjTensorProduct (d := 3) f g :
+      NPointDomain 3 (m + n) → ℂ) ⊆
+      (fun y => timeReflectionN 3 (splitFirst m n y)) ⁻¹' tsupport f := by
+    refine closure_minimal (fun y hy => ?_) ((isClosed_tsupport f).preimage (hcontR.comp hcont1))
+    have hne : SchwartzNPoint.osConj (d := 3) f (splitFirst m n y) ≠ 0 :=
+      left_ne_zero_of_mul hy
+    exact subset_tsupport f fun h0 => hne (by
+      change conj (f (timeReflectionN 3 (splitFirst m n y))) = 0
+      rw [h0, map_zero])
+  have hsub2 : tsupport (SchwartzNPoint.osConjTensorProduct (d := 3) f g :
+      NPointDomain 3 (m + n) → ℂ) ⊆ splitLast m n ⁻¹' tsupport g := by
+    refine closure_minimal (fun y hy => ?_) ((isClosed_tsupport g).preimage hcont2)
+    exact subset_tsupport g (right_ne_zero_of_mul hy)
+  have hfx := hf (hsub1 hx)
+  have hgx := hg (hsub2 hx)
+  obtain ⟨a, b, hab, hxeq⟩ := hc
+  have hx0 : x a 0 = x b 0 := congrFun hxeq 0
+  have hleft_neg : ∀ i : Fin m, x (Fin.castAdd n i) 0 < 0 := fun i => by
+    have h := hfx.1 i
+    change 0 < -x (Fin.castAdd n i) 0 at h
+    linarith
+  have hleft_anti : ∀ i j : Fin m, i < j → x (Fin.castAdd n j) 0 < x (Fin.castAdd n i) 0 :=
+    fun i j hij => by
+      have h := hfx.2 i j hij
+      change -x (Fin.castAdd n i) 0 < -x (Fin.castAdd n j) 0 at h
+      linarith
+  have hright_pos : ∀ j : Fin n, 0 < x (Fin.natAdd m j) 0 := fun j => hgx.1 j
+  have hright_mono : ∀ i j : Fin n, i < j → x (Fin.natAdd m i) 0 < x (Fin.natAdd m j) 0 :=
+    fun i j hij => hgx.2 i j hij
+  induction a using Fin.addCases with
+  | left i =>
+    induction b using Fin.addCases with
+    | left j =>
+      have hij : i ≠ j := fun h => hab (congrArg (Fin.castAdd n) h)
+      rcases lt_or_gt_of_ne hij with h | h
+      · linarith [hleft_anti i j h]
+      · linarith [hleft_anti j i h]
+    | right j => linarith [hleft_neg i, hright_pos j]
+  | right i =>
+    induction b using Fin.addCases with
+    | left j => linarith [hleft_neg j, hright_pos i]
+    | right j =>
+      have hij : i ≠ j := fun h => hab (congrArg (Fin.natAdd m) h)
+      rcases lt_or_gt_of_ne hij with h | h
+      · linarith [hright_mono i j h]
+      · linarith [hright_mono j i h]
+
+private theorem spatial_rep_smeared_inner {ι : Type} [Fintype ι] [DecidableEq ι]
+    {T : OSSchwartz.TensorType ι} {S : OSSchwartz.Family ι} (hA : OSSchwartz.FamilyOSAxioms T S)
+    (F : Bridge.TubeFamily T (Bridge.cS T S)) {m n : ℕ} (α : Fin m → ι) (β : Fin n → ι)
+    {f : GNS.NTest m} {g : GNS.NTest n} (hf : HasCompactSupport f) (hg : HasCompactSupport g)
+    (hf' : tsupport f ⊆ Gap.timeOrdered m) (hg' : tsupport g ⊆ Gap.timeOrdered n)
+    {a : Gap.Pt} (ha0 : a 0 = 0) (t : ℝ) :
+    let hC := Bridge.complexFamily_of hA
+    let D := F.data hC
+    ⟪Gap.Vectors.smeared D α f, D.rep (GNS.shift (t • a)) (Gap.Vectors.smeared D β g)⟫_ℂ =
+      Bridge.cS T S (m + n) (Fin.append α β) (Bridge.ZeroDiagonalSchwartz.ofClassical
+        (SchwartzNPoint.osConjTensorProduct (d := 3) f (shiftSpatial t a g))) := by
+  intro hC D
+  have hS := F.data_spectral hC
+  have hF := F.data_continuation hC
+  have hta0 : (t • a) 0 = 0 := by
+    change t * a 0 = 0
+    rw [ha0, mul_zero]
+  obtain ⟨hgt_c, hgt_s⟩ := support_shiftSpatial t ha0 hg hg'
+  have hinv_rep : ∀ χ : D.Space,
+      D.rep (GNS.shift (t • a)) (D.rep (GNS.shift (-(t • a))) χ) = χ := fun χ => by
+    change (D.rep (GNS.shift (t • a)) * D.rep (GNS.shift (-(t • a)))) χ = χ
+    rw [← D.rep_mul, ← GNS.WightmanData.translation_add, add_neg_cancel,
+      show GNS.shift (0 : GNS.Pt) = 1 from rfl, D.rep_one]
+    rfl
+  have hshift_smeared : ∀ χ : D.Space,
+      ⟪χ, D.rep (GNS.shift (t • a)) (Gap.Vectors.smeared D β g)⟫_ℂ =
+        ∫ y, g y * ⟪χ, Gap.Vectors.ev D β (Gap.euclid (fun i => y i + t • a))⟫_ℂ := fun χ => by
+    have hunit : ∀ u v : D.Space, ⟪D.rep (GNS.shift (t • a)) u, D.rep (GNS.shift (t • a)) v⟫_ℂ =
+        ⟪u, v⟫_ℂ := GNS.PosForm.inner_extend (D.actB_isometric (GNS.shift (t • a)))
+    have h1 : ⟪χ, D.rep (GNS.shift (t • a)) (Gap.Vectors.smeared D β g)⟫_ℂ =
+        ⟪D.rep (GNS.shift (-(t • a))) χ, Gap.Vectors.smeared D β g⟫_ℂ := by
+      have h2 := hunit (D.rep (GNS.shift (-(t • a))) χ) (Gap.Vectors.smeared D β g)
+      rw [hinv_rep χ] at h2
+      exact h2
+    rw [h1, Gap.Vectors.inner_smeared β hg hg']
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    dsimp only
+    by_cases hy : y ∈ tsupport g
+    · have h2 := hunit (D.rep (GNS.shift (-(t • a))) χ) (Gap.Vectors.ev D β (Gap.euclid y))
+      rw [hinv_rep χ] at h2
+      rw [← h2, Gap.Vectors.rep_ev hS β (t • a) (Gap.euclid_mem (hg' hy)),
+        ← euclid_add_spatial ha0 t y]
+    · rw [image_eq_zero_of_notMem_tsupport hy, zero_mul, zero_mul]
+  rw [F.pair_integral hC α β hf hgt_c hf' hgt_s]
+  rw [← inner_conj_symm, Gap.Vectors.inner_smeared α hf hf', ← integral_conj]
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  dsimp only
+  by_cases hx : x ∈ tsupport f
+  · rw [map_mul, inner_conj_symm, hshift_smeared, ← integral_const_mul]
+    have hha : (volume : Measure (Fin n → Gap.Pt)).IsAddHaarMeasure :=
+      Measure.instIsAddHaarMeasureForallVolumeOfMeasurableAddOfSigmaFinite
+    rw [← integral_add_right_eq_self (fun y => conj (f x) * shiftSpatial t a g y *
+        F.kernel (m + n) (Fin.append (GNS.revWord α) β)
+          (Fin.append (Gap.euclid (Gap.reflectRev x)) (Gap.euclid y))) (fun _ => t • a)]
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    dsimp only
+    have hshift_eq : shiftSpatial t a g (y + fun _ => t • a) = g y := by
+      rw [shiftSpatial_apply]
+      exact congrArg g (funext fun i => funext fun μ => add_sub_cancel_right _ _)
+    rw [hshift_eq]
+    by_cases hy : y ∈ tsupport g
+    · have hmem : (fun i => y i + t • a) ∈ Gap.timeOrdered n := by
+        have h2 := hg' hy
+        refine ⟨fun i => ?_, fun i j hij => ?_⟩
+        · change 0 < y i 0 + (t • a) 0
+          rw [hta0, add_zero]
+          exact h2.1 i
+        · change y i 0 + (t • a) 0 < y j 0 + (t • a) 0
+          rw [hta0, add_zero, add_zero]
+          exact h2.2 i j hij
+      rw [Gap.Vectors.inner_ev hS hF α β (Gap.euclid_mem (hf' hx)) (Gap.euclid_mem hmem),
+        Gap.join_euclid, ← mul_assoc]
+      rfl
+    · simp only [image_eq_zero_of_notMem_tsupport hy, zero_mul, mul_zero]
+  · simp only [image_eq_zero_of_notMem_tsupport hx, zero_mul, map_zero, integral_zero]
+
 theorem uniqueVacuum_of_spatialCluster {ι : Type} [Fintype ι] [DecidableEq ι]
     {T : OSSchwartz.TensorType ι} {S : OSSchwartz.Family ι}
     (hA : OSSchwartz.FamilyOSAxioms T S)
@@ -983,7 +1181,120 @@ theorem uniqueVacuum_of_spatialCluster {ι : Type} [Fintype ι] [DecidableEq ι]
     (ψ : (F.data (Bridge.complexFamily_of hA)).Space)
     (hψ : ∀ a : GNS.Pt, (F.data (Bridge.complexFamily_of hA)).rep (GNS.shift a) ψ = ψ) :
     ∃ c : ℂ, ψ = c • (F.data (Bridge.complexFamily_of hA)).vacuumVec := by
-  sorry
+  let hC := Bridge.complexFamily_of hA
+  let D := F.data hC
+  have hS := F.data_spectral hC
+  have hF := F.data_continuation hC
+  let e : D.Space := Gap.Vectors.base D
+  let a : Gap.Pt := Pi.single 1 1
+  have ha0 : a 0 = 0 := by simp [a]
+  have ha : a ≠ 0 := fun h => by
+    have h1 := congrFun h 1
+    simp [a] at h1
+  let smSet : Set D.Space :=
+    {v | ∃ (n : ℕ) (β : Fin n → ι) (g : GNS.NTest n),
+      HasCompactSupport g ∧ tsupport g ⊆ Gap.timeOrdered n ∧ v = Gap.Vectors.smeared D β g}
+  let M : Submodule ℂ D.Space := Submodule.span ℂ smSet
+  have hM_orth : ∀ χ : D.Space, (∀ v ∈ smSet, ⟪χ, v⟫_ℂ = 0) → χ = 0 := fun χ hχ => by
+    refine D.dense_span_vecSingle.eq_zero_of_inner_left (𝕜 := ℂ) fun v hv => ?_
+    refine Submodule.span_induction (p := fun v _ => ⟪χ, v⟫_ℂ = 0) ?_ (inner_zero_right _)
+      (fun u w _ _ hu hw => by rw [inner_add_right, hu, hw, add_zero])
+      (fun c u _ hu => by rw [inner_smul_right, hu, mul_zero]) hv
+    rintro _ ⟨_, ⟨⟨n, β⟩, rfl⟩, f, rfl⟩
+    exact Gap.Vectors.inner_eq_zero_of_smeared hS β χ (fun g hc hg => hχ _ ⟨n, β, g, hc, hg, rfl⟩) f
+  have hM_dense : Dense (M : Set D.Space) := by
+    rw [Submodule.dense_iff_topologicalClosure_eq_top, ← Submodule.orthogonal_eq_bot_iff]
+    rw [Submodule.eq_bot_iff]
+    intro χ hχ
+    refine hM_orth χ fun v hv => ?_
+    have hv_cl : v ∈ M.topologicalClosure := M.le_topologicalClosure (Submodule.subset_span hv)
+    have h0 : ⟪v, χ⟫_ℂ = 0 := (Submodule.mem_orthogonal M.topologicalClosure χ).mp hχ v hv_cl
+    rw [← inner_conj_symm, h0, map_zero]
+  have hbase_sm : ∀ (n : ℕ) (β : Fin n → ι) (g : GNS.NTest n),
+      HasCompactSupport g → tsupport g ⊆ Gap.timeOrdered n →
+        ⟪e, Gap.Vectors.smeared D β g⟫_ℂ =
+          Bridge.cS T S n β (Bridge.ZeroDiagonalSchwartz.ofClassical (d := 3) g) := by
+    intro n β g hc hg
+    rw [Gap.Vectors.inner_smeared β hc hg, F.integral_ordered hC β hc hg]
+    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+    by_cases hy : y ∈ tsupport g
+    · exact congrArg (g y * ·) (Gap.Vectors.inner_base hS hF β (Gap.euclid_mem (hg hy)))
+    · simp only [image_eq_zero_of_notMem_tsupport hy, zero_mul]
+  have hpair_lim : ∀ (m n : ℕ) (α : Fin m → ι) (β : Fin n → ι)
+      (f : GNS.NTest m) (g : GNS.NTest n),
+      HasCompactSupport f → HasCompactSupport g →
+      tsupport f ⊆ Gap.timeOrdered m → tsupport g ⊆ Gap.timeOrdered n →
+      Tendsto (fun t : ℝ =>
+        ⟪Gap.Vectors.smeared D α f, D.rep (GNS.shift (t • a))
+          (Gap.Vectors.smeared D β g - ⟪e, Gap.Vectors.smeared D β g⟫_ℂ • e)⟫_ℂ)
+        atTop (𝓝 0) := by
+    intro m n α β f g hf hg hf' hg'
+    let Hfun : ℝ → Bridge.ZeroDiagonalSchwartz 3 (m + n) := fun t =>
+      Bridge.ZeroDiagonalSchwartz.ofClassical
+        (SchwartzNPoint.osConjTensorProduct (d := 3) f (shiftSpatial t a g))
+    have hcl := Bridge.cS_cluster_ray hA α β f g
+      (hf'.trans (Bridge.TubeFamily.timeOrdered_subset m))
+      (hg'.trans (Bridge.TubeFamily.timeOrdered_subset n)) a ha0 ha Hfun fun t x => by
+        obtain ⟨_, hgs⟩ := support_shiftSpatial t ha0 hg hg'
+        have hv := bridge_osConjTensor_vanishes f (shiftSpatial t a g) hf' hgs
+        rw [Bridge.ZeroDiagonalSchwartz.coe_ofClassical_of_vanishes _ hv]
+        rfl
+    have hlim_val : Bridge.cS T S m α
+          (Bridge.ZeroDiagonalSchwartz.ofClassical (SchwartzNPoint.osConj (d := 3) f)) *
+        Bridge.cS T S n β (Bridge.ZeroDiagonalSchwartz.ofClassical (d := 3) g) =
+        ⟪Gap.Vectors.smeared D α f, e⟫_ℂ * ⟪e, Gap.Vectors.smeared D β g⟫_ℂ := by
+      rw [← hbase_sm n β g hg hg', ← inner_conj_symm (Gap.Vectors.smeared D α f) e,
+        hbase_sm m α f hf hf', F.conj_integral_ordered hC α hf hf',
+        F.integral_ordered hC α hf hf']
+    rw [hlim_val] at hcl
+    have hsub := hcl.sub_const (⟪Gap.Vectors.smeared D α f, e⟫_ℂ * ⟪e, Gap.Vectors.smeared D β g⟫_ℂ)
+    rw [sub_self] at hsub
+    refine hsub.congr fun t => ?_
+    rw [map_sub, map_smul, Gap.Vectors.base_invariant hS (t • a), inner_sub_right,
+      inner_smul_right, spatial_rep_smeared_inner hA F α β hf hg hf' hg' ha0 t]
+    ring
+  have horth : ∀ v ∈ smSet, ⟪ψ - ⟪e, ψ⟫_ℂ • e, v⟫_ℂ = 0 := by
+    rintro _ ⟨n, β, g, hg, hg', rfl⟩
+    let w : D.Space := Gap.Vectors.smeared D β g - ⟪e, Gap.Vectors.smeared D β g⟫_ℂ • e
+    have hunit : ∀ t : ℝ, ‖D.rep (GNS.shift (t • a)) w‖ ≤ ‖w‖ := fun t => by
+      have hi : ⟪D.rep (GNS.shift (t • a)) w, D.rep (GNS.shift (t • a)) w⟫_ℂ = ⟪w, w⟫_ℂ :=
+        GNS.PosForm.inner_extend (D.actB_isometric (GNS.shift (t • a))) w w
+      rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at hi
+      have hsq : ‖D.rep (GNS.shift (t • a)) w‖ ^ 2 = ‖w‖ ^ 2 := by exact_mod_cast hi
+      exact le_of_eq ((pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq)
+    have hlim_M : ∀ y ∈ (M : Set D.Space),
+        Tendsto (fun t : ℝ => ⟪y, D.rep (GNS.shift (t • a)) w⟫_ℂ) atTop (𝓝 0) := by
+      intro y hy
+      refine Submodule.span_induction (p := fun y _ =>
+          Tendsto (fun t : ℝ => ⟪y, D.rep (GNS.shift (t • a)) w⟫_ℂ) atTop (𝓝 0))
+        ?_ (by simpa only [inner_zero_left] using (tendsto_const_nhds (x := (0 : ℂ))))
+        (fun u₁ u₂ _ _ h₁ h₂ => by
+          simpa only [inner_add_left, add_zero] using h₁.add h₂)
+        (fun c u _ hu => by
+          simpa only [inner_smul_left, mul_zero] using hu.const_mul (conj c)) hy
+      rintro _ ⟨m, α, f, hf, hf', rfl⟩
+      exact hpair_lim m n α β f g hf hg hf' hg'
+    have hψ_lim := tendsto_inner_of_dense_bounded_local (M : Set D.Space) hM_dense
+      (fun t => D.rep (GNS.shift (t • a)) w) ‖w‖ (norm_nonneg _) hunit hlim_M ψ
+    have hconst : (fun t : ℝ => ⟪ψ, D.rep (GNS.shift (t • a)) w⟫_ℂ) = fun _ => ⟪ψ, w⟫_ℂ :=
+      funext fun t => by
+        have hi : ⟪D.rep (GNS.shift (t • a)) ψ, D.rep (GNS.shift (t • a)) w⟫_ℂ = ⟪ψ, w⟫_ℂ :=
+          GNS.PosForm.inner_extend (D.actB_isometric (GNS.shift (t • a))) ψ w
+        rw [hψ (t • a)] at hi
+        exact hi
+    rw [hconst] at hψ_lim
+    have h0 : ⟪ψ, w⟫_ℂ = 0 := tendsto_nhds_unique tendsto_const_nhds hψ_lim
+    have he1 : ⟪ψ - ⟪e, ψ⟫_ℂ • e, Gap.Vectors.smeared D β g⟫_ℂ = ⟪ψ, w⟫_ℂ := by
+      simp only [w, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+        inner_conj_symm]
+      ring
+    rw [he1, h0]
+  have hdiff : ψ - ⟪e, ψ⟫_ℂ • e = 0 := hM_orth _ horth
+  have hψe : ψ = ⟪e, ψ⟫_ℂ • e := sub_eq_zero.mp hdiff
+  obtain ⟨c, hc⟩ := Gap.Vectors.base_eq (D := D)
+  refine ⟨⟪e, ψ⟫_ℂ * c, hψe.trans ?_⟩
+  rw [mul_smul]
+  exact congrArg _ hc
 
 theorem massless_family_reconstruction {ι : Type} [Fintype ι] [DecidableEq ι]
     (T : OSSchwartz.TensorType ι) (S : OSSchwartz.Family ι)
@@ -991,12 +1302,29 @@ theorem massless_family_reconstruction {ι : Type} [Fintype ι] [DecidableEq ι]
     (hi : ∃ i, OSSchwartz.ConnectedTwoPointAt S i) :
     ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
       (qft : WightmanTheory ι H), IsMasslessReconstruction T S qft := by
-  sorry
+  obtain ⟨i, hi⟩ := hi
+  have h := Bridge.complexFamily_of hA
+  obtain ⟨F⟩ := Bridge.exists_tubeFamily_of h
+  have hS := F.data_spectral h
+  have hU : (F.data h).UniqueVacuum := fun ψ hψ =>
+    uniqueVacuum_of_spatialCluster hA F ψ fun a => hψ (GNS.shift a)
+  have hN := Bridge.isNontrivial_of hA F hU hi
+  refine ⟨(F.data h).Space, inferInstance, inferInstance, inferInstance,
+    GNS.WightmanData.theory hS hU,
+    { hermitian := GNS.WightmanData.exists_hermitianCyclicFields hS hU (F.data_entireBoost h)
+      nontrivial := hN
+      spin := ⟨Spin.lorentzRep T, Bridge.isLorentzForm T, fun _ _ _ => rfl⟩
+      continuous_rep := (F.data h).continuous_rep_joint (Bridge.continuous_spin T)
+      vacuum_unique := fun ψ hψ => uniqueVacuum_of_spatialCluster hA F ψ hψ
+      continuation := fun n α => ⟨F.kernel n α, Bridge.isFamilyContinuation hA F hU n α,
+        fun K hK hKC => F.growth n α K hK fun y hy => Bridge.orderedCone_of_tube (hKC y hy)⟩ }⟩
 
 theorem massless_oneField_reconstruction (S : OSSchwartz.Hierarchy)
     (hS : OSSchwartz.OSAxioms S) (hc : OSSchwartz.HasConnectedTwoPoint S) :
     HasMasslessReconstructedTheory S := by
-  sorry
+  obtain ⟨H, _, _, _, qft, hR⟩ := massless_family_reconstruction OSSchwartz.scalarType S.toFamily
+    (OSSchwartz.familyOSAxioms_toFamily hS) ⟨(), OSSchwartz.connectedTwoPointAt_toFamily hS hc⟩
+  exact hR.hasMasslessReconstructedFamily.toTheory
 
 end MasslessOSReconstruction
 
@@ -1457,17 +1785,1156 @@ theorem masslessHierarchy_permute (n : ℕ) (σ : Equiv.Perm (Fin n)) (f : OSSch
   rw [FreeSchwinger.density, h, ← WickPairing.wick_map, Finset.map_univ_equiv,
     FreeSchwinger.density]
 
+private theorem green_zero_right_all (m : ℝ) : MassiveGreen.green m 0 = 0 := by
+  unfold MassiveGreen.green MassiveGreen.heatWeight
+  refine integral_undef fun hi => ?_
+  have hi' : IntegrableOn
+      (fun s : ℝ => ((4 * Real.pi * s) ^ 2)⁻¹ * Real.exp (-(0 / (4 * s)) - m ^ 2 * s))
+      (Ioi 0) := ⟨hi.1, hi.2⟩
+  set M := ∫ s in Ioi (0 : ℝ),
+    ((4 * Real.pi * s) ^ 2)⁻¹ * Real.exp (-(0 / (4 * s)) - m ^ 2 * s)
+  have hpi : 0 < Real.pi := Real.pi_pos
+  set E : ℝ := Real.exp (-(m ^ 2))
+  have hE : 0 < E := Real.exp_pos _
+  set A : ℝ := 64 * Real.pi ^ 2 * (|M| + 1)
+  have hA : 0 < A := by positivity
+  set ε : ℝ := E / (A + 2 * E)
+  have hε : 0 < ε := by positivity
+  have h2ε : 2 * ε ≤ 1 := by
+    rw [show 2 * ε = (2 * E) / (A + 2 * E) by simp only [ε]; ring, div_le_one (by positivity)]
+    linarith
+  have hsub : Ioc ε (2 * ε) ⊆ Ioi (0 : ℝ) := fun s hs => hε.trans hs.1
+  have h1 : ∫ _s in Ioc ε (2 * ε), ((4 * Real.pi * (2 * ε)) ^ 2)⁻¹ * E ≤
+      ∫ s in Ioc ε (2 * ε),
+        ((4 * Real.pi * s) ^ 2)⁻¹ * Real.exp (-(0 / (4 * s)) - m ^ 2 * s) :=
+    setIntegral_mono_on (integrableOn_const (hs := measure_Ioc_lt_top.ne))
+      (hi'.mono_set hsub) measurableSet_Ioc fun s hs => by
+        have hs0 : 0 < s := hε.trans hs.1
+        have hs1 : s ≤ 1 := hs.2.trans h2ε
+        refine mul_le_mul (inv_anti₀ (by positivity)
+            (pow_le_pow_left₀ (by positivity) (by nlinarith [hs.2]) 2))
+          ?_ hE.le (by positivity)
+        rw [zero_div, neg_zero, zero_sub]
+        exact Real.exp_le_exp.mpr (by nlinarith [sq_nonneg m])
+  have h2 : ∫ s in Ioc ε (2 * ε),
+      ((4 * Real.pi * s) ^ 2)⁻¹ * Real.exp (-(0 / (4 * s)) - m ^ 2 * s) ≤ M :=
+    setIntegral_mono_set hi' (Eventually.of_forall fun _ => by positivity)
+      (Eventually.of_forall hsub)
+  rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc,
+    ENNReal.toReal_ofReal (by linarith)] at h1
+  have hcalc : (2 * ε - ε) * (((4 * Real.pi * (2 * ε)) ^ 2)⁻¹ * E) =
+      |M| + 1 + 2 * E / (64 * Real.pi ^ 2) := by
+    have hne : Real.pi ≠ 0 := Real.pi_ne_zero
+    have hEne : E ≠ 0 := hE.ne'
+    have hden : A + 2 * E ≠ 0 := by positivity
+    simp only [ε, A]
+    field_simp
+    ring
+  have hpos : 0 < 2 * E / (64 * Real.pi ^ 2) := by positivity
+  linarith [le_abs_self M, h1.trans h2]
+
+private theorem green_le_green_zero_all (m : ℝ) {q : ℝ} (hq : 0 ≤ q) :
+    MassiveGreen.green m q ≤ MassiveGreen.green 0 q := by
+  rcases hq.eq_or_lt with rfl | hq0
+  · rw [green_zero_right_all m, green_zero_right_all 0]
+  · rw [MassiveGreen.green, MassiveGreen.green]
+    refine setIntegral_mono_on (MassiveGreen.integrableOn_heatWeight (m := m) hq0)
+      (MassiveGreen.integrableOn_heatWeight (m := 0) hq0) measurableSet_Ioi fun s hs => ?_
+    unfold MassiveGreen.heatWeight
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+    have hs0 : 0 < s := hs
+    rw [zero_pow two_ne_zero, zero_mul, sub_zero]
+    nlinarith [sq_nonneg m]
+
+private theorem tendsto_green_mass_zero {q : ℝ} (hq : 0 ≤ q) :
+    Tendsto (fun m : ℝ => MassiveGreen.green m q) (𝓝[>] 0) (𝓝 (MassiveGreen.green 0 q)) := by
+  rcases hq.eq_or_lt with rfl | hq0
+  · simpa only [green_zero_right_all] using tendsto_const_nhds
+  · simp only [MassiveGreen.green]
+    refine tendsto_integral_filter_of_dominated_convergence
+      (F := fun m s => MassiveGreen.heatWeight m q s) (f := MassiveGreen.heatWeight 0 q)
+      (l := 𝓝[>] (0 : ℝ)) (MassiveGreen.heatWeight 0 q)
+      (Eventually.of_forall fun m =>
+        (MassiveGreen.integrableOn_heatWeight (m := m) hq0).aestronglyMeasurable)
+      (Eventually.of_forall fun m => (ae_restrict_iff' measurableSet_Ioi).mpr
+        (Eventually.of_forall fun s hs => ?_))
+      (MassiveGreen.integrableOn_heatWeight (m := 0) hq0)
+      ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun s _ => ?_))
+    · rw [Real.norm_of_nonneg (MassiveGreen.heatWeight_nonneg m q s)]
+      unfold MassiveGreen.heatWeight
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+      have hs0 : 0 < s := hs
+      rw [zero_pow two_ne_zero, zero_mul, sub_zero]
+      nlinarith [sq_nonneg m]
+    · have hcont : Continuous fun m : ℝ => MassiveGreen.heatWeight m q s := by
+        unfold MassiveGreen.heatWeight
+        fun_prop
+      exact hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+
+private theorem pairings_mono {ι : Type*} [DecidableEq ι] {C₁ C₂ : ι → ι → ℝ}
+    (h0 : ∀ a b, 0 ≤ C₁ a b) (hle : ∀ a b, C₁ a b ≤ C₂ a b) :
+    ∀ (k : ℕ) (s : Finset ι), 0 ≤ WickPairing.pairings C₁ k s ∧
+      WickPairing.pairings C₁ k s ≤ WickPairing.pairings C₂ k s := by
+  intro k
+  induction k with
+  | zero =>
+    intro s
+    simp only [WickPairing.pairings]
+    split_ifs <;> norm_num
+  | succ k ih =>
+    intro s
+    simp only [WickPairing.pairings]
+    have hinv : 0 ≤ (2 * ((k : ℝ) + 1))⁻¹ := by positivity
+    refine ⟨mul_nonneg hinv (Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ =>
+      mul_nonneg (h0 a b) (ih _).1),
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ =>
+        mul_le_mul (hle a b) (ih _).2 (ih _).1 ((h0 a b).trans (hle a b))) hinv⟩
+
+private theorem tendsto_pairings {ι α : Type*} [DecidableEq ι] {F : Filter α}
+    {C : α → ι → ι → ℝ} {C₀ : ι → ι → ℝ}
+    (hC : ∀ a b, Tendsto (fun t => C t a b) F (𝓝 (C₀ a b))) :
+    ∀ (k : ℕ) (s : Finset ι),
+      Tendsto (fun t => WickPairing.pairings (C t) k s) F (𝓝 (WickPairing.pairings C₀ k s)) := by
+  intro k
+  induction k with
+  | zero =>
+    intro s
+    simp only [WickPairing.pairings]
+    exact tendsto_const_nhds
+  | succ k ih =>
+    intro s
+    simp only [WickPairing.pairings]
+    refine Tendsto.const_mul _ (tendsto_finsetSum s fun a _ =>
+      tendsto_finsetSum (s.erase a) fun b _ => (hC a b).mul (ih _))
+
+private theorem density_le_zero (m : ℝ) (n : ℕ) (x : OSSchwartz.Configuration n) :
+    FreeSchwinger.density m n x ≤ FreeSchwinger.density 0 n x :=
+  (pairings_mono (fun _ _ => MassiveGreen.green_nonneg m _)
+    (fun _ _ => green_le_green_zero_all m (sq_nonneg _)) _ _).2
+
+private theorem tendsto_density_mass_zero (n : ℕ) (x : OSSchwartz.Configuration n) :
+    Tendsto (fun m : ℝ => FreeSchwinger.density m n x) (𝓝[>] 0)
+      (𝓝 (FreeSchwinger.density 0 n x)) :=
+  tendsto_pairings (fun _ _ => tendsto_green_mass_zero (sq_nonneg _)) _ _
+
+private theorem tendsto_hierarchy_mass_zero (n : ℕ) (f : OSSchwartz.Test n) :
+    Tendsto (fun m : ℝ => ∫ x, FreeSchwinger.density m n x * f x) (𝓝[>] 0)
+      (𝓝 (masslessHierarchy n f)) := by
+  rw [masslessHierarchy_apply]
+  have hdom : Integrable fun x : OSSchwartz.Configuration n =>
+      FreeSchwinger.density 0 n x * |f x| := by
+    have hs := OSSchwartz.schwartzSize_nonneg (n * 5) f
+    have hQ : ∀ x, (1 + ‖x‖) ^ (n * 5) * |f x| ≤
+        2 ^ (n * 5) * OSSchwartz.schwartzSize (n * 5) f := fun x => by
+      have h := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (n * 5, n * 5))
+        (k := n * 5) (n := 0) le_rfl (Nat.zero_le _) f x
+      rwa [norm_iteratedFDeriv_zero] at h
+    refine ⟨((FreeSchwinger.measurable_density 0 n).mul
+      (continuous_abs.comp f.continuous).measurable).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_eNorm]
+    have heq : (fun x : OSSchwartz.Configuration n => ‖FreeSchwinger.density 0 n x * |f x|‖ₑ) =
+        fun x => ENNReal.ofReal (FreeSchwinger.density 0 n x) * ‖f x‖ₑ := funext fun x => by
+      rw [Real.eNorm_eq_ofReal_abs, abs_mul, abs_of_nonneg (FreeSchwinger.density_nonneg x),
+        abs_abs, ENNReal.ofReal_mul (FreeSchwinger.density_nonneg x), Real.eNorm_eq_ofReal_abs]
+    rw [heq]
+    exact lt_of_le_of_lt (lintegral_density_zero_mul_le (by positivity) hQ)
+      (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.mul_lt_top (ENNReal.natCast_lt_top _)
+        (ENNReal.pow_lt_top masslessGrowthConstant_lt_top)))
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun x => FreeSchwinger.density 0 n x * |f x|)
+    (Eventually.of_forall fun m =>
+      ((FreeSchwinger.measurable_density m n).mul f.continuous.measurable).aestronglyMeasurable)
+    (Eventually.of_forall fun m => Eventually.of_forall fun x => ?_) hdom
+    (Eventually.of_forall fun x => (tendsto_density_mass_zero n x).mul_const (f x))
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (FreeSchwinger.density_nonneg x)]
+  exact mul_le_mul_of_nonneg_right (density_le_zero m n x) (abs_nonneg _)
+
+private theorem masslessHierarchy_reflection_positive (N : ℕ)
+    (f : (n : ℕ) → OSSchwartz.Test n) (h : (j k : ℕ) → OSSchwartz.Test (j + k))
+    (hf : ∀ n, OSSchwartz.PositiveTimeOrdered (f n))
+    (hh : ∀ j k, OSSchwartz.IsReflectedProduct (f j) (f k) (h j k)) :
+    0 ≤ ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, masslessHierarchy (j + k) (h j k) := by
+  have hlim : Tendsto (fun m : ℝ => ∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N,
+      ∫ x, FreeSchwinger.density m (j + k) x * h j k x) (𝓝[>] 0)
+      (𝓝 (∑ j ∈ Finset.range N, ∑ k ∈ Finset.range N, masslessHierarchy (j + k) (h j k))) :=
+    tendsto_finsetSum _ fun j _ => tendsto_finsetSum _ fun k _ =>
+      tendsto_hierarchy_mass_zero (j + k) (h j k)
+  refine ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun m hm => ?_)
+  have hpos := FreeSchwinger.hierarchy_reflection_positive hm N f h hf hh
+  refine hpos.trans_eq (Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_)
+  exact FreeSchwinger.hierarchy_apply hm (h j k)
+
+private theorem masslessHierarchy_eq_sum_joined {j k : ℕ} {d : OSSchwartz.Spacetime}
+    (hd : 0 ≤ OSSchwartz.time d) {f : OSSchwartz.Test j} {g : OSSchwartz.Test k}
+    (hf : OSSchwartz.PositiveTimeOrdered f) (hg : OSSchwartz.PositiveTimeOrdered g)
+    {h : OSSchwartz.Test (j + k)}
+    (hh : OSSchwartz.IsReflectedProduct f (OSSchwartz.blockTranslate d g) h)
+    {L : ℕ} (hL : j ≤ L) :
+    masslessHierarchy (j + k) h =
+      ∑ l ∈ Finset.range (L + 1), FreeSchwinger.joined 0 d f g l / (l.factorial : ℝ) := by
+  let F : OSSchwartz.Configuration j × OSSchwartz.Configuration k → ℝ := fun p =>
+    ∑ l ∈ Finset.range (L + 1),
+      FreeSchwinger.crossAt 0 d l p.1 p.2 * FreeSchwinger.testPair f g p / (l.factorial : ℝ)
+  have hFm : Measurable F := Finset.measurable_sum _ fun l _ =>
+    ((FreeSchwinger.measurable_crossAt d l).mul (FreeSchwinger.measurable_testPair f g)).div_const _
+  have hpoint : ∀ z, FreeSchwinger.density 0 (j + k) z * h z = F (FreeSchwinger.splitMap d z) := by
+    intro z
+    rw [FreeSchwinger.density_split d z hL, hh z, OSSchwartz.blockTranslate_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    change _ = FreeSchwinger.crossAt 0 d l (FreeSchwinger.splitMap d z).1
+        (FreeSchwinger.splitMap d z).2 *
+      (f (OSSchwartz.timeReflectConfig j (OSSchwartz.firstPoints z)) *
+        g (OSSchwartz.lastPoints z - OSSchwartz.blockDisp k d)) / _
+    ring
+  have hmp := FreeSchwinger.measurePreserving_splitMap (j := j) (k := k) d
+  have h1 := integral_map (μ := (volume : Measure (OSSchwartz.Configuration (j + k))))
+    hmp.measurable.aemeasurable (f := F) hFm.aestronglyMeasurable
+  rw [hmp.map_eq] at h1
+  rw [masslessHierarchy_apply, integral_congr_ae (Eventually.of_forall hpoint), ← h1]
+  change ∫ p, ∑ l ∈ Finset.range (L + 1),
+      FreeSchwinger.crossAt 0 d l p.1 p.2 * FreeSchwinger.testPair f g p / (l.factorial : ℝ) = _
+  rw [integral_finsetSum _ fun l _ =>
+    (FreeSchwinger.integrable_joined (m := 0) hd hf hg l).div_const _]
+  exact Finset.sum_congr rfl fun l _ => integral_div _ _
+
+private theorem massless_joined_zero {j k : ℕ} (d : OSSchwartz.Spacetime)
+    (f : OSSchwartz.Test j) (g : OSSchwartz.Test k) :
+    FreeSchwinger.joined 0 d f g 0 = masslessHierarchy j f * masslessHierarchy k g := by
+  rw [masslessHierarchy_apply, masslessHierarchy_apply, FreeSchwinger.joined]
+  refine Eq.trans (integral_congr_ae (Eventually.of_forall fun p => ?_))
+    (integral_prod_mul (fun x => FreeSchwinger.density 0 j x * f x)
+      fun y => FreeSchwinger.density 0 k y * g y)
+  change FreeSchwinger.density 0 j p.1 * FreeSchwinger.density 0 k p.2 * (f p.1 * g p.2) =
+    FreeSchwinger.density 0 j p.1 * f p.1 * (FreeSchwinger.density 0 k p.2 * g p.2)
+  ring
+
+private theorem masslessHierarchy_sub_eq {j k : ℕ} {d : OSSchwartz.Spacetime}
+    (hd : 0 ≤ OSSchwartz.time d) {f : OSSchwartz.Test j} {g : OSSchwartz.Test k}
+    (hf : OSSchwartz.PositiveTimeOrdered f) (hg : OSSchwartz.PositiveTimeOrdered g)
+    {h : OSSchwartz.Test (j + k)}
+    (hh : OSSchwartz.IsReflectedProduct f (OSSchwartz.blockTranslate d g) h) :
+    masslessHierarchy (j + k) h - masslessHierarchy j f * masslessHierarchy k g =
+      ∑ l ∈ Finset.range j,
+        FreeSchwinger.joined 0 d f g (l + 1) / ((l + 1).factorial : ℝ) := by
+  rw [masslessHierarchy_eq_sum_joined hd hf hg hh le_rfl, Finset.sum_range_succ',
+    massless_joined_zero]
+  simp
+
+private theorem masslessHierarchy_cluster {j k : ℕ} (f : OSSchwartz.Test j)
+    (g : OSSchwartz.Test k) (a : OSSchwartz.Spacetime) (h : ℝ → OSSchwartz.Test (j + k))
+    (hf : OSSchwartz.PositiveTimeOrdered f) (hg : OSSchwartz.PositiveTimeOrdered g)
+    (ha0 : OSSchwartz.time a = 0) (ha : a ≠ 0)
+    (hh : ∀ t, OSSchwartz.IsReflectedProduct f (OSSchwartz.blockTranslate (t • a) g) (h t)) :
+    Tendsto (fun t => masslessHierarchy (j + k) (h t)) atTop
+      (𝓝 (masslessHierarchy j f * masslessHierarchy k g)) := by
+  have ht : ∀ t : ℝ, OSSchwartz.time (t • a) = 0 := fun t => by
+    change t * OSSchwartz.time a = 0
+    rw [ha0, mul_zero]
+  have h1 : Tendsto (fun t : ℝ => ∑ l ∈ Finset.range j,
+      FreeSchwinger.joined 0 (t • a) f g (l + 1) / ((l + 1).factorial : ℝ)) atTop (𝓝 0) := by
+    have h2 := tendsto_finsetSum (Finset.range j) fun l _ =>
+      (FreeSchwinger.tendsto_joined (m := 0) ha0 ha hf hg l).div_const ((l + 1).factorial : ℝ)
+    simpa using h2
+  have h3 := h1.add_const (masslessHierarchy j f * masslessHierarchy k g)
+  rw [zero_add] at h3
+  refine h3.congr fun t => ?_
+  rw [← masslessHierarchy_sub_eq (ht t).ge hf hg (hh t), sub_add_cancel]
+
+private theorem masslessHierarchy_osAxioms : OSSchwartz.OSAxioms masslessHierarchy where
+  normalized := masslessHierarchy_normalized
+  linear_growth := ⟨5, Real.exp (32 * masslessGrowthConstant.toReal), 2,
+    fun n f _ => masslessHierarchy_growth n f⟩
+  translation_invariant := fun _ a f _ => masslessHierarchy_translate _ a f
+  rotation_invariant := fun _ R _ _ _ _ hg => masslessHierarchy_rotate _ R hg
+  reflection_invariant := fun _ f _ => masslessHierarchy_reflect _ f
+  permutation_invariant := fun _ σ f _ => masslessHierarchy_permute _ σ f
+  reflection_positive := fun N f h hf hh => masslessHierarchy_reflection_positive N f h hf hh
+  cluster := fun _ _ f g a h hf hg ha0 ha hh =>
+    masslessHierarchy_cluster f g a h hf hg ha0 ha hh
+
+private theorem masslessHierarchy_one (f : OSSchwartz.Test 1) : masslessHierarchy 1 f = 0 := by
+  have h : ∀ x : OSSchwartz.Configuration 1, FreeSchwinger.density 0 1 x = 0 := fun x => by
+    rw [FreeSchwinger.density, WickPairing.wick_eq_sum (FreeSchwinger.pointKernel_comm _)
+      (Finset.mem_univ (0 : Fin 1)),
+      show (Finset.univ : Finset (Fin 1)).erase 0 = ∅ from rfl, Finset.sum_empty]
+  rw [masslessHierarchy_apply]
+  simp only [h, zero_mul, integral_zero]
+
+private theorem bumpTest_integral_pos :
+    0 < ∫ x : OSSchwartz.Configuration 1, FreeSchwinger.bumpTest x := by
+  refine FreeSchwinger.bumpTest.continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero
+    FreeSchwinger.bumpTest_hasCompactSupport FreeSchwinger.bumpTest_nonneg
+    (x := FreeSchwinger.bumpCenter) ?_
+  have h : FreeSchwinger.bumpTest FreeSchwinger.bumpCenter = 1 :=
+    FreeSchwinger.bump.one_of_mem_closedBall
+      (Metric.mem_closedBall_self FreeSchwinger.bump.rIn_pos.le)
+  rw [h]
+  exact one_ne_zero
+
+private theorem masslessHierarchy_bump_lower_bound {t : ℝ} (ht : 1 ≤ t)
+    {h : OSSchwartz.Test (1 + 1)}
+    (hh : OSSchwartz.IsReflectedProduct FreeSchwinger.bumpTest
+      (OSSchwartz.blockTranslate (OSSchwartz.timeSpacetime t) FreeSchwinger.bumpTest) h) :
+    (64 * Real.pi ^ 2 * t ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤
+      masslessHierarchy (1 + 1) h := by
+  have htime : OSSchwartz.time (OSSchwartz.timeSpacetime t) = t :=
+    (OSSchwartz.timeSpacetime_coord t 0).trans (ite_eq_left rfl)
+  have hd : 0 ≤ OSSchwartz.time (OSSchwartz.timeSpacetime t) := by linarith
+  have hsub := masslessHierarchy_sub_eq hd FreeSchwinger.bumpTest_positiveTimeOrdered
+    FreeSchwinger.bumpTest_positiveTimeOrdered hh
+  rw [masslessHierarchy_one, zero_mul, sub_zero, Finset.sum_range_one] at hsub
+  simp only [Nat.zero_add, Nat.factorial_one, Nat.cast_one, div_one] at hsub
+  rw [hsub, FreeSchwinger.joined]
+  have hprod : (64 * Real.pi ^ 2 * t ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 =
+      ∫ p : OSSchwartz.Configuration 1 × OSSchwartz.Configuration 1,
+        (64 * Real.pi ^ 2 * t ^ 2)⁻¹ * FreeSchwinger.testPair FreeSchwinger.bumpTest
+          FreeSchwinger.bumpTest p := by
+    have hpm : (∫ p : OSSchwartz.Configuration 1 × OSSchwartz.Configuration 1,
+        FreeSchwinger.testPair FreeSchwinger.bumpTest FreeSchwinger.bumpTest p) =
+        (∫ x, FreeSchwinger.bumpTest x) * (∫ y, FreeSchwinger.bumpTest y) :=
+      integral_prod_mul FreeSchwinger.bumpTest FreeSchwinger.bumpTest
+    rw [integral_const_mul, pow_two (∫ x, FreeSchwinger.bumpTest x), ← hpm]
+  rw [hprod]
+  have hint_l : Integrable fun p : OSSchwartz.Configuration 1 × OSSchwartz.Configuration 1 =>
+      (64 * Real.pi ^ 2 * t ^ 2)⁻¹ *
+        FreeSchwinger.testPair FreeSchwinger.bumpTest FreeSchwinger.bumpTest p :=
+    (FreeSchwinger.bumpTest.integrable.mul_prod FreeSchwinger.bumpTest.integrable).const_mul _
+  refine integral_mono hint_l (FreeSchwinger.integrable_joined (m := 0) hd
+    FreeSchwinger.bumpTest_positiveTimeOrdered FreeSchwinger.bumpTest_positiveTimeOrdered 1) ?_
+  intro p
+  dsimp only
+  rw [FreeSchwinger.crossAt_one]
+  by_cases hp : FreeSchwinger.testPair FreeSchwinger.bumpTest FreeSchwinger.bumpTest p = 0
+  · simp [hp]
+  · have hnn : 0 ≤ FreeSchwinger.testPair FreeSchwinger.bumpTest FreeSchwinger.bumpTest p :=
+      mul_nonneg (FreeSchwinger.bumpTest_nonneg _) (FreeSchwinger.bumpTest_nonneg _)
+    refine mul_le_mul_of_nonneg_right ?_ hnn
+    have hx : FreeSchwinger.bumpTest p.1 ≠ 0 := left_ne_zero_of_mul hp
+    have hy : FreeSchwinger.bumpTest p.2 ≠ 0 := right_ne_zero_of_mul hp
+    have hnorm_time : ∀ s : ℝ, 0 ≤ s → ‖OSSchwartz.timeSpacetime s‖ = s := fun s hs => by
+      have hsq : ‖OSSchwartz.timeSpacetime s‖ ^ 2 = s ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2]
+        simp only [Fin.sum_univ_four, Real.norm_eq_abs, sq_abs]
+        have hc0 : (OSSchwartz.timeSpacetime s) 0 = s :=
+          (OSSchwartz.timeSpacetime_coord s 0).trans (ite_eq_left rfl)
+        have hc1 : (OSSchwartz.timeSpacetime s) 1 = 0 :=
+          (OSSchwartz.timeSpacetime_coord s 1).trans (ite_eq_right (by decide))
+        have hc2 : (OSSchwartz.timeSpacetime s) 2 = 0 :=
+          (OSSchwartz.timeSpacetime_coord s 2).trans (ite_eq_right (by decide))
+        have hc3 : (OSSchwartz.timeSpacetime s) 3 = 0 :=
+          (OSSchwartz.timeSpacetime_coord s 3).trans (ite_eq_right (by decide))
+        rw [hc0, hc1, hc2, hc3]
+        ring
+      exact (pow_left_inj₀ (norm_nonneg _) hs two_ne_zero).mp hsq
+    have hnorm_pt : ∀ z : OSSchwartz.Configuration 1, FreeSchwinger.bumpTest z ≠ 0 →
+        ‖OSSchwartz.point z 0‖ ≤ 3 / 2 := fun z hz => by
+      have hm : z ∈ Metric.closedBall FreeSchwinger.bumpCenter (1 / 2) := by
+        have hts : tsupport (FreeSchwinger.bump : OSSchwartz.Configuration 1 → ℝ) =
+            Metric.closedBall FreeSchwinger.bumpCenter (1 / 2) := FreeSchwinger.bump.tsupport_eq
+        rw [← hts]
+        exact subset_tsupport _ hz
+      have hdist : ‖z - FreeSchwinger.bumpCenter‖ ≤ 1 / 2 := by
+        rwa [← dist_eq_norm]
+      have hbc : ‖OSSchwartz.point FreeSchwinger.bumpCenter 0‖ = 1 := by
+        rw [FreeSchwinger.bumpCenter, OSSchwartz.point_assemble]
+        exact hnorm_time 1 zero_le_one
+      have hsub_pt : OSSchwartz.point (z - FreeSchwinger.bumpCenter) 0 =
+          OSSchwartz.point z 0 - OSSchwartz.point FreeSchwinger.bumpCenter 0 := by
+        apply (WithLp.equiv 2 (Fin 4 → ℝ)).injective
+        funext μ
+        rw [OSSchwartz.point_coord]
+        change WithLp.equiv 2 (Fin (4 * 1) → ℝ) z _ -
+            WithLp.equiv 2 (Fin (4 * 1) → ℝ) FreeSchwinger.bumpCenter _ =
+          WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.point z 0) μ -
+            WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.point FreeSchwinger.bumpCenter 0) μ
+        rw [OSSchwartz.point_coord, OSSchwartz.point_coord]
+      have hpt_le : ‖OSSchwartz.point (z - FreeSchwinger.bumpCenter) 0‖ ≤
+          ‖z - FreeSchwinger.bumpCenter‖ := by
+        have hsq : ‖OSSchwartz.point (z - FreeSchwinger.bumpCenter) 0‖ ^ 2 =
+            ‖z - FreeSchwinger.bumpCenter‖ ^ 2 := by
+          rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
+          simp only [Fin.sum_univ_four, Real.norm_eq_abs, sq_abs]
+          have hq : ∀ μ : Fin 4, OSSchwartz.point (z - FreeSchwinger.bumpCenter) 0 μ =
+              (z - FreeSchwinger.bumpCenter) ⟨μ.val, by omega⟩ := fun μ => by
+            simpa using OSSchwartz.point_coord (z - FreeSchwinger.bumpCenter) 0 μ
+          rw [hq 0, hq 1, hq 2, hq 3]
+          symm
+          exact Fin.sum_univ_four (fun k : Fin 4 => (z - FreeSchwinger.bumpCenter) k ^ 2)
+        exact le_of_eq ((pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq)
+      have h1 := hpt_le.trans hdist
+      rw [hsub_pt] at h1
+      have htri := norm_le_insert' (OSSchwartz.point z 0)
+        (OSSchwartz.point FreeSchwinger.bumpCenter 0)
+      linarith
+    have hnx := hnorm_pt p.1 hx
+    have hny := hnorm_pt p.2 hy
+    have hnt : ‖OSSchwartz.timeSpacetime t‖ = t := hnorm_time t (by linarith)
+    have hdiff_pos : 0 < ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+        (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)‖ := by
+      have htx : 0 < OSSchwartz.time (OSSchwartz.point p.1 0) :=
+        FreeSchwinger.bumpTest_positiveTimeOrdered.time_pos hx 0
+      have hty : 0 < OSSchwartz.time (OSSchwartz.point p.2 0) :=
+        FreeSchwinger.bumpTest_positiveTimeOrdered.time_pos hy 0
+      have htr : OSSchwartz.time (FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0)) =
+          -OSSchwartz.time (OSSchwartz.point p.1 0) := by
+        simp [FreeSchwinger.reflectPoint, OSSchwartz.time, OSSchwartz.timeReflectSpacetime]
+      have htdiff : OSSchwartz.time (FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+          (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)) =
+          -(OSSchwartz.time (OSSchwartz.point p.1 0) +
+            OSSchwartz.time (OSSchwartz.point p.2 0) + t) := by
+        change OSSchwartz.time (FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0)) -
+            (OSSchwartz.time (OSSchwartz.point p.2 0) +
+              OSSchwartz.time (OSSchwartz.timeSpacetime t)) = _
+        rw [htr, htime]
+        ring
+      have habs : |OSSchwartz.time (FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+          (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t))| ≤
+          ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+            (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)‖ :=
+        PiLp.norm_apply_le _ 0
+      rw [htdiff, abs_neg, abs_of_pos (by linarith)] at habs
+      linarith
+    have hdiff_le : ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+        (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)‖ ≤ 4 * t := by
+      have h1 : ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0)‖ =
+          ‖OSSchwartz.point p.1 0‖ := LinearIsometryEquiv.norm_map _ _
+      calc ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+              (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)‖
+          ≤ ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0)‖ +
+              ‖OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t‖ := norm_sub_le _ _
+        _ ≤ ‖OSSchwartz.point p.1 0‖ + (‖OSSchwartz.point p.2 0‖ +
+              ‖OSSchwartz.timeSpacetime t‖) := by
+            have h2 := norm_add_le (OSSchwartz.point p.2 0) (OSSchwartz.timeSpacetime t)
+            rw [h1]
+            linarith
+        _ ≤ 4 * t := by rw [hnt]; linarith
+    rw [FreeSchwinger.joinKernel, FreeSchwinger.propagator,
+      masslessGreen_eq_green_zero (sq_pos_of_pos hdiff_pos), masslessGreen,
+      ite_eq_left (sq_pos_of_pos hdiff_pos)]
+    have hpi : 0 < Real.pi := Real.pi_pos
+    refine inv_anti₀ (by positivity) ?_
+    have hsq : ‖FreeSchwinger.reflectPoint (OSSchwartz.point p.1 0) -
+        (OSSchwartz.point p.2 0 + OSSchwartz.timeSpacetime t)‖ ^ 2 ≤ (4 * t) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) hdiff_le 2
+    nlinarith [sq_pos_of_pos hpi]
+
 theorem masslessHierarchy_meets_reconstruction_hypotheses :
     OSSchwartz.OSAxioms masslessHierarchy ∧
       OSSchwartz.HasConnectedTwoPoint masslessHierarchy ∧
       ∀ Δ : ℝ, 0 < Δ → ¬ OSSchwartz.HasExponentialClustering masslessHierarchy Δ := by
-  sorry
+  refine ⟨masslessHierarchy_osAxioms, ?_, ?_⟩
+  · have hf := FreeSchwinger.bumpTest_positiveTimeOrdered
+    obtain ⟨h, hh⟩ := OSSchwartz.exists_reflectedProduct
+      FreeSchwinger.bumpTest FreeSchwinger.bumpTest
+    refine ⟨FreeSchwinger.bumpTest, h, FreeSchwinger.bumpTest_hasCompactSupport,
+      fun _ hx => FreeSchwinger.time_pos_of_mem_tsupport hx, hh, ?_⟩
+    have h0 := masslessHierarchy_sub_eq (d := 0) (le_of_eq rfl) hf hf
+      (by rw [OSSchwartz.blockTranslate_zero]; exact hh)
+    rw [Finset.sum_range_one] at h0
+    have hpos := FreeSchwinger.joined_one_pos (m := 0)
+    intro heq
+    rw [heq, sub_self] at h0
+    simp only [Nat.zero_add, Nat.factorial_one, Nat.cast_one, div_one] at h0
+    exact hpos.ne h0
+  · intro Δ hΔ hC
+    obtain ⟨C, hC⟩ := hC 1 1 FreeSchwinger.bumpTest FreeSchwinger.bumpTest
+      FreeSchwinger.bumpTest_positiveTimeOrdered FreeSchwinger.bumpTest_positiveTimeOrdered
+    have hIpos := bumpTest_integral_pos
+    have hpi : 0 < Real.pi := Real.pi_pos
+    have hpos : 0 < (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 := by positivity
+    have hlim : Tendsto (fun t : ℝ => C * (t ^ 2 * Real.exp (-(Δ * t)))) atTop (𝓝 0) := by
+      have h1 : Tendsto (fun u : ℝ => u ^ 2 * Real.exp (-u)) atTop (𝓝 0) :=
+        Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2
+      have h2 : Tendsto (fun t : ℝ => (Δ * t) ^ 2 * Real.exp (-(Δ * t))) atTop (𝓝 0) :=
+        h1.comp (tendsto_id.const_mul_atTop hΔ)
+      have h3 : (fun t : ℝ => C * (t ^ 2 * Real.exp (-(Δ * t)))) =
+          fun t => (C / Δ ^ 2) * ((Δ * t) ^ 2 * Real.exp (-(Δ * t))) := funext fun t => by
+        have hΔne : Δ ≠ 0 := hΔ.ne'
+        field_simp
+      rw [h3]
+      simpa only [mul_zero] using h2.const_mul (C / Δ ^ 2)
+    have hle : ∀ᶠ t : ℝ in atTop,
+        (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤
+          C * (t ^ 2 * Real.exp (-(Δ * t))) := by
+      filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+      obtain ⟨h, hh⟩ := OSSchwartz.exists_reflectedProduct FreeSchwinger.bumpTest
+        (OSSchwartz.blockTranslate (OSSchwartz.timeSpacetime t) FreeSchwinger.bumpTest)
+      have hlow := masslessHierarchy_bump_lower_bound ht hh
+      have hup := hC t h (by linarith) hh
+      rw [masslessHierarchy_one, zero_mul, sub_zero] at hup
+      have hbound : (64 * Real.pi ^ 2 * t ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤
+          C * Real.exp (-(Δ * t)) := hlow.trans ((le_abs_self _).trans hup)
+      have ht2 : 0 < t ^ 2 := by positivity
+      have hmul := mul_le_mul_of_nonneg_left hbound ht2.le
+      have hlhs : t ^ 2 * ((64 * Real.pi ^ 2 * t ^ 2)⁻¹ *
+          (∫ x, FreeSchwinger.bumpTest x) ^ 2) =
+          (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 := by
+        have htne : t ≠ 0 := by linarith
+        have hpine : Real.pi ≠ 0 := Real.pi_ne_zero
+        field_simp
+      rw [hlhs] at hmul
+      linarith
+    have hcontra : (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤ 0 :=
+      ge_of_tendsto hlim hle
+    linarith
+
+private def pushProj {H H₀ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
+    (V : H ≃ₗᵢ[ℂ] H₀) (P : OrthogonalProjection H) : OrthogonalProjection H₀ where
+  toClm := (V : H →L[ℂ] H₀).comp (P.toClm.comp (V.symm : H₀ →L[ℂ] H))
+  idempotent := by
+    ext x
+    change V (P.toClm (V.symm (V (P.toClm (V.symm x))))) = V (P.toClm (V.symm x))
+    rw [V.symm_apply_apply, P.apply_apply]
+  self_adjoint := fun x y => by
+    change ⟪V (P.toClm (V.symm x)), y⟫_ℂ = ⟪x, V (P.toClm (V.symm y))⟫_ℂ
+    calc ⟪V (P.toClm (V.symm x)), y⟫_ℂ
+        = ⟪P.toClm (V.symm x), V.symm y⟫_ℂ := V.inner_map_eq_flip _ _
+      _ = ⟪V.symm x, P.toClm (V.symm y)⟫_ℂ := P.self_adjoint _ _
+      _ = ⟪x, V (P.toClm (V.symm y))⟫_ℂ := by
+          simpa only [LinearIsometryEquiv.apply_symm_apply] using
+            (V.inner_map_map (V.symm x) (P.toClm (V.symm y))).symm
+
+private def pushBorelPVM {H H₀ : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀] [CompleteSpace H₀]
+    (V : H ≃ₗᵢ[ℂ] H₀) (E : BorelPVM H) : BorelPVM H₀ where
+  proj := fun S hS => pushProj V (E.proj S hS)
+  proj_empty := by
+    rw [E.proj_empty]
+    apply OrthogonalProjection.ext
+    ext x
+    simp [pushProj, OrthogonalProjection.zero]
+  proj_univ := by
+    rw [E.proj_univ]
+    apply OrthogonalProjection.ext
+    ext x
+    simp [pushProj, OrthogonalProjection.id]
+  proj_inter := fun S T hS hT => by
+    ext x
+    change V ((E.proj (S ∩ T) (hS.inter hT)).toClm (V.symm x)) =
+      V ((E.proj S hS).toClm (V.symm (V ((E.proj T hT).toClm (V.symm x)))))
+    rw [V.symm_apply_apply, E.proj_inter]
+    rfl
+  proj_iUnion_disjoint := fun f hf hdisj x => by
+    have h := E.proj_iUnion_disjoint f hf hdisj (V.symm x)
+    have hc := (V.continuous.tendsto _).comp h
+    refine hc.congr fun n => ?_
+    change V (∑ i ∈ Finset.range n, (E.proj (f i) (hf i)).toClm (V.symm x)) =
+      ∑ i ∈ Finset.range n, V ((E.proj (f i) (hf i)).toClm (V.symm x))
+    exact map_sum V _ _
+
+private theorem scalarPVMMeasureB_pushBorelPVM {H H₀ : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [NormedAddCommGroup H₀] [InnerProductSpace ℂ H₀]
+    [CompleteSpace H₀] (V : H ≃ₗᵢ[ℂ] H₀) (E : BorelPVM H) (x : H₀) :
+    BorelPVM.scalarPVMMeasureB (pushBorelPVM V E) x =
+      BorelPVM.scalarPVMMeasureB E (V.symm x) := by
+  refine Measure.ext fun S hS => ?_
+  rw [BorelPVM.scalarPVMMeasureB_apply _ x S hS,
+    BorelPVM.scalarPVMMeasureB_apply _ (V.symm x) S hS]
+  change ENNReal.ofReal (‖V ((E.proj S hS).toClm (V.symm x))‖ *
+      ‖V ((E.proj S hS).toClm (V.symm x))‖) = _
+  rw [V.norm_map]
+
+private theorem toFun_eq_of_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] {S T : UnboundedOperator H} (h : S = T) {x : H} (hxS : x ∈ S.domain)
+    (hxT : x ∈ T.domain) : S.toFun ⟨x, hxS⟩ = T.toFun ⟨x, hxT⟩ := by
+  subst h
+  rfl
+
+private theorem inner_fieldWord_eq_smeared {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (qft : WightmanTheory Unit H)
+    (hF : HermitianCyclicFields qft) (hstar : hF.starIndex = id)
+    (ops₁ ops₂ : List (Unit × SchwartzSpace4)) :
+    ⟪(qft.fieldWord ops₁ : H), (qft.fieldWord ops₂ : H)⟫_ℂ =
+      smearedWightmanFunction qft (ops₁.reverse ++ ops₂) := by
+  induction ops₁ generalizing ops₂ with
+  | nil =>
+    rw [List.reverse_nil, List.nil_append, WightmanTheory.fieldWord_nil]
+    rfl
+  | cons p ops₁ ih =>
+    obtain ⟨α, f⟩ := p
+    rw [WightmanTheory.fieldWord_cons, hF.hermitian, hstar, id_eq,
+      ← WightmanTheory.fieldWord_cons, ih ((α, f) :: ops₂), List.reverse_cons, List.append_assoc,
+      List.singleton_append]
+
+private theorem smeared_eq_ofFn {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (qft : WightmanTheory Unit H) (ops : List (Unit × SchwartzSpace4)) :
+    smearedWightmanFunction qft ops =
+      smearedWightmanFunction qft (List.ofFn fun i : Fin ops.length =>
+        ((ops.get i).1, (ops.get i).2)) := by
+  congr 1
+  exact (List.ofFn_get ops).symm
 
 theorem masslessHierarchy_reconstructed_no_massGap {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {qft : WightmanTheory Unit H}
     (hR : IsMasslessReconstruction OSSchwartz.scalarType masslessHierarchy.toFamily qft) :
     ∀ Δ : ℝ, ¬ qft.hasMassGap Δ := by
-  sorry
+  intro Δ hgap
+  have hΔ : 0 < Δ := hgap.1
+  have hA := OSSchwartz.familyOSAxioms_toFamily masslessHierarchy_osAxioms
+  have hC := Bridge.complexFamily_of hA
+  obtain ⟨F⟩ := Bridge.exists_tubeFamily_of hC
+  let D := F.data hC
+  have hS := F.data_spectral hC
+  have hU : D.UniqueVacuum := fun ψ hψ =>
+    uniqueVacuum_of_spatialCluster hA F ψ fun a => hψ (GNS.shift a)
+  let qft₀ : WightmanTheory Unit D.Space := GNS.WightmanData.theory hS hU
+  have hN₀ : qft₀.isNontrivial := Bridge.isNontrivial_of hA F hU
+    (OSSchwartz.connectedTwoPointAt_toFamily masslessHierarchy_osAxioms
+      masslessHierarchy_meets_reconstruction_hypotheses.2.1)
+  have hR₀ : IsMasslessReconstruction OSSchwartz.scalarType masslessHierarchy.toFamily qft₀ :=
+    { hermitian := GNS.WightmanData.exists_hermitianCyclicFields hS hU (F.data_entireBoost hC)
+      nontrivial := hN₀
+      spin := ⟨Spin.lorentzRep OSSchwartz.scalarType,
+        Bridge.isLorentzForm OSSchwartz.scalarType, fun _ _ _ => rfl⟩
+      continuous_rep := D.continuous_rep_joint (Bridge.continuous_spin OSSchwartz.scalarType)
+      vacuum_unique := fun ψ hψ => uniqueVacuum_of_spatialCluster hA F ψ hψ
+      continuation := fun n α => ⟨F.kernel n α, Bridge.isFamilyContinuation hA F hU n α,
+        fun K hK hKC => F.growth n α K hK fun y hy => Bridge.orderedCone_of_tube (hKC y hy)⟩ }
+  obtain ⟨hF, hstar⟩ := hR.hermitian
+  obtain ⟨hF₀, hstar₀⟩ := hR₀.hermitian
+  have hW_eq : ∀ ops : List (Unit × SchwartzSpace4),
+      smearedWightmanFunction qft ops = smearedWightmanFunction qft₀ ops := fun ops => by
+    rw [smeared_eq_ofFn qft ops, smeared_eq_ofFn qft₀ ops]
+    exact hR.expectation_unique hR₀ ops.length (fun i => (ops.get i).1) (fun i => (ops.get i).2)
+  have hinner_word : ∀ ops₁ ops₂ : List (Unit × SchwartzSpace4),
+      ⟪(qft.fieldWord ops₁ : H), (qft.fieldWord ops₂ : H)⟫_ℂ =
+        ⟪(qft₀.fieldWord ops₁ : D.Space), (qft₀.fieldWord ops₂ : D.Space)⟫_ℂ := fun ops₁ ops₂ => by
+    rw [inner_fieldWord_eq_smeared qft hF hstar, inner_fieldWord_eq_smeared qft₀ hF₀ hstar₀, hW_eq]
+  let comb : (List (Unit × SchwartzSpace4) →₀ ℂ) →ₗ[ℂ] H :=
+    Finsupp.linearCombination ℂ fun ops => (qft.fieldWord ops : H)
+  let comb₀ : (List (Unit × SchwartzSpace4) →₀ ℂ) →ₗ[ℂ] D.Space :=
+    Finsupp.linearCombination ℂ fun ops => (qft₀.fieldWord ops : D.Space)
+  have hrange : (LinearMap.range comb : Set H) = (qft.vacuumDomain : Set H) := by
+    change (LinearMap.range (Finsupp.linearCombination ℂ fun ops => (qft.fieldWord ops : H)) :
+      Set H) = _
+    rw [Finsupp.range_linearCombination]
+    rfl
+  have hrange₀ : (LinearMap.range comb₀ : Set D.Space) = (qft₀.vacuumDomain : Set D.Space) := by
+    change (LinearMap.range (Finsupp.linearCombination ℂ fun ops =>
+      (qft₀.fieldWord ops : D.Space)) : Set D.Space) = _
+    rw [Finsupp.range_linearCombination]
+    rfl
+  have hdense : Dense (LinearMap.range comb : Set H) := by rw [hrange]; exact hF.cyclic
+  have hdense₀ : Dense (LinearMap.range comb₀ : Set D.Space) := by rw [hrange₀]; exact hF₀.cyclic
+  have hnorm_eq : ∀ u, ‖comb₀ u‖ = ‖comb u‖ := fun u => by
+    have hi : ⟪comb₀ u, comb₀ u⟫_ℂ = ⟪comb u, comb u⟫_ℂ := by
+      simp only [comb, comb₀, Finsupp.linearCombination_apply, Finsupp.sum, inner_sum, sum_inner,
+        inner_smul_left, inner_smul_right]
+      refine Finset.sum_congr rfl fun ops₁ _ => congrArg (u ops₁ * ·) ?_
+      refine Finset.sum_congr rfl fun ops₂ _ => ?_
+      rw [hinner_word ops₂ ops₁]
+    rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at hi
+    have hsq : ‖comb₀ u‖ ^ 2 = ‖comb u‖ ^ 2 := by exact_mod_cast hi
+    exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
+  let V₁ : H →ₗᵢ[ℂ] D.Space := comb₀.extendOfIsometry (e := comb) hdense hnorm_eq
+  let V₂ : D.Space →ₗᵢ[ℂ] H :=
+    comb.extendOfIsometry (e := comb₀) hdense₀ fun u => (hnorm_eq u).symm
+  have hV₁_word : ∀ ops, V₁ (qft.fieldWord ops : H) = (qft₀.fieldWord ops : D.Space) := by
+    intro ops
+    have h1 : comb (Finsupp.single ops 1) = (qft.fieldWord ops : H) := by simp [comb]
+    have h2 : comb₀ (Finsupp.single ops 1) = (qft₀.fieldWord ops : D.Space) := by simp [comb₀]
+    rw [← h1, ← h2]
+    exact LinearMap.extendOfIsometry_eq comb₀ hdense hnorm_eq (Finsupp.single ops 1)
+  have hV₂_word : ∀ ops, V₂ (qft₀.fieldWord ops : D.Space) = (qft.fieldWord ops : H) := by
+    intro ops
+    have h1 : comb₀ (Finsupp.single ops 1) = (qft₀.fieldWord ops : D.Space) := by simp [comb₀]
+    have h2 : comb (Finsupp.single ops 1) = (qft.fieldWord ops : H) := by simp [comb]
+    rw [← h1, ← h2]
+    exact LinearMap.extendOfIsometry_eq comb hdense₀ (fun u => (hnorm_eq u).symm)
+      (Finsupp.single ops 1)
+  have hleft : Function.LeftInverse V₂ V₁ := fun x => by
+    have hspan : ∀ v ∈ (qft.vacuumDomain : Set H), V₂ (V₁ v) = v := fun v hv => by
+      have hv' : v ∈ Submodule.span ℂ (Set.range fun ops => (qft.fieldWord ops : H)) := hv
+      clear hv
+      induction hv' using Submodule.span_induction with
+      | mem _ hx =>
+        obtain ⟨ops, rfl⟩ := hx
+        rw [hV₁_word, hV₂_word]
+      | zero => simp
+      | add u w _ _ ihu ihw => rw [map_add, map_add, ihu, ihw]
+      | smul c u _ ihu => rw [map_smul, map_smul, ihu]
+    exact congrFun (Continuous.ext_on hF.cyclic (V₂.continuous.comp V₁.continuous) continuous_id
+      hspan) x
+  have hright : Function.RightInverse V₂ V₁ := fun y => by
+    have hspan : ∀ v ∈ (qft₀.vacuumDomain : Set D.Space), V₁ (V₂ v) = v := fun v hv => by
+      have hv' : v ∈ Submodule.span ℂ (Set.range fun ops => (qft₀.fieldWord ops : D.Space)) := hv
+      clear hv
+      induction hv' using Submodule.span_induction with
+      | mem _ hx =>
+        obtain ⟨ops, rfl⟩ := hx
+        rw [hV₂_word, hV₁_word]
+      | zero => simp
+      | add u w _ _ ihu ihw => rw [map_add, map_add, ihu, ihw]
+      | smul c u _ ihu => rw [map_smul, map_smul, ihu]
+    exact congrFun (Continuous.ext_on hF₀.cyclic (V₁.continuous.comp V₂.continuous) continuous_id
+      hspan) y
+  let V : H ≃ₗᵢ[ℂ] D.Space :=
+    { toLinearEquiv := LinearEquiv.ofLinearMap V₁.toLinearMap V₂.toLinearMap
+        (LinearMap.ext hright) (LinearMap.ext hleft)
+      norm_map' := V₁.norm_map }
+  have hspin1 : ∀ q : WightmanTheory Unit H,
+      IsMasslessReconstruction OSSchwartz.scalarType masslessHierarchy.toFamily q →
+      q.spinRep 1 () () = 1 := fun q hq => by
+    obtain ⟨ρ, hρ, hsp⟩ := hq.spin
+    rw [hsp 1 () ()]
+    have h1 : sl2c_to_lorentz (1 : SL2C) = 1 := by
+      apply Subtype.ext
+      change sl2cToLorentzMatrix (1 : SL2C) = 1
+      ext μ ν
+      have hdiag := PCTScalarVectorControl.sl2cToLorentzMatrix_of_diagonal
+        (A := (1 : SL2C)) (a := (1 : ℂ)) (d := (1 : ℂ)) (by
+          ext i j
+          fin_cases i <;> fin_cases j <;> simp)
+      rw [hdiag]
+      fin_cases μ <;> fin_cases ν <;> norm_num
+    rw [h1, inv_one, RestrictedLorentzGroup.one_val]
+    have hc1 : Spin.complexify (1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 := by
+      ext μ ν
+      by_cases hμν : μ = ν <;> simp [Spin.complexify, Matrix.one_apply, hμν]
+    rw [hc1, hρ.map_one]
+    simp
+  have hq_spin1 : qft.spinRep 1 () () = 1 := hspin1 qft hR
+  have hq₀_spin1 : qft₀.spinRep 1 () () = 1 := by
+    change Spin.spin OSSchwartz.scalarType 1 () () = 1
+    rw [Spin.spin_one]
+    simp
+  have hV_word : ∀ ops, V (qft.fieldWord ops : H) = (qft₀.fieldWord ops : D.Space) := hV₁_word
+  have hV_trans : ∀ (a : MinkowskiSpace) (x : H),
+      V (qft.poincareRep (a, 1) x) = qft₀.poincareRep (a, 1) (V x) := fun a x => by
+    let ga : PoincareCover := (a, 1)
+    have hdom_eq : ∀ u : List (Unit × SchwartzSpace4),
+        qft.poincareRep ga (qft.fieldWord u : H) =
+          (qft.fieldWord (u.map fun r => (r.1, poincareActTestFn ga r.2)) : H) := by
+      intro u
+      induction u with
+      | nil => exact qft.vacuum_invariant ga
+      | cons r u ihu =>
+        obtain ⟨β, g⟩ := r
+        obtain rfl : β = () := Subsingleton.elim β ()
+        rw [List.map_cons, WightmanTheory.fieldWord_cons, WightmanTheory.fieldWord_cons,
+          qft.covariance ga () g (qft.fieldWord u), Finset.univ_unique, Finset.sum_singleton]
+        change qft.spinRep 1 () () • (qft.fieldMap () (poincareActTestFn ga g)
+            ⟨qft.poincareRep ga (qft.fieldWord u : H), _⟩ : H) = _
+        rw [hq_spin1, one_smul]
+        exact congrArg (fun z : qft.commonDomain =>
+          (qft.fieldMap () (poincareActTestFn ga g) z : H)) (Subtype.ext ihu)
+    have hdom_eq₀ : ∀ u : List (Unit × SchwartzSpace4),
+        qft₀.poincareRep ga (qft₀.fieldWord u : D.Space) =
+          (qft₀.fieldWord (u.map fun r => (r.1, poincareActTestFn ga r.2)) : D.Space) := by
+      intro u
+      induction u with
+      | nil => exact qft₀.vacuum_invariant ga
+      | cons r u ihu =>
+        obtain ⟨β, g⟩ := r
+        obtain rfl : β = () := Subsingleton.elim β ()
+        rw [List.map_cons, WightmanTheory.fieldWord_cons, WightmanTheory.fieldWord_cons,
+          qft₀.covariance ga () g (qft₀.fieldWord u), Finset.univ_unique, Finset.sum_singleton]
+        change qft₀.spinRep 1 () () • (qft₀.fieldMap () (poincareActTestFn ga g)
+            ⟨qft₀.poincareRep ga (qft₀.fieldWord u : D.Space), _⟩ : D.Space) = _
+        rw [hq₀_spin1, one_smul]
+        exact congrArg (fun z : qft₀.commonDomain =>
+          (qft₀.fieldMap () (poincareActTestFn ga g) z : D.Space)) (Subtype.ext ihu)
+    have hword : ∀ ops, V (qft.poincareRep ga (qft.fieldWord ops : H)) =
+        qft₀.poincareRep ga (V (qft.fieldWord ops : H)) := fun ops => by
+      rw [hdom_eq ops, hV_word, hV_word, hdom_eq₀ ops]
+    have hspan : ∀ v ∈ (qft.vacuumDomain : Set H),
+        V (qft.poincareRep ga v) = qft₀.poincareRep ga (V v) := fun v hv => by
+      have hv' : v ∈ Submodule.span ℂ (Set.range fun ops => (qft.fieldWord ops : H)) := hv
+      clear hv
+      induction hv' using Submodule.span_induction with
+      | mem _ hx =>
+        obtain ⟨ops, rfl⟩ := hx
+        exact hword ops
+      | zero => simp
+      | add u w _ _ ihu ihw => rw [map_add, map_add, map_add, map_add, ihu, ihw]
+      | smul c u _ ihu => rw [map_smul, map_smul, map_smul, map_smul, ihu]
+    exact congrFun (Continuous.ext_on hF.cyclic
+      (V.continuous.comp (qft.poincareRep ga).continuous)
+      ((qft₀.poincareRep ga).continuous.comp V.continuous) hspan) x
+  obtain ⟨G, hG, hG1, hG2⟩ := qft.translations_generated 0
+  obtain ⟨G₀, hG₀, hG₀1, hG₀2⟩ := qft₀.translations_generated 0
+  have hgen_eq : qft.energyMomentumOp 0 = G.generator :=
+    UnboundedOperator.ext (Subset.antisymm hG1 hG2)
+  have hgen_eq₀ : qft₀.energyMomentumOp 0 = G₀.generator :=
+    UnboundedOperator.ext (Subset.antisymm hG₀1 hG₀2)
+  have hGU : ∀ (t : ℝ) (x : H), V ((G.U t).toClm x) = (G₀.U t).toClm (V x) := fun t x => by
+    rw [hG t, hG₀ t]
+    exact hV_trans (Pi.single 0 t) x
+  have hG_dom : ∀ x : H, V x ∈ (qft₀.energyMomentumOp 0).domain ↔
+      x ∈ (qft.energyMomentumOp 0).domain := fun x => by
+    rw [hgen_eq, hgen_eq₀]
+    constructor
+    · rintro ⟨y, hy⟩
+      refine ⟨V.symm y, ?_⟩
+      have hc := (V.symm.continuous.tendsto y).comp hy
+      refine hc.congr fun t => ?_
+      change V.symm (((t : ℂ) * Complex.I)⁻¹ • ((G₀.U t).toClm (V x) - V x)) =
+        ((t : ℂ) * Complex.I)⁻¹ • ((G.U t).toClm x - x)
+      rw [← hGU t x, ← map_sub, ← map_smul, V.symm_apply_apply]
+    · rintro ⟨y, hy⟩
+      refine ⟨V y, ?_⟩
+      have hc := (V.continuous.tendsto y).comp hy
+      refine hc.congr fun t => ?_
+      change V (((t : ℂ) * Complex.I)⁻¹ • ((G.U t).toClm x - x)) =
+        ((t : ℂ) * Complex.I)⁻¹ • ((G₀.U t).toClm (V x) - V x)
+      rw [map_smul, map_sub, hGU t x]
+  have hG_toFun : ∀ (x : H) (hx : x ∈ (qft.energyMomentumOp 0).domain)
+      (hVx : V x ∈ (qft₀.energyMomentumOp 0).domain),
+      (qft₀.energyMomentumOp 0).toFun ⟨V x, hVx⟩ = V ((qft.energyMomentumOp 0).toFun ⟨x, hx⟩) := by
+    intro x hx hVx
+    have hx' : x ∈ G.generator.domain := hgen_eq ▸ hx
+    have hVx' : V x ∈ G₀.generator.domain := hgen_eq₀ ▸ hVx
+    rw [toFun_eq_of_eq hgen_eq hx hx', toFun_eq_of_eq hgen_eq₀ hVx hVx']
+    have ht1 : Tendsto (fun t : ℝ => ((t : ℂ) * Complex.I)⁻¹ • ((G.U t).toClm x - x))
+        (𝓝[≠] (0 : ℝ)) (𝓝 (G.generator.toFun ⟨x, hx'⟩)) := hx'.choose_spec
+    have ht2 : Tendsto (fun t : ℝ => ((t : ℂ) * Complex.I)⁻¹ • ((G₀.U t).toClm (V x) - V x))
+        (𝓝[≠] (0 : ℝ)) (𝓝 (G₀.generator.toFun ⟨V x, hVx'⟩)) := hVx'.choose_spec
+    have ht3 : Tendsto (fun t : ℝ => ((t : ℂ) * Complex.I)⁻¹ • ((G₀.U t).toClm (V x) - V x))
+        (𝓝[≠] (0 : ℝ)) (𝓝 (V (G.generator.toFun ⟨x, hx'⟩))) := by
+      refine ((V.continuous.tendsto _).comp ht1).congr fun t => ?_
+      change V (((t : ℂ) * Complex.I)⁻¹ • ((G.U t).toClm x - x)) = _
+      rw [map_smul, map_sub, hGU t x]
+    exact tendsto_nhds_unique ht2 ht3
+  have hrep_push : BoundedTransformLift.RepresentsBW (qft₀.energyMomentumOp 0)
+      (qft₀.momentum_selfAdjoint 0) (pushBorelPVM V qft.spectralMeasureH.pvm) := by
+    obtain ⟨⟨hdom, henergy⟩, htie⟩ := qft.spectralMeasureH.represents
+    refine ⟨⟨fun y => ?_, fun y => ?_⟩, fun y z => ?_⟩
+    · rw [scalarPVMMeasureB_pushBorelPVM]
+      have h1 := hdom (V.symm y)
+      simp only [SetLike.mem_coe] at h1 ⊢
+      rw [← h1, ← hG_dom (V.symm y), V.apply_symm_apply]
+    · have hy : V.symm (y : D.Space) ∈ (qft.energyMomentumOp 0).domain :=
+        (hG_dom (V.symm (y : D.Space))).mp (by simpa only [V.apply_symm_apply] using y.property)
+      rw [scalarPVMMeasureB_pushBorelPVM, henergy ⟨V.symm (y : D.Space), hy⟩]
+      have hact := hG_toFun (V.symm (y : D.Space)) hy
+        (by simpa only [V.apply_symm_apply] using y.property)
+      have hyeq : (⟨V (V.symm (y : D.Space)),
+          by simpa only [V.apply_symm_apply] using y.property⟩ :
+          (qft₀.energyMomentumOp 0).domain) = y := Subtype.ext (V.apply_symm_apply _)
+      rw [hyeq] at hact
+      rw [hact, V.norm_map]
+    · have hy : V.symm (y : D.Space) ∈ (qft.energyMomentumOp 0).domain :=
+        (hG_dom (V.symm (y : D.Space))).mp (by simpa only [V.apply_symm_apply] using y.property)
+      have hz : V.symm (z : D.Space) ∈ (qft.energyMomentumOp 0).domain :=
+        (hG_dom (V.symm (z : D.Space))).mp (by simpa only [V.apply_symm_apply] using z.property)
+      have hoff : BorelPVM.offDiagIntegralB (pushBorelPVM V qft.spectralMeasureH.pvm)
+          (fun r : ℝ => (r : ℂ)) (y : D.Space) (z : D.Space) =
+          BorelPVM.offDiagIntegralB qft.spectralMeasureH.pvm (fun r : ℝ => (r : ℂ))
+            (V.symm (y : D.Space)) (V.symm (z : D.Space)) := by
+        simp only [BorelPVM.offDiagIntegralB, scalarPVMMeasureB_pushBorelPVM, map_add, map_sub,
+          map_smul]
+      rw [hoff, ← htie ⟨V.symm (y : D.Space), hy⟩ ⟨V.symm (z : D.Space), hz⟩]
+      have hact := hG_toFun (V.symm (y : D.Space)) hy
+        (by simpa only [V.apply_symm_apply] using y.property)
+      have hyeq : (⟨V (V.symm (y : D.Space)),
+          by simpa only [V.apply_symm_apply] using y.property⟩ :
+          (qft₀.energyMomentumOp 0).domain) = y := Subtype.ext (V.apply_symm_apply _)
+      rw [hyeq] at hact
+      rw [hact]
+      simpa only [V.apply_symm_apply] using
+        V.inner_map_map ((qft.energyMomentumOp 0).toFun ⟨V.symm (y : D.Space), hy⟩)
+          (V.symm (z : D.Space))
+  have hnt : Nontrivial D.Space := ⟨⟨qft₀.vacuum, 0, fun h0 => by
+    have hn := qft₀.vacuum_norm
+    rw [h0, norm_zero] at hn
+    norm_num at hn⟩⟩
+  have hpvm_eq : pushBorelPVM V qft.spectralMeasureH.pvm = qft₀.spectralMeasureH.pvm :=
+    congrArg SpectralMeasureB.pvm (spectralMeasureB_subsingleton
+      ⟨pushBorelPVM V qft.spectralMeasureH.pvm, hrep_push⟩ qft₀.spectralMeasureH)
+  have hgap₀ : qft₀.spectralMeasureH.pvm.proj (Ioo 0 Δ) measurableSet_Ioo =
+      OrthogonalProjection.zero := by
+    rw [← hpvm_eq]
+    change pushProj V (qft.spectralMeasureH.pvm.proj (Ioo 0 Δ) measurableSet_Ioo) =
+      OrthogonalProjection.zero
+    rw [hgap.2.1 (Ioo 0 Δ) measurableSet_Ioo Subset.rfl]
+    apply OrthogonalProjection.ext
+    ext x
+    simp [pushProj, OrthogonalProjection.zero]
+  let J := (GNS.WightmanData.exists_joint_cone hS).choose
+  have hJ : ∀ (S : Set (Fin 4 → ℝ)) (hSm : MeasurableSet S), S ⊆ forwardLightConeᶜ →
+      J.pvm.proj S hSm = OrthogonalProjection.zero :=
+    (GNS.WightmanData.exists_joint_cone hS).choose_spec
+  obtain ⟨hc_g, hg_s⟩ := Bridge.support_lift FreeSchwinger.bumpTest_hasCompactSupport
+    fun _ hx => FreeSchwinger.time_pos_of_mem_tsupport hx
+  let g : GNS.NTest 1 := Bridge.lift FreeSchwinger.bumpTest
+  let β : Fin 1 → Unit := fun _ => ()
+  let χ : D.Space := Gap.Vectors.smeared D β g
+  have hχ_base : ⟪Gap.Vectors.base D, χ⟫_ℂ = 0 := by
+    rw [Gap.Vectors.inner_smeared β hc_g hg_s]
+    have h1 : (∫ y, g y * ⟪Gap.Vectors.base D, Gap.Vectors.ev D β (Gap.euclid y)⟫_ℂ) =
+        Bridge.cS OSSchwartz.scalarType masslessHierarchy.toFamily 1 β
+          (Bridge.ZeroDiagonalSchwartz.ofClassical (d := 3) g) := by
+      rw [F.integral_ordered hC β hc_g hg_s]
+      refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+      by_cases hy : y ∈ tsupport g
+      · exact congrArg (g y * ·)
+          (Gap.Vectors.inner_base hS (F.data_continuation hC) β (Gap.euclid_mem (hg_s hy)))
+      · change g y * _ = g y * _
+        simp only [image_eq_zero_of_notMem_tsupport hy, zero_mul]
+    rw [h1]
+    have hv := Bridge.TubeFamily.ordered_vanishes hg_s
+    have e1 := Bridge.family_eq_wordWick_mul_cS OSSchwartz.scalarType masslessHierarchy.toFamily β
+      FreeSchwinger.bumpTest (Bridge.ZeroDiagonalSchwartz.ofClassical (d := 3) g)
+      fun x => by
+        rw [Bridge.ZeroDiagonalSchwartz.coe_ofClassical_of_vanishes _ hv]
+        exact Bridge.lift_toPoints FreeSchwinger.bumpTest x
+    have hw : ∏ _i : Fin 1, OSSchwartz.scalarType.wick () = 1 :=
+      Finset.prod_eq_one fun _ _ => ite_eq_left rfl
+    rw [hw, one_mul] at e1
+    rw [← e1]
+    change (masslessHierarchy 1 FreeSchwinger.bumpTest : ℂ) = 0
+    rw [masslessHierarchy_one, Complex.ofReal_zero]
+  have hμ_neg : J.pvm.scalarMeasure χ {p : Fin 4 → ℝ | p 0 < 0} = 0 :=
+    Gap.Vectors.measure_neg_energy hJ χ
+  have hμ_gap : J.pvm.scalarMeasure χ {p : Fin 4 → ℝ | p 0 ∈ Ioo 0 Δ} = 0 := by
+    have hm : MeasurableSet ((fun p : Fin 4 → ℝ => p 0) ⁻¹' Ioo 0 Δ) :=
+      measurable_pi_apply 0 measurableSet_Ioo
+    change J.pvm.scalarMeasure χ ((fun p : Fin 4 → ℝ => p 0) ⁻¹' Ioo 0 Δ) = 0
+    rw [BorelPVM4.scalarMeasure_apply J.pvm χ _ hm]
+    have hp : J.pvm.proj ((fun p : Fin 4 → ℝ => p 0) ⁻¹' Ioo 0 Δ) hm =
+        OrthogonalProjection.zero := hgap₀
+    rw [hp]
+    simp [OrthogonalProjection.zero]
+  have hμ_zero : J.pvm.scalarMeasure χ {p : Fin 4 → ℝ | p 0 = 0} = 0 := by
+    have hm0 : MeasurableSet ({p : Fin 4 → ℝ | p 0 = 0}) :=
+      (isClosed_eq (continuous_apply 0) continuous_const).measurableSet
+    let P₀ := J.pvm.proj {p : Fin 4 → ℝ | p 0 = 0} hm0
+    let w : D.Space := P₀.toClm χ
+    have hw_supp : J.pvm.scalarMeasure w ({(0 : Fin 4 → ℝ)}ᶜ) = 0 := by
+      have hsub : ({(0 : Fin 4 → ℝ)}ᶜ : Set (Fin 4 → ℝ)) ⊆
+          {p : Fin 4 → ℝ | p 0 ≠ 0} ∪ forwardLightConeᶜ := by
+        intro p hp
+        by_cases h0 : p 0 = 0
+        · right
+          intro hfc
+          refine hp ?_
+          have hsp := (Gap.mem_closedCone.mp hfc)
+          rw [h0] at hsp
+          have hsp0 : Gap.sp p = 0 := le_antisymm hsp (Gap.sp_nonneg p)
+          have hsq := Gap.sp_sq p
+          rw [hsp0] at hsq
+          have hs1 := sq_nonneg (p 1)
+          have hs2 := sq_nonneg (p 2)
+          have hs3 := sq_nonneg (p 3)
+          funext μ
+          fin_cases μ
+          · exact h0
+          · change p 1 = 0
+            exact pow_eq_zero_iff two_ne_zero |>.mp (by nlinarith)
+          · change p 2 = 0
+            exact pow_eq_zero_iff two_ne_zero |>.mp (by nlinarith)
+          · change p 3 = 0
+            exact pow_eq_zero_iff two_ne_zero |>.mp (by nlinarith)
+        · left
+          exact h0
+      refine measure_mono_null hsub (measure_union_null ?_ ?_)
+      · have hmne : MeasurableSet ({p : Fin 4 → ℝ | p 0 ≠ 0}) := hm0.compl
+        rw [BorelPVM4.scalarMeasure_apply J.pvm w _ hmne]
+        have hinter : J.pvm.proj ({p : Fin 4 → ℝ | p 0 ≠ 0} ∩ {p : Fin 4 → ℝ | p 0 = 0})
+            (hmne.inter hm0) = OrthogonalProjection.zero := by
+          have hempty : ({p : Fin 4 → ℝ | p 0 ≠ 0} ∩ {p : Fin 4 → ℝ | p 0 = 0}) = ∅ := by
+            ext p; simp
+          rw [J.pvm.proj_congr hempty (hmne.inter hm0) MeasurableSet.empty, J.pvm.proj_empty]
+        have hcomp := J.pvm.proj_inter _ _ hmne hm0
+        rw [hinter] at hcomp
+        have hact : (J.pvm.proj _ hmne).toClm w = 0 := by
+          have h1 := congrArg (fun T : D.Space →L[ℂ] D.Space => T χ) hcomp.symm
+          simpa [w, P₀, OrthogonalProjection.zero] using h1
+        rw [hact, norm_zero, zero_pow two_ne_zero, ENNReal.ofReal_zero]
+      · rw [BorelPVM4.scalarMeasure_apply J.pvm w _ Gap.isClosed_closedCone.measurableSet.compl,
+          hJ _ _ Subset.rfl]
+        simp [OrthogonalProjection.zero]
+    have hw_inv : ∀ a : GNS.Pt, D.rep (GNS.shift a) w = w := fun a => by
+      have htr := CommutingGroups.inner_translate J a w
+      rw [GNS.WightmanData.translate_group] at htr
+      have hint : ∫ p, Complex.exp (Complex.I * ∑ μ, (a μ : ℂ) * (p μ : ℂ))
+          ∂(J.pvm.scalarMeasure w) = ((‖w‖ ^ 2 : ℝ) : ℂ) := by
+        have hae : (fun p : Fin 4 → ℝ =>
+            Complex.exp (Complex.I * ∑ μ, (a μ : ℂ) * (p μ : ℂ))) =ᵐ[J.pvm.scalarMeasure w]
+            fun _ => (1 : ℂ) := by
+          filter_upwards [compl_mem_ae_iff.mpr hw_supp] with p hp
+          have hp0 : p = 0 := by simpa using hp
+          subst hp0
+          simp
+        rw [integral_congr_ae hae, integral_const, Complex.real_smul, mul_one, measureReal_def,
+          BorelPVM4.scalarMeasure_apply J.pvm w Set.univ MeasurableSet.univ, J.pvm.proj_univ]
+        simp [OrthogonalProjection.id]
+      rw [hint] at htr
+      have hnorm_tr : ‖D.rep (GNS.shift a) w‖ = ‖w‖ := by
+        have hi := GNS.PosForm.inner_extend (D.actB_isometric (GNS.shift a)) w w
+        rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at hi
+        have hsq : ‖D.rep (GNS.shift a) w‖ ^ 2 = ‖w‖ ^ 2 := by exact_mod_cast hi
+        exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
+      have hsub_norm : ‖D.rep (GNS.shift a) w - w‖ ^ 2 = 0 := by
+        have h1 := norm_sub_sq (𝕜 := ℂ) (D.rep (GNS.shift a) w) w
+        have hre : RCLike.re ⟪D.rep (GNS.shift a) w, w⟫_ℂ = ‖w‖ ^ 2 := by
+          rw [← inner_conj_symm, htr, RCLike.re_to_complex, Complex.conj_ofReal, Complex.ofReal_re]
+        rw [hnorm_tr, hre] at h1
+        linarith
+      exact sub_eq_zero.mp (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsub_norm))
+    obtain ⟨c, hc⟩ := uniqueVacuum_of_spatialCluster hA F w hw_inv
+    obtain ⟨c₀, hc₀⟩ := Gap.Vectors.base_eq (D := D)
+    have hbn : ‖Gap.Vectors.base D‖ = 1 := Gap.Vectors.norm_base hS (F.data_continuation hC)
+    have hc₀_ne : c₀ ≠ 0 := fun h0 => by
+      rw [hc₀, h0, zero_smul, norm_zero] at hbn
+      exact zero_ne_one hbn
+    have hw_base : w = (c * c₀⁻¹) • Gap.Vectors.base D := by
+      rw [hc, hc₀, smul_smul, inv_mul_cancel_right₀ hc₀_ne]
+    have hP₀_base : P₀.toClm (Gap.Vectors.base D) = Gap.Vectors.base D := by
+      have he0 : J.pvm.scalarMeasure (Gap.Vectors.base D) {p | p 0 ≠ 0} = 0 :=
+        Gap.energy_null_of_invariant hJ fun _ => Gap.Vectors.base_invariant hS _
+      exact Gap.proj_eq_self_of_null J.pvm hm0 he0
+    have hw_zero : w = 0 := by
+      have hinner0 : ⟪Gap.Vectors.base D, w⟫_ℂ = 0 := by
+        rw [show w = P₀.toClm χ from rfl, ← P₀.self_adjoint, hP₀_base, hχ_base]
+      rw [hw_base, inner_smul_right, inner_self_eq_norm_sq_to_K, hbn] at hinner0
+      have hcc : c * c₀⁻¹ = 0 := by simpa using hinner0
+      rw [hw_base, hcc, zero_smul]
+    rw [BorelPVM4.scalarMeasure_apply J.pvm χ _ hm0]
+    change ENNReal.ofReal (‖w‖ ^ 2) = 0
+    rw [hw_zero, norm_zero, zero_pow two_ne_zero, ENNReal.ofReal_zero]
+  have hμ_low : J.pvm.scalarMeasure χ {p : Fin 4 → ℝ | p 0 < Δ} = 0 := by
+    have hsub : {p : Fin 4 → ℝ | p 0 < Δ} ⊆
+        {p : Fin 4 → ℝ | p 0 < 0} ∪ ({p : Fin 4 → ℝ | p 0 = 0} ∪
+          {p : Fin 4 → ℝ | p 0 ∈ Ioo 0 Δ}) := by
+      intro p hp
+      rcases lt_trichotomy (p 0) 0 with hlt | heq | hgt
+      · exact Or.inl hlt
+      · exact Or.inr (Or.inl heq)
+      · exact Or.inr (Or.inr ⟨hgt, hp⟩)
+    exact measure_mono_null hsub (measure_union_null hμ_neg (measure_union_null hμ_zero hμ_gap))
+  have hupper : ∀ (t : ℝ) (ht : 0 < t),
+      (⟪χ, Gap.damp J.pvm ht.le χ⟫_ℂ).re ≤ Real.exp (-(Δ * t)) * ‖χ‖ ^ 2 := by
+    intro t ht
+    rw [Gap.inner_damp_self J.pvm ht.le χ, Complex.ofReal_re]
+    have hfin : IsFiniteMeasure (J.pvm.scalarMeasure χ) := by
+      constructor
+      rw [BorelPVM4.scalarMeasure_apply J.pvm χ Set.univ MeasurableSet.univ, J.pvm.proj_univ]
+      exact ENNReal.ofReal_lt_top
+    have hae : ∀ᵐ p ∂(J.pvm.scalarMeasure χ),
+        Real.exp (-(t * max (p 0) 0)) ≤ Real.exp (-(Δ * t)) := by
+      filter_upwards [compl_mem_ae_iff.mpr hμ_low] with p hp
+      have hpΔ : Δ ≤ p 0 := not_lt.mp hp
+      refine Real.exp_le_exp.mpr ?_
+      have hmax : Δ ≤ max (p 0) 0 := hpΔ.trans (le_max_left _ _)
+      nlinarith
+    have hint : Integrable (fun p : Fin 4 → ℝ => Real.exp (-(t * max (p 0) 0)))
+        (J.pvm.scalarMeasure χ) := by
+      refine Integrable.of_bound
+        (Continuous.aestronglyMeasurable (by fun_prop)) 1
+        (Eventually.of_forall fun p => ?_)
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+      exact Real.exp_le_one_iff.mpr (by nlinarith [le_max_right (p 0) 0])
+    refine (integral_mono_ae hint (integrable_const _) hae).trans ?_
+    rw [integral_const, smul_eq_mul, measureReal_def,
+      BorelPVM4.scalarMeasure_apply J.pvm χ Set.univ MeasurableSet.univ, J.pvm.proj_univ]
+    simp only [OrthogonalProjection.id, ContinuousLinearMap.id_apply,
+      ENNReal.toReal_ofReal (sq_nonneg ‖χ‖)]
+    exact le_of_eq (mul_comm _ _)
+  have hlower : ∀ (t : ℝ) (ht : 1 ≤ t),
+      (64 * Real.pi ^ 2 * t ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤
+        (⟪χ, Gap.damp J.pvm (by linarith : 0 ≤ t) χ⟫_ℂ).re := by
+    intro t ht
+    have ht0 : 0 < t := by linarith
+    obtain ⟨h, hh⟩ := OSSchwartz.exists_reflectedProduct FreeSchwinger.bumpTest
+      (OSSchwartz.blockTranslate (OSSchwartz.timeSpacetime t) FreeSchwinger.bumpTest)
+    have hlow := masslessHierarchy_bump_lower_bound ht hh
+    have hdamp_eq : ⟪χ, Gap.damp J.pvm ht0.le χ⟫_ℂ = (masslessHierarchy (1 + 1) h : ℂ) := by
+      rw [Gap.Vectors.inner_damp_smeared hS (F.data_continuation hC) hJ β hc_g hg_s ht0]
+      obtain ⟨hl_c, hl_s⟩ := Bridge.TubeFamily.support_later ht0.le hc_g hg_s
+      have hpair := F.pair_integral hC β β hc_g hl_c hg_s hl_s
+      have hint_eq : (∫ x : Fin 1 → Gap.Pt, ∫ y : Fin 1 → Gap.Pt, conj (g x) * g y *
+            F.kernel (1 + 1) (Fin.append (GNS.revWord β) β)
+              (Fin.append (Gap.euclid (Gap.reflectRev x)) (Gap.euclid (Gap.delay t y)))) =
+          Bridge.cS OSSchwartz.scalarType masslessHierarchy.toFamily (1 + 1) (Fin.append β β)
+            (Bridge.ZeroDiagonalSchwartz.ofClassical
+              (SchwartzNPoint.osConjTensorProduct (d := 3) g
+                (Bridge.TubeFamily.later t g))) := by
+        rw [hpair]
+        refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+        exact Bridge.TubeFamily.integral_later t g
+          (fun y => F.kernel (1 + 1) (Fin.append (GNS.revWord β) β)
+            (Fin.append (Gap.euclid (Gap.reflectRev x)) (Gap.euclid y))) (conj (g x))
+      rw [hint_eq]
+      have hvv := bridge_osConjTensor_vanishes g (Bridge.TubeFamily.later t g) hg_s hl_s
+      have e2 := Bridge.family_eq_wordWick_mul_cS OSSchwartz.scalarType masslessHierarchy.toFamily
+        (Fin.append β β) h
+        (Bridge.ZeroDiagonalSchwartz.ofClassical
+          (SchwartzNPoint.osConjTensorProduct (d := 3) g
+            (Bridge.TubeFamily.later t g))) fun x => by
+        rw [Bridge.ZeroDiagonalSchwartz.coe_ofClassical_of_vanishes _ hvv, hh x,
+          OSSchwartz.blockTranslate_apply]
+        change SchwartzNPoint.osConj (d := 3) g
+            (splitFirst 1 1 (Bridge.toPoints x)) *
+            Bridge.TubeFamily.later t g (splitLast 1 1 (Bridge.toPoints x)) = _
+        rw [Bridge.osConj_split, Bridge.TubeFamily.later_apply]
+        have hlast : (fun i : Fin 1 =>
+            splitLast 1 1 (Bridge.toPoints x) i - Bridge.timeShift 3 t) =
+            Bridge.toPoints (OSSchwartz.lastPoints x -
+              OSSchwartz.blockDisp 1 (OSSchwartz.timeSpacetime t)) := by
+          funext i μ
+          have h1 := congrFun (congrFun (Bridge.toPoints_lastPoints (j := 1) (k := 1) x) i) μ
+          have h2 : Bridge.timeShift 3 t μ =
+              WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.timeSpacetime t) μ := by
+            rw [OSSchwartz.timeSpacetime_coord]
+            by_cases hμ : μ = 0 <;> simp [Bridge.timeShift, hμ]
+          change splitLast 1 1 (Bridge.toPoints x) i μ - Bridge.timeShift 3 t μ = _
+          rw [← h1, h2]
+          change WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.point (OSSchwartz.lastPoints x) i) μ -
+              WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.timeSpacetime t) μ =
+            WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.point (OSSchwartz.lastPoints x -
+              OSSchwartz.blockDisp 1 (OSSchwartz.timeSpacetime t)) i) μ
+          rw [OSSchwartz.point_coord, OSSchwartz.point_coord]
+          change WithLp.equiv 2 (Fin (4 * 1) → ℝ) (OSSchwartz.lastPoints x) _ -
+              WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.timeSpacetime t) μ =
+            WithLp.equiv 2 (Fin (4 * 1) → ℝ) (OSSchwartz.lastPoints x) _ -
+              WithLp.equiv 2 (Fin (4 * 1) → ℝ)
+                (OSSchwartz.blockDisp 1 (OSSchwartz.timeSpacetime t)) _
+          congr 1
+          rw [OSSchwartz.blockDisp_coord]
+          exact congrArg (WithLp.equiv 2 (Fin 4 → ℝ) (OSSchwartz.timeSpacetime t))
+            (Fin.ext (by change μ.val = (4 * i.val + μ.val) % 4; omega))
+        rw [hlast, Bridge.lift_toPoints, Bridge.lift_toPoints, Complex.conj_ofReal,
+          Complex.ofReal_mul]
+      have hw : ∏ i : Fin (1 + 1), OSSchwartz.scalarType.wick (Fin.append β β i) = 1 :=
+        Finset.prod_eq_one fun _ _ => ite_eq_left rfl
+      rw [hw, one_mul] at e2
+      exact e2.symm
+    rw [hdamp_eq, Complex.ofReal_re]
+    exact hlow
+  have hIpos := bumpTest_integral_pos
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hpos : 0 < (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 := by positivity
+  have hlim : Tendsto (fun t : ℝ => ‖χ‖ ^ 2 * (t ^ 2 * Real.exp (-(Δ * t)))) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun u : ℝ => u ^ 2 * Real.exp (-u)) atTop (𝓝 0) :=
+      Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 2
+    have h2 : Tendsto (fun t : ℝ => (Δ * t) ^ 2 * Real.exp (-(Δ * t))) atTop (𝓝 0) :=
+      h1.comp (tendsto_id.const_mul_atTop hΔ)
+    have h3 : (fun t : ℝ => ‖χ‖ ^ 2 * (t ^ 2 * Real.exp (-(Δ * t)))) =
+        fun t => (‖χ‖ ^ 2 / Δ ^ 2) * ((Δ * t) ^ 2 * Real.exp (-(Δ * t))) := funext fun t => by
+      have hΔne : Δ ≠ 0 := hΔ.ne'
+      field_simp
+    rw [h3]
+    simpa only [mul_zero] using h2.const_mul (‖χ‖ ^ 2 / Δ ^ 2)
+  have hle : ∀ᶠ t : ℝ in atTop,
+      (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤
+        ‖χ‖ ^ 2 * (t ^ 2 * Real.exp (-(Δ * t))) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+    have hbound := (hlower t ht).trans (hupper t (by linarith))
+    have ht2 : 0 < t ^ 2 := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hbound ht2.le
+    have hlhs : t ^ 2 * ((64 * Real.pi ^ 2 * t ^ 2)⁻¹ *
+        (∫ x, FreeSchwinger.bumpTest x) ^ 2) =
+        (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 := by
+      have htne : t ≠ 0 := by linarith
+      have hpine : Real.pi ≠ 0 := Real.pi_ne_zero
+      field_simp
+    rw [hlhs] at hmul
+    linarith
+  have hcontra : (64 * Real.pi ^ 2)⁻¹ * (∫ x, FreeSchwinger.bumpTest x) ^ 2 ≤ 0 :=
+    ge_of_tendsto hlim hle
+  linarith
 
 end MasslessFreeScalarWitness
 
