@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (information to gravity, round six, third landing, 30 December 2026)
+- **1 Module, 1 Headline `PP-0516` (no axioms of the project, no `sorry`):**
+  - *Relative entropy in bounded regions (`BoundedRegionRelativeEntropy.lean`):* the free scalar field with mass above 0 in flat 4D spacetime. The vacuum is cyclic and separating for every nonempty, open, bounded region (Reeh and Schlieder). For a smooth wave, that is a coherent state, the relative entropy to the vacuum is finite in such a region, does not shrink when the region grows, and is 0 if the source of the wave lies where no signal can link it to the region. If bounded regions, each inside the next, together fill a wedge, it rises to the value of the wedge.
+  - *Other changes of the vacuum:* the same limit holds for the vacuum changed by a unitary operator of a bounded region whose closure lies in the wedge; one example is no coherent state. That the relative entropy is finite and at most the boost energy is proved for a region inside the wedge, and only if the generator of the boosts can be applied to the changed state.
+  - *What is not shown:* a formula for the value inside a bounded region, that such a region has no density matrix, fields without mass or with interaction, and curved spacetime. Monotonicity goes back to Araki (1975), the value on the wedge to Longo (2019). That relative entropy converges along growing algebras is a known property, proved here for cyclic and separating vectors.
+
 ### Changed (30 December 2026, after a cold read of `PP-0502` to `PP-0512`)
 - Texts only, no statement and no proof: the headers of `NonBoxSurfaceFactor`, `ConvergentAreaObstruction`, `RoundBodySurfaceFactor` and `FullThreeLayerVsTwoDimBound`, the label of `PP-0512` and the ledger entries of `PP-0503`, `PP-0504` and `PP-0506` to `PP-0510` now name the conditions they left out. Among them are weak gravity, coherent waves of a free field with mass, a region outside the horizon, and the rule that a bounded convex body holds no less entropy than one inside it.
 

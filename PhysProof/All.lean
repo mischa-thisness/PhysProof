@@ -1219,6 +1219,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonTransferSquareRoot
 import PhysProof.Physics.QFT.Constructive.YangMillsFields
 import PhysProof.Physics.QFT.Constructive.YangMillsFieldsControls
 import PhysProof.Physics.QFT.FreeField.BisognanoWichmannFreeScalar
+import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
 import PhysProof.Physics.QFT.FreeField.CoherentStatesWeyl

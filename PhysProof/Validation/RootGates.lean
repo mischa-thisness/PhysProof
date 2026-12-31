@@ -1723,11 +1723,12 @@ assert_pure_kernel PhysProof.Pregeometry.FullThreeLayerVsTwoDimBound.minkowskiTw
 assert_pure_kernel PhysProof.ItFromBit.separable_infinite_gleason_born_rule
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix.freeScalar_wedge_no_density_matrix
 assert_pure_kernel PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 393 headlines probed: 0 refutable, 0 bumped-universe, 379/379 project premise heads witnessed
+info: 394 headlines probed: 0 refutable, 0 bumped-universe, 379/379 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

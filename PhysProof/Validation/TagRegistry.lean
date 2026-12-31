@@ -236,6 +236,7 @@ import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
 import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
+import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5462,6 +5463,12 @@ add_to_lit_ref BIB "Hardy2001FiveAxioms" "five axioms" PhysProof.ItFromBit.level
 add_to_lit_ref BIB "Masanes2011DerivationQM" "rule for subspaces" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
 add_to_lit_ref BIB "Chiribella2011InformationalQM" "other axioms" PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
 assert_premises_not_refutable PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
+
+add_to_phys_tag "PP-0516" "Bounded regions, a wave" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+add_to_lit_ref BIB "Araki1975" "smaller algebras" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+add_to_lit_ref BIB "Longo2019Coherent" "value on the wedge" PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

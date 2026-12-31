@@ -317,8 +317,9 @@ import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
 import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
+import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 393 root headlines (432 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 394 root headlines (433 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3174,6 +3175,13 @@ headline_scope PhysProof.ItFromBit.levelTheory_density_matrices_all_levels
   (axioms := [])
   (not_verified := "Why nature keeps the rules. Built in: finite dimension, pairs fixed by their parts, more levels need more questions, every affine question can be asked.")
 
+headline_scope PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy.bounded_region_coherent_arakiRelativeEntropy_tendsto_wedge
+  (pillar := "qft-gauge-geometry")
+  (source := "After Araki (1975) on smaller algebras and Longo (2019) on the wedge. Bounded regions, each in the next, fill the wedge: a wave's relative entropy to the vacuum rises to the wedge value")
+  (grade := special_case "coherent states, massive free scalar, flat 4D")
+  (axioms := [])
+  (not_verified := "A formula for the value inside a bounded region, a missing density matrix there, massless or interacting fields, curved spacetime.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3243,7 +3251,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 393
+assert_headline_scope_count 394
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
