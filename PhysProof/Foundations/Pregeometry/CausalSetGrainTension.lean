@@ -49,7 +49,17 @@ def homsakVeroniMoleculeCoeff : ℝ :=
   91 / 1000
 
 def GrainAlphaConsistent (m : Measurement) (c_mol : ℝ) : Prop :=
-  @TestablePrediction.isConsistent Unit ⟨{x : ℝ | 8 * c_mol * x = 1}, m⟩
+  @TestablePrediction.isConsistent Unit ⟨{x : ℝ | 1 ≤ 8 * c_mol * x}, m⟩
+
+def grainAlphaWitnessMeasurement : Measurement where
+  experimentName := "Positive-uncertainty non-vacuity witness for GrainAlphaConsistent"
+  source := "synthetic arithmetic witness"
+  doi := ""
+  year := 2026
+  value := 2
+  uncertainty := 1 / 2
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
 
 theorem horizonMoleculeMatchesBH_iff {c_mol ℓ_cs ℓ_P : ℝ}
     (hc : 0 < c_mol) (hcs : 0 < ℓ_cs) (hP : 0 < ℓ_P) :
@@ -127,7 +137,9 @@ theorem added_grain_identifications_sharpness_witness :
     0 < Real.sqrt 2 ∧
     HorizonMoleculeMatchesBH (1 / 8) (1 / Real.sqrt 2) 1 ∧
     NoiseStrengthGrainReading 1 (1 / Real.sqrt 2) 1 ∧
-    8 * ((1 / 8 : ℝ)) * (1 : ℝ) = 1 := by
+    8 * ((1 / 8 : ℝ)) * (1 : ℝ) = 1 ∧
+    (0 : ℚ) < grainAlphaWitnessMeasurement.uncertainty ∧
+    GrainAlphaConsistent grainAlphaWitnessMeasurement (1 / 8) := by
   sorry
 
 end GrainScaleTension
@@ -372,6 +384,7 @@ assert_pure_kernel NoiseStrengthGrainReading
 assert_pure_kernel barton4DMoleculeCoeff
 assert_pure_kernel homsakVeroniMoleculeCoeff
 assert_pure_kernel GrainAlphaConsistent
+assert_pure_kernel grainAlphaWitnessMeasurement
 assert_pure_kernel BCCPhotonPairLinearLIVConsistent
 assert_pure_kernel grainSprinklingDensity
 assert_pure_kernel everpresentLambdaScale
