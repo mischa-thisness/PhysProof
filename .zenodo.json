@@ -1,0 +1,43 @@
+{
+  "upload_type": "software",
+  "title": "PhysProof: Machine-Checked Mathematical Physics, Quantum Information, Operator Theory, and Computational Metatheory in Lean 4",
+  "creators": [
+    {
+      "name": "Mischa"
+    }
+  ],
+  "description": "<p>PhysProof is a library of mathematical physics written in Lean 4, a language in which a small program, the kernel, checks every step of every proof. It covers operator theory, quantum information, quantum field theory, geometric mechanics, number theory and the theory of computation, and it builds on the libraries Mathlib and TauCeti.</p><p><strong>What is proved.</strong> Every headline theorem has a grade in <code>HeadlineScopeLedger.lean</code>: the full statement, a part of it, a special case, a statement that needs named extra axioms, a toy model, or the refutation of a claim that goes too far. Unfinished work stays visible as a <code>sorry</code> or as a named axiom. <code>TRUST.md</code> counts them.</p><p><strong>What is not claimed.</strong> PhysProof does not solve the Yang–Mills mass gap, the Riemann hypothesis or another open problem, and it does not derive gravity from information. The kernel checks that a proof fits its statement. Whether the statement says what its name suggests is for a reader to judge.</p><p><strong>Who made it.</strong> The author directs the work and decides what is accepted. The AI models Gemini (through Google Antigravity) and Claude (through Claude Code) drafted much of the code, proofs and documentation. There has been no human peer review.</p><p><strong>Licences.</strong> PhysProof’s own files are in the public domain under CC0 1.0. Most Lean files in this archive are the work of others, copied or adapted under the Apache License 2.0. <code>NOTICE.md</code> and <code>LICENSES/third-party-manifest.json</code> say which. The licence field of this record names the Apache License 2.0 because it has to hold for the archive as a whole.</p><p>The archive holds the source files of one release, without compiled files. The theorems can be browsed at <a href=\"https://physproof.thisness.us/\">physproof.thisness.us</a>.</p>",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "language": "eng",
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "theorem proving",
+    "mathematical physics",
+    "quantum information",
+    "quantum field theory",
+    "operator theory",
+    "number theory",
+    "computability",
+    "PhysProof"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mischa-thisness/physproof-system",
+      "relation": "requires",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/mischa-thisness/physproof-forge",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.25628749",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ]
+}

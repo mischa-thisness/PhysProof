@@ -5,6 +5,7 @@
     "TRUST.md",
     "llms.txt",
     "CITATION.cff",
+    ".zenodo.json",
     "NOTICE.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
@@ -12,6 +13,9 @@
     "docs/ATLAS.md",
     "docs/REFUTE.md"
   ],
+  "archive": {
+    "license": "apache-2.0"
+  },
   "facts": [
     {
       "name": "project_lean_files",
