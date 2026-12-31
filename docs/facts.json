@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "662060e96059022fcf445b250fe6bfdd26b9d527",
+  "measured_on_top_of": "1218be8c9609704307be6a6d0b8db6238be85f54",
   "facts": {
     "project_lean_files": {
-      "value": "2254",
+      "value": "2262",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "12066",
+      "value": "12074",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -23,7 +23,7 @@
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "127",
+      "value": "136",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -39,15 +39,15 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "440",
+      "value": "449",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "782",
+      "value": "793",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "542",
+      "value": "549",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "440",
+      "value": "449",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
@@ -91,11 +91,11 @@
       "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt"
     },
     "root_headlines": {
-      "value": "401",
+      "value": "410",
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
-      "value": "440",
+      "value": "449",
       "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
     },
     "predictions": {

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-31T10:50:18Z",
+  "generated_at_utc": "2026-12-31T12:54:43Z",
   "sources": {
-    "references_bib_sha256": "eb3732ad14ca3383f5ad2a5aa11b97ff29f6fe9e38d2390c7e4317770d44a6f3",
-    "tag_registry_sha256": "68cc9105cb3e2e2f9de054dc86da6c9376b4b9718bfe2cfddc67b4b7fe204394",
+    "references_bib_sha256": "4763107c998ca35b87113e4d89f4cd059c92065b3cd7941ba3e16303dfb38bfc",
+    "tag_registry_sha256": "cd3681345f32438268c91d7a842772870739d8bb8082085493900bef56047db2",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 542,
-    "total_canonical_entries": 782
+    "references_bib_count": 549,
+    "total_canonical_entries": 793
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -30,6 +30,7 @@
     "Anshu2023NLTS": "doi:10.1145/3564246.3585114",
     "AnshuAradGosset2022": "doi:10.1007/s00220-022-04381-2",
     "Araki1975": "doi:10.2977/prims/1195191148",
+    "ArakiZsido2005": "doi:10.1142/s0129055x05002388",
     "Arnold1989": "doi:10.1007/978-1-4757-2063-1",
     "ArtsteinAvidanKarasevOstrover2014": "doi:10.1215/00127094-2794999",
     "Aspect1982": "doi:10.1103/physrevlett.49.91",
@@ -53,6 +54,7 @@
     "Barrett1998": "doi:10.4310/atmp.1998.v2.n3.a7",
     "BarrettCrane1998": "doi:10.1063/1.532254",
     "Bartolomei2020AnyonCollisions": "doi:10.1126/science.aaz5601",
+    "BartonEtAl2019": "doi:10.1103/physrevd.100.126008",
     "BatteriesLean": "manual:BatteriesLean",
     "Baumeler2019": "doi:10.1088/1361-6382/ab4973",
     "BaumelerWolf2016": "doi:10.1088/1367-2630/18/1/013036",
@@ -60,6 +62,7 @@
     "Bayes1763": "doi:10.1098/rstl.1763.0053",
     "Bekenstein1973": "doi:10.1103/physrevd.7.2333",
     "Bekenstein1981": "doi:10.1103/physrevd.23.287",
+    "BelenchiaBenincasaDowker2016": "doi:10.1088/0264-9381/33/24/245018",
     "Bell1964": "doi:10.1103/physicsphysiquefizika.1.195",
     "BenincasaDowker2010": "doi:10.1103/physrevlett.104.181301",
     "BenincasaDowkerSchmitzer2011": "doi:10.1088/0264-9381/28/10/105018",
@@ -92,6 +95,7 @@
     "Braun2026Reconstruction": "doi:10.1088/1361-6382/ae456c",
     "BravyiKitaev2005": "doi:10.1103/physreva.71.022316",
     "BrunettiFredenhagenVerch2003": "doi:10.1007/s00220-003-0815-7",
+    "Buchdahl1959": "doi:10.1103/physrev.116.1027",
     "BuchholzYngvason1994": "doi:10.1103/physrevlett.73.613",
     "BuckDowkerJubbSurya2015": "doi:10.1088/0264-9381/32/20/205004",
     "Burns2024PRyMordial": "doi:10.1140/epjc/s10052-024-12442-0",
@@ -251,6 +255,7 @@
     "Hochman2014": "doi:10.4007/annals.2014.180.2.7",
     "HollandsIshibashi2019": "doi:10.1088/1361-6382/ab3c1e",
     "HollandsSanders2018": "doi:10.1007/978-3-319-94902-4",
+    "HomsakVeroni2024": "doi:10.1103/physrevd.110.026015",
     "Hong2016": "doi:10.1126/sciadv.1501492",
     "HongOuMandel1987": "doi:10.1103/physrevlett.59.2044",
     "Horava2009": "doi:10.1103/physrevlett.102.161301",
@@ -331,6 +336,7 @@
     "Lloyd2002": "doi:10.1103/physrevlett.88.237901",
     "Logan1973": "doi:10.1007/bf01832628",
     "Longo2019Coherent": "doi:10.1007/s11005-019-01196-6",
+    "LongoMorsella2020": "arxiv:2012.00565",
     "LoomisCarlip2018": "doi:10.1088/1361-6382/aa980b",
     "LopezOrtizAngelopoulosHamel2014": "doi:10.1613/jair.4360",
     "Luscher1977": "doi:10.1007/bf01614090",
@@ -443,6 +449,7 @@
     "Schmudgen2012": "doi:10.1007/978-94-007-4753-1",
     "Schrodinger1935": "doi:10.1017/s0305004100013554",
     "Schwarzschild1916": "arxiv:physics/9905030",
+    "Schwarzschild1916Interior": "arxiv:physics/9912033",
     "Schwindt1999": "doi:10.1103/physreva.60.4285",
     "SciLean2024": "manual:SciLean2024",
     "Shalm2015": "doi:10.1103/physrevlett.115.250402",
@@ -1659,6 +1666,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1510.04656": {
+      "canonical_key": "arxiv:1510.04656",
+      "kind": "arxiv",
+      "identifier": "1510.04656",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BelenchiaBenincasaDowker2016"
+      ],
+      "files": [],
+      "source_sha256": "583185a78afbfb2a0badf21d52f80138513ca3a7caf28ceeb351b7de99309932",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "The continuum limit of a 4-dimensional causal set scalar d'Alembertian",
+        "authors": [
+          "Alessio Belenchia",
+          "Dionigi M. T. Benincasa",
+          "Fay Dowker"
+        ],
+        "year": 2015,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:1510.07233": {
       "canonical_key": "arxiv:1510.07233",
       "kind": "arxiv",
@@ -2217,6 +2253,38 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1909.08620": {
+      "canonical_key": "arxiv:1909.08620",
+      "kind": "arxiv",
+      "identifier": "1909.08620",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BartonEtAl2019"
+      ],
+      "files": [],
+      "source_sha256": "ecabbee1ef7ec6112dd6d22b4d819d6315b5dc7bdfcfcfb15567ff47e34e7291",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "Horizon Molecules in Causal Set Theory",
+        "authors": [
+          "Christopher Barton",
+          "Andrew Counsell",
+          "Fay Dowker",
+          "Dewi S. W. Gould",
+          "Ian Jubb",
+          "Gwylim Taylor"
+        ],
+        "year": 2019,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:1912.02067": {
       "canonical_key": "arxiv:1912.02067",
       "kind": "arxiv",
@@ -2470,6 +2538,35 @@
           "Tsung-Han Yeh",
           "Keith A. Olive",
           "Brian D. Fields"
+        ],
+        "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2012.00565": {
+      "canonical_key": "arxiv:2012.00565",
+      "kind": "arxiv",
+      "identifier": "2012.00565",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "LongoMorsella2020"
+      ],
+      "files": [],
+      "source_sha256": "9eaac32ca0c581bb0eb8d11db2f2b8e6e64ff31833a9542506e48fc53ac0d102",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "The massless modular Hamiltonian",
+        "authors": [
+          "Roberto Longo",
+          "Gerardo Morsella"
         ],
         "year": 2020,
         "container": "arXiv"
@@ -2978,6 +3075,34 @@
           "Cho-Jui Hsieh",
           "Russ Tedrake",
           "Huan Zhang"
+        ],
+        "year": 2024,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2404.11670": {
+      "canonical_key": "arxiv:2404.11670",
+      "kind": "arxiv",
+      "identifier": "2404.11670",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "HomsakVeroni2024"
+      ],
+      "files": [],
+      "source_sha256": "b2e3affd84511c7ff253525165cc723a158a532665a86f1ddd2d5ac66aa77ad2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "Boltzmannian state counting for black hole entropy in Causal Set Theory",
+        "authors": [
+          "Vid Homšak",
+          "Stefano Veroni"
         ],
         "year": 2024,
         "container": "arXiv"
@@ -4714,6 +4839,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:math/0412061": {
+      "canonical_key": "arxiv:math/0412061",
+      "kind": "arxiv",
+      "identifier": "math/0412061",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ArakiZsido2005"
+      ],
+      "files": [],
+      "source_sha256": "05f365faa0e5ba958b067d60e69f68be129ad82561bb1be21470ee748165aa82",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "Extension of the structure theorem of Borchers and its application to half-sided modular inclusions",
+        "authors": [
+          "H. Araki",
+          "L. Zsido"
+        ],
+        "year": 2004,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:math/9803063": {
       "canonical_key": "arxiv:math/9803063",
       "kind": "arxiv",
@@ -4760,6 +4913,34 @@
       "checked_at_utc": "2026-12-28T18:31:00Z",
       "resolved": {
         "title": "On the gravitational field of a mass point according to Einstein's theory",
+        "authors": [
+          "K. Schwarzschild"
+        ],
+        "year": 1999,
+        "container": "arXiv"
+      },
+      "semantic_match": false,
+      "notes": "year_delta(1916 vs 1999)"
+    },
+    "arxiv:physics/9912033": {
+      "canonical_key": "arxiv:physics/9912033",
+      "kind": "arxiv",
+      "identifier": "physics/9912033",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Schwarzschild1916Interior"
+      ],
+      "files": [],
+      "source_sha256": "5f68a6d88709f677f2d7ec0962ee7ab92c1b88334dfc2bd66846161970beb107",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "On the gravitational field of a sphere of incompressible fluid according to Einstein's theory",
         "authors": [
           "K. Schwarzschild"
         ],
@@ -11981,6 +12162,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1088/0264-9381/33/24/245018": {
+      "canonical_key": "doi:10.1088/0264-9381/33/24/245018",
+      "kind": "doi",
+      "identifier": "10.1088/0264-9381/33/24/245018",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BelenchiaBenincasaDowker2016"
+      ],
+      "files": [],
+      "source_sha256": "5186ebd1cb49361ff26e2b2215aa149908fa74e83e590eae8b30c4dec35c36de",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "The continuum limit of a 4-dimensional causal set scalar d’Alembertian",
+        "authors": [
+          "Belenchia, Alessio",
+          "Benincasa, Dionigi M T",
+          "Dowker, Fay"
+        ],
+        "year": 2016,
+        "container": "Classical and Quantum Gravity"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1088/0305-4470/36/14/101": {
       "canonical_key": "doi:10.1088/0305-4470/36/14/101",
       "kind": "doi",
@@ -13561,6 +13772,34 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrev.116.1027": {
+      "canonical_key": "doi:10.1103/physrev.116.1027",
+      "kind": "doi",
+      "identifier": "10.1103/physrev.116.1027",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Buchdahl1959"
+      ],
+      "files": [],
+      "source_sha256": "1674902ddaa0c386179d08871ea77afacab62ffe6d260c3618e0a3754be9351d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "General Relativistic Fluid Spheres",
+        "authors": [
+          "Buchdahl, H. A."
+        ],
+        "year": 1959,
+        "container": "Physical Review"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrev.125.1067": {
       "canonical_key": "doi:10.1103/physrev.125.1067",
       "kind": "doi",
@@ -14249,6 +14488,39 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevd.100.126008": {
+      "canonical_key": "doi:10.1103/physrevd.100.126008",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.100.126008",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BartonEtAl2019"
+      ],
+      "files": [],
+      "source_sha256": "08fda10f7b315e76a2d0e82c110612459ab05a7faefb59ee3d5af7c6e3543dc0",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "Horizon molecules in causal set theory",
+        "authors": [
+          "Barton, Christopher",
+          "Counsell, Andrew",
+          "Dowker, Fay",
+          "Gould, Dewi S. W.",
+          "Taylor, Gwylim",
+          "Jubb, Ian"
+        ],
+        "year": 2019,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevd.102.104056": {
       "canonical_key": "doi:10.1103/physrevd.102.104056",
       "kind": "doi",
@@ -14345,6 +14617,35 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevd.110.026015": {
+      "canonical_key": "doi:10.1103/physrevd.110.026015",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.110.026015",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "HomsakVeroni2024"
+      ],
+      "files": [],
+      "source_sha256": "184b0f3b0b1e8585a3b30313a075b82fb7ed3a8167c8abbed5ab4319f0d32120",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "Boltzmannian state counting for black hole entropy in causal set theory",
+        "authors": [
+          "Homšak, Vid",
+          "Veroni, Stefano"
+        ],
+        "year": 2024,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1103/physrevd.110.030001": {
       "canonical_key": "doi:10.1103/physrevd.110.030001",
@@ -19685,6 +19986,35 @@
         ],
         "year": 1988,
         "container": "WORLD SCIENTIFIC"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1142/s0129055x05002388": {
+      "canonical_key": "doi:10.1142/s0129055x05002388",
+      "kind": "doi",
+      "identifier": "10.1142/s0129055x05002388",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ArakiZsido2005"
+      ],
+      "files": [],
+      "source_sha256": "f6c07cecbb9cf49347b1b37482e2130234dd77b7d1e5ce4b1348ed3a66329478",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-31T12:54:43Z",
+      "resolved": {
+        "title": "EXTENSION OF THE STRUCTURE THEOREM OF BORCHERS AND ITS APPLICATION TO HALF-SIDED MODULAR INCLUSIONS",
+        "authors": [
+          "ARAKI, HUZIHIRO",
+          "ZSIDÓ, LÁSZLÓ"
+        ],
+        "year": 2005,
+        "container": "Reviews in Mathematical Physics"
       },
       "semantic_match": true,
       "notes": ""
