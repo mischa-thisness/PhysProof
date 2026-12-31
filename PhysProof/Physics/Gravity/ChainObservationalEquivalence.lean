@@ -845,6 +845,520 @@ private theorem nonEquilibrium_clausius_on_horizons_iff_null_equation
   · intro hN x hx k hk κ hκ H
     exact (hgen hx hκ H).mpr (hN x hx k hk)
 
+private theorem ricciMatrix_smooth {g : MetricField} {U : Set Coordinates}
+    (hg : IsMetricOn g U) : Smooth U (ricciMatrix g) := fun a b => by
+  have h : (fun y => ricciMatrix g y a b) = fun y => ∑ c : Fin 4, curv g c b y c a := by
+    funext y
+    simp [ricciMatrix, ricci, curv_apply]
+  rw [h]
+  exact ContDiffOn.sum fun c _ => hg.smooth_curv c b c a
+
+private def covHessianMat (g : MetricField) (φ : Coordinates → ℝ) (x : Coordinates) :
+    Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun a b => covHessian g φ a b x
+
+private theorem smooth_covHessianMat {g : MetricField} {U : Set Coordinates}
+    {φ : Coordinates → ℝ} (hg : IsMetricOn g U) (hφ : ContDiffOn ℝ ∞ φ U) :
+    Smooth U (covHessianMat g φ) := fun a b =>
+  (smooth_pd hg.isOpen (smooth_pd hg.isOpen hφ b) a).sub
+    (ContDiffOn.sum fun c _ => (hg.smooth_christoffel c a b).mul (smooth_pd hg.isOpen hφ c))
+
+private theorem covHessian_symm {g : MetricField} {U : Set Coordinates}
+    {φ : Coordinates → ℝ} (hg : IsMetricOn g U) (hφ : ContDiffOn ℝ ∞ φ U)
+    {x : Coordinates} (hx : x ∈ U) (a b : Fin 4) :
+    covHessian g φ a b x = covHessian g φ b a x := by
+  unfold covHessian
+  rw [pd_comm hg.isOpen hφ hx a b]
+  congr 1
+  exact Finset.sum_congr rfl fun c _ => by rw [hg.christoffel_symm hx c a b]
+
+private theorem quadraticFRTensor_symm {g : MetricField} {U : Set Coordinates}
+    (hg : IsMetricOn g U) {x : Coordinates} (hx : x ∈ U) :
+    (quadraticFRTensor g x)ᵀ = quadraticFRTensor g x := by
+  ext a b
+  unfold quadraticFRTensor
+  simp only [Matrix.transpose_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
+    ricciMatrix, Matrix.of_apply, smul_eq_mul]
+  rw [hg.ricci_symm hx b a, hg.symm_apply hx b a,
+    covHessian_symm hg hg.smooth_scalarCurvature hx b a]
+
+private theorem div_sub_pd_trace_symm {g H : MetricField} {U : Set Coordinates}
+    (hg : IsMetricOn g U) (hHs : Smooth U H) (hHsymm : ∀ y ∈ U, ∀ a b, H y a b = H y b a)
+    {x : Coordinates} (hx : x ∈ U) (e : Fin 4) :
+    divergence g H e x - pd e (fun y => ∑ a : Fin 4, ∑ b : Fin 4, (g y)⁻¹ a b * H y a b) x =
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        (pd d (fun y => H y a e) x - pd e (fun y => H y a d) x) -
+      ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a d f x * H x a e +
+      ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a e f x * H x a d := by
+  have hpd_ginv : ∀ u a b, pd u (fun y => (g y)⁻¹ a b) x =
+      -(∑ f : Fin 4, christoffel g a u f x * (g x)⁻¹ f b) -
+        ∑ f : Fin 4, (g x)⁻¹ a f * christoffel g b u f x := by
+    intro u a b
+    have h := congrFun (congrFun (hg.mpd_inv hx u) a) b
+    simpa [mpd, conn, Matrix.mul_apply, Matrix.transpose_apply, Matrix.sub_apply,
+      Matrix.neg_apply] using h
+  have hpd_raise : ∀ u d j, pd u (fun y => raise g H y d j) x =
+      ∑ a : Fin 4, (pd u (fun y => (g y)⁻¹ d a) x * H x a j +
+        (g x)⁻¹ d a * pd u (fun y => H y a j) x) := by
+    intro u d j
+    have h1 : (fun y => raise g H y d j) = fun y => ∑ a : Fin 4, (g y)⁻¹ d a * H y a j := rfl
+    rw [h1, pd_sum Finset.univ (F := fun a y => (g y)⁻¹ d a * H y a j) (fun a _ =>
+      (hg.smooth_inv.apply_differentiableAt hg.isOpen hx d a).mul
+        (hHs.apply_differentiableAt hg.isOpen hx a j))]
+    exact Finset.sum_congr rfl fun a _ =>
+      pd_mul (hg.smooth_inv.apply_differentiableAt hg.isOpen hx d a)
+        (hHs.apply_differentiableAt hg.isOpen hx a j) u
+  have hdiv_1 : ∑ d : Fin 4, pd d (fun y => raise g H y d e) x =
+      -(∑ d : Fin 4, ∑ f : Fin 4, christoffel g d d f x * raise g H x f e) -
+      (∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a d f x * H x a e) +
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * pd d (fun y => H y a e) x := by
+    have hstep : ∀ d, pd d (fun y => raise g H y d e) x =
+        -(∑ a : Fin 4, ∑ f : Fin 4, christoffel g d d f x * (g x)⁻¹ f a * H x a e) -
+        (∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a d f x * H x a e) +
+        ∑ a : Fin 4, (g x)⁻¹ d a * pd d (fun y => H y a e) x := by
+      intro d
+      rw [hpd_raise d d e, Finset.sum_add_distrib]
+      have hterm : ∀ a, pd d (fun y => (g y)⁻¹ d a) x * H x a e =
+          -(∑ f : Fin 4, christoffel g d d f x * (g x)⁻¹ f a * H x a e) -
+          (∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a d f x * H x a e) := fun a => by
+        rw [hpd_ginv d d a, sub_mul, neg_mul, Finset.sum_mul, Finset.sum_mul]
+      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+    simp_rw [hstep, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+    have ht1 : ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        christoffel g d d f x * (g x)⁻¹ f a * H x a e =
+        ∑ d : Fin 4, ∑ f : Fin 4, christoffel g d d f x * raise g H x f e := by
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun f _ => ?_
+      simp only [raise, Matrix.mul_apply, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun a _ => by ring
+    rw [ht1]
+  have hbox : pd e (fun y => ∑ a : Fin 4, ∑ b : Fin 4, (g y)⁻¹ a b * H y a b) x =
+      -(∑ d : Fin 4, ∑ f : Fin 4, christoffel g f d e x * raise g H x d f) -
+      (∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a e f x * H x a d) +
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * pd e (fun y => H y a d) x := by
+    have hcb : pd e (fun y => ∑ a : Fin 4, ∑ b : Fin 4, (g y)⁻¹ a b * H y a b) x =
+        pd e (fun y => ∑ d : Fin 4, raise g H y d d) x :=
+      pd_congr hg.isOpen (fun y hy => by
+        simp only [raise, Matrix.mul_apply]
+        exact Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun a _ => by
+          rw [hHsymm y hy d a]) hx e
+    rw [hcb, pd_sum Finset.univ (F := fun d y => raise g H y d d) (fun d _ =>
+      (hg.smooth_inv.mul hHs).apply_differentiableAt hg.isOpen hx d d)]
+    have hstep : ∀ d, pd e (fun y => raise g H y d d) x =
+        -(∑ a : Fin 4, ∑ f : Fin 4, christoffel g d e f x * (g x)⁻¹ f a * H x a d) -
+        (∑ a : Fin 4, ∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a e f x * H x a d) +
+        ∑ a : Fin 4, (g x)⁻¹ d a * pd e (fun y => H y a d) x := by
+      intro d
+      rw [hpd_raise e d d, Finset.sum_add_distrib]
+      have hterm : ∀ a, pd e (fun y => (g y)⁻¹ d a) x * H x a d =
+          -(∑ f : Fin 4, christoffel g d e f x * (g x)⁻¹ f a * H x a d) -
+          (∑ f : Fin 4, (g x)⁻¹ d f * christoffel g a e f x * H x a d) := fun a => by
+        rw [hpd_ginv e d a, sub_mul, neg_mul, Finset.sum_mul, Finset.sum_mul]
+      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+    simp_rw [hstep, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+    have ht1 : ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        christoffel g d e f x * (g x)⁻¹ f a * H x a d =
+        ∑ d : Fin 4, ∑ f : Fin 4, christoffel g f d e x * raise g H x d f := by
+      calc ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+            christoffel g d e f x * (g x)⁻¹ f a * H x a d
+          = ∑ f : Fin 4, ∑ d : Fin 4, christoffel g f e d x *
+              ∑ a : Fin 4, (g x)⁻¹ d a * H x a f := by
+            refine Finset.sum_congr rfl fun d _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun f _ => ?_
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun a _ => by ring
+        _ = ∑ d : Fin 4, ∑ f : Fin 4, christoffel g f d e x * raise g H x d f := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun f _ => ?_
+            rw [hg.christoffel_symm hx f e d]; rfl
+    rw [ht1]
+  rw [divergence, hdiv_1, hbox]
+  have hmul : ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+      (pd d (fun y => H y a e) x - pd e (fun y => H y a d) x) =
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * pd d (fun y => H y a e) x -
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * pd e (fun y => H y a d) x := by
+    simp_rw [mul_sub, Finset.sum_sub_distrib]
+  rw [hmul]
+  ring
+
+private theorem covHessianMat_diff_to_riemann {g : MetricField} {U : Set Coordinates}
+    {φ : Coordinates → ℝ} (hg : IsMetricOn g U) (hφ : ContDiffOn ℝ ∞ φ U)
+    {x : Coordinates} (hx : x ∈ U) (e : Fin 4) :
+    ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+      (pd d (fun y => covHessianMat g φ y a e) x - pd e (fun y => covHessianMat g φ y a d) x) -
+    ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+      (g x)⁻¹ d f * christoffel g a d f x * covHessianMat g φ x a e +
+    ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+      (g x)⁻¹ d f * christoffel g a e f x * covHessianMat g φ x a d =
+      ∑ b : Fin 4, pd b φ x *
+        ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * riemann g b a e d x := by
+  have hpd_H : ∀ u a b, pd u (fun y => covHessianMat g φ y a b) x =
+      pd u (pd a (pd b φ)) x -
+        ∑ c : Fin 4, (pd u (christoffel g c a b) x * pd c φ x +
+          christoffel g c a b x * pd u (pd c φ) x) := by
+    intro u a b
+    have h1 : (fun y => covHessianMat g φ y a b) = fun y =>
+        pd a (pd b φ) y - ∑ c : Fin 4, christoffel g c a b y * pd c φ y := rfl
+    rw [h1, pd_sub (differentiableAt_of_smoothOn hg.isOpen
+        (smooth_pd hg.isOpen (smooth_pd hg.isOpen hφ b) a) hx)
+      (differentiableAt_of_smoothOn hg.isOpen
+        (ContDiffOn.sum fun c _ => (hg.smooth_christoffel c a b).mul
+          (smooth_pd hg.isOpen hφ c)) hx)]
+    congr 1
+    rw [pd_sum Finset.univ (F := fun c y => christoffel g c a b y * pd c φ y) (fun c _ =>
+      (differentiableAt_of_smoothOn hg.isOpen (hg.smooth_christoffel c a b) hx).mul
+        (differentiableAt_of_smoothOn hg.isOpen (smooth_pd hg.isOpen hφ c) hx))]
+    exact Finset.sum_congr rfl fun c _ =>
+      pd_mul (differentiableAt_of_smoothOn hg.isOpen (hg.smooth_christoffel c a b) hx)
+        (differentiableAt_of_smoothOn hg.isOpen (smooth_pd hg.isOpen hφ c) hx) u
+  have h3rd : ∀ d a, pd d (pd a (pd e φ)) x = pd e (pd a (pd d φ)) x := by
+    intro d a
+    have h1 : pd a (pd e φ) =ᶠ[𝓝 x] pd e (pd a φ) :=
+      Filter.eventually_of_mem (hg.isOpen.mem_nhds hx) fun y hy => pd_comm hg.isOpen hφ hy a e
+    have h2 : pd a (pd d φ) =ᶠ[𝓝 x] pd d (pd a φ) :=
+      Filter.eventually_of_mem (hg.isOpen.mem_nhds hx) fun y hy => pd_comm hg.isOpen hφ hy a d
+    calc pd d (pd a (pd e φ)) x
+        = pd d (pd e (pd a φ)) x := by rw [pd, pd, h1.fderiv_eq]
+      _ = pd e (pd d (pd a φ)) x := pd_comm hg.isOpen (smooth_pd hg.isOpen hφ a) hx d e
+      _ = pd e (pd a (pd d φ)) x := by rw [pd, pd, h2.symm.fderiv_eq]
+  have hdiff_H : ∀ d a, pd d (fun y => covHessianMat g φ y a e) x -
+        pd e (fun y => covHessianMat g φ y a d) x =
+      ∑ c : Fin 4, (pd e (christoffel g c a d) x - pd d (christoffel g c a e) x) * pd c φ x +
+      ∑ c : Fin 4, christoffel g c a d x * pd e (pd c φ) x -
+      ∑ c : Fin 4, christoffel g c a e x * pd d (pd c φ) x := by
+    intro d a
+    rw [hpd_H d a e, hpd_H e a d, h3rd d a]
+    simp only [Finset.sum_add_distrib, sub_mul, Finset.sum_sub_distrib]
+    ring
+  have hH_exp : ∀ a b, covHessianMat g φ x a b =
+      pd a (pd b φ) x - ∑ c : Fin 4, christoffel g c a b x * pd c φ x := fun _ _ => rfl
+  have h2nd_cancel1 :
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g c a d x * pd e (pd c φ) x =
+      ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        (g x)⁻¹ d f * christoffel g a d f x * pd a (pd e φ) x := by
+    calc ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+            ∑ c : Fin 4, christoffel g c a d x * pd e (pd c φ) x
+        = ∑ d : Fin 4, ∑ f : Fin 4, ∑ a : Fin 4,
+            (g x)⁻¹ d f * christoffel g a f d x * pd e (pd a φ) x := by
+          refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun f _ => ?_
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun a _ => by ring
+      _ = ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+            (g x)⁻¹ d f * christoffel g a d f x * pd a (pd e φ) x := by
+          refine Finset.sum_congr rfl fun d _ => ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun f _ => by
+            rw [hg.christoffel_symm hx a f d, pd_comm hg.isOpen hφ hx e a]
+  have h2nd_cancel2 :
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g c a e x * pd d (pd c φ) x =
+      ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        (g x)⁻¹ d f * christoffel g a e f x * pd a (pd d φ) x := by
+    calc ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+            ∑ c : Fin 4, christoffel g c a e x * pd d (pd c φ) x
+        = ∑ d : Fin 4, ∑ f : Fin 4, ∑ a : Fin 4,
+            (g x)⁻¹ d f * christoffel g a f e x * pd d (pd a φ) x := by
+          refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun f _ => ?_
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun a _ => by ring
+      _ = ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+            (g x)⁻¹ d f * christoffel g a e f x * pd a (pd d φ) x := by
+          refine Finset.sum_congr rfl fun d _ => ?_
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun f _ => by
+            rw [hg.christoffel_symm hx a f e, pd_comm hg.isOpen hφ hx d a]
+  simp_rw [hdiff_H, mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    hH_exp, mul_sub, Finset.sum_sub_distrib]
+  rw [h2nd_cancel1, h2nd_cancel2]
+  have hq1 : ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+      (g x)⁻¹ d f * christoffel g a d f x * ∑ b : Fin 4, christoffel g b a e x * pd b φ x =
+      ∑ b : Fin 4, pd b φ x * ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g b e c x * christoffel g c d a x := by
+    simp_rw [Finset.mul_sum]
+    calc ∑ d : Fin 4, ∑ c : Fin 4, ∑ a : Fin 4, ∑ b : Fin 4,
+          (g x)⁻¹ d a * christoffel g c d a x * (christoffel g b c e x * pd b φ x)
+        = ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4, ∑ b : Fin 4,
+          (g x)⁻¹ d a * christoffel g c d a x * (christoffel g b c e x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_comm
+      _ = ∑ d : Fin 4, ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c d a x * (christoffel g b c e x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun a _ => Finset.sum_comm
+      _ = ∑ d : Fin 4, ∑ b : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c d a x * (christoffel g b c e x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c d a x * (christoffel g b c e x * pd b φ x) :=
+          Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          pd b φ x * ((g x)⁻¹ d a * (christoffel g b e c x * christoffel g c d a x)) := by
+          refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ =>
+            Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
+          rw [hg.christoffel_symm hx b c e]; ring
+  have hq2 : ∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+      (g x)⁻¹ d f * christoffel g a e f x * ∑ b : Fin 4, christoffel g b a d x * pd b φ x =
+      ∑ b : Fin 4, pd b φ x * ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g b d c x * christoffel g c e a x := by
+    simp_rw [Finset.mul_sum]
+    calc ∑ d : Fin 4, ∑ c : Fin 4, ∑ a : Fin 4, ∑ b : Fin 4,
+          (g x)⁻¹ d a * christoffel g c e a x * (christoffel g b c d x * pd b φ x)
+        = ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4, ∑ b : Fin 4,
+          (g x)⁻¹ d a * christoffel g c e a x * (christoffel g b c d x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_comm
+      _ = ∑ d : Fin 4, ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c e a x * (christoffel g b c d x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun a _ => Finset.sum_comm
+      _ = ∑ d : Fin 4, ∑ b : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c e a x * (christoffel g b c d x * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          (g x)⁻¹ d a * christoffel g c e a x * (christoffel g b c d x * pd b φ x) :=
+          Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4, ∑ c : Fin 4,
+          pd b φ x * ((g x)⁻¹ d a * (christoffel g b d c x * christoffel g c e a x)) := by
+          refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ =>
+            Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun c _ => ?_
+          rw [hg.christoffel_symm hx b c d]; ring
+  have hdG : ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+      ∑ b : Fin 4, (pd e (christoffel g b a d) x - pd d (christoffel g b a e) x) * pd b φ x =
+      ∑ b : Fin 4, pd b φ x * ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        (pd e (christoffel g b d a) x - pd d (christoffel g b e a) x) := by
+    simp_rw [Finset.mul_sum]
+    calc ∑ d : Fin 4, ∑ a : Fin 4, ∑ b : Fin 4,
+          (g x)⁻¹ d a *
+            ((pd e (christoffel g b a d) x - pd d (christoffel g b a e) x) * pd b φ x)
+        = ∑ d : Fin 4, ∑ b : Fin 4, ∑ a : Fin 4,
+          (g x)⁻¹ d a *
+            ((pd e (christoffel g b a d) x - pd d (christoffel g b a e) x) * pd b φ x) :=
+          Finset.sum_congr rfl fun d _ => Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4,
+          (g x)⁻¹ d a *
+            ((pd e (christoffel g b a d) x - pd d (christoffel g b a e) x) * pd b φ x) :=
+          Finset.sum_comm
+      _ = ∑ b : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4,
+          pd b φ x *
+            ((g x)⁻¹ d a * (pd e (christoffel g b d a) x - pd d (christoffel g b e a) x)) := by
+          refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ =>
+            Finset.sum_congr rfl fun a _ => ?_
+          have hs1 : pd e (christoffel g b a d) x = pd e (christoffel g b d a) x :=
+            pd_congr hg.isOpen (fun y hy => hg.christoffel_symm hy b a d) hx e
+          have hs2 : pd d (christoffel g b a e) x = pd d (christoffel g b e a) x :=
+            pd_congr hg.isOpen (fun y hy => hg.christoffel_symm hy b a e) hx d
+          rw [hs1, hs2]; ring
+  have hriem : ∀ b,
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * riemann g b a e d x =
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        (pd e (christoffel g b d a) x - pd d (christoffel g b e a) x) +
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g b e c x * christoffel g c d a x -
+      ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ c : Fin 4, christoffel g b d c x * christoffel g c e a x := by
+    intro b
+    simp only [riemann, mul_add, Finset.sum_sub_distrib, mul_sub, Finset.sum_add_distrib]
+    ring
+  have hcomb :
+      (∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a *
+        ∑ b : Fin 4, (pd e (christoffel g b a d) x - pd d (christoffel g b a e) x) * pd b φ x) +
+      (∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        (g x)⁻¹ d f * christoffel g a d f x * ∑ b : Fin 4, christoffel g b a e x * pd b φ x) -
+      (∑ d : Fin 4, ∑ a : Fin 4, ∑ f : Fin 4,
+        (g x)⁻¹ d f * christoffel g a e f x * ∑ b : Fin 4, christoffel g b a d x * pd b φ x) =
+      ∑ b : Fin 4, pd b φ x * ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * riemann g b a e d x := by
+    rw [hdG, hq1, hq2, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [hriem b]; ring
+  have halg : ∀ A B C Q1 Q2 : ℝ, ((A + B - C) - (B - Q1)) + (C - Q2) = A + Q1 - Q2 :=
+    fun _ _ _ _ _ => by ring
+  exact (halg _ _ _ _ _).trans hcomb
+
+private theorem divergence_covHessianMat_sub_pd_covBox {g : MetricField} {U : Set Coordinates}
+    {φ : Coordinates → ℝ} (hg : IsMetricOn g U) (hφ : ContDiffOn ℝ ∞ φ U)
+    {x : Coordinates} (hx : x ∈ U) (e : Fin 4) :
+    divergence g (covHessianMat g φ) e x - pd e (covBox g φ) x =
+      ∑ d : Fin 4, pd d φ x * raise g (ricciMatrix g) x d e := by
+  have hginv_symm : ∀ a b, (g x)⁻¹ a b = (g x)⁻¹ b a := fun a b =>
+    congrFun (congrFun (hg.inv_transpose hx) b) a
+  have hstep1 := div_sub_pd_trace_symm hg (smooth_covHessianMat hg hφ)
+    (fun y hy a b => covHessian_symm hg hφ hy a b) hx e
+  have hstep2 := covHessianMat_diff_to_riemann hg hφ hx e
+  have h12 : divergence g (covHessianMat g φ) e x - pd e (covBox g φ) x =
+      ∑ b : Fin 4, pd b φ x *
+        ∑ d : Fin 4, ∑ a : Fin 4, (g x)⁻¹ d a * riemann g b a e d x :=
+    hstep1.trans hstep2
+  rw [h12]
+  refine Finset.sum_congr rfl fun b _ => congrArg (pd b φ x * ·) ?_
+  rw [raise_ricci_apply hg hx b e]
+  refine Finset.sum_congr rfl fun d _ => ?_
+  have h1 : ∑ a : Fin 4, (g x)⁻¹ d a * riemann g b a e d x = raisedCurv g e d x b d := by
+    rw [raisedCurv, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [curv_apply, hginv_symm d a, mul_comm]
+  have h2 : raisedCurv g e d x b d = raisedCurv g d e x d b := by
+    have hsw : raisedCurv g e d x b d = -raisedCurv g d e x b d := by
+      simpa [Matrix.neg_apply] using
+        congrFun (congrFun (raisedCurv_swap (g := g) (x := x) d e) b) d
+    have htr : raisedCurv g d e x b d = -raisedCurv g d e x d b := by
+      simpa [Matrix.neg_apply, Matrix.transpose_apply] using
+        congrFun (congrFun (hg.raisedCurv_transpose hx d e) d) b
+    rw [hsw, htr, neg_neg]
+  rw [h1, h2]
+
+private theorem einstein_with_conserved_dissipation_iff_aux
+    {g T D : MetricField} {U : Set Coordinates}
+    (hg : IsMetricOn g U) (hconn : IsPreconnected U) (hsig : ∀ x ∈ U, IsLorentzianAt g x)
+    (hT : Smooth U T) (hTsymm : ∀ x ∈ U, (T x)ᵀ = T x)
+    (hD : Smooth U D) (hDsymm : ∀ x ∈ U, (D x)ᵀ = D x)
+    (hDcons : ∀ x ∈ U, ∀ e : Fin 4, divergence g D e x = 0)
+    {ħ G ζ : ℝ} (hħ : 0 < ħ) (hG : 0 < G) :
+    (∃ Λ : ℝ, ∀ x ∈ U,
+        ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+          (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x) ↔
+      NonEquilibriumClausiusOnHorizons g T D U ħ (1 / (4 * G * ħ)) ζ ∧
+        ∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0 := by
+  let a : ℝ := ħ * ζ / (2 * Real.pi)
+  let T' : MetricField := fun x => T x + a • D x
+  have hη : 0 < 1 / (4 * G * ħ) := by positivity
+  have hT'sm : Smooth U T' := fun i j => (hT i j).add (contDiffOn_const.mul (hD i j))
+  have hT'symm : ∀ x ∈ U, (T' x)ᵀ = T' x := fun x hx => by
+    simp only [T', Matrix.transpose_add, Matrix.transpose_smul, hTsymm x hx, hDsymm x hx]
+  have h8a : ∀ x : Coordinates,
+      (8 * Real.pi * G) • T' x = (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x := fun x => by
+    simp only [T', a, smul_add, smul_smul]
+    congr 2
+    have hπ := Real.pi_ne_zero
+    field_simp
+    ring
+  have hEeq : (∃ Λ : ℝ, ∀ x ∈ U,
+      ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+        (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x) ↔
+      (∃ Λ : ℝ, ∀ x ∈ U,
+        ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
+          (8 * Real.pi * G) • T' x) := by
+    simp_rw [h8a]
+  have hCeq : ClausiusOnEveryLocalHorizon g T' U ħ (1 / (4 * G * ħ)) ↔
+      NonEquilibriumClausiusOnHorizons g T D U ħ (1 / (4 * G * ħ)) ζ := by
+    rw [clausius_on_every_localHorizon_iff_null_equation hg hT'sm hħ hη,
+      nonEquilibrium_clausius_on_horizons_iff_null_equation hg hT hD hħ hη]
+    refine forall₂_congr fun x _ => forall₂_congr fun k _ => ?_
+    have hq : quad (T' x) k k = quad (T x) k k + a * quad (D x) k k := by
+      simp [T', quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
+    have hc1 : 2 * Real.pi / (ħ * (1 / (4 * G * ħ))) * a = ζ / (1 / (4 * G * ħ)) := by
+      dsimp only [a]
+      have hπ := Real.pi_ne_zero
+      field_simp
+    rw [hq, mul_add, ← mul_assoc, hc1]
+  have hDiveq : (∀ x ∈ U, ∀ e : Fin 4, divergence g T' e x = 0) ↔
+      (∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0) := by
+    refine forall₂_congr fun x hx => forall_congr' fun e => ?_
+    have haD : Smooth U (fun y => a • D y) := fun i j => contDiffOn_const.mul (hD i j)
+    have hcongr : ∀ y ∈ U, T' y = (1 : ℝ) • T y + a • D y := fun y _ => by simp [T']
+    rw [divergence_congr hg.isOpen hcongr hx e, divergence_smul_add hg hT haD 1 hx e, one_mul,
+      divergence_const_smul hg hD a hx e, hDcons x hx e, mul_zero, add_zero]
+  rw [hEeq, einstein_equation_iff_clausius_and_conservation hg hconn hsig hT'sm hT'symm hħ hG,
+    hCeq, hDiveq]
+
+private theorem traceFreeRic00_expFLRW4 (c : ℝ) (x : Coordinates) :
+    traceFreeRic00 (expFLRW4 c) x = (3 / 2) * c ^ 2 := by
+  unfold traceFreeRic00
+  rw [expFLRW4_scalarCurvature_eq]
+  have hric00 : ricciMatrix (expFLRW4 c) x 0 0 = 0 := by
+    rw [expFLRW4, CurvedNullToTensor.ricciMatrix_expFLRW]
+    simp
+  have hg00 : expFLRW4 c x 0 0 = -Real.exp (2 * c * x 0) := by
+    simp [expFLRW4, CurvedNullToTensor.expFLRW, CurvedNullToTensor.minkowskiMat,
+      CurvedNullToTensor.minkowskiDiag]
+  have hexp : Real.exp (-(2 * c * x 0)) * Real.exp (2 * c * x 0) = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  rw [hric00, hg00]
+  linear_combination (3 / 2) * c ^ 2 * hexp
+
+private theorem flrw4ShearDissipation_smooth (c : ℝ) :
+    Smooth univ (flrw4ShearDissipation c) := fun a b => by
+  unfold flrw4ShearDissipation
+  simp only [Matrix.of_apply]
+  have hexp : ContDiffOn ℝ ∞ (fun y : Coordinates => Real.exp (-(2 * c * y 0))) univ :=
+    Real.contDiff_exp.comp
+      ((contDiff_const.mul
+        (ContinuousLinearMap.proj (0 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff).neg)
+      |>.contDiffOn
+  by_cases hab : a = b
+  · subst hab
+    by_cases ha : a = 0
+    · subst ha
+      simpa using contDiffOn_const.mul hexp
+    · simpa [ha] using hexp
+  · simpa [hab] using (contDiffOn_const : ContDiffOn ℝ ∞ (fun _ : Coordinates => (0 : ℝ)) univ)
+
+private theorem flrw4ShearDissipation_symm (c : ℝ) (x : Coordinates) :
+    (flrw4ShearDissipation c x)ᵀ = flrw4ShearDissipation c x := by
+  ext a b
+  unfold flrw4ShearDissipation
+  simp only [Matrix.transpose_apply, Matrix.of_apply]
+  by_cases h : b = a
+  · subst h; simp
+  · simp [h, Ne.symm h]
+
+private theorem flrw4ShearDissipation_trace_zero (c : ℝ) (x : Coordinates) :
+    metricTrace (expFLRW4 c) (flrw4ShearDissipation c) x = 0 := by
+  unfold metricTrace raise flrw4ShearDissipation
+  have hinv : (expFLRW4 c x)⁻¹ = CurvedNullToTensor.expFLRWInv (d := 4) c x :=
+    CurvedNullToTensor.expFLRW_inv (d := 4) c x
+  rw [hinv]
+  simp only [Matrix.mul_apply, CurvedNullToTensor.expFLRWInv, Matrix.smul_apply, smul_eq_mul,
+    CurvedNullToTensor.minkowskiMat, Matrix.of_apply, CurvedNullToTensor.minkowskiDiag,
+    Fin.sum_univ_four]
+  simp
+  ring
+
+private theorem flrw4ShearDissipation_conserved (c : ℝ) (e : Fin 4) (x : Coordinates) :
+    divergence (expFLRW4 c) (flrw4ShearDissipation c) e x = 0 := by
+  by_cases hc : c = 0
+  · subst hc
+    have hraise : ∀ y : Coordinates, ∀ d f : Fin 4,
+        raise (expFLRW4 0) (flrw4ShearDissipation 0) y d f =
+          if d = f then (if d = 0 then (-3 : ℝ) else 1) else 0 := fun y d f => by
+      unfold raise flrw4ShearDissipation
+      have hinv : (expFLRW4 0 y)⁻¹ = CurvedNullToTensor.expFLRWInv (d := 4) 0 y :=
+        CurvedNullToTensor.expFLRW_inv (d := 4) 0 y
+      rw [hinv]
+      simp only [Matrix.mul_apply, CurvedNullToTensor.expFLRWInv, Matrix.smul_apply, smul_eq_mul,
+        CurvedNullToTensor.minkowskiMat, Matrix.of_apply, CurvedNullToTensor.minkowskiDiag,
+        Fin.sum_univ_four]
+      fin_cases d <;> fin_cases f <;> simp
+    have hpd : ∀ d : Fin 4,
+        pd d (fun y => raise (expFLRW4 0) (flrw4ShearDissipation 0) y d e) x = 0 := fun d => by
+      have hfun : (fun y => raise (expFLRW4 0) (flrw4ShearDissipation 0) y d e) =
+          fun _ => if d = e then (if d = 0 then (-3 : ℝ) else 1) else 0 :=
+        funext fun y => hraise y d e
+      rw [hfun, pd_const]
+    unfold divergence
+    simp_rw [hpd, expFLRW4, CurvedNullToTensor.christoffel_expFLRW,
+      CurvedNullToTensor.expFLRWChristoffel]
+    simp
+  · have hrel : ∀ y ∈ (univ : Set Coordinates),
+        quadraticFRTensor (expFLRW4 c) y = (-(9 * c ^ 4)) • flrw4ShearDissipation c y := by
+      intro y _
+      rw [quadraticFRTensor_expFLRW4]
+      ext a b
+      unfold flrw4ShearDissipation
+      simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+      by_cases hab : a = b
+      · subst hab
+        by_cases ha : a = 0
+        · subst ha; simp; ring
+        · simp [ha]
+      · simp [hab]
+    have hdiv := divergence_congr (g := expFLRW4 c) (expFLRW4_isMetricOn c).isOpen hrel
+      (mem_univ x) e
+    rw [quadraticFRTensor_expFLRW4_conserved c e x,
+      divergence_const_smul (expFLRW4_isMetricOn c) (flrw4ShearDissipation_smooth c)
+        (-(9 * c ^ 4)) (mem_univ x) e] at hdiv
+    have hne : (-(9 * c ^ 4) : ℝ) ≠ 0 :=
+      neg_ne_zero.mpr (mul_ne_zero (by norm_num) (pow_ne_zero 4 hc))
+    exact (mul_eq_zero.mp hdiv.symm).resolve_left hne
+
 end PrivateHelpers
 
 section ObservationalIndistinguishability
@@ -1021,7 +1535,20 @@ theorem scaleFreeTwoPointResidual_eq_zero_of_all_gr
     {U : Set Coordinates} {G' : ℝ} {s : MetricField × StressField}
     (hs : s ∈ NonlinearGRSolutions U G') {x₁ x₂ : Coordinates} (hx₁ : x₁ ∈ U) (hx₂ : x₂ ∈ U) :
     scaleFreeTwoPointResidual x₁ x₂ s = 0 := by
-  sorry
+  rcases hs with ⟨_, hadm, Λ, hE⟩
+  have h1 := congrFun (congrFun (traceFree_of_einsteinEqAt hadm.1 hx₁ (hE x₁ hx₁)) 0) 0
+  have h2 := congrFun (congrFun (traceFree_of_einsteinEqAt hadm.1 hx₂ (hE x₂ hx₂)) 0) 0
+  simp only [traceFreeFieldResidual, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+    smul_eq_mul] at h1 h2
+  have h1' : traceFreeRic00 s.1 x₁ = 8 * Real.pi * G' * traceFreeStress00 s.1 s.2 x₁ := by
+    unfold traceFreeRic00 traceFreeStress00
+    linarith
+  have h2' : traceFreeRic00 s.1 x₂ = 8 * Real.pi * G' * traceFreeStress00 s.1 s.2 x₂ := by
+    unfold traceFreeRic00 traceFreeStress00
+    linarith
+  unfold scaleFreeTwoPointResidual
+  rw [h1', h2']
+  ring
 
 end ObservationalIndistinguishability
 
@@ -1031,7 +1558,94 @@ theorem divergence_quadraticFRTensor_eq_zero
     {g : MetricField} {U : Set Coordinates} (hg : IsMetricOn g U)
     {x : Coordinates} (hx : x ∈ U) (e : Fin 4) :
     divergence g (quadraticFRTensor g) e x = 0 := by
-  sorry
+  have hR := hg.smooth_scalarCurvature
+  have hRic := ricciMatrix_smooth hg
+  have hH := smooth_covHessianMat hg hR
+  have hBox : ContDiffOn ℝ ∞ (covBox g (scalarCurvature g)) U :=
+    ContDiffOn.sum fun a _ => ContDiffOn.sum fun b _ => (hg.smooth_inv a b).mul (hH a b)
+  have hdiv_add : ∀ A B : MetricField, Smooth U A → Smooth U B →
+      divergence g (fun y => A y + B y) e x = divergence g A e x + divergence g B e x := by
+    intro A B hA hB
+    have hr : ∀ y, raise g (fun z => A z + B z) y = raise g A y + raise g B y := fun y => by
+      simp [raise, Matrix.mul_add]
+    have hpd : ∀ d, pd d (fun y => raise g (fun z => A z + B z) y d e) x =
+        pd d (fun y => raise g A y d e) x + pd d (fun y => raise g B y d e) x := fun d => by
+      simp_rw [hr, Matrix.add_apply]
+      exact pd_add ((hg.smooth_inv.mul hA).apply_differentiableAt hg.isOpen hx d e)
+        ((hg.smooth_inv.mul hB).apply_differentiableAt hg.isOpen hx d e) d
+    unfold divergence
+    simp_rw [hpd, hr, Matrix.add_apply, mul_add, Finset.sum_add_distrib]
+    ring
+  have hdiv_sub : ∀ A B : MetricField, Smooth U A → Smooth U B →
+      divergence g (fun y => A y - B y) e x = divergence g A e x - divergence g B e x := by
+    intro A B hA hB
+    have hr : ∀ y, raise g (fun z => A z - B z) y = raise g A y - raise g B y := fun y => by
+      simp [raise, Matrix.mul_sub]
+    have hpd : ∀ d, pd d (fun y => raise g (fun z => A z - B z) y d e) x =
+        pd d (fun y => raise g A y d e) x - pd d (fun y => raise g B y d e) x := fun d => by
+      simp_rw [hr, Matrix.sub_apply]
+      exact pd_sub ((hg.smooth_inv.mul hA).apply_differentiableAt hg.isOpen hx d e)
+        ((hg.smooth_inv.mul hB).apply_differentiableAt hg.isOpen hx d e) d
+    unfold divergence
+    simp_rw [hpd, hr, Matrix.sub_apply, mul_sub, Finset.sum_sub_distrib]
+    ring
+  have hdiv_smul : ∀ (f : Coordinates → ℝ) (A : MetricField),
+      ContDiffOn ℝ ∞ f U → Smooth U A →
+      divergence g (fun y => f y • A y) e x =
+        (∑ d : Fin 4, pd d f x * raise g A x d e) + f x * divergence g A e x := by
+    intro f A hf hA
+    have hr : ∀ y, raise g (fun z => f z • A z) y = f y • raise g A y := fun y => by
+      simp [raise]
+    have hpd : ∀ d, pd d (fun y => raise g (fun z => f z • A z) y d e) x =
+        pd d f x * raise g A x d e + f x * pd d (fun y => raise g A y d e) x := fun d => by
+      simp_rw [hr, Matrix.smul_apply, smul_eq_mul]
+      exact pd_mul (differentiableAt_of_smoothOn hg.isOpen hf hx)
+        ((hg.smooth_inv.mul hA).apply_differentiableAt hg.isOpen hx d e) d
+    unfold divergence
+    simp_rw [hpd, hr, Matrix.smul_apply, smul_eq_mul, Finset.sum_add_distrib]
+    have hs0 : ∑ d : Fin 4, f x * pd d (fun y => raise g A y d e) x =
+        f x * ∑ d : Fin 4, pd d (fun y => raise g A y d e) x := by
+      rw [Finset.mul_sum]
+    have hs1 : ∑ d : Fin 4, ∑ j : Fin 4, christoffel g d d j x * (f x * raise g A x j e) =
+        f x * ∑ d : Fin 4, ∑ j : Fin 4, christoffel g d d j x * raise g A x j e := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    have hs2 : ∑ d : Fin 4, ∑ j : Fin 4, christoffel g j d e x * (f x * raise g A x d j) =
+        f x * ∑ d : Fin 4, ∑ j : Fin 4, christoffel g j d e x * raise g A x d j := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    rw [hs0, hs1, hs2]
+    ring
+  have h1 : Smooth U (fun y => scalarCurvature g y • ricciMatrix g y) :=
+    fun a b => hR.mul (hRic a b)
+  have h2 : Smooth U (fun y => (scalarCurvature g y ^ 2 / 4) • g y) :=
+    fun a b => ((hR.pow 2).div_const 4).mul (hg.smooth a b)
+  have h3 : Smooth U (fun y => covBox g (scalarCurvature g) y • g y) :=
+    fun a b => hBox.mul (hg.smooth a b)
+  have hq : quadraticFRTensor g = fun y =>
+      ((scalarCurvature g y • ricciMatrix g y - (scalarCurvature g y ^ 2 / 4) • g y) +
+        covBox g (scalarCurvature g) y • g y) -
+        covHessianMat g (scalarCurvature g) y := rfl
+  rw [hq, hdiv_sub _ _ ((h1.sub h2).add h3) hH, hdiv_add _ _ (h1.sub h2) h3,
+    hdiv_sub _ _ h1 h2, hdiv_smul _ _ hR hRic, contracted_bianchi hg hx e,
+    divergence_smul_metric hg hx (f := fun y => scalarCurvature g y ^ 2 / 4) e,
+    divergence_smul_metric hg hx (f := covBox g (scalarCurvature g)) e]
+  have hdR2 : pd e (fun y => scalarCurvature g y ^ 2 / 4) x =
+      1 / 2 * scalarCurvature g x * pd e (scalarCurvature g) x := by
+    have hpow : (fun y => scalarCurvature g y ^ 2 / 4) =
+        fun y => (1 / 4 : ℝ) * (scalarCurvature g y * scalarCurvature g y) := by
+      funext y; ring
+    have hdR := differentiableAt_of_smoothOn hg.isOpen hR hx
+    rw [hpow,
+      pd_const_mul (f := fun y => scalarCurvature g y * scalarCurvature g y) _ (hdR.mul hdR),
+      pd_mul hdR hdR]
+    ring
+  have hRB := divergence_covHessianMat_sub_pd_covBox hg hR hx e
+  linarith
 
 theorem higherCurvature_clausius_on_horizons_iff_null_equation
     {g T : MetricField} {U : Set Coordinates} (hg : IsMetricOn g U) (hT : Smooth U T)
@@ -1040,7 +1654,36 @@ theorem higherCurvature_clausius_on_horizons_iff_null_equation
       ∀ x ∈ U, ∀ k : Coordinates, quad (g x) k k = 0 →
         quad (ricciMatrix g x + α • quadraticFRTensor g x) k k =
           (2 * Real.pi / (ħ * η)) * quad (T x) k k := by
-  sorry
+  let W : MetricField := fun y =>
+    scalarCurvature g y • ricciMatrix g y - covHessianMat g (scalarCurvature g) y
+  have hWsm : Smooth U W := fun a b =>
+    (hg.smooth_scalarCurvature.mul (ricciMatrix_smooth hg a b)).sub
+      (smooth_covHessianMat hg hg.smooth_scalarCurvature a b)
+  have hquadW : ∀ y v, quad (W y) v v =
+      scalarCurvature g y * quad (ricciMatrix g y) v v -
+        quad (covHessianMat g (scalarCurvature g) y) v v := fun y v => by
+    simp [W, quad, Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul]
+  have hne : HigherCurvatureClausiusOnHorizons g T U ħ η α ↔
+      NonEquilibriumClausiusOnHorizons g T W U ħ η (-(η * α)) := by
+    refine forall₂_congr fun x _ => forall₂_congr fun k _ => forall₂_congr fun κ _ =>
+      forall_congr' fun H => ?_
+    simp only [NonEquilibriumClausiusLeadingOrder, higherCurvatureEntropyChange,
+      internalEntropyProduction, covHessianMat, hquadW, neg_mul, sub_neg_eq_add]
+  rw [hne, nonEquilibrium_clausius_on_horizons_iff_null_equation hg hT hWsm hħ hη]
+  refine forall₂_congr fun x _ => forall₂_congr fun k hk => ?_
+  have hQeq : quad (quadraticFRTensor g x) k k = quad (W x) k k := by
+    unfold quadraticFRTensor
+    simp only [quad, W, covHessianMat, Matrix.add_mulVec, Matrix.sub_mulVec, Matrix.smul_mulVec,
+      dotProduct_add, dotProduct_sub, dotProduct_smul, smul_eq_mul]
+    rw [show k ⬝ᵥ (g x *ᵥ k) = 0 from hk]
+    ring
+  have hq : quad (ricciMatrix g x + α • quadraticFRTensor g x) k k =
+      quad (ricciMatrix g x) k k + α * quad (quadraticFRTensor g x) k k := by
+    simp [quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
+  have hdiv : -(η * α) / η = -α := by
+    field_simp [hη.ne']
+  rw [hq, hQeq, hdiv]
+  constructor <;> intro h <;> linarith
 
 theorem higherCurvature_iff_modified_einstein
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G α : ℝ}
@@ -1050,12 +1693,86 @@ theorem higherCurvature_iff_modified_einstein
       ∃ Λ : ℝ, ∀ x ∈ U,
         ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x +
           α • quadraticFRTensor s.1 x + Λ • s.1 x = (8 * Real.pi * G) • s.2 x := by
-  sorry
+  simp only [HigherCurvatureSolutions, Set.mem_ofPred_eq, ExtraHyp_HigherCurvatureEntropy]
+  constructor
+  · rintro ⟨hħ, hG, hadm, hC, hcons⟩
+    have hη : 0 < 1 / (4 * G * ħ) := by positivity
+    let ζ : ℝ := -(α / (4 * G * ħ))
+    have h4 : 4 * G * ħ * ζ = -α := by
+      dsimp only [ζ]
+      field_simp [hG.ne', hħ.ne']
+    have hQsm := quadraticFRTensor_smooth hadm.1
+    have hCne : NonEquilibriumClausiusOnHorizons s.1 s.2 (quadraticFRTensor s.1) U ħ
+        (1 / (4 * G * ħ)) ζ := by
+      rw [nonEquilibrium_clausius_on_horizons_iff_null_equation hadm.1 hadm.2.2.1 hQsm hħ hη]
+      have hnull := (higherCurvature_clausius_on_horizons_iff_null_equation
+        hadm.1 hadm.2.2.1 hħ hη).mp hC
+      intro x hx k hk
+      have h0 := hnull x hx k hk
+      have hq : quad (ricciMatrix s.1 x + α • quadraticFRTensor s.1 x) k k =
+          quad (ricciMatrix s.1 x) k k + α * quad (quadraticFRTensor s.1 x) k k := by
+        simp [quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
+      have hdiv : ζ / (1 / (4 * G * ħ)) = -α := by
+        dsimp only [ζ]
+        field_simp [hG.ne', hħ.ne']
+      rw [hq] at h0
+      rw [hdiv]
+      linarith
+    obtain ⟨Λ, hE⟩ := (einstein_with_conserved_dissipation_iff_aux hadm.1 hconn hadm.2.1
+      hadm.2.2.1 hadm.2.2.2 hQsm (fun x hx => quadraticFRTensor_symm hadm.1 hx)
+      (fun x hx e => divergence_quadraticFRTensor_eq_zero hadm.1 hx e) hħ hG (ζ := ζ)).mpr
+      ⟨hCne, hcons⟩
+    refine ⟨hħ, hG, hadm, Λ, fun x hx => ?_⟩
+    have hx' := hE x hx
+    rw [h4] at hx'
+    ext a b
+    have hab := congrFun (congrFun hx' a) b
+    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
+    linarith
+  · rintro ⟨hħ, hG, hadm, Λ, hE⟩
+    have hη : 0 < 1 / (4 * G * ħ) := by positivity
+    let ζ : ℝ := -(α / (4 * G * ħ))
+    have h4 : 4 * G * ħ * ζ = -α := by
+      dsimp only [ζ]
+      field_simp [hG.ne', hħ.ne']
+    have hQsm := quadraticFRTensor_smooth hadm.1
+    have hEne : ∀ x ∈ U,
+        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x =
+          (8 * Real.pi * G) • s.2 x + (4 * G * ħ * ζ) • quadraticFRTensor s.1 x := fun x hx => by
+      have hx' := hE x hx
+      rw [h4]
+      ext a b
+      have hab := congrFun (congrFun hx' a) b
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
+      linarith
+    obtain ⟨hCne, hcons⟩ := (einstein_with_conserved_dissipation_iff_aux hadm.1 hconn hadm.2.1
+      hadm.2.2.1 hadm.2.2.2 hQsm (fun x hx => quadraticFRTensor_symm hadm.1 hx)
+      (fun x hx e => divergence_quadraticFRTensor_eq_zero hadm.1 hx e) hħ hG (ζ := ζ)).mp
+      ⟨Λ, hEne⟩
+    refine ⟨hħ, hG, hadm, ?_, hcons⟩
+    rw [higherCurvature_clausius_on_horizons_iff_null_equation hadm.1 hadm.2.2.1 hħ hη]
+    have hnull := (nonEquilibrium_clausius_on_horizons_iff_null_equation
+      hadm.1 hadm.2.2.1 hQsm hħ hη).mp hCne
+    intro x hx k hk
+    have h0 := hnull x hx k hk
+    have hq : quad (ricciMatrix s.1 x + α • quadraticFRTensor s.1 x) k k =
+        quad (ricciMatrix s.1 x) k k + α * quad (quadraticFRTensor s.1 x) k k := by
+      simp [quad, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul]
+    have hdiv : ζ / (1 / (4 * G * ħ)) = -α := by
+      dsimp only [ζ]
+      field_simp [hG.ne', hħ.ne']
+    rw [hdiv] at h0
+    rw [hq]
+    linarith
 
 theorem higherCurvature_recovery_at_zero
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G : ℝ} (hħ : 0 < ħ) :
     HigherCurvatureSolutions U ħ G 0 = NonlinearGRSolutions U G := by
-  sorry
+  ext s
+  rw [higherCurvature_iff_modified_einstein hconn]
+  simp only [NonlinearGRSolutions, Set.mem_ofPred_eq, SatisfiesNonlinearGR, einsteinEqAt,
+    zero_smul, add_zero]
+  exact ⟨fun ⟨_, hG, hadm, hE⟩ => ⟨hG, hadm, hE⟩, fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hadm, hE⟩⟩
 
 theorem higherCurvature_separates_from_gr
     {c ħ G α : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hα : α ≠ 0) :
@@ -1078,7 +1795,160 @@ theorem higherCurvature_separates_from_gr
       (expFLRW4 c, flrw4HigherCurvatureSource c G α) ≠ 0 ∧
     scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' HigherCurvatureSolutions univ ħ G α ≠
       scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
-  sorry
+  have h8 : (8 * Real.pi * G : ℝ) ≠ 0 := by have := Real.pi_pos; positivity
+  have hg := expFLRW4_isMetricOn c
+  have hQsm : Smooth univ (quadraticFRTensor (expFLRW4 c)) := quadraticFRTensor_smooth hg
+  have hTsm : Smooth univ (flrw4HigherCurvatureSource c G α) := fun a b =>
+    (contDiffOn_const : ContDiffOn ℝ ∞ (fun y => coastingFluid4 c G y a b) univ).add
+      (contDiffOn_const.mul (hQsm a b))
+  have hTsymm : ∀ x ∈ (univ : Set Coordinates),
+      (flrw4HigherCurvatureSource c G α x)ᵀ = flrw4HigherCurvatureSource c G α x := fun x hx => by
+    unfold flrw4HigherCurvatureSource
+    rw [Matrix.transpose_add, Matrix.transpose_smul, coastingFluid4_symm,
+      quadraticFRTensor_symm hg hx]
+  have hIn : (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∈
+      HigherCurvatureSolutions univ ħ G α := by
+    rw [higherCurvature_iff_modified_einstein isPreconnected_univ]
+    refine ⟨hħ, hG, ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x, hTsm, hTsymm⟩, 0, fun x _ => ?_⟩
+    unfold flrw4HigherCurvatureSource
+    rw [zero_smul, add_zero, smul_add, smul_smul, mul_div_cancel₀ _ h8]
+    have hE := expFLRW4_einstein_eq (c := c) hG x
+    unfold einsteinTensor at hE
+    rw [hE]
+  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
+      divergence (expFLRW4 c) (flrw4HigherCurvatureSource c G α) e x = 0 := fun x e => by
+    have h0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
+    have h1 : Smooth univ (fun y => (α / (8 * Real.pi * G)) • quadraticFRTensor (expFLRW4 c) y) :=
+      fun a b => contDiffOn_const.mul (hQsm a b)
+    have hadd := divergence_smul_add hg h0 h1 1 (mem_univ x) e
+    have hcongr : ∀ y ∈ (univ : Set Coordinates),
+        flrw4HigherCurvatureSource c G α y =
+          (1 : ℝ) • coastingFluid4 c G y +
+            (α / (8 * Real.pi * G)) • quadraticFRTensor (expFLRW4 c) y := fun y _ => by
+      simp [flrw4HigherCurvatureSource]
+    rw [divergence_congr hg.isOpen hcongr (mem_univ x) e, hadd, one_mul,
+      coastingFluid4_conserved hG e x,
+      divergence_const_smul hg hQsm (α / (8 * Real.pi * G)) (mem_univ x) e,
+      quadraticFRTensor_expFLRW4_conserved c e x]
+    ring
+  have hTfStress : ∀ x : Coordinates,
+      8 * Real.pi * G *
+        traceFreeStress00 (expFLRW4 c) (flrw4HigherCurvatureSource c G α) x =
+      (3 / 2) * c ^ 2 - 27 * α * c ^ 4 * Real.exp (-(2 * c * x 0)) := fun x => by
+    have hGR := congrFun (congrFun
+      (traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ x)) 0) 0
+    simp only [traceFreeFieldResidual, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul] at hGR
+    have hGR' : 8 * Real.pi * G * traceFreeStress00 (expFLRW4 c) (coastingFluid4 c G) x =
+        (3 / 2) * c ^ 2 := by
+      have hric := traceFreeRic00_expFLRW4 c x
+      unfold traceFreeRic00 at hric
+      unfold traceFreeStress00
+      linarith
+    have htr : metricTrace (expFLRW4 c) (flrw4HigherCurvatureSource c G α) x =
+        metricTrace (expFLRW4 c) (coastingFluid4 c G) x := by
+      unfold flrw4HigherCurvatureSource
+      rw [metricTrace_add, metricTrace_smul, quadraticFRTensor_expFLRW4_trace_zero]
+      ring
+    unfold traceFreeStress00 at hGR' ⊢
+    rw [htr]
+    simp only [flrw4HigherCurvatureSource, quadraticFRTensor_expFLRW4, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, ↓reduceIte]
+    have hcancel : 8 * Real.pi * G *
+        (α / (8 * Real.pi * G) * (-(27 * c ^ 4) * Real.exp (-(2 * c * x 0)))) =
+        -(27 * α * c ^ 4 * Real.exp (-(2 * c * x 0))) := by
+      field_simp [h8]
+    linarith
+  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4HigherCurvatureSource c G α) =
+      27 * α * c ^ 4 := by
+    have h1 := hTfStress 0
+    have hric := traceFreeRic00_expFLRW4 c 0
+    simp only [Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at h1
+    unfold traceFreeResidual00 traceFreeFieldResidual
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    unfold traceFreeRic00 at hric
+    unfold traceFreeStress00 at h1
+    linarith
+  have hNe0 : (27 * α * c ^ 4 : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hα) (pow_ne_zero 4 hc)
+  have hSF : 8 * Real.pi * G *
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+        (expFLRW4 c, flrw4HigherCurvatureSource c G α) =
+      (81 / 2) * α * c ^ 6 * (1 - Real.exp (-(2 * c))) := by
+    unfold scaleFreeTwoPointResidual
+    rw [traceFreeRic00_expFLRW4 c 0, traceFreeRic00_expFLRW4 c (Pi.single 0 1)]
+    have h0 := hTfStress 0
+    have h1 := hTfStress (Pi.single 0 1)
+    simp only [Pi.zero_apply, Pi.single_eq_same, mul_zero, mul_one, neg_zero,
+      Real.exp_zero] at h0 h1
+    linear_combination (3 / 2) * c ^ 2 * (h1 - h0)
+  have hexp_ne : 1 - Real.exp (-(2 * c)) ≠ 0 := by
+    intro h
+    have h1 : Real.exp (-(2 * c)) = 1 := by linarith
+    have h2 : -(2 * c) = 0 := Real.exp_injective (by simpa [Real.exp_zero] using h1)
+    exact hc (by linarith)
+  have hSF_ne : scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+      (expFLRW4 c, flrw4HigherCurvatureSource c G α) ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hSF
+    have hrhs : (81 / 2) * α * c ^ 6 * (1 - Real.exp (-(2 * c))) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hα) (pow_ne_zero 6 hc)) hexp_ne
+    exact hrhs hSF.symm
+  have hNotAllGR : ∀ G' : ℝ,
+      (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∉ NonlinearGRSolutions univ G' := by
+    intro G' hmem
+    exact hSF_ne (scaleFreeTwoPointResidual_eq_zero_of_all_gr hmem (mem_univ 0)
+      (mem_univ (Pi.single 0 1)))
+  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
+  have hGRnotHC : (expFLRW4 c, coastingFluid4 c G) ∉ HigherCurvatureSolutions univ ħ G α := by
+    rw [higherCurvature_iff_modified_einstein isPreconnected_univ]
+    rintro ⟨_, _, _, Λ, hE⟩
+    have h0 := hE 0 (mem_univ 0)
+    have hfl := expFLRW4_einstein_eq (c := c) hG 0
+    unfold einsteinTensor at hfl
+    have hQΛ : α • quadraticFRTensor (expFLRW4 c) 0 + Λ • expFLRW4 c 0 = 0 := by
+      ext a b
+      have h1 := congrFun (congrFun h0 a) b
+      have h2 := congrFun (congrFun hfl a) b
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+        smul_eq_mul] at h1 h2 ⊢
+      linarith
+    have htr := congrArg (fun M => ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * M) d d) hQΛ
+    simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.mul_zero, Matrix.zero_apply, Finset.sum_add_distrib, Finset.sum_const_zero,
+      ← Finset.mul_sum] at htr
+    have htrQ : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * quadraticFRTensor (expFLRW4 c) 0) d d = 0 :=
+      quadraticFRTensor_expFLRW4_trace_zero c 0
+    have htrg : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * expFLRW4 c 0) d d = 4 := by
+      rw [hg.inv_mul (mem_univ 0)]
+      simp
+    rw [htrQ, htrg] at htr
+    have hΛ0 : Λ = 0 := by linarith
+    have h00 := congrFun (congrFun hQΛ 0) 0
+    rw [hΛ0, zero_smul, add_zero, quadraticFRTensor_expFLRW4] at h00
+    simp only [Matrix.smul_apply, Matrix.of_apply, Matrix.zero_apply, smul_eq_mul, ↓reduceIte,
+      Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at h00
+    exact hNe0 (by linarith)
+  have hGRnotClausius : ¬ HigherCurvatureClausiusOnHorizons (expFLRW4 c) (coastingFluid4 c G)
+      univ ħ (1 / (4 * G * ħ)) α := fun hC =>
+    hGRnotHC ⟨hħ, hG, expFLRW4_admissible c G, hC, fun x _ e => coastingFluid4_conserved hG e x⟩
+  have hSetNe : HigherCurvatureSolutions univ ħ G α ≠ NonlinearGRSolutions univ G := fun heq =>
+    hNotAllGR G (heq ▸ hIn)
+  have hImgNe : scaleFreeTwoPointResidual 0 (Pi.single 0 1) ''
+        HigherCurvatureSolutions univ ħ G α ≠
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
+    intro heq
+    have hmem : scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+          (expFLRW4 c, flrw4HigherCurvatureSource c G α) ∈
+        scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' HigherCurvatureSolutions univ ħ G α :=
+      ⟨(expFLRW4 c, flrw4HigherCurvatureSource c G α), hIn, rfl⟩
+    rw [heq] at hmem
+    rcases hmem with ⟨s, hsU, hsVal⟩
+    rcases mem_iUnion.mp hsU with ⟨G', hsGR⟩
+    exact hSF_ne (hsVal.symm.trans
+      (scaleFreeTwoPointResidual_eq_zero_of_all_gr hsGR (mem_univ 0) (mem_univ (Pi.single 0 1))))
+  exact ⟨hIn, hDiv, hNotAllGR, hGRin, hGRnotClausius, hGRnotHC, hSetNe, hVal, hNe0, hSF, hSF_ne,
+    hImgNe⟩
 
 theorem nonEquilibrium_clausius_iff
     {r t σ : ℝ → ℝ} {δ : ℝ} (H : Generator r t δ) (hσ : ContinuousOn σ (Ioo (-δ) δ))
@@ -1130,8 +2000,8 @@ theorem einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_cons
         ricciMatrix g x - (scalarCurvature g x / 2) • g x + Λ • g x =
           (8 * Real.pi * G) • T x + (4 * G * ħ * ζ) • D x) ↔
       NonEquilibriumClausiusOnHorizons g T D U ħ (1 / (4 * G * ħ)) ζ ∧
-        ∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0 := by
-  sorry
+        ∀ x ∈ U, ∀ e : Fin 4, divergence g T e x = 0 :=
+  einstein_with_conserved_dissipation_iff_aux hg hconn hsig hT hTsymm hD hDsymm hDcons hħ hG
 
 theorem nonEquilibrium_solutions_iff_modified_einstein
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G ζ : ℝ}
@@ -1143,7 +2013,17 @@ theorem nonEquilibrium_solutions_iff_modified_einstein
       ∃ Λ : ℝ, ∀ x ∈ U,
         ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x =
           (8 * Real.pi * G) • s.2 x + (4 * G * ħ * ζ) • D x := by
-  sorry
+  simp only [NonEquilibriumSolutions, Set.mem_ofPred_eq, ExtraHyp_NonEquilibriumInternalEntropy]
+  constructor
+  · rintro ⟨hħ, hG, hadm, hD, hDsymm, hDcons, hC, hcons⟩
+    have hiff := einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hD hDsymm hDcons hħ hG (ζ := ζ)
+    exact ⟨hħ, hG, hadm, hD, hDsymm, hDcons, hiff.mpr ⟨hC, hcons⟩⟩
+  · rintro ⟨hħ, hG, hadm, hD, hDsymm, hDcons, hE⟩
+    have hiff := einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hD hDsymm hDcons hħ hG (ζ := ζ)
+    obtain ⟨hC, hcons⟩ := hiff.mp hE
+    exact ⟨hħ, hG, hadm, hD, hDsymm, hDcons, hC, hcons⟩
 
 theorem nonEquilibrium_recovery_at_zero
     {U : Set Coordinates} (hconn : IsPreconnected U) {ħ G : ℝ} (hħ : 0 < ħ) :
@@ -1152,7 +2032,27 @@ theorem nonEquilibrium_recovery_at_zero
       Smooth U D → (∀ x ∈ U, (D x)ᵀ = D x) →
       (∀ x ∈ U, ∀ e : Fin 4, divergence s.1 D e x = 0) →
       (s ∈ NonEquilibriumSolutions U ħ G 0 D ↔ s ∈ NonlinearGRSolutions U G) := by
-  sorry
+  have hgen : ∀ (D : StressField) (s : MetricField × StressField),
+      Smooth U D → (∀ x ∈ U, (D x)ᵀ = D x) →
+      (∀ x ∈ U, ∀ e : Fin 4, divergence s.1 D e x = 0) →
+      (s ∈ NonEquilibriumSolutions U ħ G 0 D ↔ s ∈ NonlinearGRSolutions U G) := by
+    intro D s hD hDsymm hDcons
+    rw [nonEquilibrium_solutions_iff_modified_einstein hconn]
+    simp only [NonlinearGRSolutions, Set.mem_ofPred_eq, SatisfiesNonlinearGR, einsteinEqAt,
+      mul_zero, zero_smul, add_zero]
+    exact ⟨fun ⟨_, hG, hadm, _, _, _, hE⟩ => ⟨hG, hadm, hE⟩,
+      fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hadm, hD, hDsymm, hDcons, hE⟩⟩
+  refine ⟨?_, hgen⟩
+  ext s
+  have h0sm : Smooth U (fun _ : Coordinates => (0 : Matrix (Fin 4) (Fin 4) ℝ)) :=
+    fun _ _ => contDiffOn_const
+  have h0symm : ∀ x ∈ U, ((0 : Matrix (Fin 4) (Fin 4) ℝ))ᵀ = 0 := fun _ _ => Matrix.transpose_zero
+  have h0div : ∀ x ∈ U, ∀ e : Fin 4,
+      divergence s.1 (fun _ : Coordinates => (0 : Matrix (Fin 4) (Fin 4) ℝ)) e x = 0 := by
+    intro x _ e
+    unfold divergence raise
+    simp [pd_const]
+  exact hgen (fun _ => 0) s h0sm h0symm h0div
 
 theorem nonEquilibrium_separates_from_all_gr
     {c ħ G ζ : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hζ : 0 < ζ) :
@@ -1180,7 +2080,157 @@ theorem nonEquilibrium_separates_from_all_gr
     scaleFreeTwoPointResidual 0 (Pi.single 0 1) ''
         NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ≠
       scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
-  sorry
+  have hπ := Real.pi_pos
+  have h8 : (8 * Real.pi * G : ℝ) ≠ 0 := by positivity
+  have hg := expFLRW4_isMetricOn c
+  have hDsm := flrw4ShearDissipation_smooth c
+  have hT0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
+  have hTsm : Smooth univ (flrw4ShearNonEquilibriumSource c ħ G ζ) := fun a b =>
+    (hT0 a b).sub (contDiffOn_const.mul (hDsm a b))
+  have hTsymm : ∀ x ∈ (univ : Set Coordinates),
+      (flrw4ShearNonEquilibriumSource c ħ G ζ x)ᵀ =
+        flrw4ShearNonEquilibriumSource c ħ G ζ x := fun x _ => by
+    unfold flrw4ShearNonEquilibriumSource
+    rw [Matrix.transpose_sub, Matrix.transpose_smul, coastingFluid4_symm,
+      flrw4ShearDissipation_symm]
+  have hNullPos : ∀ x : Coordinates, ∀ k : Coordinates,
+      quad (expFLRW4 c x) k k = 0 → 0 ≤ ζ * quad (flrw4ShearDissipation c x) k k := by
+    intro x k hk
+    have hgk : quad (expFLRW4 c x) k k =
+        Real.exp (2 * c * x 0) * (-(k 0) ^ 2 + (k 1) ^ 2 + (k 2) ^ 2 + (k 3) ^ 2) := by
+      unfold quad expFLRW4 CurvedNullToTensor.expFLRW CurvedNullToTensor.minkowskiMat
+        CurvedNullToTensor.minkowskiDiag
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_four]; ring
+    rw [hgk] at hk
+    have hnull := (mul_eq_zero.mp hk).resolve_left (Real.exp_pos _).ne'
+    have hDk : quad (flrw4ShearDissipation c x) k k =
+        Real.exp (-(2 * c * x 0)) * (3 * (k 0) ^ 2 + (k 1) ^ 2 + (k 2) ^ 2 + (k 3) ^ 2) := by
+      unfold quad flrw4ShearDissipation
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_four]; ring
+    have hDk' : quad (flrw4ShearDissipation c x) k k =
+        4 * Real.exp (-(2 * c * x 0)) * (k 0) ^ 2 := by
+      rw [hDk]; linear_combination Real.exp (-(2 * c * x 0)) * hnull
+    rw [hDk']; have := (Real.exp_pos (-(2 * c * x 0))).le; positivity
+  have hIn : (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ∈
+      NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) := by
+    rw [nonEquilibrium_solutions_iff_modified_einstein isPreconnected_univ]
+    refine ⟨hħ, hG, ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x, hTsm, hTsymm⟩,
+      hDsm, fun x _ => flrw4ShearDissipation_symm c x,
+      fun x _ e => flrw4ShearDissipation_conserved c e x, 0, fun x _ => ?_⟩
+    rw [zero_smul, add_zero]
+    have hE := expFLRW4_einstein_eq (c := c) hG x; unfold einsteinTensor at hE
+    rw [hE]; unfold flrw4ShearNonEquilibriumSource; rw [smul_sub, smul_smul]
+    have hcoef : 8 * Real.pi * G * (ħ * ζ / (2 * Real.pi)) = 4 * G * ħ * ζ := by
+      field_simp [hπ.ne']; ring
+    rw [hcoef, sub_add_cancel]
+  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
+      divergence (expFLRW4 c) (flrw4ShearNonEquilibriumSource c ħ G ζ) e x = 0 := fun x e => by
+    have h1 : Smooth univ (fun y => (-(ħ * ζ / (2 * Real.pi))) • flrw4ShearDissipation c y) :=
+      fun a b => contDiffOn_const.mul (hDsm a b)
+    have hcongr : ∀ y ∈ (univ : Set Coordinates),
+        flrw4ShearNonEquilibriumSource c ħ G ζ y = (1 : ℝ) • coastingFluid4 c G y +
+          (-(ħ * ζ / (2 * Real.pi))) • flrw4ShearDissipation c y := fun y _ => by
+      simp [flrw4ShearNonEquilibriumSource, sub_eq_add_neg]
+    rw [divergence_congr hg.isOpen hcongr (mem_univ x) e,
+      divergence_smul_add hg hT0 h1 1 (mem_univ x) e, one_mul, coastingFluid4_conserved hG e x,
+      divergence_const_smul hg hDsm (-(ħ * ζ / (2 * Real.pi))) (mem_univ x) e,
+      flrw4ShearDissipation_conserved c e x]; ring
+  have hTfStress : ∀ x : Coordinates,
+      8 * Real.pi * G *
+        traceFreeStress00 (expFLRW4 c) (flrw4ShearNonEquilibriumSource c ħ G ζ) x =
+      (3 / 2) * c ^ 2 - 12 * G * ħ * ζ * Real.exp (-(2 * c * x 0)) := fun x => by
+    have hGR := congrFun (congrFun
+      (traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ x)) 0) 0
+    simp only [traceFreeFieldResidual, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul] at hGR
+    have hGR' : 8 * Real.pi * G * traceFreeStress00 (expFLRW4 c) (coastingFluid4 c G) x =
+        (3 / 2) * c ^ 2 := by
+      have hric := traceFreeRic00_expFLRW4 c x
+      unfold traceFreeRic00 at hric; unfold traceFreeStress00; linarith
+    have htr : metricTrace (expFLRW4 c) (flrw4ShearNonEquilibriumSource c ħ G ζ) x =
+        metricTrace (expFLRW4 c) (coastingFluid4 c G) x := by
+      unfold flrw4ShearNonEquilibriumSource
+      rw [metricTrace_sub, metricTrace_smul, flrw4ShearDissipation_trace_zero]; ring
+    unfold traceFreeStress00 at hGR' ⊢; rw [htr]
+    simp only [flrw4ShearNonEquilibriumSource, flrw4ShearDissipation, Matrix.sub_apply,
+      Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, ↓reduceIte]
+    have hcancel : 8 * Real.pi * G *
+        (ħ * ζ / (2 * Real.pi) * (3 * Real.exp (-(2 * c * x 0)))) =
+        12 * G * ħ * ζ * Real.exp (-(2 * c * x 0)) := by field_simp [hπ.ne']; ring
+    linarith
+  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) =
+      12 * G * ħ * ζ := by
+    have h1 := hTfStress 0; have hric := traceFreeRic00_expFLRW4 c 0
+    simp only [Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at h1
+    unfold traceFreeResidual00 traceFreeFieldResidual
+    simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    unfold traceFreeRic00 at hric; unfold traceFreeStress00 at h1; linarith
+  have hNe0 : (12 * G * ħ * ζ : ℝ) ≠ 0 := by positivity
+  have hSF : Real.pi *
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+        (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) =
+      (9 / 4) * ħ * ζ * c ^ 2 * (1 - Real.exp (-(2 * c))) := by
+    have h8G : 8 * Real.pi * G *
+        scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+          (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) =
+        18 * G * ħ * ζ * c ^ 2 * (1 - Real.exp (-(2 * c))) := by
+      unfold scaleFreeTwoPointResidual
+      rw [traceFreeRic00_expFLRW4 c 0, traceFreeRic00_expFLRW4 c (Pi.single 0 1)]
+      have h0 := hTfStress 0; have h1 := hTfStress (Pi.single 0 1)
+      simp only [Pi.zero_apply, Pi.single_eq_same, mul_zero, mul_one, neg_zero,
+        Real.exp_zero] at h0 h1
+      linear_combination (3 / 2) * c ^ 2 * (h1 - h0)
+    exact mul_left_cancel₀ (by positivity : (8 * G : ℝ) ≠ 0) (by linear_combination h8G)
+  have hexp_ne : 1 - Real.exp (-(2 * c)) ≠ 0 := fun h =>
+    hc (by have h2 := Real.exp_injective (by simpa [Real.exp_zero] using (by linarith :
+      Real.exp (-(2 * c)) = 1)); linarith)
+  have hSF_ne : scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+      (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ≠ 0 := fun h0 => by
+    rw [h0, mul_zero] at hSF
+    exact mul_ne_zero (mul_ne_zero (by positivity : (9 / 4) * ħ * ζ ≠ 0)
+      (pow_ne_zero 2 hc)) hexp_ne hSF.symm
+  have hNotAllGR : ∀ G' : ℝ,
+      (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ∉ NonlinearGRSolutions univ G' :=
+    fun _ hmem => hSF_ne (scaleFreeTwoPointResidual_eq_zero_of_all_gr hmem (mem_univ 0)
+      (mem_univ (Pi.single 0 1)))
+  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
+  have hGRnotNE : (expFLRW4 c, coastingFluid4 c G) ∉
+      NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) := by
+    rw [nonEquilibrium_solutions_iff_modified_einstein isPreconnected_univ]
+    rintro ⟨_, _, _, _, _, _, Λ, hE⟩
+    have h0 := hE 0 (mem_univ 0); have hfl := expFLRW4_einstein_eq (c := c) hG 0
+    unfold einsteinTensor at hfl
+    have hDΛ : Λ • expFLRW4 c 0 = (4 * G * ħ * ζ) • flrw4ShearDissipation c 0 := by
+      ext a b
+      have h1 := congrFun (congrFun h0 a) b; have h2 := congrFun (congrFun hfl a) b
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at h1 h2 ⊢
+      linarith
+    have htr := congrArg (fun M => ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * M) d d) hDΛ
+    simp only [Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum] at htr
+    have htrD : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * flrw4ShearDissipation c 0) d d = 0 :=
+      flrw4ShearDissipation_trace_zero c 0
+    have htrg : ∑ d : Fin 4, ((expFLRW4 c 0)⁻¹ * expFLRW4 c 0) d d = 4 := by
+      rw [hg.inv_mul (mem_univ 0)]; simp
+    rw [htrD, htrg, mul_zero] at htr
+    have h00 := congrFun (congrFun hDΛ 0) 0
+    rw [(by linarith : Λ = 0), zero_smul] at h00
+    simp only [flrw4ShearDissipation, Matrix.zero_apply, Matrix.smul_apply, Matrix.of_apply,
+      smul_eq_mul, ↓reduceIte, Pi.zero_apply, mul_zero, neg_zero, Real.exp_zero, mul_one] at h00
+    exact hNe0 (by linarith)
+  have hSetNe : NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ≠
+      NonlinearGRSolutions univ G := fun heq => hNotAllGR G (heq ▸ hIn)
+  have hImgNe : scaleFreeTwoPointResidual 0 (Pi.single 0 1) ''
+        NonEquilibriumSolutions univ ħ G ζ (flrw4ShearDissipation c) ≠
+      scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') := by
+    intro heq
+    have hmem : scaleFreeTwoPointResidual 0 (Pi.single 0 1)
+          (expFLRW4 c, flrw4ShearNonEquilibriumSource c ħ G ζ) ∈
+        scaleFreeTwoPointResidual 0 (Pi.single 0 1) '' (⋃ G' : ℝ, NonlinearGRSolutions univ G') :=
+      heq ▸ ⟨_, hIn, rfl⟩
+    rcases hmem with ⟨s, hsU, hsVal⟩; rcases mem_iUnion.mp hsU with ⟨G', hsGR⟩
+    exact hSF_ne (hsVal.symm.trans
+      (scaleFreeTwoPointResidual_eq_zero_of_all_gr hsGR (mem_univ 0) (mem_univ (Pi.single 0 1))))
+  exact ⟨hNullPos, hIn, hDiv, hNotAllGR, hGRin, hGRnotNE, hSetNe, hVal, hNe0, hSF, hSF_ne, hImgNe⟩
 
 theorem nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
     {U : Set Coordinates} (hconn : IsPreconnected U)
@@ -1188,7 +2238,53 @@ theorem nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
     { s : MetricField × StressField |
       ExtraHyp_NonEquilibriumInternalEntropy U ħ G ζ (einsteinTensor s.1) s } =
       NonlinearGRSolutions U (G / (1 - 4 * G * ħ * ζ)) := by
-  sorry
+  ext s
+  have hG' : 0 < G / (1 - 4 * G * ħ * ζ) := div_pos hG hpos
+  simp only [Set.mem_ofPred_eq, NonlinearGRSolutions, SatisfiesNonlinearGR, einsteinEqAt]
+  constructor
+  · rintro ⟨_, _, hadm, hD, hDsymm, hDcons, hC, hcons⟩
+    obtain ⟨Λ, hE⟩ :=
+      (einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hD hDsymm hDcons hħ hG (ζ := ζ)).mpr ⟨hC, hcons⟩
+    refine ⟨hG', hadm, Λ / (1 - 4 * G * ħ * ζ), fun x hx => ?_⟩
+    have hx' := hE x hx
+    unfold einsteinTensor at hx'
+    ext a b
+    have hab := congrFun (congrFun hx' a) b
+    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
+    have hmul : (1 - 4 * G * ħ * ζ) *
+        (ricciMatrix s.1 x a b - scalarCurvature s.1 x / 2 * s.1 x a b +
+          Λ / (1 - 4 * G * ħ * ζ) * s.1 x a b) =
+        (1 - 4 * G * ħ * ζ) * (8 * Real.pi * (G / (1 - 4 * G * ħ * ζ)) * s.2 x a b) := by
+      have hc1 : (1 - 4 * G * ħ * ζ) * (Λ / (1 - 4 * G * ħ * ζ)) = Λ :=
+        mul_div_cancel₀ Λ hpos.ne'
+      have hc2 : (1 - 4 * G * ħ * ζ) * (G / (1 - 4 * G * ħ * ζ)) = G :=
+        mul_div_cancel₀ G hpos.ne'
+      linear_combination hab + s.1 x a b * hc1 - 8 * Real.pi * s.2 x a b * hc2
+    exact mul_left_cancel₀ hpos.ne' hmul
+  · rintro ⟨_, hadm, Λ', hE'⟩
+    have hDsm := einsteinTensor_smooth hadm.1
+    have hDsymm : ∀ x ∈ U, (einsteinTensor s.1 x)ᵀ = einsteinTensor s.1 x :=
+      fun x hx => einsteinTensor_symm hadm.1 hx
+    have hDcons : ∀ x ∈ U, ∀ e : Fin 4, divergence s.1 (einsteinTensor s.1) e x = 0 :=
+      fun x hx e => einsteinTensor_conserved hadm.1 hx e
+    have hE : ∀ x ∈ U,
+        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x +
+          ((1 - 4 * G * ħ * ζ) * Λ') • s.1 x =
+          (8 * Real.pi * G) • s.2 x + (4 * G * ħ * ζ) • einsteinTensor s.1 x := fun x hx => by
+      have hx' := hE' x hx
+      unfold einsteinTensor
+      ext a b
+      have hab := congrFun (congrFun hx' a) b
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at hab ⊢
+      have hc2 : (1 - 4 * G * ħ * ζ) * (G / (1 - 4 * G * ħ * ζ)) = G :=
+        mul_div_cancel₀ G hpos.ne'
+      linear_combination (1 - 4 * G * ħ * ζ) * hab + 8 * Real.pi * s.2 x a b * hc2
+    obtain ⟨hC, hcons⟩ :=
+      (einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hDsm hDsymm hDcons hħ hG (ζ := ζ)).mp
+      ⟨(1 - 4 * G * ħ * ζ) * Λ', hE⟩
+    exact ⟨hħ, hG, hadm, hDsm, hDsymm, hDcons, hC, hcons⟩
 
 theorem variable_lambda_iff_clausius_and_flux
     {g T : MetricField} {U : Set Coordinates} {φ : Coordinates → ℝ}
@@ -1375,7 +2471,27 @@ theorem variable_lambda_separates_from_gr
 theorem variable_lambda_separates_from_all_gr
     {c G ε : ℝ} (hG : 0 < G) (hε : ε ≠ 0) :
     ∀ G' : ℝ, (expFLRW4 c, flrw4VariableLambdaSource c G ε) ∉ NonlinearGRSolutions univ G' := by
-  sorry
+  intro G' hmem
+  rcases hmem with ⟨hG', hadm, Λ, hE⟩
+  have hcons := ((einstein_equation_iff_clausius_and_conservation
+    hadm.1 isPreconnected_univ hadm.2.1 hadm.2.2.1 hadm.2.2.2 one_pos hG').mp ⟨Λ, hE⟩).2 0
+    (mem_univ 0) 0
+  have hT0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
+  have hψ : ContDiffOn ℝ ∞ (fun x : Coordinates => ε / (8 * Real.pi * G) * x 0) univ :=
+    contDiffOn_const.mul
+      (ContinuousLinearMap.proj (0 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff.contDiffOn
+  have hdiv : divergence (expFLRW4 c) (flrw4VariableLambdaSource c G ε) 0 0 =
+      ε / (8 * Real.pi * G) := by
+    unfold flrw4VariableLambdaSource
+    rw [divergence_add_smul_metric (expFLRW4_isMetricOn c) hT0 hψ (mem_univ 0) 0,
+      coastingFluid4_conserved hG 0 0, zero_add,
+      pd_const_mul (f := fun x : Coordinates => x 0) (ε / (8 * Real.pi * G))
+        ((ContinuousLinearMap.proj (0 : Fin 4) : Coordinates →L[ℝ] ℝ).differentiableAt) 0,
+      pd_coord0]
+    simp
+  rw [hdiv] at hcons
+  have h8 : (8 * Real.pi * G : ℝ) ≠ 0 := by have := Real.pi_pos; positivity
+  exact div_ne_zero hε h8 hcons
 
 theorem linearized_wald_iff_improved_einstein
     {m G ξ : ℝ} (hm : 0 < m)
@@ -1460,7 +2576,13 @@ theorem hasDerivAt_logAreaEntropy
     {G ħ γ_log A : ℝ} (hG : 0 < G) (hħ : 0 < ħ) (hA : 0 < A) :
     HasDerivAt (logAreaEntropy G ħ γ_log)
       ((1 / (4 * G * ħ)) * (1 + logAreaFractionalShift G ħ γ_log A)) A := by
-  sorry
+  unfold logAreaEntropy logAreaFractionalShift
+  have h1 : HasDerivAt (fun x : ℝ => x / (4 * G * ħ)) (1 / (4 * G * ħ)) A :=
+    (hasDerivAt_id A).div_const (4 * G * ħ)
+  have h2 : HasDerivAt (fun x : ℝ => γ_log * Real.log x) (γ_log * A⁻¹) A :=
+    (Real.hasDerivAt_log hA.ne').const_mul γ_log
+  convert h1.add h2 using 1
+  field_simp [hG.ne', hħ.ne', hA.ne']
 
 theorem logArea_iff_modified_einstein
     {U : Set Coordinates} (hconn : IsPreconnected U)
@@ -1472,7 +2594,42 @@ theorem logArea_iff_modified_einstein
         (1 + logAreaFractionalShift G ħ γ_log A) •
           (ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x) =
             (8 * Real.pi * G) • s.2 x := by
-  sorry
+  simp only [LogAreaSolutions, Set.mem_ofPred_eq, ExtraHyp_LogAreaCorrection]
+  set δ := logAreaFractionalShift G ħ γ_log A
+  constructor
+  · rintro ⟨hħ, hG, hA, hpos, hadm, hC, hcons⟩
+    let G' : ℝ := G / (1 + δ)
+    have hG' : 0 < G' := div_pos hG hpos
+    have hηeq : 1 / (4 * G' * ħ) = (1 / (4 * G * ħ)) * (1 + δ) := by
+      dsimp only [G']
+      field_simp [hpos.ne']
+    rw [← hηeq] at hC
+    obtain ⟨Λ, hE⟩ := (einstein_equation_iff_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hħ hG').mpr ⟨hC, hcons⟩
+    refine ⟨hħ, hG, hA, hpos, hadm, Λ, fun x hx => ?_⟩
+    rw [hE x hx, smul_smul]
+    congr 1
+    dsimp only [G']
+    field_simp [hpos.ne']
+  · rintro ⟨hħ, hG, hA, hpos, hadm, Λ, hE⟩
+    let G' : ℝ := G / (1 + δ)
+    have hG' : 0 < G' := div_pos hG hpos
+    have hηeq : 1 / (4 * G' * ħ) = (1 / (4 * G * ħ)) * (1 + δ) := by
+      dsimp only [G']
+      field_simp [hpos.ne']
+    have hE' : ∀ x ∈ U,
+        ricciMatrix s.1 x - (scalarCurvature s.1 x / 2) • s.1 x + Λ • s.1 x =
+          (8 * Real.pi * G') • s.2 x := fun x hx => by
+      have h1 := congrArg (fun M => (1 + δ)⁻¹ • M) (hE x hx)
+      rw [smul_smul, inv_mul_cancel₀ hpos.ne', one_smul, smul_smul] at h1
+      rw [h1]
+      congr 1
+      dsimp only [G']
+      field_simp [hpos.ne']
+    have hpair := (einstein_equation_iff_clausius_and_conservation
+      hadm.1 hconn hadm.2.1 hadm.2.2.1 hadm.2.2.2 hħ hG').mp ⟨Λ, hE'⟩
+    rw [hηeq] at hpair
+    exact ⟨hħ, hG, hA, hpos, hadm, hpair.1, hpair.2⟩
 
 theorem logArea_constant_area_eq_gr_rescaled_G
     {U : Set Coordinates} (hconn : IsPreconnected U)
@@ -1480,13 +2637,42 @@ theorem logArea_constant_area_eq_gr_rescaled_G
     (hpos : 0 < 1 + logAreaFractionalShift G ħ γ_log A) :
     LogAreaSolutions U ħ G γ_log A =
       NonlinearGRSolutions U (G / (1 + logAreaFractionalShift G ħ γ_log A)) := by
-  sorry
+  set δ := logAreaFractionalShift G ħ γ_log A
+  have hG' : 0 < G / (1 + δ) := div_pos hG hpos
+  ext s
+  rw [logArea_iff_modified_einstein hconn]
+  simp only [NonlinearGRSolutions, Set.mem_ofPred_eq, SatisfiesNonlinearGR, einsteinEqAt]
+  constructor
+  · rintro ⟨_, _, _, _, hadm, Λ, hE⟩
+    refine ⟨hG', hadm, Λ, fun x hx => ?_⟩
+    have h1 := congrArg (fun M => (1 + δ)⁻¹ • M) (hE x hx)
+    rw [smul_smul, inv_mul_cancel₀ hpos.ne', one_smul, smul_smul] at h1
+    rw [h1]
+    congr 1
+    field_simp [hpos.ne']
+  · rintro ⟨_, hadm, Λ, hE⟩
+    refine ⟨hħ, hG, hA, hpos, hadm, Λ, fun x hx => ?_⟩
+    rw [hE x hx, smul_smul]
+    congr 1
+    have hpos' : (1 + logAreaFractionalShift G ħ γ_log A : ℝ) ≠ 0 := hpos.ne'
+    calc (1 + logAreaFractionalShift G ħ γ_log A) *
+          (8 * Real.pi * (G / (1 + logAreaFractionalShift G ħ γ_log A)))
+        = 8 * Real.pi * ((1 + logAreaFractionalShift G ħ γ_log A) *
+            (G / (1 + logAreaFractionalShift G ħ γ_log A))) := by ring
+      _ = 8 * Real.pi * G := by rw [mul_div_cancel₀ G hpos']
 
 theorem logArea_recovery_at_zero_coeff
     {U : Set Coordinates} (hconn : IsPreconnected U)
     {ħ G A : ℝ} (hħ : 0 < ħ) (hA : 0 < A) :
     LogAreaSolutions U ħ G 0 A = NonlinearGRSolutions U G := by
-  sorry
+  ext s
+  rw [logArea_iff_modified_einstein hconn]
+  have hshift : logAreaFractionalShift G ħ 0 A = 0 := by
+    simp [logAreaFractionalShift]
+  simp only [hshift, add_zero, one_smul, NonlinearGRSolutions, Set.mem_ofPred_eq,
+    SatisfiesNonlinearGR, einsteinEqAt]
+  exact ⟨fun ⟨_, hG, _, _, hadm, hE⟩ => ⟨hG, hadm, hE⟩,
+    fun ⟨hG, hadm, hE⟩ => ⟨hħ, hG, hA, one_pos, hadm, hE⟩⟩
 
 theorem logArea_separates_at_fixed_G_and_two_scales
     {c ħ G γ_log A₁ A₂ : ℝ} (hc : c ≠ 0) (hħ : 0 < ħ) (hG : 0 < G) (hγ : γ_log ≠ 0)
@@ -1512,14 +2698,187 @@ theorem logArea_separates_at_fixed_G_and_two_scales
     ¬ ∃ G' : ℝ,
       LogAreaSolutions univ ħ G γ_log A₁ = NonlinearGRSolutions univ G' ∧
       LogAreaSolutions univ ħ G γ_log A₂ = NonlinearGRSolutions univ G' := by
-  sorry
+  have hA₂ : 0 < A₂ := lt_trans hA₁ hA₁₂
+  set δ₁ := logAreaFractionalShift G ħ γ_log A₁
+  set δ₂ := logAreaFractionalShift G ħ γ_log A₂
+  have hδ₁ : δ₁ ≠ 0 := by
+    dsimp only [δ₁, logAreaFractionalShift]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hγ) hG.ne') hħ.ne')
+      hA₁.ne'
+  have hδ12 : δ₁ ≠ δ₂ := by
+    intro hEq
+    dsimp only [δ₁, δ₂, logAreaFractionalShift] at hEq
+    have hnum : 4 * γ_log * G * ħ ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hγ) hG.ne') hħ.ne'
+    have hcross : (4 * γ_log * G * ħ) * A₂ = (4 * γ_log * G * ħ) * A₁ := by
+      have h1 := (div_eq_div_iff hA₁.ne' hA₂.ne').mp hEq
+      exact h1
+    exact hA₁₂.ne' (mul_left_cancel₀ hnum hcross)
+  have hg := expFLRW4_isMetricOn c
+  have hT0 : Smooth univ (coastingFluid4 c G) := fun _ _ => contDiffOn_const
+  have hadm : AdmissibleSpacetime univ (expFLRW4 c) (flrw4LogAreaSource c ħ G γ_log A₁) :=
+    ⟨hg, fun x _ => expFLRW4_isLorentzianAt c x,
+      fun a b => contDiffOn_const.mul (hT0 a b),
+      fun x _ => by
+        unfold flrw4LogAreaSource
+        rw [Matrix.transpose_smul, coastingFluid4_symm]⟩
+  have hIn : (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∈
+      LogAreaSolutions univ ħ G γ_log A₁ := by
+    rw [logArea_iff_modified_einstein isPreconnected_univ]
+    refine ⟨hħ, hG, hA₁, hpos₁, hadm, 0, fun x _ => ?_⟩
+    rw [zero_smul, add_zero]
+    have hE := expFLRW4_einstein_eq (c := c) hG x
+    unfold einsteinTensor at hE
+    rw [hE]
+    simp [flrw4LogAreaSource, smul_smul, mul_comm]
+  have hDiv : ∀ x : Coordinates, ∀ e : Fin 4,
+      divergence (expFLRW4 c) (flrw4LogAreaSource c ħ G γ_log A₁) e x = 0 := fun x e => by
+    unfold flrw4LogAreaSource
+    rw [divergence_const_smul hg hT0 (1 + δ₁) (mem_univ x) e, coastingFluid4_conserved hG e x,
+      mul_zero]
+  have hTfFlrw00 : (ricciMatrix (expFLRW4 c) 0 -
+      (scalarCurvature (expFLRW4 c) 0 / 4) • expFLRW4 c 0) 0 0 = 3 / 2 * c ^ 2 := by
+    have h := traceFreeRic00_expFLRW4 c 0
+    simpa [traceFreeRic00] using h
+  have hVal : traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) =
+      -(3 / 2) * δ₁ * c ^ 2 := by
+    have hGR0 := traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)
+    have hGR00 := congrFun (congrFun hGR0 0) 0
+    have htr : metricTrace (expFLRW4 c) (flrw4LogAreaSource c ħ G γ_log A₁) 0 =
+        (1 + δ₁) * metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 := by
+      unfold flrw4LogAreaSource
+      exact metricTrace_smul (expFLRW4 c) (coastingFluid4 c G) (1 + δ₁) 0
+    unfold traceFreeResidual00 traceFreeFieldResidual at hGR00 ⊢
+    rw [htr]
+    simp only [flrw4LogAreaSource, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul] at hGR00 hTfFlrw00 ⊢
+    linear_combination (1 + δ₁) * hGR00 - δ₁ * hTfFlrw00
+  have hNe0 : (-(3 / 2) * δ₁ * c ^ 2 : ℝ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (by norm_num) hδ₁) (pow_ne_zero 2 hc)
+  have hNotGR : (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∉
+      NonlinearGRSolutions univ G := by
+    intro hmem
+    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
+    change traceFreeResidual00 G 0 (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) = 0 at h0
+    rw [hVal] at h0
+    exact hNe0 h0
+  have hGRin : (expFLRW4 c, coastingFluid4 c G) ∈ NonlinearGRSolutions univ G := expFLRW4_mem_gr hG
+  have hCol₁ := logArea_constant_area_eq_gr_rescaled_G isPreconnected_univ hħ hG hA₁ hpos₁
+  have hCol₂ := logArea_constant_area_eq_gr_rescaled_G isPreconnected_univ hħ hG hA₂ hpos₂
+  have hGRnotUV : (expFLRW4 c, coastingFluid4 c G) ∉ LogAreaSolutions univ ħ G γ_log A₁ := by
+    rw [hCol₁]
+    intro hmem
+    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
+    have hGR0 := congrFun (congrFun
+      (traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)) 0) 0
+    simp only [traceFreeFieldResidual, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul] at h0 hGR0 hTfFlrw00
+    have hmul : (1 + δ₁) * (G / (1 + δ₁)) = G := mul_div_cancel₀ G hpos₁.ne'
+    have hzero : δ₁ * (3 / 2 * c ^ 2) = 0 := by
+      linear_combination (1 + δ₁) * h0 - hGR0 - δ₁ * hTfFlrw00 +
+        8 * Real.pi * (coastingFluid4 c G 0 0 0 -
+          metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 / 4 * expFLRW4 c 0 0 0) * hmul
+    exact hNe0 (by linarith)
+  have hSetNe : LogAreaSolutions univ ħ G γ_log A₁ ≠ NonlinearGRSolutions univ G :=
+    fun heq => hNotGR (heq ▸ hIn)
+  have hImgNe : traceFreeResidual00 G 0 '' LogAreaSolutions univ ħ G γ_log A₁ ≠
+      traceFreeResidual00 G 0 '' NonlinearGRSolutions univ G := by
+    intro heq
+    have hmem : (-(3 / 2) * δ₁ * c ^ 2 : ℝ) ∈
+        traceFreeResidual00 G 0 '' LogAreaSolutions univ ħ G γ_log A₁ :=
+      ⟨(expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁), hIn, hVal⟩
+    rw [heq] at hmem
+    rcases hmem with ⟨s, hsGR, hsVal⟩
+    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hsGR (mem_univ 0)) 0) 0
+    change traceFreeResidual00 G 0 s = 0 at h0
+    exact hNe0 (hsVal.symm.trans h0)
+  have hGeffNe : G / (1 + δ₁) ≠ G / (1 + δ₂) := by
+    intro hEq
+    have hcross : G * (1 + δ₂) = G * (1 + δ₁) := (div_eq_div_iff hpos₁.ne' hpos₂.ne').mp hEq
+    have h12 : 1 + δ₂ = 1 + δ₁ := mul_left_cancel₀ hG.ne' hcross
+    exact hδ12 (by linarith)
+  have hNotA₂ : (expFLRW4 c, flrw4LogAreaSource c ħ G γ_log A₁) ∉
+      LogAreaSolutions univ ħ G γ_log A₂ := by
+    rw [hCol₂]
+    intro hmem
+    have h0 := congrFun (congrFun (traceFreeFieldResidual_eq_zero_of_gr hmem (mem_univ 0)) 0) 0
+    have hGR0 := congrFun (congrFun
+      (traceFreeFieldResidual_eq_zero_of_gr (expFLRW4_mem_gr (c := c) hG) (mem_univ 0)) 0) 0
+    have htr : metricTrace (expFLRW4 c) (flrw4LogAreaSource c ħ G γ_log A₁) 0 =
+        (1 + δ₁) * metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 := by
+      unfold flrw4LogAreaSource
+      exact metricTrace_smul (expFLRW4 c) (coastingFluid4 c G) (1 + δ₁) 0
+    simp only [traceFreeFieldResidual, Matrix.sub_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_eq_mul] at h0 hGR0 hTfFlrw00
+    rw [htr] at h0
+    simp only [flrw4LogAreaSource, Matrix.smul_apply, smul_eq_mul] at h0
+    have hmul : (1 + δ₂) * (G / (1 + δ₂)) = G := mul_div_cancel₀ G hpos₂.ne'
+    have hzero : (δ₂ - δ₁) * (3 / 2 * c ^ 2) = 0 := by
+      linear_combination (1 + δ₂) * h0 - (1 + δ₁) * hGR0 - (δ₂ - δ₁) * hTfFlrw00 +
+        8 * Real.pi * (1 + δ₁) * (coastingFluid4 c G 0 0 0 -
+          metricTrace (expFLRW4 c) (coastingFluid4 c G) 0 / 4 * expFLRW4 c 0 0 0) * hmul
+    have hne : (δ₂ - δ₁) * (3 / 2 * c ^ 2) ≠ 0 :=
+      mul_ne_zero (sub_ne_zero.mpr hδ12.symm) (mul_ne_zero (by norm_num) (pow_ne_zero 2 hc))
+    exact hne hzero
+  have hSet12 : LogAreaSolutions univ ħ G γ_log A₁ ≠ LogAreaSolutions univ ħ G γ_log A₂ :=
+    fun heq => hNotA₂ (heq ▸ hIn)
+  have hNoSingleG : ¬ ∃ G' : ℝ,
+      LogAreaSolutions univ ħ G γ_log A₁ = NonlinearGRSolutions univ G' ∧
+      LogAreaSolutions univ ħ G γ_log A₂ = NonlinearGRSolutions univ G' := by
+    rintro ⟨G', h1, h2⟩
+    exact hSet12 (h1.trans h2.symm)
+  exact ⟨hIn, hDiv, hNotGR, hGRin, hGRnotUV, hSetNe, hVal, hNe0, hImgNe, hGeffNe, hNotA₂, hSet12,
+    hNoSingleG⟩
 
 theorem logArea_ratio_below_cassini_uncertainty
     {G ħ r γ : ℝ} (hG : 0 ≤ G) (hħ : 0 ≤ ħ) (hℓ_ub : G * ħ ≤ (17 / 10 ^ 36) ^ 2)
     (hr : 2950 ≤ r) (hγ : |γ| ≤ 1000) :
     |logAreaFractionalShift G ħ γ (4 * Real.pi * r ^ 2)| < (1 : ℝ) / 10 ^ 70 ∧
     (1 : ℝ) / 10 ^ 70 < (ppn_gamma.uncertainty : ℝ) := by
-  sorry
+  generalize h70 : (70 : ℕ) = n70
+  generalize h36 : (36 : ℕ) = n36 at hℓ_ub
+  have hrpos : 0 < r := by linarith
+  have hπ3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hden_pos : 0 < 4 * Real.pi * r ^ 2 := by positivity
+  have h10_pos : (0 : ℝ) < 10 := by norm_num
+  have h10_ge1 : (1 : ℝ) ≤ 10 := by norm_num
+  have h10_70_pos : (0 : ℝ) < (10 : ℝ) ^ n70 := pow_pos h10_pos n70
+  have hinv_pos : (0 : ℝ) < (1 : ℝ) / (10 : ℝ) ^ n70 := div_pos one_pos h10_70_pos
+  have hGħ : 0 ≤ G * ħ := mul_nonneg hG hħ
+  have hrsq : (2950 : ℝ) ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (by norm_num) hr 2
+  have hden_lb : (4 * 3 * 2950 ^ 2 : ℝ) < 4 * Real.pi * r ^ 2 := by nlinarith
+  have hnum_ub : |4 * γ * G * ħ| ≤ 4 * 1000 * (17 / (10 : ℝ) ^ n36) ^ 2 := by
+    have hrw : 4 * γ * G * ħ = 4 * (γ * (G * ħ)) := by ring
+    rw [hrw, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_nonneg hGħ,
+      mul_assoc]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul hγ hℓ_ub hGħ (by norm_num)) (by norm_num)
+  have hpow72 : ((10 : ℝ) ^ n36) ^ 2 = (10 : ℝ) ^ n70 * (100 : ℝ) := by
+    rw [← pow_mul, show n36 * 2 = n70 + 2 by omega, pow_add]
+    norm_num
+  have hstep : 4 * 1000 * (17 / (10 : ℝ) ^ n36) ^ 2 <
+      ((1 : ℝ) / (10 : ℝ) ^ n70) * (4 * 3 * 2950 ^ 2) := by
+    rw [div_pow, hpow72]
+    have h1 : 4 * 1000 * ((17 : ℝ) ^ 2 / ((10 : ℝ) ^ n70 * 100)) =
+        11560 * ((1 : ℝ) / (10 : ℝ) ^ n70) := by
+      field_simp [h10_70_pos.ne']
+      ring
+    have h2 : ((1 : ℝ) / (10 : ℝ) ^ n70) * (4 * 3 * 2950 ^ 2) =
+        104430000 * ((1 : ℝ) / (10 : ℝ) ^ n70) := by
+      ring
+    rw [h1, h2]
+    exact mul_lt_mul_of_pos_right (by norm_num) hinv_pos
+  constructor
+  · unfold logAreaFractionalShift
+    rw [abs_div, abs_of_pos hden_pos, div_lt_iff₀ hden_pos]
+    exact lt_of_le_of_lt hnum_ub (lt_trans hstep (mul_lt_mul_of_pos_left hden_lb hinv_pos))
+  · have h10_6 : (10 : ℝ) ^ 6 ≤ (10 : ℝ) ^ n70 := pow_le_pow_right₀ h10_ge1 (by omega)
+    have hle : (1 : ℝ) / (10 : ℝ) ^ n70 ≤ 1 / (10 : ℝ) ^ 6 :=
+      one_div_le_one_div_of_le (pow_pos h10_pos 6) h10_6
+    have hunc : (ppn_gamma.uncertainty : ℝ) = (23 / 1000000 : ℝ) := by
+      simp [ppn_gamma]
+    rw [hunc]
+    exact lt_of_le_of_lt hle (by norm_num)
 
 end ExtraHypothesesSeparation
 
@@ -1631,10 +2990,73 @@ assert_pure_kernel linearizedEinsteinResidual_eq_zero_of_gr
 assert_statement_coupled linearizedEinsteinResidual_eq_zero_of_gr
   [LinearizedCoherentGRSolutions, linearizedEinsteinResidual]
 
+assert_no_sorry scaleFreeTwoPointResidual_eq_zero_of_all_gr
+assert_pure_kernel scaleFreeTwoPointResidual_eq_zero_of_all_gr
+assert_statement_coupled scaleFreeTwoPointResidual_eq_zero_of_all_gr
+  [NonlinearGRSolutions, scaleFreeTwoPointResidual]
+
+assert_no_sorry divergence_quadraticFRTensor_eq_zero
+assert_pure_kernel divergence_quadraticFRTensor_eq_zero
+assert_statement_coupled divergence_quadraticFRTensor_eq_zero
+  [IsMetricOn, divergence, quadraticFRTensor]
+
+assert_no_sorry higherCurvature_clausius_on_horizons_iff_null_equation
+assert_pure_kernel higherCurvature_clausius_on_horizons_iff_null_equation
+assert_statement_coupled higherCurvature_clausius_on_horizons_iff_null_equation
+  [HigherCurvatureClausiusOnHorizons, IsMetricOn, Smooth, ricciMatrix, quadraticFRTensor, quad]
+
+assert_no_sorry higherCurvature_iff_modified_einstein
+assert_pure_kernel higherCurvature_iff_modified_einstein
+assert_statement_coupled higherCurvature_iff_modified_einstein
+  [HigherCurvatureSolutions, AdmissibleSpacetime, ricciMatrix, scalarCurvature, quadraticFRTensor]
+
+assert_no_sorry higherCurvature_recovery_at_zero
+assert_pure_kernel higherCurvature_recovery_at_zero
+assert_statement_coupled higherCurvature_recovery_at_zero
+  [HigherCurvatureSolutions, NonlinearGRSolutions]
+
+assert_no_sorry higherCurvature_separates_from_gr
+assert_pure_kernel higherCurvature_separates_from_gr
+assert_statement_coupled higherCurvature_separates_from_gr
+  [expFLRW4, flrw4HigherCurvatureSource, coastingFluid4, HigherCurvatureSolutions,
+    HigherCurvatureClausiusOnHorizons, NonlinearGRSolutions, divergence, traceFreeResidual00,
+    scaleFreeTwoPointResidual]
+
 assert_no_sorry nonEquilibrium_clausius_iff
 assert_pure_kernel nonEquilibrium_clausius_iff
 assert_statement_coupled nonEquilibrium_clausius_iff
   [Generator, NonEquilibriumClausiusLeadingOrder]
+
+assert_no_sorry
+  einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+assert_pure_kernel
+  einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+assert_statement_coupled
+  einstein_with_conserved_dissipation_iff_nonEquilibrium_clausius_and_conservation
+  [IsMetricOn, IsLorentzianAt, Smooth, divergence, ricciMatrix, scalarCurvature,
+    NonEquilibriumClausiusOnHorizons]
+
+assert_no_sorry nonEquilibrium_solutions_iff_modified_einstein
+assert_pure_kernel nonEquilibrium_solutions_iff_modified_einstein
+assert_statement_coupled nonEquilibrium_solutions_iff_modified_einstein
+  [NonEquilibriumSolutions, AdmissibleSpacetime, Smooth, divergence, ricciMatrix, scalarCurvature]
+
+assert_no_sorry nonEquilibrium_recovery_at_zero
+assert_pure_kernel nonEquilibrium_recovery_at_zero
+assert_statement_coupled nonEquilibrium_recovery_at_zero
+  [NonEquilibriumSolutions, NonlinearGRSolutions, Smooth, divergence]
+
+assert_no_sorry nonEquilibrium_separates_from_all_gr
+assert_pure_kernel nonEquilibrium_separates_from_all_gr
+assert_statement_coupled nonEquilibrium_separates_from_all_gr
+  [expFLRW4, flrw4ShearDissipation, flrw4ShearNonEquilibriumSource, coastingFluid4,
+    NonEquilibriumSolutions, NonlinearGRSolutions, quad, divergence, traceFreeResidual00,
+    scaleFreeTwoPointResidual]
+
+assert_no_sorry nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
+assert_pure_kernel nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
+assert_statement_coupled nonEquilibrium_einsteinDissipation_eq_gr_rescaled_G
+  [ExtraHyp_NonEquilibriumInternalEntropy, einsteinTensor, NonlinearGRSolutions]
 
 assert_no_sorry variable_lambda_iff_clausius_and_flux
 assert_pure_kernel variable_lambda_iff_clausius_and_flux
@@ -1653,6 +3075,11 @@ assert_statement_coupled variable_lambda_separates_from_gr
   [expFLRW4, flrw4VariableLambdaSource, coastingFluid4, VariableLambdaSolutions,
     NonlinearGRSolutions, ricciMatrix, cosmologicalTraceDrift]
 
+assert_no_sorry variable_lambda_separates_from_all_gr
+assert_pure_kernel variable_lambda_separates_from_all_gr
+assert_statement_coupled variable_lambda_separates_from_all_gr
+  [expFLRW4, flrw4VariableLambdaSource, NonlinearGRSolutions]
+
 assert_no_sorry linearized_wald_iff_improved_einstein
 assert_pure_kernel linearized_wald_iff_improved_einstein
 assert_statement_coupled linearized_wald_iff_improved_einstein
@@ -1668,5 +3095,36 @@ assert_no_sorry linearized_wald_separates_from_gr
 assert_pure_kernel linearized_wald_separates_from_gr
 assert_statement_coupled linearized_wald_separates_from_gr
   [LinearizedWaldSolutions, LinearizedCoherentGRSolutions, linearizedEinsteinResidual]
+
+assert_no_sorry hasDerivAt_logAreaEntropy
+assert_pure_kernel hasDerivAt_logAreaEntropy
+assert_statement_coupled hasDerivAt_logAreaEntropy
+  [logAreaEntropy, logAreaFractionalShift]
+
+assert_no_sorry logArea_iff_modified_einstein
+assert_pure_kernel logArea_iff_modified_einstein
+assert_statement_coupled logArea_iff_modified_einstein
+  [LogAreaSolutions, logAreaFractionalShift, AdmissibleSpacetime, ricciMatrix, scalarCurvature]
+
+assert_no_sorry logArea_constant_area_eq_gr_rescaled_G
+assert_pure_kernel logArea_constant_area_eq_gr_rescaled_G
+assert_statement_coupled logArea_constant_area_eq_gr_rescaled_G
+  [LogAreaSolutions, NonlinearGRSolutions, logAreaFractionalShift]
+
+assert_no_sorry logArea_recovery_at_zero_coeff
+assert_pure_kernel logArea_recovery_at_zero_coeff
+assert_statement_coupled logArea_recovery_at_zero_coeff
+  [LogAreaSolutions, NonlinearGRSolutions]
+
+assert_no_sorry logArea_separates_at_fixed_G_and_two_scales
+assert_pure_kernel logArea_separates_at_fixed_G_and_two_scales
+assert_statement_coupled logArea_separates_at_fixed_G_and_two_scales
+  [expFLRW4, flrw4LogAreaSource, coastingFluid4, LogAreaSolutions, NonlinearGRSolutions,
+    divergence, traceFreeResidual00, logAreaFractionalShift]
+
+assert_no_sorry logArea_ratio_below_cassini_uncertainty
+assert_pure_kernel logArea_ratio_below_cassini_uncertainty
+assert_statement_coupled logArea_ratio_below_cassini_uncertainty
+  [logAreaFractionalShift, ppn_gamma]
 
 end PhysProof.ChainObservationalEquivalence
