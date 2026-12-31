@@ -466,10 +466,10 @@ theorem nestedBallInShellWallArea_smul (t R₀ R₁ R₂ : ℝ) :
 
 theorem sphericalShellWallArea_lt_axisStaircase {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (hR₂ : 0 < R₂) :
     sphericalShellWallArea R₁ R₂ < 6 * Real.pi * (R₂ ^ 2 + R₁ ^ 2) := by
-  rw [sphericalShellWallArea, ballWallArea, ballWallArea]
-  have h1 : 0 < R₁ ^ 2 := sq_pos_of_pos hR₁
-  have h2 : 0 < R₂ ^ 2 := sq_pos_of_pos hR₂
-  nlinarith [Real.pi_pos]
+  have h1 := ballWallArea_lt_axisStaircase hR₁
+  have h2 := ballWallArea_lt_axisStaircase hR₂
+  rw [sphericalShellWallArea]
+  exact (add_lt_add h2 h1).trans_eq (by ring)
 
 theorem annularCylWallArea_lt_axisStaircase {R₁ R₂ h : ℝ} (hR₁ : 0 < R₁) (hR₂ : 0 < R₂)
     (hh : 0 < h) :
@@ -2845,7 +2845,7 @@ private theorem exists_containing_polytope {K : Set Space} (hK : Bornology.IsBou
       have h0 := congrFun (congrArg WithLp.ofLp hij) 0
       have h1 := congrFun (congrArg WithLp.ofLp hij) 1
       have h2 := congrFun (congrArg WithLp.ofLp hij) 2
-      simp [u] at h0 h1 h2 <;> linarith
+      simp [u, show (1 : ℝ) ≠ -1 by norm_num, show (-1 : ℝ) ≠ 1 by norm_num] at h0 h1 h2
   have hbdd : Bornology.IsBounded (polySet u c) := by
     refine (Metric.isBounded_iff_subset_closedBall 0).mpr ⟨2 * (max M 0 + 1), fun x hx => ?_⟩
     rw [Metric.mem_closedBall, dist_zero_right]
@@ -3016,7 +3016,7 @@ private theorem dedup_halfSpaces (pairs : Finset (Space × ℝ))
           by_cases hji : j = i₀
           · subst hji; simp only [c', Function.update_self]; exact (min_le_left _ _).trans hcj
           · simpa [c', Function.update_of_ne hji] using hcj
-    · push_neg at hex
+    · push Not at hex
       refine ⟨m + 1, Fin.snoc u p.1, Fin.snoc c p.2, ?_, ?_, ?_, ?_⟩
       · intro i
         refine Fin.lastCases ?_ (fun j => ?_) i
@@ -3879,6 +3879,500 @@ theorem convexWallArea_capsule {R h : ℝ} (hR : 0 < R) (hh : 0 < h) :
   rw [heq] at t2
   exact mul_left_cancel₀ hσ₀.ne' (tendsto_nhds_unique t1 t2)
 
+private theorem volume_diff_interior_convex_zero {K : Set Space} (hconv : Convex ℝ K)
+    (bK : Bornology.IsBounded K) {r : ℝ} (hr : 0 < r) (hball : Metric.ball (0 : Space) r ⊆ K) :
+    volume (K \ interior K) = 0 := by
+  have hle_mu (n : ℕ) :
+      ENNReal.ofReal (((1 + 1 / ((n : ℝ) + 1))⁻¹) ^ 3) * volume K ≤ volume (interior K) := by
+    set μ : ℝ := 1 + 1 / ((n : ℝ) + 1) with hμdef
+    have hμ1 : 1 < μ := by
+      rw [hμdef]
+      have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+      linarith
+    have hμ0 : 0 < μ := by linarith
+    have hball' : Metric.ball (0 : Space) (μ⁻¹ * r) ⊆ grown μ⁻¹ K := fun z hz => by
+      refine ⟨μ • z, hball ?_, inv_smul_smul₀ hμ0.ne' z⟩
+      rw [Metric.mem_ball, dist_zero_right] at hz ⊢
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hμ0]
+      have h1 := mul_lt_mul_of_pos_left hz hμ0
+      rwa [← mul_assoc, mul_inv_cancel₀ hμ0.ne', one_mul] at h1
+    have hgg : grown μ (grown μ⁻¹ K) = K := by
+      ext x; simp only [grown, mem_image]
+      constructor
+      · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩; rwa [smul_inv_smul₀ hμ0.ne']
+      · intro hx; exact ⟨μ⁻¹ • x, ⟨x, hx, rfl⟩, smul_inv_smul₀ hμ0.ne' x⟩
+    have hconv' : Convex ℝ (grown μ⁻¹ K) := hconv.smul μ⁻¹
+    have hsub : grown μ⁻¹ K ⊆ interior K := by
+      have h1 := subset_closure.trans
+        (closure_subset_interior_grown hconv' (mul_pos (inv_pos.mpr hμ0) hr) hball' hμ1)
+      rwa [hgg] at h1
+    have hvol : volume (grown μ⁻¹ K) = ENNReal.ofReal ((μ⁻¹) ^ 3) * volume K := by
+      have hsm := Measure.addHaar_smul volume μ⁻¹ K
+      have hfr : Module.finrank ℝ Space = 3 := by simp [Space]
+      rw [hfr, abs_of_pos (pow_pos (inv_pos.mpr hμ0) 3)] at hsm
+      exact hsm
+    rw [← hvol]
+    exact measure_mono hsub
+  have hten_real : Tendsto (fun n : ℕ => ((1 + 1 / ((n : ℝ) + 1))⁻¹) ^ 3) atTop (𝓝 (1 : ℝ)) := by
+    have h1 : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat
+    have h2 : Tendsto (fun n : ℕ => 1 + 1 / ((n : ℝ) + 1)) atTop (𝓝 (1 + 0)) :=
+      tendsto_const_nhds.add h1
+    rw [add_zero] at h2
+    have h3 : Tendsto (fun n : ℕ => (1 + 1 / ((n : ℝ) + 1))⁻¹) atTop (𝓝 (1 : ℝ)⁻¹) :=
+      h2.inv₀ one_ne_zero
+    simpa using h3.pow 3
+  have hten : Tendsto (fun n : ℕ => ENNReal.ofReal (((1 + 1 / ((n : ℝ) + 1))⁻¹) ^ 3) * volume K)
+      atTop (𝓝 (volume K)) := by
+    have h1 : Tendsto (fun n : ℕ => ENNReal.ofReal (((1 + 1 / ((n : ℝ) + 1))⁻¹) ^ 3))
+        atTop (𝓝 (ENNReal.ofReal 1)) := (ENNReal.continuous_ofReal.tendsto 1).comp hten_real
+    rw [ENNReal.ofReal_one] at h1
+    simpa [one_mul] using
+      ENNReal.Tendsto.mul_const h1 (Or.inr (vol_ne_top bK))
+  have hK_le : volume K ≤ volume (interior K) :=
+    le_of_tendsto hten (Eventually.of_forall hle_mu)
+  rw [measure_sdiff interior_subset isOpen_interior.measurableSet.nullMeasurableSet
+    (vol_ne_top (bK.subset interior_subset))]
+  exact tsub_eq_zero_of_le hK_le
+
+open scoped Pointwise in
+private theorem open_convex_slice_closure_diff_null {A : Set Space} (hAopen : IsOpen A)
+    (hAconv : Convex ℝ A) (bA : Bornology.IsBounded A) (w : Space) (d : ℝ)
+    {y₀ : Fin 2 → ℝ} (hy₀ : orthoFrame w (WithLp.toLp 2 ![y₀ 0, y₀ 1, d]) ∈ A) :
+    volume ({y : Fin 2 → ℝ | orthoFrame w (WithLp.toLp 2 ![y 0, y 1, d]) ∈ closure A} \
+      {y : Fin 2 → ℝ | orthoFrame w (WithLp.toLp 2 ![y 0, y 1, d]) ∈ A}) = 0 := by
+  let R := orthoFrame w
+  let lift (y : Fin 2 → ℝ) : Space := R (WithLp.toLp 2 ![y 0, y 1, d])
+  let U : Set (Fin 2 → ℝ) := {y | lift y ∈ A}
+  let Ks : Set (Fin 2 → ℝ) := {y | lift y ∈ closure A}
+  have hlift_cont : Continuous lift :=
+    R.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp (continuous_pi fun k => by
+      fin_cases k
+      · exact continuous_apply 0
+      · exact continuous_apply 1
+      · exact continuous_const))
+  have hUopen : IsOpen U := hAopen.preimage hlift_cont
+  have hUsubKs : U ⊆ Ks := fun y hy => subset_closure hy
+  obtain ⟨M, hM⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp bA
+  have hKsbdd : Bornology.IsBounded Ks := by
+    have hclM : closure A ⊆ Metric.closedBall 0 M := closure_minimal hM Metric.isClosed_closedBall
+    refine (Metric.isBounded_iff_subset_closedBall 0).mpr ⟨M, fun y hy => ?_⟩
+    have h1 := hclM hy
+    rw [Metric.mem_closedBall, dist_zero_right, R.norm_map] at h1
+    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg ((norm_nonneg _).trans h1)]
+    intro k
+    have hk : ‖(WithLp.toLp 2 ![y 0, y 1, d] : Space) k.castSucc‖ ≤
+        ‖(WithLp.toLp 2 ![y 0, y 1, d] : Space)‖ := PiLp.norm_apply_le _ _
+    fin_cases k <;> exact hk.trans h1
+  obtain ⟨ρ, hρ0, hball⟩ := Metric.isOpen_iff.mp hAopen (lift y₀) hy₀
+  have hhom (t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :
+      (fun y : Fin 2 → ℝ => (1 - t) • y₀ + t • y) '' Ks ⊆ U := by
+    rintro _ ⟨y, hy, rfl⟩
+    have h1t : 0 < 1 - t := by linarith
+    obtain ⟨q, hqA, hqz⟩ := Metric.mem_closure_iff.mp hy ((1 - t) / t * ρ) (by positivity)
+    let u : Space := lift y₀ + (t / (1 - t)) • (lift y - q)
+    have huA : u ∈ A := by
+      refine hball ?_
+      rw [Metric.mem_ball, dist_eq_norm]
+      have hsub : u - lift y₀ = (t / (1 - t)) • (lift y - q) := by simp [u]
+      rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]
+      rw [dist_eq_norm] at hqz
+      have h1 := mul_lt_mul_of_pos_left hqz (show 0 < t / (1 - t) by positivity)
+      have h2 : t / (1 - t) * ((1 - t) / t * ρ) = ρ := by field_simp [ht0.ne', h1t.ne']
+      linarith
+    have hconv_pt : (1 - t) • u + t • q ∈ A := hAconv huA hqA h1t.le ht0.le (by ring)
+    have heq1 : (1 - t) • u + t • q = (1 - t) • lift y₀ + t • lift y := by
+      have hc : (1 - t) * (t / (1 - t)) = t := by field_simp [h1t.ne']
+      calc (1 - t) • u + t • q
+          = (1 - t) • lift y₀ + ((1 - t) * (t / (1 - t))) • (lift y - q) + t • q := by
+            simp only [u, smul_add, smul_smul]
+        _ = (1 - t) • lift y₀ + t • (lift y - q) + t • q := by rw [hc]
+        _ = (1 - t) • lift y₀ + t • lift y := by rw [smul_sub]; abel
+    have heq2 : lift ((1 - t) • y₀ + t • y) = (1 - t) • lift y₀ + t • lift y := by
+      simp only [lift, ← R.map_smul, ← R.map_add]
+      congr 1; ext j; fin_cases j
+      · simp
+      · simp
+      · simp; ring
+    change lift ((1 - t) • y₀ + t • y) ∈ A
+    rw [heq2, ← heq1]
+    exact hconv_pt
+  have hle_n (n : ℕ) : ENNReal.ofReal ((1 - 1 / ((n : ℝ) + 2)) ^ 2) * volume Ks ≤ volume U := by
+    set t : ℝ := 1 - 1 / ((n : ℝ) + 2) with htdef
+    have ht0 : 0 < t := by
+      rw [htdef]; have : (1 : ℝ) / ((n : ℝ) + 2) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
+      linarith
+    have ht1 : t < 1 := by
+      rw [htdef]
+      have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
+      linarith
+    have himg : (fun y : Fin 2 → ℝ => (1 - t) • y₀ + t • y) '' Ks =
+        (fun z => (1 - t) • y₀ + z) '' ((t • ·) '' Ks) := by
+      ext z; simp only [mem_image]
+      constructor
+      · rintro ⟨y, hy, rfl⟩; exact ⟨t • y, ⟨y, hy, rfl⟩, rfl⟩
+      · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩; exact ⟨y, hy, rfl⟩
+    have hvol : volume ((fun y : Fin 2 → ℝ => (1 - t) • y₀ + t • y) '' Ks) =
+        ENNReal.ofReal (t ^ 2) * volume Ks := by
+      rw [himg, image_add_left, measure_preimage_add]
+      have hsm := Measure.addHaar_smul volume t Ks
+      have hfr : Module.finrank ℝ (Fin 2 → ℝ) = 2 := by simp
+      rw [hfr, abs_of_pos (pow_pos ht0 2)] at hsm
+      exact hsm
+    rw [← hvol]
+    exact measure_mono (hhom t ht0 ht1)
+  have hten_real : Tendsto (fun n : ℕ => (1 - 1 / ((n : ℝ) + 2)) ^ 2) atTop (𝓝 (1 : ℝ)) := by
+    have h1' : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
+      refine (tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1)).congr fun n => ?_
+      simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
+      ring
+    have h2 : Tendsto (fun n : ℕ => 1 - 1 / ((n : ℝ) + 2)) atTop (𝓝 (1 - 0)) :=
+      tendsto_const_nhds.sub h1'
+    rw [sub_zero] at h2
+    simpa using h2.pow 2
+  have hten : Tendsto (fun n : ℕ => ENNReal.ofReal ((1 - 1 / ((n : ℝ) + 2)) ^ 2) * volume Ks)
+      atTop (𝓝 (volume Ks)) := by
+    have h1 : Tendsto (fun n : ℕ => ENNReal.ofReal ((1 - 1 / ((n : ℝ) + 2)) ^ 2))
+        atTop (𝓝 (ENNReal.ofReal 1)) := (ENNReal.continuous_ofReal.tendsto 1).comp hten_real
+    rw [ENNReal.ofReal_one] at h1
+    simpa [one_mul] using ENNReal.Tendsto.mul_const h1 (Or.inr hKsbdd.measure_lt_top.ne)
+  have hKs_le : volume Ks ≤ volume U := le_of_tendsto hten (Eventually.of_forall hle_n)
+  rw [measure_sdiff hUsubKs hUopen.measurableSet.nullMeasurableSet
+    (hKsbdd.subset hUsubKs).measure_lt_top.ne]
+  exact tsub_eq_zero_of_le hKs_le
+
+private theorem open_convex_plane_cut_step {s : Set Space → ℝ} {σ : ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hblk : HasBlockSurfaceFactor s σ)
+    {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ} (hu : ∀ i, ‖u i‖ = 1)
+    {A : Set Space} (hAopen : IsOpen A) (hAconv : Convex ℝ A) (bA : Bornology.IsBounded A)
+    (hPne : (polySet u c).Nonempty) (hPA : polySet u c ⊆ A) (k : Fin m)
+    (hFU : ∀ y ∈ facet2D u c k (orthoFrame (u k)),
+      orthoFrame (u k) (WithLp.toLp 2 ![y 0, y 1, c k]) ∈ A)
+    {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ t in atTop,
+      perSquare s (A \ polySet u c) t -
+        perSquare s ((A ∩ {x : Space | inner ℝ x (u k) < c k}) \ polySet u c) t ≥
+      perSquare s A t - perSquare s (A ∩ {x : Space | inner ℝ x (u k) < c k}) t +
+        2 * σ * volume.real (facet2D u c k (orthoFrame (u k))) - η := by
+  have hσ0 : 0 ≤ σ :=
+    factor_nonneg hs.toIsBlockEntropy (hasSurfaceFactor_of_hasBlockSurfaceFactor hblk)
+  let R := orthoFrame (u k)
+  have hR : R (EuclideanSpace.single 2 1) = u k := orthoFrame_apply_two (hu k)
+  let lift (y : Fin 2 → ℝ) : Space := R (WithLp.toLp 2 ![y 0, y 1, c k])
+  let U : Set (Fin 2 → ℝ) := {y | lift y ∈ A}
+  let F : Set (Fin 2 → ℝ) := facet2D u c k R
+  let A' : Set Space := A ∩ {x : Space | inner ℝ x (u k) < c k}
+  let B : Set Space := A ∩ {x : Space | c k ≤ inner ℝ x (u k)}
+  let D : Set Space := A \ polySet u c
+  let D' : Set Space := A' \ polySet u c
+  have hA'B : A' ∪ B = A := by
+    ext x; simp only [A', B, mem_union, mem_inter_iff, mem_ofPred_eq]
+    exact ⟨fun h => h.elim And.left And.left, fun hx =>
+      (lt_or_ge (inner ℝ x (u k)) (c k)).elim (fun h => Or.inl ⟨hx, h⟩) (fun h => Or.inr ⟨hx, h⟩)⟩
+  have hD'B : D' ∪ B = D := by
+    ext x; simp only [D', D, A', B, mem_union, Set.mem_sdiff, mem_inter_iff, mem_ofPred_eq]
+    constructor
+    · rintro (⟨⟨hxA, _⟩, hxP⟩ | ⟨hxA, hge⟩)
+      · exact ⟨hxA, hxP⟩
+      · exact ⟨hxA, fun hxP => not_lt_of_ge hge (hxP k)⟩
+    · rintro ⟨hxA, hxP⟩
+      rcases lt_or_ge (inner ℝ x (u k)) (c k) with hlt | hge
+      · exact Or.inl ⟨⟨hxA, hlt⟩, hxP⟩
+      · exact Or.inr ⟨hxA, hge⟩
+  by_cases hUne : U.Nonempty
+  · obtain ⟨y₀, hy₀⟩ := hUne
+    have mA' : MeasurableSet A' := hAopen.measurableSet.inter
+      ((Continuous.inner (𝕜 := ℝ) continuous_id continuous_const).measurable measurableSet_Iio)
+    have bA' : Bornology.IsBounded A' := bA.subset inter_subset_left
+    have mB : MeasurableSet B := hAopen.measurableSet.inter
+      ((Continuous.inner (𝕜 := ℝ) continuous_id continuous_const).measurable measurableSet_Ici)
+    have bB : Bornology.IsBounded B := bA.subset inter_subset_left
+    have mD' : MeasurableSet D' := mA'.diff (polySet_measurable u c)
+    have bD' : Bornology.IsBounded D' := bA'.subset Set.sdiff_subset
+    have hlift_cont : Continuous lift :=
+      R.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp (continuous_pi fun j => by
+        fin_cases j
+        · exact continuous_apply 0
+        · exact continuous_apply 1
+        · exact continuous_const))
+    have hUopen : IsOpen U := hAopen.preimage hlift_cont
+    have hFopen : IsOpen F := by
+      have heq : F = ⋂ (j : Fin m) (_ : j ≠ k), {y : Fin 2 → ℝ | inner ℝ (lift y) (u j) < c j} := by
+        ext y; simp [F, facet2D, lift]
+      rw [heq]
+      exact isOpen_iInter_of_finite fun j => isOpen_iInter_of_finite fun _ =>
+        isOpen_lt (Continuous.inner (𝕜 := ℝ) hlift_cont continuous_const) continuous_const
+    have hFsubU : F ⊆ U := fun y hy => hFU y hy
+    have hnullA : volume ({y : Fin 2 → ℝ | lift y ∈ closure A} \ U) = 0 :=
+      open_convex_slice_closure_diff_null hAopen hAconv bA (u k) (c k) hy₀
+    have hA_ten := plane_gluing_shared_tendsto hs hrot hblk mA' bA' mB bB (hu k) (c k)
+      (fun x hx => hx.2) (fun x hx => hx.2) hUopen
+      (fun y hy => by
+        obtain ⟨ρ, hρ0, hball⟩ := Metric.isOpen_iff.mp hAopen (lift y) hy
+        refine ⟨ρ / 3, by linarith, fun y' hy'd z hz => ?_, fun y' hy'd z hz => ?_⟩
+        · have hmem : R (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ A := by
+            refine hball ?_
+            rw [Metric.mem_ball, dist_eq_norm, ← R.map_sub, R.norm_map]
+            refine (sq_lt_sq₀ (norm_nonneg _) hρ0.le).mp ?_
+            rw [norm_sq_eq_sum_coords]
+            simp only [PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+            rw [dist_pi_lt_iff (show 0 < ρ / 3 by linarith)] at hy'd
+            have h0 : |y' 0 - y 0| < ρ / 3 := by simpa [Real.dist_eq] using hy'd 0
+            have h1 : |y' 1 - y 1| < ρ / 3 := by simpa [Real.dist_eq] using hy'd 1
+            have h2 : |z - c k| < ρ / 3 := abs_lt.mpr ⟨by linarith [hz.1], by linarith [hz.2]⟩
+            rw [← sq_abs (y' 0 - y 0), ← sq_abs (y' 1 - y 1), ← sq_abs (z - c k)]
+            nlinarith [abs_nonneg (y' 0 - y 0), abs_nonneg (y' 1 - y 1), abs_nonneg (z - c k)]
+          refine ⟨hmem, ?_⟩
+          change inner ℝ (R (WithLp.toLp 2 ![y' 0, y' 1, z])) (u k) < c k
+          rw [inner_apply_two_eq hR, R.symm_apply_apply]
+          simpa using hz.2
+        · have hmem : R (WithLp.toLp 2 ![y' 0, y' 1, z]) ∈ A := by
+            refine hball ?_
+            rw [Metric.mem_ball, dist_eq_norm, ← R.map_sub, R.norm_map]
+            refine (sq_lt_sq₀ (norm_nonneg _) hρ0.le).mp ?_
+            rw [norm_sq_eq_sum_coords]
+            simp only [PiLp.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+            rw [dist_pi_lt_iff (show 0 < ρ / 3 by linarith)] at hy'd
+            have h0 : |y' 0 - y 0| < ρ / 3 := by simpa [Real.dist_eq] using hy'd 0
+            have h1 : |y' 1 - y 1| < ρ / 3 := by simpa [Real.dist_eq] using hy'd 1
+            have h2 : |z - c k| < ρ / 3 := abs_lt.mpr ⟨by linarith [hz.1], by linarith [hz.2]⟩
+            rw [← sq_abs (y' 0 - y 0), ← sq_abs (y' 1 - y 1), ← sq_abs (z - c k)]
+            nlinarith [abs_nonneg (y' 0 - y 0), abs_nonneg (y' 1 - y 1), abs_nonneg (z - c k)]
+          refine ⟨hmem, ?_⟩
+          change c k ≤ inner ℝ (R (WithLp.toLp 2 ![y' 0, y' 1, z])) (u k)
+          rw [inner_apply_two_eq hR, R.symm_apply_apply]
+          simpa using hz.1)
+      (by
+        refine measure_mono_null ?_ hnullA
+        rintro y ⟨hcl, hyU⟩
+        exact ⟨closure_mono inter_subset_left hcl.2, hyU⟩)
+    rw [hA'B] at hA_ten
+    have hD_up := plane_gluing_shared_limsup hs hrot hblk mD' bD' mB bB (hu k) (c k)
+      (fun x hx => hx.1.2) (fun x hx => hx.2) (show 0 < η / 2 by linarith)
+    rw [hD'B] at hD_up
+    let KD : Set (Fin 2 → ℝ) := {y | lift y ∈ closure D' ∩ closure B}
+    have hKD_disj_F : Disjoint KD F := by
+      rw [Set.disjoint_left]
+      intro y hyKD hyF
+      have hopenP : IsOpen (⋂ (j : Fin m) (_ : j ≠ k), {x : Space | inner ℝ x (u j) < c j}) :=
+        isOpen_iInter_of_finite fun j => isOpen_iInter_of_finite fun _ =>
+          isOpen_lt (Continuous.inner (𝕜 := ℝ) continuous_id continuous_const) continuous_const
+      have hmemP : lift y ∈ ⋂ (j : Fin m) (_ : j ≠ k), {x : Space | inner ℝ x (u j) < c j} :=
+        mem_iInter₂.mpr fun j hj => hyF j hj
+      obtain ⟨r, hr0, hballP⟩ := Metric.isOpen_iff.mp hopenP (lift y) hmemP
+      obtain ⟨x, hxD', hxd⟩ := Metric.mem_closure_iff.mp hyKD.1 r hr0
+      have hxP : x ∈ polySet u c := fun j => by
+        by_cases hjk : j = k
+        · subst hjk; exact hxD'.1.2
+        · have h1 := hballP (Metric.mem_ball.mpr (by simpa [dist_comm] using hxd))
+          exact mem_iInter₂.mp h1 j hjk
+      exact hxD'.2 hxP
+    have hKD_diff_null : volume (KD \ U) = 0 := by
+      refine measure_mono_null ?_ hnullA
+      rintro y ⟨hyKD, hyU⟩
+      exact ⟨closure_mono inter_subset_left hyKD.2, hyU⟩
+    have hUbdd : Bornology.IsBounded U := by
+      obtain ⟨M, hM⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp bA
+      refine (Metric.isBounded_iff_subset_closedBall 0).mpr ⟨M, fun y hy => ?_⟩
+      have h1 := hM hy
+      rw [Metric.mem_closedBall, dist_zero_right, R.norm_map] at h1
+      rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg ((norm_nonneg _).trans h1)]
+      intro j
+      have hj : ‖(WithLp.toLp 2 ![y 0, y 1, c k] : Space) j.castSucc‖ ≤
+          ‖(WithLp.toLp 2 ![y 0, y 1, c k] : Space)‖ := PiLp.norm_apply_le _ _
+      fin_cases j <;> exact hj.trans h1
+    have hKD_vol : volume.real KD ≤ volume.real U - volume.real F := by
+      have h1 : volume KD ≤ volume (U \ F) := by
+        calc volume KD ≤ volume (KD ∩ U ∪ KD \ U) :=
+              measure_mono fun y hy => by
+                by_cases h : y ∈ U
+                · exact Or.inl ⟨hy, h⟩
+                · exact Or.inr ⟨hy, h⟩
+          _ ≤ volume (KD ∩ U) + volume (KD \ U) := measure_union_le _ _
+          _ = volume (KD ∩ U) := by rw [hKD_diff_null, add_zero]
+          _ ≤ volume (U \ F) := measure_mono fun y ⟨hyK, hyU⟩ =>
+              ⟨hyU, fun hyF => hKD_disj_F.le_bot ⟨hyK, hyF⟩⟩
+      have h2 : volume.real KD ≤ volume.real (U \ F) :=
+        ENNReal.toReal_mono (hUbdd.subset Set.sdiff_subset).measure_lt_top.ne h1
+      have h3 : volume.real (U \ F) = volume.real U - volume.real F :=
+        measureReal_sdiff hFsubU hFopen.measurableSet hUbdd.measure_lt_top.ne
+      linarith
+    have hA_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hA_ten) (η / 2) (by linarith))
+    filter_upwards [hA_ev, hD_up] with t htA htD
+    rw [Real.dist_eq, abs_lt] at htA
+    have hKD_eq : {y : Fin 2 → ℝ |
+        orthoFrame (u k) (WithLp.toLp 2 ![y 0, y 1, c k]) ∈ closure D' ∩ closure B} = KD := rfl
+    rw [hKD_eq] at htD
+    have hmul : 2 * σ * volume.real KD ≤ 2 * σ * (volume.real U - volume.real F) :=
+      mul_le_mul_of_nonneg_left hKD_vol (by positivity)
+    linarith
+  · have hUempty : U = ∅ := Set.not_nonempty_iff_eq_empty.mp hUne
+    have hFempty : F = ∅ := Set.eq_empty_of_subset (fun y hy => hUempty ▸ hFU y hy) rfl
+    have hBempty : B = ∅ := by
+      refine eq_empty_of_forall_notMem fun x hx => ?_
+      obtain ⟨p, hpP⟩ := hPne
+      have hpA : p ∈ A := hPA hpP
+      have hplt : inner ℝ p (u k) < c k := hpP k
+      have hxge : c k ≤ inner ℝ x (u k) := hx.2
+      set lam : ℝ := (c k - inner ℝ p (u k)) / (inner ℝ x (u k) - inner ℝ p (u k))
+      have hden : 0 < inner ℝ x (u k) - inner ℝ p (u k) := by linarith
+      have hlam0 : 0 ≤ lam := div_nonneg (by linarith) hden.le
+      have hlam1 : lam ≤ 1 := (div_le_one hden).mpr (by linarith)
+      let z : Space := (1 - lam) • p + lam • x
+      have hzA : z ∈ A := hAconv hpA hx.1 (by linarith) hlam0 (by ring)
+      have hz_in : inner ℝ z (u k) = c k := by
+        simp only [z, inner_add_left, inner_smul_left, conj_trivial, lam]
+        field_simp [hden.ne']; ring
+      let y : Fin 2 → ℝ := fun j => (R.symm z) j.castSucc
+      have hlift_y : lift y = z := by
+        apply R.symm.injective
+        rw [R.symm_apply_apply]
+        ext j; fin_cases j
+        · rfl
+        · rfl
+        · change c k = (R.symm z) 2
+          rw [← inner_apply_two_eq hR, hz_in]
+      have hyU : y ∈ U := by change lift y ∈ A; rwa [hlift_y]
+      exact hUne ⟨y, hyU⟩
+    have hA'eq : A' = A := by rw [← hA'B, hBempty, union_empty]
+    have hD'eq : D' = D := by rw [← hD'B, hBempty, union_empty]
+    filter_upwards with t
+    change perSquare s D t - perSquare s D' t ≥
+      perSquare s A t - perSquare s A' t + 2 * σ * volume.real F - η
+    rw [hA'eq, hD'eq, hFempty]
+    simp only [Measure.real, measure_empty, ENNReal.toReal_zero, mul_zero, sub_self, add_zero]
+    linarith
+
+private theorem convex_open_shell_polytope_liminf {s : Set Space → ℝ} {σ : ℝ}
+    (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hblk : HasBlockSurfaceFactor s σ)
+    {K₂' : Set Space} (hK₂open : IsOpen K₂') (hK₂conv : Convex ℝ K₂')
+    (bK₂ : Bornology.IsBounded K₂')
+    {m : ℕ} {u : Fin m → Space} {c : Fin m → ℝ} (hu : ∀ i, ‖u i‖ = 1)
+    (hPne : (polySet u c).Nonempty) (hclP : closure (polySet u c) ⊆ K₂') {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ t in atTop,
+      perSquare s (K₂' \ polySet u c) t ≥
+      perSquare s K₂' t - perSquare s (polySet u c) t + 2 * σ * polyWallArea u c - η := by
+  let A_step (n : ℕ) : Set Space :=
+    K₂' ∩ ⋂ (i : Fin m) (_ : i.val < n), {x : Space | inner ℝ x (u i) < c i}
+  have hAopen (n : ℕ) : IsOpen (A_step n) := hK₂open.inter
+    (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun _ =>
+      isOpen_lt (Continuous.inner (𝕜 := ℝ) continuous_id continuous_const) continuous_const)
+  have hAconv (n : ℕ) : Convex ℝ (A_step n) := hK₂conv.inter (convex_iInter fun i =>
+    convex_iInter fun _ => fun x hx y hy a b ha hb hab => by
+      simp only [mem_ofPred_eq, inner_add_left, inner_smul_left, conj_trivial] at hx hy ⊢
+      have h1 : a * c i + b * c i = c i := by rw [← add_mul, hab, one_mul]
+      rcases ha.eq_or_lt with rfl | ha'
+      · have hb1 : b = 1 := by linarith
+        subst hb1; simpa using hy
+      · rcases hb.eq_or_lt with rfl | hb'
+        · have ha1 : a = 1 := by linarith
+          subst ha1; simpa using hx
+        · linarith [mul_lt_mul_of_pos_left hx ha', mul_lt_mul_of_pos_left hy hb'])
+  have hAbdd (n : ℕ) : Bornology.IsBounded (A_step n) := bK₂.subset inter_subset_left
+  have hPsub (n : ℕ) : polySet u c ⊆ A_step n := fun x hx =>
+    ⟨hclP (subset_closure hx), mem_iInter₂.mpr fun i _ => hx i⟩
+  have hfacet_cl (k : Fin m) (y : Fin 2 → ℝ) (hy : y ∈ facet2D u c k (orthoFrame (u k))) :
+      orthoFrame (u k) (WithLp.toLp 2 ![y 0, y 1, c k]) ∈ closure (polySet u c) := by
+    let z := orthoFrame (u k) (WithLp.toLp 2 ![y 0, y 1, c k])
+    have hzk : inner ℝ z (u k) = c k := by
+      rw [inner_apply_two_eq (orthoFrame_apply_two (hu k))]
+      simp [z]
+    rw [Metric.mem_closure_iff]
+    intro ρ hρ
+    have hev (j : Fin m) : ∀ᶠ r in 𝓝[>] (0 : ℝ), inner ℝ (z - r • u k) (u j) < c j := by
+      by_cases hjk : j = k
+      · subst hjk
+        filter_upwards [self_mem_nhdsWithin] with r hr
+        rw [inner_sub_left, inner_smul_left, conj_trivial, hzk, real_inner_self_eq_norm_sq, hu j]
+        have hr' : 0 < r := hr
+        nlinarith
+      · have hcont : Continuous fun r : ℝ => inner ℝ (z - r • u k) (u j) :=
+          Continuous.inner (𝕜 := ℝ) (continuous_const.sub (continuous_id.smul continuous_const))
+            continuous_const
+        have hlt0 : inner ℝ (z - (0 : ℝ) • u k) (u j) < c j := by
+          simpa [z] using hy j hjk
+        exact (hcont.continuousAt.eventually (Iio_mem_nhds hlt0)).filter_mono nhdsWithin_le_nhds
+    have hall : ∀ᶠ r in 𝓝[>] (0 : ℝ), (∀ j : Fin m, inner ℝ (z - r • u k) (u j) < c j) ∧
+        r < ρ :=
+      (Filter.eventually_all.mpr hev).and (nhdsWithin_le_nhds (Iio_mem_nhds hρ))
+    obtain ⟨r, ⟨hrP, hrρ⟩, hr0⟩ := (hall.and self_mem_nhdsWithin).exists
+    have hr0' : 0 < r := hr0
+    refine ⟨z - r • u k, hrP, ?_⟩
+    rw [dist_eq_norm, sub_sub_cancel, norm_smul, Real.norm_eq_abs, abs_of_pos hr0', hu k, mul_one]
+    exact hrρ
+  have hstep_ind : ∀ n : ℕ, n ≤ m → ∀ e > 0, ∀ᶠ t in atTop,
+      perSquare s (A_step 0 \ polySet u c) t - perSquare s (A_step n \ polySet u c) t ≥
+      perSquare s (A_step 0) t - perSquare s (A_step n) t +
+        2 * σ * (∑ i : Fin m, if i.val < n then
+          volume.real (facet2D u c i (orthoFrame (u i))) else 0) - e := by
+    intro n
+    induction n with
+    | zero =>
+      intro _ e he
+      filter_upwards with t
+      simp only [Nat.not_lt_zero, ↓reduceIte, Finset.sum_const_zero, mul_zero, sub_self, add_zero]
+      linarith
+    | succ n ih =>
+      intro hnm e he
+      have hih := ih (Nat.le_of_succ_le hnm) (e / 2) (by linarith)
+      let k : Fin m := ⟨n, hnm⟩
+      have hAsucc : A_step (n + 1) = A_step n ∩ {x : Space | inner ℝ x (u k) < c k} := by
+        ext x
+        simp only [A_step, mem_inter_iff, mem_iInter, mem_ofPred_eq]
+        constructor
+        · rintro ⟨hxK, hall⟩
+          exact ⟨⟨hxK, fun i hi => hall i (Nat.lt_succ_of_lt hi)⟩, hall k (Nat.lt_succ_self n)⟩
+        · rintro ⟨⟨hxK, hall⟩, hxk⟩
+          refine ⟨hxK, fun i hi => ?_⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
+          · exact hall i hlt
+          · have : i = k := Fin.ext heq; exact this ▸ hxk
+      have hFU : ∀ y ∈ facet2D u c k (orthoFrame (u k)),
+          orthoFrame (u k) (WithLp.toLp 2 ![y 0, y 1, c k]) ∈ A_step n := fun y hy =>
+        ⟨hclP (hfacet_cl k y hy), mem_iInter₂.mpr fun i hi =>
+          hy i (fun heq => by have := congrArg Fin.val heq; dsimp only [k] at this; omega)⟩
+      have hst := open_convex_plane_cut_step hs hrot hblk hu (hAopen n) (hAconv n) (hAbdd n)
+        hPne (hPsub n) k hFU (show 0 < e / 2 by linarith)
+      rw [← hAsucc] at hst
+      have hsum : (∑ i : Fin m, if i.val < n + 1 then
+            volume.real (facet2D u c i (orthoFrame (u i))) else 0) =
+          (∑ i : Fin m, if i.val < n then
+            volume.real (facet2D u c i (orthoFrame (u i))) else 0) +
+          volume.real (facet2D u c k (orthoFrame (u k))) := by
+        have hterm : volume.real (facet2D u c k (orthoFrame (u k))) =
+            ∑ i : Fin m, if i = k then volume.real (facet2D u c i (orthoFrame (u i))) else 0 := by
+          simp
+        rw [hterm, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        by_cases hlt : i.val < n
+        · have hne : i ≠ k := fun h => by have := congrArg Fin.val h; dsimp only [k] at this; omega
+          simp [hlt, Nat.lt_succ_of_lt hlt, hne]
+        · by_cases hik : i = k
+          · subst hik; simp [k]
+          · have hnot : ¬ i.val < n + 1 := fun h => hik (Fin.ext (by dsimp only [k]; omega))
+            simp [hlt, hik, hnot]
+      filter_upwards [hih, hst] with t ht1 ht2
+      rw [hsum]
+      linarith
+  have hA0 : A_step 0 = K₂' := by ext x; simp [A_step]
+  have hAm : A_step m = polySet u c := by
+    ext x
+    simp only [A_step, mem_inter_iff, mem_iInter, mem_ofPred_eq, polySet]
+    exact ⟨fun ⟨_, hall⟩ i => hall i i.isLt, fun hx => ⟨hclP (subset_closure hx), fun i _ => hx i⟩⟩
+  have hsum_m : (∑ i : Fin m, if i.val < m then
+      volume.real (facet2D u c i (orthoFrame (u i))) else 0) = polyWallArea u c := by
+    rw [polyWallArea]
+    exact Finset.sum_congr rfl fun i _ => by simp [i.isLt]
+  have hmain := hstep_ind m le_rfl (η / 2) (by linarith)
+  have hemp : Tendsto (perSquare s ∅) atTop (𝓝 0) := by
+    simpa [blockWallArea_empty, mul_zero] using
+      tendsto_div_sq_of_hasBlockSurfaceFactor hblk empty_mem_blocks
+  have hemp_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hemp) (η / 2) (by linarith))
+  filter_upwards [hmain, hemp_ev] with t ht hte
+  rw [hA0, hAm, hsum_m, Set.sdiff_self] at ht
+  rw [Real.dist_eq, sub_zero, abs_lt] at hte
+  linarith
+
 theorem convex_shell_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
     (hε : 0 < ε) (hshare : ShareFadesAcross s ε η) (hη : Tendsto η atTop (𝓝 0))
@@ -3889,7 +4383,207 @@ theorem convex_shell_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ
     {δ : ℝ} (hδ : 0 < δ) (hclear : ∀ x ∈ K₁, Metric.ball x δ ⊆ K₂) :
     Tendsto (perSquare s (K₂ \ K₁)) atTop
       (𝓝 (σ * (convexWallArea K₂ + convexWallArea K₁))) := by
-  sorry
+  have hK₁subK₂ : K₁ ⊆ K₂ := fun x hx => hclear x hx (Metric.mem_ball_self hδ)
+  have bK₁ : Bornology.IsBounded K₁ := bK₂.subset hK₁subK₂
+  let K₁₀ : Set Space := (· + (-x₁)) '' K₁
+  let K₂₀ : Set Space := (· + (-x₁)) '' K₂
+  have hconv_sh {K : Set Space} (hc : Convex ℝ K) : Convex ℝ ((· + (-x₁)) '' K) := by
+    intro a ha b hb u v hu hv huv
+    obtain ⟨x, hx, rfl⟩ := ha; obtain ⟨y, hy, rfl⟩ := hb
+    refine ⟨u • x + v • y, hc hx hy hu hv huv, ?_⟩
+    have h1 : u • (-x₁) + v • (-x₁) = -x₁ := by rw [← add_smul, huv, one_smul]
+    simp only [smul_add]
+    rw [show u • x + u • (-x₁) + (v • y + v • (-x₁)) =
+        u • x + v • y + (u • (-x₁) + v • (-x₁)) by abel, h1]
+  have hconv₁₀ : Convex ℝ K₁₀ := hconv_sh hconv₁
+  have hconv₂₀ : Convex ℝ K₂₀ := hconv_sh hconv₂
+  have mK₁₀ : MeasurableSet K₁₀ := measurableSet_shift' (-x₁) mK₁
+  have mK₂₀ : MeasurableSet K₂₀ := measurableSet_shift' (-x₁) mK₂
+  have bK₁₀ : Bornology.IsBounded K₁₀ := isBounded_shift' (-x₁) bK₁
+  have bK₂₀ : Bornology.IsBounded K₂₀ := isBounded_shift' (-x₁) bK₂
+  have hball₁₀ : Metric.ball (0 : Space) r₁ ⊆ K₁₀ := fun z hz => by
+    refine ⟨z + x₁, hball₁ ?_, by simp⟩
+    rw [Metric.mem_ball, dist_zero_right] at hz
+    rwa [Metric.mem_ball, dist_eq_norm, add_sub_cancel_right]
+  have hclear₀ : ∀ x ∈ K₁₀, Metric.ball x δ ⊆ K₂₀ := by
+    rintro _ ⟨x, hx, rfl⟩ z hz
+    refine ⟨z + x₁, hclear x hx ?_, by simp⟩
+    rw [Metric.mem_ball, dist_eq_norm] at hz ⊢
+    have : z + x₁ - x = z - (x + -x₁) := by abel
+    rwa [this]
+  have hK₁₀sub : K₁₀ ⊆ K₂₀ := fun x hx => hclear₀ x hx (Metric.mem_ball_self hδ)
+  have hball₂₀ : Metric.ball (0 : Space) r₁ ⊆ K₂₀ := hball₁₀.trans hK₁₀sub
+  suffices hgoal : Tendsto (perSquare s (K₂₀ \ K₁₀)) atTop
+      (𝓝 (σ * (convexWallArea K₂₀ + convexWallArea K₁₀))) by
+    rw [convexWallArea_shift K₂ (-x₁), convexWallArea_shift K₁ (-x₁)] at hgoal
+    refine hgoal.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    have hdiff : K₂₀ \ K₁₀ = (· + (-x₁)) '' (K₂ \ K₁) :=
+      (image_sdiff (add_left_injective (-x₁)) K₂ K₁).symm
+    rw [hdiff]
+    exact perSquare_shift hs (mK₂.diff mK₁) (bK₂.subset Set.sdiff_subset) (-x₁) ht
+  let K₂' : Set Space := interior K₂₀
+  have hK₂'open : IsOpen K₂' := isOpen_interior
+  have hK₂'conv : Convex ℝ K₂' := hconv₂₀.interior
+  have mK₂' : MeasurableSet K₂' := hK₂'open.measurableSet
+  have bK₂' : Bornology.IsBounded K₂' := bK₂₀.subset interior_subset
+  have hnullK₂ : volume (K₂₀ \ K₂') = 0 := volume_diff_interior_convex_zero hconv₂₀ bK₂₀ hr₁ hball₂₀
+  have hper_eq : ∀ᶠ t in atTop, perSquare s (K₂₀ \ K₁₀) t = perSquare s (K₂' \ K₁₀) t := by
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    simp only [perSquare]; congr 1
+    refine hnull _ _ (measurableSet_grown' ht (mK₂₀.diff mK₁₀))
+      (isBounded_grown' t (bK₂₀.subset Set.sdiff_subset))
+      (measurableSet_grown' ht (mK₂'.diff mK₁₀)) (isBounded_grown' t (bK₂'.subset Set.sdiff_subset)) ?_
+    dsimp only [grown]
+    rw [← image_symmDiff (smul_right_injective Space ht.ne')]
+    refine measure_mono_null (image_mono (t := K₂₀ \ K₂') (fun x hx => ?_)) ?_
+    · simp only [mem_symmDiff, Set.mem_sdiff] at hx
+      rcases hx with ⟨⟨h1, h2⟩, h3⟩ | ⟨⟨h1, h2⟩, h3⟩
+      · exact ⟨h1, fun h' => h3 ⟨h', h2⟩⟩
+      · exact False.elim (h3 ⟨interior_subset h1, h2⟩)
+    · have hsm := Measure.addHaar_smul volume t (K₂₀ \ K₂')
+      rw [hnullK₂, mul_zero] at hsm; exact hsm
+  have hper_K₂_eq : ∀ᶠ t in atTop, perSquare s K₂' t = perSquare s K₂₀ t := by
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    simp only [perSquare]; congr 1
+    refine hnull _ _ (measurableSet_grown' ht mK₂') (isBounded_grown' t bK₂')
+      (measurableSet_grown' ht mK₂₀) (isBounded_grown' t bK₂₀) ?_
+    dsimp only [grown]
+    rw [← image_symmDiff (smul_right_injective Space ht.ne')]
+    refine measure_mono_null (image_mono (t := K₂₀ \ K₂') (fun x hx => ?_)) ?_
+    · rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact False.elim (h2 (interior_subset h1))
+      · exact ⟨h1, h2⟩
+    · have hsm := Measure.addHaar_smul volume t (K₂₀ \ K₂')
+      rw [hnullK₂, mul_zero] at hsm; exact hsm
+  have tK₁ : Tendsto (perSquare s K₁₀) atTop (𝓝 (σ * convexWallArea K₁₀)) :=
+    convexBody_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono
+      hconv₁₀ mK₁₀ bK₁₀ hr₁ hball₁₀
+  have tK₂ : Tendsto (perSquare s K₂₀) atTop (𝓝 (σ * convexWallArea K₂₀)) :=
+    convexBody_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono
+      hconv₂₀ mK₂₀ bK₂₀ hr₁ hball₂₀
+  have tK₂' : Tendsto (perSquare s K₂') atTop (𝓝 (σ * convexWallArea K₂₀)) :=
+    tK₂.congr' (hper_K₂_eq.mono fun _ h => h.symm)
+  obtain ⟨M₀, hM₀⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp bK₂₀
+  set M : ℝ := max M₀ 0 + 1 with hMdef
+  have hMpos : 0 < M := by positivity
+  set μ : ℝ := 1 + δ / (4 * M) with hμdef
+  have hμ1 : 1 < μ := by
+    rw [hμdef]
+    have hpos : 0 < δ / (4 * M) := by positivity
+    linarith
+  obtain ⟨m, u, c, hu, hinj, hbP, hK₁subP, hPsubμ⟩ :=
+    exists_polytope_sandwich hconv₁₀ bK₁₀ hr₁ hball₁₀ hμ1
+  let P : Set Space := polySet u c
+  have mP : MeasurableSet P := polySet_measurable u c
+  have hPne : P.Nonempty := ⟨0, hK₁subP (hball₁₀ (Metric.mem_ball_self hr₁))⟩
+  have hclP : closure P ⊆ K₂' := fun z hz => by
+    have hzcl : z ∈ closure (grown μ K₁₀) := closure_mono hPsubμ hz
+    obtain ⟨w, ⟨y, hyK₁, rfl⟩, hzw⟩ := Metric.mem_closure_iff.mp hzcl (δ / 4) (by positivity)
+    have hyM : ‖y‖ ≤ M := by
+      have h1 := hM₀ (hK₁₀sub hyK₁)
+      rw [Metric.mem_closedBall, dist_zero_right] at h1
+      exact h1.trans ((le_max_left M₀ 0).trans (by linarith))
+    have hwy : ‖μ • y - y‖ ≤ δ / 4 := by
+      have hsub : μ • y - y = (δ / (4 * M)) • y := by
+        rw [hμdef, add_smul, one_smul]; abel
+      rw [hsub, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]
+      calc (δ / (4 * M)) * ‖y‖ ≤ (δ / (4 * M)) * M :=
+            mul_le_mul_of_nonneg_left hyM (by positivity)
+        _ = δ / 4 := by field_simp [hMpos.ne']
+    rw [mem_interior]
+    refine ⟨Metric.ball z (δ / 4), fun q hq => hclear₀ y hyK₁ ?_, Metric.isOpen_ball,
+      Metric.mem_ball_self (by positivity)⟩
+    rw [Metric.mem_ball, dist_eq_norm] at hq ⊢
+    rw [dist_eq_norm] at hzw
+    have htri : ‖q - y‖ ≤ ‖q - z‖ + ‖z - μ • y‖ + ‖μ • y - y‖ := by
+      have h1 : q - y = (q - z) + ((z - μ • y) + (μ • y - y)) := by abel
+      rw [h1]
+      linarith [norm_add_le (q - z) ((z - μ • y) + (μ • y - y)),
+        norm_add_le (z - μ • y) (μ • y - y)]
+    linarith
+  have hPsubK₂' : P ⊆ K₂' := subset_closure.trans hclP
+  have hK₁subK₂' : K₁₀ ⊆ K₂' := hK₁subP.trans hPsubK₂'
+  let aC : Fin 3 → ℝ := fun _ => -(M + 2)
+  let bC : Fin 3 → ℝ := fun _ => M + 2
+  let C : Set Space := cuboid aC bC
+  have habC : ∀ j, aC j < bC j := fun _ => by simp only [aC, bC]; linarith
+  have hK₂_clearC : ∀ x ∈ K₂₀, ∀ j, aC j + 1 ≤ x j ∧ x j ≤ bC j - 1 := fun x hx j => by
+    have h1 := hM₀ hx
+    rw [Metric.mem_closedBall, dist_zero_right] at h1
+    have h2 : |x j| ≤ M₀ :=
+      le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x j) h1
+    have hMle : M₀ ≤ max M₀ 0 := le_max_left _ _
+    simp only [aC, bC]
+    exact ⟨by linarith [abs_le.mp h2], by linarith [abs_le.mp h2]⟩
+  have hK₂'subC : K₂' ⊆ C := fun x hx j => by
+    have h1 := hK₂_clearC x (interior_subset hx) j; exact ⟨by linarith, by linarith⟩
+  have tCK₁ := box_diff_has_surface_factor hs hblk habC mK₁₀ one_pos
+    (fun x hx => hK₂_clearC x (hK₁₀sub hx)) tK₁
+  have tP := polytope_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hu hinj hbP
+  have tCP := box_diff_has_surface_factor hs hblk habC mP one_pos
+    (fun x hx => hK₂_clearC x (interior_subset (hPsubK₂' hx))) tP
+  suffices hgoal' : Tendsto (perSquare s (K₂' \ K₁₀)) atTop
+      (𝓝 (σ * (convexWallArea K₂₀ + convexWallArea K₁₀))) by
+    exact hgoal'.congr' (hper_eq.mono fun _ h => h.symm)
+  rw [Metric.tendsto_atTop]
+  intro e he
+  have hup_ten : Tendsto (fun t => perSquare s K₂' t + perSquare s K₁₀ t) atTop
+      (𝓝 (σ * (convexWallArea K₂₀ + convexWallArea K₁₀))) := by
+    refine (tK₂'.add tK₁).trans_eq ?_; ring
+  have hup_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hup_ten) e he)
+  have hlo_aux := convex_open_shell_polytope_liminf hs hrot hblk hK₂'open hK₂'conv bK₂' hu hPne
+    hclP (show 0 < e / 4 by linarith)
+  have hlo_comb : Tendsto (fun t => perSquare s (C \ K₁₀) t - perSquare s (C \ P) t +
+      perSquare s K₂' t - perSquare s P t + 2 * σ * polyWallArea u c) atTop
+      (𝓝 (σ * (convexWallArea K₂₀ + convexWallArea K₁₀))) := by
+    have h1 := (((tCK₁.sub tCP).add tK₂').sub tP).add
+      (tendsto_const_nhds (x := 2 * σ * polyWallArea u c))
+    refine h1.trans_eq ?_; ring
+  have hlo_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hlo_comb) (e / 2) (by linarith))
+  have hall : ∀ᶠ t in atTop,
+      dist (perSquare s (K₂' \ K₁₀) t) (σ * (convexWallArea K₂₀ + convexWallArea K₁₀)) < e := by
+    filter_upwards [hup_ev, hlo_aux, hlo_ev, eventually_gt_atTop 0] with t htu hta htl ht0
+    rw [Real.dist_eq, abs_lt] at htu htl ⊢
+    have htri := hs.triangle (grown t (K₂' \ K₁₀)) (grown t K₁₀)
+      (measurableSet_grown' ht0 (mK₂'.diff mK₁₀))
+      (isBounded_grown' t (bK₂'.subset Set.sdiff_subset))
+      (measurableSet_grown' ht0 mK₁₀) (isBounded_grown' t bK₁₀)
+      (disjoint_image_of_injective (smul_right_injective Space ht0.ne') disjoint_sdiff_self_left)
+    rw [← grown_union, Set.sdiff_union_of_subset hK₁subK₂'] at htri
+    have hle_up : perSquare s (K₂' \ K₁₀) t ≤ perSquare s K₂' t + perSquare s K₁₀ t := by
+      simp only [perSquare, ← add_div]
+      exact div_le_div_of_nonneg_right htri (sq_nonneg t)
+    have hssa := hs.strongSubadditive (grown t (K₂' \ K₁₀)) (grown t (C \ P))
+      (measurableSet_grown' ht0 (mK₂'.diff mK₁₀))
+      (isBounded_grown' t (bK₂'.subset Set.sdiff_subset))
+      (measurableSet_grown' ht0 ((measurableSet_cuboid aC bC).diff mP))
+      (isBounded_grown' t ((isBounded_cuboid aC bC).subset Set.sdiff_subset))
+    have hunion : (K₂' \ K₁₀) ∪ (C \ P) = C \ K₁₀ := by
+      ext x; simp only [mem_union, Set.mem_sdiff]
+      constructor
+      · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+        · exact ⟨hK₂'subC h1, h2⟩
+        · exact ⟨h1, fun h => h2 (hK₁subP h)⟩
+      · rintro ⟨hC, hK₁⟩
+        by_cases hP : x ∈ P
+        · exact Or.inl ⟨hPsubK₂' hP, hK₁⟩
+        · exact Or.inr ⟨hC, hP⟩
+    have hinter : (K₂' \ K₁₀) ∩ (C \ P) = K₂' \ P := by
+      ext x; simp only [mem_inter_iff, Set.mem_sdiff]
+      exact ⟨fun ⟨⟨h1, _⟩, ⟨_, h2⟩⟩ => ⟨h1, h2⟩,
+        fun ⟨h1, h2⟩ => ⟨⟨h1, fun h => h2 (hK₁subP h)⟩, ⟨hK₂'subC h1, h2⟩⟩⟩
+    rw [← grown_union, hunion] at hssa
+    have hinter_g : grown t (K₂' \ K₁₀) ∩ grown t (C \ P) = grown t (K₂' \ P) := by
+      dsimp only [grown]
+      rw [← image_inter (smul_right_injective Space ht0.ne'), hinter]
+    rw [hinter_g] at hssa
+    have hle_lo : perSquare s (C \ K₁₀) t + perSquare s (K₂' \ P) t ≤
+        perSquare s (K₂' \ K₁₀) t + perSquare s (C \ P) t := by
+      simp only [perSquare, ← add_div]
+      exact div_le_div_of_nonneg_right hssa (sq_nonneg t)
+    exact ⟨by linarith, by linarith⟩
+  exact eventually_atTop.mp hall
 
 theorem sphericalShell_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
@@ -3898,7 +4592,20 @@ theorem sphericalShell_has_surface_factor_of_factor {s : Set Space → ℝ} {ε 
     {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) (v₁ v₂ : Space) (hfit : ‖v₁ - v₂‖ + R₁ < R₂) :
     Tendsto (perSquare s (Metric.ball v₂ R₂ \ Metric.ball v₁ R₁)) atTop
       (𝓝 (σ * sphericalShellWallArea R₁ R₂)) := by
-  sorry
+  have hR₂ : 0 < R₂ := by linarith [norm_nonneg (v₁ - v₂)]
+  set δ := R₂ - (‖v₁ - v₂‖ + R₁)
+  have hδ : 0 < δ := by dsimp only [δ]; linarith
+  have hclear : ∀ x ∈ Metric.ball v₁ R₁, Metric.ball x δ ⊆ Metric.ball v₂ R₂ := by
+    intro x hx z hz
+    rw [Metric.mem_ball] at hx hz ⊢
+    have h1 : dist z v₂ ≤ dist z x + dist x v₁ + dist v₁ v₂ := by
+      linarith [dist_triangle z v₁ v₂, dist_triangle z x v₁]
+    rw [dist_eq_norm v₁ v₂] at h1
+    linarith
+  have hten := convex_shell_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono
+    (convex_ball v₁ R₁) Metric.isOpen_ball.measurableSet hR₁ Subset.rfl
+    (convex_ball v₂ R₂) Metric.isOpen_ball.measurableSet Metric.isBounded_ball hδ hclear
+  rwa [convexWallArea_ball hR₂ v₂, convexWallArea_ball hR₁ v₁, ← sphericalShellWallArea] at hten
 
 theorem annularCyl_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
@@ -3908,7 +4615,270 @@ theorem annularCyl_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ :
     (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
     Tendsto (perSquare s ((· + v) '' (Q '' annularCyl R₁ R₂ h))) atTop
       (𝓝 (σ * annularCylWallArea R₁ R₂ h)) := by
-  sorry
+  have hR₂ : 0 < R₂ := lt_trans hR₁ hR
+  obtain ⟨hconv1, mC1, bC1, hball1⟩ := cyl_props hR₁ hh
+  obtain ⟨hconv2, mC2, bC2, _⟩ := cyl_props hR₂ hh
+  obtain ⟨hconv3, mC3, bC3, _⟩ := cyl_props hR₂ (show 0 < 3 * h by positivity)
+  have mA : MeasurableSet (annularCyl R₁ R₂ h) := mC2.diff mC1
+  have bA : Bornology.IsBounded (annularCyl R₁ R₂ h) := bC2.subset Set.sdiff_subset
+  suffices hgoal : Tendsto (perSquare s (annularCyl R₁ R₂ h)) atTop
+      (𝓝 (σ * annularCylWallArea R₁ R₂ h)) by
+    refine hgoal.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift_rot hs hrot mA bA Q v ht).symm
+  let Dbot : Set Space := (· + EuclideanSpace.single 2 (-h)) '' cyl R₂ h
+  let Dtop : Set Space := (· + EuclideanSpace.single 2 h) '' cyl R₂ h
+  let BigCyl : Set Space := (· + EuclideanSpace.single 2 (-h)) '' cyl R₂ (3 * h)
+  have hmem_sh (r H z₀ : ℝ) (x : Space) :
+      x ∈ (· + EuclideanSpace.single 2 z₀) '' cyl r H ↔
+        x 0 ^ 2 + x 1 ^ 2 < r ^ 2 ∧ z₀ ≤ x 2 ∧ x 2 < z₀ + H := by
+    constructor
+    · rintro ⟨y, ⟨hy1, hy2, hy3⟩, rfl⟩
+      simp only [PiLp.add_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+        show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, add_zero]
+      exact ⟨hy1, by linarith, by linarith⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨x - EuclideanSpace.single 2 z₀, ⟨?_, ?_, ?_⟩, sub_add_cancel _ _⟩
+      · simp only [PiLp.sub_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+          show (1 : Fin 3) ≠ 2 by decide, ite_false, sub_zero]; exact h1
+      · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+      · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+  have hpart : Dbot ∪ (annularCyl R₁ R₂ h ∪ Dtop) = BigCyl \ cyl R₁ h := by
+    ext x
+    simp only [Dbot, Dtop, BigCyl, annularCyl, mem_union, Set.mem_sdiff, hmem_sh]
+    constructor
+    · rintro (⟨h1, h2, h3⟩ | (⟨⟨h1, h2, h3⟩, h4⟩ | ⟨h1, h2, h3⟩))
+      · exact ⟨⟨h1, h2, by linarith⟩, fun hc => by linarith [hc.2.1]⟩
+      · exact ⟨⟨h1, by linarith, by linarith⟩, h4⟩
+      · exact ⟨⟨h1, by linarith, by linarith⟩, fun hc => by linarith [hc.2.2]⟩
+    · rintro ⟨⟨h1, h2, h3⟩, h4⟩
+      rcases lt_or_ge (x 2) 0 with hz0 | hz0
+      · exact Or.inl ⟨h1, h2, by linarith⟩
+      · rcases lt_or_ge (x 2) h with hzh | hzh
+        · exact Or.inr (Or.inl ⟨⟨h1, hz0, hzh⟩, h4⟩)
+        · exact Or.inr (Or.inr ⟨h1, hzh, by linarith⟩)
+  have hconvBig : Convex ℝ BigCyl := by
+    intro a ha b hb u v hu hv huv
+    obtain ⟨x, hx, rfl⟩ := ha; obtain ⟨y, hy, rfl⟩ := hb
+    refine ⟨u • x + v • y, hconv3 hx hy hu hv huv, ?_⟩
+    have h1 : u • (EuclideanSpace.single 2 (-h) : Space) +
+        v • (EuclideanSpace.single 2 (-h) : Space) = EuclideanSpace.single 2 (-h) := by
+      rw [← add_smul, huv, one_smul]
+    simp only [smul_add]
+    rw [show u • x + u • (EuclideanSpace.single 2 (-h) : Space) +
+        (v • y + v • (EuclideanSpace.single 2 (-h) : Space)) =
+        u • x + v • y + (u • (EuclideanSpace.single 2 (-h) : Space) +
+          v • (EuclideanSpace.single 2 (-h) : Space)) by abel, h1]
+  have hclear : ∀ x ∈ cyl R₁ h, Metric.ball x (min (R₂ - R₁) h) ⊆ BigCyl := by
+    intro x hx z hz
+    rw [Metric.mem_ball, dist_eq_norm] at hz
+    have hδ1 : min (R₂ - R₁) h ≤ R₂ - R₁ := min_le_left _ _
+    have hδ2 : min (R₂ - R₁) h ≤ h := min_le_right _ _
+    have hzx : ‖z - x‖ < R₂ - R₁ := lt_of_lt_of_le hz hδ1
+    have hzx_h : ‖z - x‖ < h := lt_of_lt_of_le hz hδ2
+    have hsq_diff : (z 0 - x 0) ^ 2 + (z 1 - x 1) ^ 2 < (R₂ - R₁) ^ 2 := by
+      have h1 := (sq_lt_sq₀ (norm_nonneg _) (by linarith)).mpr hzx
+      rw [norm_sq_eq_sum_coords] at h1
+      simp only [PiLp.sub_apply] at h1
+      nlinarith [sq_nonneg (z 2 - x 2)]
+    have hz2 : |z 2 - x 2| < h :=
+      lt_of_le_of_lt (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (z - x) 2) hzx_h
+    rw [hmem_sh]
+    refine ⟨?_, by linarith [(abs_lt.mp hz2).1, hx.2.1], by linarith [(abs_lt.mp hz2).2, hx.2.2]⟩
+    have hr1 : √(x 0 ^ 2 + x 1 ^ 2) < R₁ := (Real.sqrt_lt' hR₁).mpr hx.1
+    have hr2 : √((z 0 - x 0) ^ 2 + (z 1 - x 1) ^ 2) < R₂ - R₁ :=
+      (Real.sqrt_lt' (by linarith)).mpr hsq_diff
+    have hcs : ((z 0 - x 0) * x 0 + (z 1 - x 1) * x 1) ^ 2 ≤
+        ((z 0 - x 0) ^ 2 + (z 1 - x 1) ^ 2) * (x 0 ^ 2 + x 1 ^ 2) := by
+      nlinarith [sq_nonneg ((z 0 - x 0) * x 1 - (z 1 - x 1) * x 0)]
+    have hcross : (z 0 - x 0) * x 0 + (z 1 - x 1) * x 1 ≤
+        √((z 0 - x 0) ^ 2 + (z 1 - x 1) ^ 2) * √(x 0 ^ 2 + x 1 ^ 2) := by
+      rw [← Real.sqrt_mul (by positivity)]
+      exact Real.le_sqrt_of_sq_le hcs
+    have hprod : √((z 0 - x 0) ^ 2 + (z 1 - x 1) ^ 2) * √(x 0 ^ 2 + x 1 ^ 2) <
+        (R₂ - R₁) * R₁ :=
+      mul_lt_mul'' hr2 hr1 (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+    nlinarith [hx.1, hsq_diff, hcross, hprod]
+  have tShell := convex_shell_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono
+    hconv1 mC1 (lt_min (by positivity) (by positivity)) hball1
+    hconvBig (measurableSet_shift' _ mC3) (isBounded_shift' _ bC3)
+    (lt_min (by linarith) hh) hclear
+  rw [convexWallArea_shift, convexWallArea_cyl hR₂ (show 0 < 3 * h by positivity),
+    convexWallArea_cyl hR₁ hh] at tShell
+  have tCyl2 : Tendsto (perSquare s (cyl R₂ h)) atTop (𝓝 (σ * cylWallArea R₂ h)) := by
+    have h1 := cyl_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono hR₂ hh
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    have heq : ((· + (0 : Space)) '' ((LinearIsometryEquiv.refl ℝ Space) '' cyl R₂ h)) =
+        cyl R₂ h := by ext x; simp
+    rwa [heq] at h1
+  have tDbot : Tendsto (perSquare s Dbot) atTop (𝓝 (σ * cylWallArea R₂ h)) := by
+    refine tCyl2.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift hs mC2 bC2 _ ht).symm
+  have tDtop : Tendsto (perSquare s Dtop) atTop (𝓝 (σ * cylWallArea R₂ h)) := by
+    refine tCyl2.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift hs mC2 bC2 _ ht).symm
+  let U : Set (Fin 2 → ℝ) := {y | R₁ ^ 2 < y 0 ^ 2 + y 1 ^ 2 ∧ y 0 ^ 2 + y 1 ^ 2 < R₂ ^ 2}
+  have hUopen : IsOpen U :=
+    (isOpen_lt continuous_const (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2))).inter
+      (isOpen_lt (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2)) continuous_const)
+  have hUvol : volume.real U = Real.pi * (R₂ ^ 2 - R₁ ^ 2) := by
+    let D1 : Set (Fin 2 → ℝ) := {y | y 0 ^ 2 + y 1 ^ 2 < R₁ ^ 2}
+    let D2 : Set (Fin 2 → ℝ) := {y | y 0 ^ 2 + y 1 ^ 2 < R₂ ^ 2}
+    let C1 : Set (Fin 2 → ℝ) := {y | y 0 ^ 2 + y 1 ^ 2 = R₁ ^ 2}
+    have hD1sub : D1 ⊆ D2 := fun y hy => by
+      change y 0 ^ 2 + y 1 ^ 2 < R₁ ^ 2 at hy
+      change y 0 ^ 2 + y 1 ^ 2 < R₂ ^ 2
+      nlinarith
+    have hC1sub : C1 ⊆ D2 \ D1 := fun y hy => by
+      change y 0 ^ 2 + y 1 ^ 2 = R₁ ^ 2 at hy
+      exact ⟨by change y 0 ^ 2 + y 1 ^ 2 < R₂ ^ 2; nlinarith,
+        fun h => by change y 0 ^ 2 + y 1 ^ 2 < R₁ ^ 2 at h; linarith⟩
+    have hUeq : U = (D2 \ D1) \ C1 := by
+      ext y; simp only [U, D1, D2, C1, Set.mem_sdiff, mem_ofPred_eq]
+      constructor
+      · rintro ⟨h1, h2⟩; exact ⟨⟨h2, by linarith⟩, by linarith⟩
+      · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨lt_of_le_of_ne (not_lt.mp h2) (Ne.symm h3), h1⟩
+    have mD1 : MeasurableSet D1 :=
+      (isOpen_lt (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2))
+        continuous_const).measurableSet
+    have mC1' : MeasurableSet C1 :=
+      (isClosed_eq (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2))
+        continuous_const).measurableSet
+    have hD2fin : volume D2 ≠ ⊤ := by rw [volume_disk2D' hR₂.le]; exact ENNReal.ofReal_ne_top
+    rw [hUeq, measureReal_sdiff hC1sub mC1'
+        (measure_ne_top_of_subset Set.sdiff_subset hD2fin),
+      measureReal_sdiff hD1sub mD1 hD2fin, Measure.real, Measure.real, Measure.real,
+      volume_disk2D' hR₂.le, volume_disk2D' hR₁.le, volume_circle2D_zero' hR₁.le,
+      ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity),
+      ENNReal.toReal_zero]
+    ring
+  have hann_thick (y : Fin 2 → ℝ) (hy : y ∈ U) :
+      ∃ r > 0, r ≤ h ∧ ∀ y' : Fin 2 → ℝ, dist y' y < r →
+        R₁ ^ 2 < y' 0 ^ 2 + y' 1 ^ 2 ∧ y' 0 ^ 2 + y' 1 ^ 2 < R₂ ^ 2 := by
+    obtain ⟨r, hr0, hballU⟩ := Metric.isOpen_iff.mp hUopen y hy
+    exact ⟨min r h, lt_min hr0 hh, min_le_right _ _,
+      fun y' hy' => hballU (Metric.mem_ball.mpr (lt_of_lt_of_le hy' (min_le_left _ _)))⟩
+  have hcl_ann {Z : Set Space} (hZ : Z ⊆ {x : Space | R₁ ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 ∧
+      x 0 ^ 2 + x 1 ^ 2 ≤ R₂ ^ 2}) (z : Space) (hz : z ∈ closure Z) :
+      R₁ ^ 2 ≤ z 0 ^ 2 + z 1 ^ 2 ∧ z 0 ^ 2 + z 1 ^ 2 ≤ R₂ ^ 2 := by
+    have hcl : IsClosed {x : Space | R₁ ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 ∧ x 0 ^ 2 + x 1 ^ 2 ≤ R₂ ^ 2} :=
+      (isClosed_le continuous_const
+        (((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2).add
+          ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2))).inter
+      (isClosed_le
+        (((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2).add
+          ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2)) continuous_const)
+    exact closure_minimal hZ hcl hz
+  have hnull_ann (X₁ X₂ : Set Space)
+      (hsub : ∀ y : Fin 2 → ℝ,
+        orthoFrame (EuclideanSpace.single 2 1) (WithLp.toLp 2 ![y 0, y 1, 0]) ∈
+          closure X₁ ∩ closure X₂ →
+        R₁ ^ 2 ≤ y 0 ^ 2 + y 1 ^ 2 ∧ y 0 ^ 2 + y 1 ^ 2 ≤ R₂ ^ 2) :
+      volume ({y : Fin 2 → ℝ |
+        orthoFrame (EuclideanSpace.single 2 1) (WithLp.toLp 2 ![y 0, y 1, 0]) ∈
+          closure X₁ ∩ closure X₂} \ U) = 0 := by
+    refine measure_mono_null (fun y ⟨hcl, hyU⟩ => ?_)
+      (measure_union_null (volume_circle2D_zero' hR₁.le) (volume_circle2D_zero' hR₂.le))
+    have ⟨hlo, hhi⟩ := hsub y hcl
+    rcases eq_or_lt_of_le hlo with heq1 | hlt1
+    · exact Or.inl heq1.symm
+    · rcases eq_or_lt_of_le hhi with heq2 | hlt2
+      · exact Or.inr heq2
+      · exact False.elim (hyU ⟨hlt1, hlt2⟩)
+  have hsh1 := plane_gluing_shared_tendsto hs hrot hblk
+    (measurableSet_shift' _ mC2) (isBounded_shift' _ bC2)
+    (mA.union (measurableSet_shift' _ mC2)) (bA.union (isBounded_shift' _ bC2))
+    (v := EuclideanSpace.single 2 1) (by simp) 0
+    (fun x hx => by rw [inner_eq_sum_coords]; simp; linarith [((hmem_sh R₂ h (-h) x).mp hx).2.2])
+    (fun x hx => by
+      rw [inner_eq_sum_coords]
+      simp only [PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+        show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, mul_zero, add_zero, zero_add, mul_one]
+      rcases hx with hx1 | hx2
+      · exact hx1.1.2.1
+      · linarith [((hmem_sh R₂ h h x).mp hx2).2.1])
+    hUopen
+    (fun y hy => by
+      obtain ⟨r, hr0, hrh, hbd⟩ := hann_thick y hy
+      refine ⟨r, hr0, fun y' hy' z hz => ?_, fun y' hy' z hz => ?_⟩
+      · rw [orthoFrame_single_two, hmem_sh]
+        exact ⟨by simpa using (hbd y' hy').2, by simp; linarith [hz.1], by simp; linarith [hz.2]⟩
+      · rw [orthoFrame_single_two]; left
+        refine ⟨⟨by simpa using (hbd y' hy').2, by simpa using hz.1,
+          by simp; linarith [hz.2]⟩, fun hc => ?_⟩
+        have h1 := (hbd y' hy').1
+        have h2 := hc.1
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h2
+        linarith)
+    (hnull_ann Dbot (annularCyl R₁ R₂ h ∪ Dtop) fun y ⟨hcl1, hcl2⟩ => by
+      have hcl_A : closure (annularCyl R₁ R₂ h) ⊆
+          {x : Space | R₁ ^ 2 ≤ x 0 ^ 2 + x 1 ^ 2 ∧ x 0 ^ 2 + x 1 ^ 2 ≤ R₂ ^ 2} :=
+        closure_minimal (fun x ⟨hx2, hx1⟩ =>
+          ⟨not_lt.mp fun hlt => hx1 ⟨hlt, hx2.2.1, hx2.2.2⟩, hx2.1.le⟩)
+          ((isClosed_le continuous_const
+            (((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2).add
+              ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2))).inter
+          (isClosed_le
+            (((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2).add
+              ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2))
+            continuous_const))
+      have hcl_top : closure Dtop ⊆ {x : Space | h ≤ x 2} :=
+        closure_minimal (fun x hx => ((hmem_sh R₂ h h x).mp hx).2.1)
+          (isClosed_le continuous_const (EuclideanSpace.proj (2 : Fin 3) : Space →L[ℝ] ℝ).continuous)
+      rw [closure_union] at hcl2
+      rcases hcl2 with hA' | hT'
+      · have h1 := hcl_A hA'
+        rw [orthoFrame_single_two] at h1; simpa using h1
+      · have h1 := hcl_top hT'
+        rw [orthoFrame_single_two] at h1
+        have h1' : h ≤ 0 := by simpa using h1
+        linarith)
+  rw [hpart, hUvol] at hsh1
+  have tMid : Tendsto (perSquare s (annularCyl R₁ R₂ h ∪ Dtop)) atTop
+      (𝓝 (σ * (cylWallArea R₂ (3 * h) + cylWallArea R₁ h) - σ * cylWallArea R₂ h +
+        2 * σ * (Real.pi * (R₂ ^ 2 - R₁ ^ 2)))) := by
+    refine ((tShell.sub tDbot).add hsh1).congr fun t => by ring
+  have hsh2 := plane_gluing_shared_tendsto hs hrot hblk mA bA
+    (measurableSet_shift' _ mC2) (isBounded_shift' _ bC2)
+    (v := EuclideanSpace.single 2 1) (by simp) h
+    (fun x hx => by rw [inner_eq_sum_coords]; simpa using hx.1.2.2)
+    (fun x hx => by rw [inner_eq_sum_coords]; simpa using ((hmem_sh R₂ h h x).mp hx).2.1)
+    hUopen
+    (fun y hy => by
+      obtain ⟨r, hr0, hrh, hbd⟩ := hann_thick y hy
+      refine ⟨r, hr0, fun y' hy' z hz => ?_, fun y' hy' z hz => ?_⟩
+      · rw [orthoFrame_single_two]
+        refine ⟨⟨by simpa using (hbd y' hy').2, by simp; linarith [hz.1],
+          by simpa using hz.2⟩, fun hc => ?_⟩
+        have h1 := (hbd y' hy').1
+        have h2 := hc.1
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h2
+        linarith
+      · rw [orthoFrame_single_two, hmem_sh]
+        exact ⟨by simpa using (hbd y' hy').2, by simpa using hz.1, by simp; linarith [hz.2]⟩)
+    (by
+      refine measure_mono_null (fun y ⟨hcl, hyU⟩ => ?_)
+        (measure_union_null (volume_circle2D_zero' hR₁.le) (volume_circle2D_zero' hR₂.le))
+      have h1 := hcl_ann (Z := annularCyl R₁ R₂ h) (fun x hx =>
+        ⟨not_lt.mp fun hlt => hx.2 ⟨hlt, hx.1.2.1, hx.1.2.2⟩, hx.1.1.le⟩) _ hcl.1
+      rw [orthoFrame_single_two] at h1
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h1
+      rcases eq_or_lt_of_le h1.1 with heq1 | hlt1
+      · exact Or.inl heq1.symm
+      · rcases eq_or_lt_of_le h1.2 with heq2 | hlt2
+        · exact Or.inr heq2
+        · exact False.elim (hyU ⟨hlt1, hlt2⟩))
+  rw [hUvol] at hsh2
+  have tFinal : Tendsto (perSquare s (annularCyl R₁ R₂ h)) atTop
+      (𝓝 ((σ * (cylWallArea R₂ (3 * h) + cylWallArea R₁ h) - σ * cylWallArea R₂ h +
+        2 * σ * (Real.pi * (R₂ ^ 2 - R₁ ^ 2))) - σ * cylWallArea R₂ h +
+        2 * σ * (Real.pi * (R₂ ^ 2 - R₁ ^ 2)))) := by
+    refine ((tMid.sub tDtop).add hsh2).congr fun t => by ring
+  refine tFinal.trans_eq ?_
+  rw [cylWallArea, cylWallArea, cylWallArea, annularCylWallArea]
+  ring
 
 theorem spool_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
@@ -3918,7 +4888,132 @@ theorem spool_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ}
     (Q : Space ≃ₗᵢ[ℝ] Space) (v : Space) :
     Tendsto (perSquare s ((· + v) '' (Q '' spool R₁ h₁ R₂ h₂))) atTop
       (𝓝 (σ * spoolWallArea R₁ h₁ R₂ h₂)) := by
-  sorry
+  have hR₂ : 0 < R₂ := lt_trans hR₁ hR
+  obtain ⟨-, mC1, bC1, -⟩ := cyl_props hR₁ hh₁
+  obtain ⟨-, mC2, bC2, -⟩ := cyl_props hR₂ hh₂
+  let mid : Set Space := (· + EuclideanSpace.single 2 h₂) '' cyl R₁ h₁
+  let top : Set Space := (· + EuclideanSpace.single 2 (h₂ + h₁)) '' cyl R₂ h₂
+  have mMid : MeasurableSet mid := measurableSet_shift' _ mC1
+  have bMid : Bornology.IsBounded mid := isBounded_shift' _ bC1
+  have mTop : MeasurableSet top := measurableSet_shift' _ mC2
+  have bTop : Bornology.IsBounded top := isBounded_shift' _ bC2
+  have mSp : MeasurableSet (spool R₁ h₁ R₂ h₂) := (mC2.union mMid).union mTop
+  have bSp : Bornology.IsBounded (spool R₁ h₁ R₂ h₂) := (bC2.union bMid).union bTop
+  suffices hgoal : Tendsto (perSquare s (spool R₁ h₁ R₂ h₂)) atTop
+      (𝓝 (σ * spoolWallArea R₁ h₁ R₂ h₂)) by
+    refine hgoal.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift_rot hs hrot mSp bSp Q v ht).symm
+  have tCyl (R H : ℝ) (hR0 : 0 < R) (hH0 : 0 < H) :
+      Tendsto (perSquare s (cyl R H)) atTop (𝓝 (σ * cylWallArea R H)) := by
+    have h1 := cyl_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono hR0 hH0
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    have heq : ((· + (0 : Space)) '' ((LinearIsometryEquiv.refl ℝ Space) '' cyl R H)) = cyl R H := by
+      ext x; simp
+    rwa [heq] at h1
+  have tBot := tCyl R₂ h₂ hR₂ hh₂
+  have tMid : Tendsto (perSquare s mid) atTop (𝓝 (σ * cylWallArea R₁ h₁)) := by
+    refine (tCyl R₁ h₁ hR₁ hh₁).congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift hs mC1 bC1 _ ht).symm
+  have tTop : Tendsto (perSquare s top) atTop (𝓝 (σ * cylWallArea R₂ h₂)) := by
+    refine tBot.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift hs mC2 bC2 _ ht).symm
+  have hmem_sh (r H z₀ : ℝ) (x : Space) :
+      x ∈ (· + EuclideanSpace.single 2 z₀) '' cyl r H ↔
+        x 0 ^ 2 + x 1 ^ 2 < r ^ 2 ∧ z₀ ≤ x 2 ∧ x 2 < z₀ + H := by
+    constructor
+    · rintro ⟨y, ⟨hy1, hy2, hy3⟩, rfl⟩
+      simp only [PiLp.add_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+        show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, add_zero]
+      exact ⟨hy1, by linarith, by linarith⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨x - EuclideanSpace.single 2 z₀, ⟨?_, ?_, ?_⟩, sub_add_cancel _ _⟩
+      · simp only [PiLp.sub_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+          show (1 : Fin 3) ≠ 2 by decide, ite_false, sub_zero]; exact h1
+      · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+      · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+  let U : Set (Fin 2 → ℝ) := {y | y 0 ^ 2 + y 1 ^ 2 < R₁ ^ 2}
+  have hUopen : IsOpen U :=
+    isOpen_lt (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2)) continuous_const
+  have hUvol : volume.real U = Real.pi * R₁ ^ 2 := by
+    rw [Measure.real, volume_disk2D' hR₁.le, ENNReal.toReal_ofReal (by positivity)]
+  have hdisk_r (y : Fin 2 → ℝ) (hy : y ∈ U) :
+      ∃ r > 0, r ≤ min h₁ h₂ ∧ ∀ y' : Fin 2 → ℝ, dist y' y < r → y' 0 ^ 2 + y' 1 ^ 2 < R₁ ^ 2 := by
+    obtain ⟨r, hr0, hballU⟩ := Metric.isOpen_iff.mp hUopen y hy
+    exact ⟨min r (min h₁ h₂), lt_min hr0 (lt_min hh₁ hh₂), min_le_right _ _,
+      fun y' hy' => hballU (Metric.mem_ball.mpr (lt_of_lt_of_le hy' (min_le_left _ _)))⟩
+  have hcl_mid : closure mid ⊆ {x : Space | x 0 ^ 2 + x 1 ^ 2 ≤ R₁ ^ 2} :=
+    closure_minimal (fun x hx => ((hmem_sh R₁ h₁ h₂ x).mp hx).1.le)
+      (isClosed_le (((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2).add
+        ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous.pow 2)) continuous_const)
+  have hglue1 := plane_gluing_has_surface_factor hs hrot hblk mC2 bC2 mMid bMid
+    (v := EuclideanSpace.single 2 1) (by simp) h₂
+    (fun x hx => by rw [inner_eq_sum_coords]; simpa using hx.2.2)
+    (fun x hx => by rw [inner_eq_sum_coords]; simpa using ((hmem_sh R₁ h₁ h₂ x).mp hx).2.1)
+    hUopen
+    (fun y hy => by
+      obtain ⟨r, hr0, hrh, hbd⟩ := hdisk_r y hy
+      have hr1 : r ≤ h₁ := hrh.trans (min_le_left _ _)
+      have hr2 : r ≤ h₂ := hrh.trans (min_le_right _ _)
+      refine ⟨r, hr0, fun y' hy' z hz => ?_, fun y' hy' z hz => ?_⟩
+      · rw [orthoFrame_single_two]
+        have h1 := hbd y' hy'
+        exact ⟨by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith,
+          by simp; linarith [hz.1], by simpa using hz.2⟩
+      · rw [orthoFrame_single_two, hmem_sh]
+        exact ⟨by simpa using hbd y' hy', by simpa using hz.1, by simp; linarith [hz.2]⟩)
+    (by
+      refine measure_mono_null (fun y ⟨hcl, hyU⟩ => ?_) (volume_circle2D_zero' hR₁.le)
+      have h1 := hcl_mid hcl.2
+      rw [orthoFrame_single_two] at h1
+      have hle : y 0 ^ 2 + y 1 ^ 2 ≤ R₁ ^ 2 := by simpa using h1
+      exact le_antisymm hle (not_lt.mp hyU))
+    tBot tMid
+  have hglue2 := plane_gluing_has_surface_factor hs hrot hblk (mC2.union mMid) (bC2.union bMid)
+    mTop bTop (v := EuclideanSpace.single 2 1) (by simp) (h₂ + h₁)
+    (fun x hx => by
+      rw [inner_eq_sum_coords]
+      simp only [PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+        show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, mul_zero, add_zero, zero_add, mul_one]
+      rcases hx with hx1 | hx2
+      · linarith [hx1.2.2]
+      · exact ((hmem_sh R₁ h₁ h₂ x).mp hx2).2.2)
+    (fun x hx => by
+      rw [inner_eq_sum_coords]; simpa using ((hmem_sh R₂ h₂ (h₂ + h₁) x).mp hx).2.1)
+    hUopen
+    (fun y hy => by
+      obtain ⟨r, hr0, hrh, hbd⟩ := hdisk_r y hy
+      have hr1 : r ≤ h₁ := hrh.trans (min_le_left _ _)
+      have hr2 : r ≤ h₂ := hrh.trans (min_le_right _ _)
+      refine ⟨r, hr0, fun y' hy' z hz => ?_, fun y' hy' z hz => ?_⟩
+      · rw [orthoFrame_single_two]; right; rw [hmem_sh]
+        exact ⟨by simpa using hbd y' hy', by simp; linarith [hz.1], by simpa using hz.2⟩
+      · rw [orthoFrame_single_two, hmem_sh]
+        have h1 := hbd y' hy'
+        exact ⟨by simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith,
+          by simpa using hz.1, by simp; linarith [hz.2]⟩)
+    (by
+      refine measure_mono_null (fun y ⟨hcl, hyU⟩ => ?_) (volume_circle2D_zero' hR₁.le)
+      have hcl_bot : closure (cyl R₂ h₂) ⊆ {x : Space | x 2 ≤ h₂} :=
+        closure_minimal (fun x hx => hx.2.2.le)
+          (isClosed_le (EuclideanSpace.proj (2 : Fin 3) : Space →L[ℝ] ℝ).continuous continuous_const)
+      have h1 := hcl.1
+      rw [closure_union] at h1
+      rcases h1 with hB | hM
+      · have h2 := hcl_bot hB
+        rw [orthoFrame_single_two] at h2
+        have h2' : h₂ + h₁ ≤ h₂ := by simpa using h2
+        linarith
+      · have h2 := hcl_mid hM
+        rw [orthoFrame_single_two] at h2
+        have hle : y 0 ^ 2 + y 1 ^ 2 ≤ R₁ ^ 2 := by simpa using h2
+        exact le_antisymm hle (not_lt.mp hyU))
+    hglue1 tTop
+  refine hglue2.trans_eq ?_
+  rw [hUvol, cylWallArea, cylWallArea, spoolWallArea]
+  ring
 
 theorem nestedBallInShell_has_surface_factor_of_factor {s : Set Space → ℝ} {ε σ : ℝ} {η : ℝ → ℝ}
     (hs : IsRegionEntropy s) (hrot : RotationInvariant s) (hnull : NullInsensitive s)
@@ -3927,7 +5022,40 @@ theorem nestedBallInShell_has_surface_factor_of_factor {s : Set Space → ℝ} {
     {R₀ R₁ R₂ : ℝ} (hR₀ : 0 < R₀) (h01 : R₀ < R₁) (h12 : R₁ < R₂) (v : Space) :
     Tendsto (perSquare s ((· + v) '' nestedBallInShell R₀ R₁ R₂)) atTop
       (𝓝 (σ * nestedBallInShellWallArea R₀ R₁ R₂)) := by
-  sorry
+  have hR₁ : 0 < R₁ := lt_trans hR₀ h01
+  have mSh : MeasurableSet (sphericalShell R₁ R₂) :=
+    Metric.isOpen_ball.measurableSet.diff Metric.isOpen_ball.measurableSet
+  have bSh : Bornology.IsBounded (sphericalShell R₁ R₂) :=
+    Metric.isBounded_ball.subset Set.sdiff_subset
+  have mN : MeasurableSet (nestedBallInShell R₀ R₁ R₂) :=
+    Metric.isOpen_ball.measurableSet.union mSh
+  have bN : Bornology.IsBounded (nestedBallInShell R₀ R₁ R₂) :=
+    Metric.isBounded_ball.union bSh
+  suffices hgoal : Tendsto (perSquare s (nestedBallInShell R₀ R₁ R₂)) atTop
+      (𝓝 (σ * nestedBallInShellWallArea R₀ R₁ R₂)) by
+    refine hgoal.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    exact (perSquare_shift hs mN bN v ht).symm
+  have t0 := ball_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono hR₀ (0 : Space)
+  have t1 := sphericalShell_has_surface_factor_of_factor hs hrot hnull hε hshare hη hblk hmono
+    hR₁ (0 : Space) (0 : Space) (by simpa using h12)
+  have hsep : ∀ x ∈ Metric.ball (0 : Space) R₀, ∀ y ∈ sphericalShell R₁ R₂,
+      R₁ - R₀ ≤ ‖x - y‖ := by
+    intro x hx y hy
+    rw [Metric.mem_ball, dist_zero_right] at hx
+    have hy1 : R₁ ≤ ‖y‖ := by
+      have hnot := hy.2
+      rw [Metric.mem_ball, dist_zero_right] at hnot
+      exact not_lt.mp hnot
+    have htri : ‖y‖ ≤ ‖x‖ + ‖x - y‖ := by
+      calc ‖y‖ = ‖x - (x - y)‖ := by congr 1; abel
+        _ ≤ ‖x‖ + ‖x - y‖ := norm_sub_le _ _
+    linarith
+  have hu := separated_union_has_surface_factor hs hblk Metric.isOpen_ball.measurableSet
+    Metric.isBounded_ball mSh bSh (by linarith : 0 < R₁ - R₀) hsep t0 t1
+  refine hu.trans_eq ?_
+  rw [sphericalShellWallArea, nestedBallInShellWallArea]
+  ring
 
 theorem entropy_has_smoothAndNonConvex_factor {S : Set (Fin 4 → ℝ) → ℝ≥0∞} {ε : ℝ}
     {S₀ : ℝ≥0∞} {η : ℝ → ℝ} (hε : 0 < ε) (hS₀ : S₀ ≠ ⊤)
@@ -3968,7 +5096,41 @@ theorem entropy_has_smoothAndNonConvex_factor {S : Set (Fin 4 → ℝ) → ℝ�
         (∀ i j : Fin n, i ≠ j → ∃ δ > 0, ∀ x ∈ K i, ∀ y ∈ K j, δ ≤ ‖x - y‖) →
         Tendsto (perSquare (atRest S) (⋃ i : Fin n, K i)) atTop
           (𝓝 (σ * ∑ i : Fin n, convexWallArea (K i)))) := by
-  sorry
+  obtain ⟨σ, hσ0, hblk, hpos, -, -⟩ :=
+    entropy_has_roundBody_factor hε hS₀ hcell hreg hrot hnull hshare hη hmono
+  refine ⟨σ, hσ0, hblk, hpos, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rintro K hconv mK bK ⟨x₀, r, hr, hball⟩
+    exact convexBody_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+      hconv mK bK hr hball
+  · exact fun hR hh Q v =>
+      capsule_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono hR hh Q v
+  · rintro K₁ K₂ hconv₁ mK₁ ⟨x₁, r₁, hr₁, hball₁⟩ hconv₂ mK₂ bK₂ ⟨δ, hδ, hclear⟩
+    exact convex_shell_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+      hconv₁ mK₁ hr₁ hball₁ hconv₂ mK₂ bK₂ hδ hclear
+  · exact fun hR₁ v₁ v₂ hfit =>
+      sphericalShell_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+        hR₁ v₁ v₂ hfit
+  · exact fun hR₁ hR hh Q v =>
+      annularCyl_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+        hR₁ hR hh Q v
+  · exact fun hR₁ hR hh₁ hh₂ Q v =>
+      spool_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+        hR₁ hR hh₁ hh₂ Q v
+  · exact fun hR₀ h01 h12 v =>
+      nestedBallInShell_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+        hR₀ h01 h12 v
+  · intro n K hK hsep
+    have hu : (⋃ i : Fin n, K i) = ⋃ i ∈ (Finset.univ : Finset (Fin n)), K i := by simp
+    rw [hu]
+    have h1 := finset_separated_union_has_surface_factor hreg hblk Finset.univ K
+      (fun i => σ * convexWallArea (K i))
+      (fun i _ => (hK i).2.1) (fun i _ => (hK i).2.2.1)
+      (fun i _ j _ hij => hsep i j hij)
+      (fun i _ => by
+        obtain ⟨x₀, r, hr, hball⟩ := (hK i).2.2.2
+        exact convexBody_has_surface_factor_of_factor hreg hrot hnull hε hshare hη hblk hmono
+          (hK i).1 (hK i).2.1 (hK i).2.2.1 hr hball)
+    simpa only [Finset.mul_sum] using h1
 
 theorem isotropic_witness_smooth_and_nonconvex {ε : ℝ} (hε : 0 < ε) :
     ∃ σ : ℝ, 0 < σ ∧
@@ -3985,7 +5147,85 @@ theorem isotropic_witness_smooth_and_nonconvex {ε : ℝ} (hε : 0 < ε) :
         (𝓝 (σ * spoolWallArea 1 2 3 1)) ∧
       Tendsto (perSquare (atRest (repairedIso ε)) (nestedBallInShell 1 2 3)) atTop
         (𝓝 (σ * nestedBallInShellWallArea 1 2 3)) := by
-  sorry
+  obtain ⟨S₀, hS₀, hcell, hreg, hrot, hnull, hshare, hmono, X, hXblk, hXpos⟩ :=
+    isotropic_witness_meets_all_convex hε
+  obtain ⟨σ, -, hblk, hpos, -, hcap, -, hsph, hann, hspool, hnest, -⟩ :=
+    entropy_has_smoothAndNonConvex_factor hε hS₀ hcell hreg hrot hnull hshare
+      tendsto_const_nhds hmono
+  have htriv (Z : Set Space) :
+      ((· + (0 : Space)) '' ((LinearIsometryEquiv.refl ℝ Space) '' Z)) = Z := by
+    ext x; simp
+  have htriv0 (Z : Set Space) : ((· + (0 : Space)) '' Z) = Z := by ext x; simp
+  refine ⟨σ, hpos.mpr ⟨X, hXblk, hXpos⟩, hblk, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h1 := ellipsoid_has_surface_factor_of_factor hreg hrot hnull hε hshare
+      tendsto_const_nhds hblk hmono (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 2)
+      (by norm_num : (0 : ℝ) < 3) (LinearIsometryEquiv.refl ℝ Space) 0
+    rwa [htriv] at h1
+  · have h1 := hcap (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 2)
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    rwa [htriv] at h1
+  · exact hsph (R₁ := 1) (R₂ := 2) (by norm_num) (0 : Space) (0 : Space)
+      (by simp only [sub_self, norm_zero, zero_add]; norm_num)
+  · have h1 := hann (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 2)
+      (by norm_num : (0 : ℝ) < 3) (LinearIsometryEquiv.refl ℝ Space) 0
+    rwa [htriv] at h1
+  · have h1 := hspool (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 3)
+      (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 1)
+      (LinearIsometryEquiv.refl ℝ Space) 0
+    rwa [htriv] at h1
+  · have h1 := hnest (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) < 2)
+      (by norm_num : (2 : ℝ) < 3) (0 : Space)
+    rwa [htriv0] at h1
+
+private theorem symmDiff_sub_of_sameObservers {ε : ℝ} {X Y : Set Space} {R : Set (Fin 4 → ℝ)}
+    (h : SameObservers (slice 0 X) (slice 0 Y ∪ R)) {a : Space} (ha : ‖a‖ ≤ ε) :
+    symmDiff X ((· + a) '' X) ⊆
+      symmDiff Y ((· + a) '' Y) ∪ (near ε R ∪ (· + a) '' near ε R) := by
+  have hYX := subset_of_sameObservers h
+  rintro z (⟨hz, hz'⟩ | ⟨⟨w, hw, rfl⟩, hz⟩)
+  · have h1' : z - a ∉ X := fun h1' => hz' ⟨z - a, h1', sub_add_cancel z a⟩
+    by_cases hzY : z ∈ Y
+    · refine Or.inl (Or.inl ⟨hzY, ?_⟩)
+      rintro ⟨w, hw, rfl⟩; exact h1' (by simpa using hYX hw)
+    · exact Or.inr (Or.inl (mem_near h hz hzY h1' (by simpa using ha)))
+  · by_cases hwY : w ∈ Y
+    · exact Or.inl (Or.inr ⟨⟨w, hwY, rfl⟩, fun h1' => hz (hYX h1')⟩)
+    · exact Or.inr (Or.inr ⟨w, mem_near h hw hwY hz (by simpa using ha), rfl⟩)
+
+private theorem atRest_repairedAxisRegion_gen {ε : ℝ} (hε : 0 < ε) {X : Set Space}
+    (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :
+    atRest (repairedAxisRegion ε) X = neighbourPairs ε X := by
+  have h0 : 0 ≤ neighbourPairs ε X := Finset.sum_nonneg fun _ _ => measureReal_nonneg
+  have hle : repairedAxisRegion ε (slice 0 X) = ENNReal.ofReal (neighbourPairs ε X) := by
+    refine le_antisymm ?_ (le_iInf₂ fun p hp => ?_)
+    · refine (iInf₂_le (f := fun (p : Set Space × Set (Fin 4 → ℝ)) _ =>
+          ENNReal.ofReal (neighbourPairs ε p.1) + 6 * volume (near ε p.2))
+        (X, ∅) ⟨mX, bX, fun e w _ => by simp⟩).trans_eq ?_
+      simp [near]
+    · have hnn (W : Set Space) (i : Fin 3) : 0 ≤ cutPairs (EuclideanSpace.single i ε) W :=
+        measureReal_nonneg
+      rw [neighbourPairs, neighbourPairs, ENNReal.ofReal_sum_of_nonneg fun i _ => hnn _ i,
+        ENNReal.ofReal_sum_of_nonneg fun i _ => hnn _ i]
+      have hcut (i : Fin 3) : ENNReal.ofReal (cutPairs (EuclideanSpace.single i ε) X) ≤
+          ENNReal.ofReal (cutPairs (EuclideanSpace.single i ε) p.1) + 2 * volume (near ε p.2) := by
+        have hof (W : Set Space) (bW : Bornology.IsBounded W) :
+            ENNReal.ofReal (cutPairs (EuclideanSpace.single i ε) W) =
+              volume (symmDiff W ((· + (EuclideanSpace.single i ε : Space)) '' W)) :=
+          ofReal_measureReal (measure_ne_top_of_subset symmDiff_subset_union
+            (bW.union (isBounded_shift' _ bW)).measure_lt_top.ne)
+        rw [hof _ bX, hof _ hp.2.1]
+        have hnorm : ‖(EuclideanSpace.single i ε : Space)‖ ≤ ε := by
+          simp [Real.norm_eq_abs, abs_of_pos hε]
+        have hsub := symmDiff_sub_of_sameObservers hp.2.2 hnorm
+        refine (measure_mono hsub).trans ((measure_union_le _ _).trans ?_)
+        gcongr
+        refine (measure_union_le _ _).trans_eq ?_
+        rw [image_add_right, measure_preimage_add_right, two_mul]
+      refine (Finset.sum_le_sum fun i _ => hcut i).trans_eq ?_
+      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, ← mul_assoc]
+      norm_num
+  rw [atRest, hle, ENNReal.toReal_ofReal h0]
 
 theorem axis_rules_fail_on_nonconvex_shells {ε R₁ R₂ h : ℝ} (hε : 0 < ε) (hR₁ : 0 < R₁)
     (hR : R₁ < R₂) (hh : 0 < h) :
@@ -4005,7 +5245,520 @@ theorem axis_rules_fail_on_nonconvex_shells {ε R₁ R₂ h : ℝ} (hε : 0 < ε
         (𝓝 ((2 * Real.pi * (R₂ ^ 2 - R₁ ^ 2) + 8 * (R₂ + R₁) * h) * ε)) ∧
       ε * annularCylWallArea R₁ R₂ h <
         (2 * Real.pi * (R₂ ^ 2 - R₁ ^ 2) + 8 * (R₂ + R₁) * h) * ε := by
-  sorry
+  have hR₂ : 0 < R₂ := lt_trans hR₁ hR
+  obtain ⟨S₀, hS₀, hcell, hreg, hnull, hshare, hturn, hmono, hblk, hnotrot,
+    htenCyl1, -, htenBall1, -⟩ := axis_rules_fail_on_round_bodies hε hR₁ hh
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, htenCyl2, -, htenBall2, -⟩ :=
+    axis_rules_fail_on_round_bodies hε hR₂ hh
+  obtain ⟨-, mC1, bC1, -⟩ := cyl_props hR₁ hh
+  obtain ⟨-, mC2, bC2, -⟩ := cyl_props hR₂ hh
+  have hat {X : Set Space} (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :=
+    atRest_repairedAxisRegion_gen hε mX bX
+  have hgrown_ball (R t : ℝ) (ht : 0 < t) :
+      grown t (Metric.ball (0 : Space) R) = Metric.ball (0 : Space) (t * R) := by
+    ext x
+    simp only [grown, mem_image, Metric.mem_ball, dist_zero_right]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos ht]
+      exact mul_lt_mul_of_pos_left hy ht
+    · intro hx
+      refine ⟨t⁻¹ • x, ?_, smul_inv_smul₀ ht.ne' x⟩
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr ht)]
+      have h1 := mul_lt_mul_of_pos_left hx (inv_pos.mpr ht)
+      rwa [← mul_assoc, inv_mul_cancel₀ ht.ne', one_mul] at h1
+  have hgrown_cyl (R H t : ℝ) (ht : 0 < t) :
+      grown t (cyl R H) = cyl (t * R) (t * H) := by
+    ext x
+    simp only [grown, cyl, mem_image, mem_ofPred_eq]
+    constructor
+    · rintro ⟨y, ⟨h1, h2, h3⟩, rfl⟩
+      simp only [PiLp.smul_apply, smul_eq_mul]
+      exact ⟨by nlinarith [sq_pos_of_pos ht], mul_nonneg ht.le h2, mul_lt_mul_of_pos_left h3 ht⟩
+    · rintro ⟨h1, h2, h3⟩
+      refine ⟨t⁻¹ • x, ⟨?_, ?_, ?_⟩, smul_inv_smul₀ ht.ne' x⟩
+      · simp only [PiLp.smul_apply, smul_eq_mul]
+        have hts : 0 < (t⁻¹) ^ 2 := sq_pos_of_pos (inv_pos.mpr ht)
+        have hmul := mul_lt_mul_of_pos_left h1 hts
+        have hL : (t⁻¹) ^ 2 * (x 0 ^ 2 + x 1 ^ 2) = (t⁻¹ * x 0) ^ 2 + (t⁻¹ * x 1) ^ 2 := by ring
+        have hR' : (t⁻¹) ^ 2 * (t * R) ^ 2 = R ^ 2 := by field_simp [ht.ne']
+        linarith
+      · simp only [PiLp.smul_apply, smul_eq_mul]; exact mul_nonneg (inv_nonneg.mpr ht.le) h2
+      · simp only [PiLp.smul_apply, smul_eq_mul]
+        have h1 := mul_lt_mul_of_pos_left h3 (inv_pos.mpr ht)
+        rwa [← mul_assoc, inv_mul_cancel₀ ht.ne', one_mul] at h1
+  have hcut_diff {A B : Set Space} {a : Space} (mA : MeasurableSet A) (bA : Bornology.IsBounded A)
+      (mB : MeasurableSet B) (bB : Bornology.IsBounded B)
+      (hin : ∀ x, x ∈ A ∨ x ∈ (· + a) '' A → x ∈ B ∧ x ∈ (· + a) '' B) :
+      cutPairs a (B \ A) = cutPairs a B + cutPairs a A := by
+    let sh (Z : Set Space) := (· + a) '' Z
+    have hdisj : Disjoint (symmDiff B (sh B)) (symmDiff A (sh A)) :=
+      Set.disjoint_left.mpr fun x hxB hxA => by
+        have h1 : x ∈ A ∨ x ∈ sh A := hxA.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1)
+        have ⟨hB1, hB2⟩ := hin x h1
+        exact hxB.elim (fun h => h.2 hB2) (fun h => h.2 hB1)
+    have hsd : symmDiff (B \ A) (sh (B \ A)) = symmDiff B (sh B) ∪ symmDiff A (sh A) := by
+      rw [show sh (B \ A) = sh B \ sh A from image_sdiff (add_left_injective a) B A]
+      ext x
+      simp only [mem_symmDiff, Set.mem_sdiff, mem_union]
+      by_cases h1 : x ∈ A ∨ x ∈ sh A
+      · have ⟨hB1, hB2⟩ := hin x h1; tauto
+      · push Not at h1; tauto
+    rw [cutPairs, cutPairs, cutPairs, hsd, measureReal_union hdisj
+      (mA.symmDiff (measurableSet_shift' a mA))
+      (vol_ne_top ((bB.union (isBounded_shift' a bB)).subset symmDiff_subset_union))
+      (vol_ne_top ((bA.union (isBounded_shift' a bA)).subset symmDiff_subset_union))]
+  have htenShell : Tendsto (perSquare (atRest (repairedAxisRegion ε)) (sphericalShell R₁ R₂))
+      atTop (𝓝 (6 * Real.pi * (R₂ ^ 2 + R₁ ^ 2) * ε)) := by
+    have hadd : Tendsto (fun t =>
+        perSquare (atRest (repairedAxisRegion ε)) (Metric.ball (0 : Space) R₂) t +
+        perSquare (atRest (repairedAxisRegion ε)) (Metric.ball (0 : Space) R₁) t)
+        atTop (𝓝 (6 * Real.pi * (R₂ ^ 2 + R₁ ^ 2) * ε)) := by
+      refine (htenBall2.add htenBall1).trans_eq ?_; ring
+    refine hadd.congr' ?_
+    filter_upwards [eventually_gt_atTop (ε / (R₂ - R₁))] with t ht
+    have ht0 : 0 < t := lt_trans (by positivity) ht
+    have hgap : ε < t * (R₂ - R₁) := (div_lt_iff₀ (by linarith)).mp ht
+    rw [perSquare, perSquare, perSquare, ← add_div, sphericalShell,
+      hat (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball),
+      hat (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball),
+      hat (measurableSet_grown' ht0 (Metric.isOpen_ball.measurableSet.diff
+        Metric.isOpen_ball.measurableSet))
+        (isBounded_grown' t (Metric.isBounded_ball.subset Set.sdiff_subset)),
+      grown_sdiff ht0, hgrown_ball R₂ t ht0, hgrown_ball R₁ t ht0]
+    congr 1
+    rw [neighbourPairs, neighbourPairs, neighbourPairs, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => (hcut_diff Metric.isOpen_ball.measurableSet
+      Metric.isBounded_ball Metric.isOpen_ball.measurableSet Metric.isBounded_ball fun x hx => ?_).symm
+    have hnorm : ‖(EuclideanSpace.single i ε : Space)‖ = ε := by
+      simp [Real.norm_eq_abs, abs_of_pos hε]
+    have hxlt : ‖x‖ < t * R₁ + ε ∧ ‖x - EuclideanSpace.single i ε‖ < t * R₁ + ε := by
+      rcases hx with hx1 | ⟨y, hy1, rfl⟩
+      · rw [Metric.mem_ball, dist_zero_right] at hx1
+        exact ⟨by linarith, by linarith [norm_sub_le x (EuclideanSpace.single i ε)]⟩
+      · rw [Metric.mem_ball, dist_zero_right] at hy1
+        rw [add_sub_cancel_right]
+        exact ⟨by linarith [norm_add_le y (EuclideanSpace.single i ε)], by linarith⟩
+    refine ⟨?_, ⟨x - EuclideanSpace.single i ε, ?_, sub_add_cancel _ _⟩⟩
+    · rw [Metric.mem_ball, dist_zero_right]; linarith
+    · rw [Metric.mem_ball, dist_zero_right]; linarith
+  have htenAnn : Tendsto (perSquare (atRest (repairedAxisRegion ε)) (annularCyl R₁ R₂ h))
+      atTop (𝓝 ((2 * Real.pi * (R₂ ^ 2 - R₁ ^ 2) + 8 * (R₂ + R₁) * h) * ε)) := by
+    have hcomb : Tendsto (fun t =>
+        perSquare (atRest (repairedAxisRegion ε)) (cyl R₂ h) t +
+        perSquare (atRest (repairedAxisRegion ε)) (cyl R₁ h) t - 4 * Real.pi * R₁ ^ 2 * ε)
+        atTop (𝓝 ((2 * Real.pi * (R₂ ^ 2 - R₁ ^ 2) + 8 * (R₂ + R₁) * h) * ε)) := by
+      refine ((htenCyl2.add htenCyl1).sub tendsto_const_nhds).trans_eq ?_; ring
+    refine hcomb.congr' ?_
+    filter_upwards [eventually_gt_atTop (ε / min (R₂ - R₁) h)] with t ht
+    have hmin0 : 0 < min (R₂ - R₁) h := lt_min (by linarith) hh
+    have ht0 : 0 < t := lt_trans (by positivity) ht
+    have hgap : ε < t * min (R₂ - R₁) h := (div_lt_iff₀ hmin0).mp ht
+    have hgapR : ε < t * (R₂ - R₁) :=
+      lt_of_lt_of_le hgap (mul_le_mul_of_nonneg_left (min_le_left _ _) ht0.le)
+    have hgaph : ε < t * h :=
+      lt_of_lt_of_le hgap (mul_le_mul_of_nonneg_left (min_le_right _ _) ht0.le)
+    rw [perSquare, perSquare, perSquare, annularCyl,
+      hat (measurableSet_grown' ht0 mC2) (isBounded_grown' t bC2),
+      hat (measurableSet_grown' ht0 mC1) (isBounded_grown' t bC1),
+      hat (measurableSet_grown' ht0 (mC2.diff mC1)) (isBounded_grown' t (bC2.subset Set.sdiff_subset)),
+      grown_sdiff ht0, hgrown_cyl R₂ h t ht0, hgrown_cyl R₁ h t ht0]
+    obtain ⟨-, mC1t, bC1t, -⟩ := cyl_props (mul_pos ht0 hR₁) (mul_pos ht0 hh)
+    obtain ⟨-, mC2t, bC2t, -⟩ := cyl_props (mul_pos ht0 hR₂) (mul_pos ht0 hh)
+    have hcut01 (i : Fin 3) (hi : i ≠ 2) :
+        cutPairs (EuclideanSpace.single i ε) (cyl (t * R₂) (t * h) \ cyl (t * R₁) (t * h)) =
+        cutPairs (EuclideanSpace.single i ε) (cyl (t * R₂) (t * h)) +
+        cutPairs (EuclideanSpace.single i ε) (cyl (t * R₁) (t * h)) := by
+      refine hcut_diff mC1t bC1t mC2t bC2t fun x hx => ?_
+      have hmem_z : 0 ≤ x 2 ∧ x 2 < t * h := by
+        rcases hx with hx1 | ⟨y, hy1, rfl⟩
+        · exact ⟨hx1.2.1, hx1.2.2⟩
+        · simp only [PiLp.add_apply, PiLp.single_apply, hi.symm, ite_false, add_zero]
+          exact ⟨hy1.2.1, hy1.2.2⟩
+      have hrad (v : Space) (hv : v 0 ^ 2 + v 1 ^ 2 < (t * R₁) ^ 2) (s : ℝ) (hs : |s| ≤ ε) :
+          (v 0 + if i = 0 then s else 0) ^ 2 + (v 1 + if i = 1 then s else 0) ^ 2 < (t * R₂) ^ 2 := by
+        have h0 : |v 0| < t * R₁ := by
+          have : v 0 ^ 2 < (t * R₁) ^ 2 := by nlinarith [sq_nonneg (v 1)]
+          exact (sq_lt_sq₀ (abs_nonneg _) (by positivity)).mp (by simpa [sq_abs] using this)
+        have h1 : |v 1| < t * R₁ := by
+          have : v 1 ^ 2 < (t * R₁) ^ 2 := by nlinarith [sq_nonneg (v 0)]
+          exact (sq_lt_sq₀ (abs_nonneg _) (by positivity)).mp (by simpa [sq_abs] using this)
+        fin_cases i
+        · simp only [↓reduceIte, Fin.zero_eta, Fin.reduceEq, add_zero]
+          have hvs : v 0 * s ≤ |v 0| * ε :=
+            (le_abs_self _).trans ((abs_mul (v 0) s).le.trans
+              (mul_le_mul_of_nonneg_left hs (abs_nonneg _)))
+          have hs2 : s ^ 2 ≤ ε ^ 2 := by
+            rw [← sq_abs s]; exact sq_le_sq₀ (abs_nonneg _) hε.le |>.mpr hs
+          nlinarith [mul_pos ht0 hR₁, sq_nonneg (v 0), sq_nonneg (v 1)]
+        · simp only [Fin.mk_one, Fin.reduceEq, ↓reduceIte, add_zero]
+          have hvs : v 1 * s ≤ |v 1| * ε :=
+            (le_abs_self _).trans ((abs_mul (v 1) s).le.trans
+              (mul_le_mul_of_nonneg_left hs (abs_nonneg _)))
+          have hs2 : s ^ 2 ≤ ε ^ 2 := by
+            rw [← sq_abs s]; exact sq_le_sq₀ (abs_nonneg _) hε.le |>.mpr hs
+          nlinarith [mul_pos ht0 hR₁, sq_nonneg (v 0), sq_nonneg (v 1)]
+        · exact False.elim (hi rfl)
+      have hrad_both : x 0 ^ 2 + x 1 ^ 2 < (t * R₂) ^ 2 ∧
+          (x - EuclideanSpace.single i ε) 0 ^ 2 + (x - EuclideanSpace.single i ε) 1 ^ 2 <
+            (t * R₂) ^ 2 := by
+        rcases hx with hx1 | ⟨y, hy1, rfl⟩
+        · refine ⟨lt_trans hx1.1 (by nlinarith [mul_pos ht0 hR₁]), ?_⟩
+          have h1 := hrad x hx1.1 (-ε) (by rw [abs_neg, abs_of_pos hε])
+          refine lt_of_eq_of_lt ?_ h1
+          fin_cases i <;> simp [PiLp.sub_apply] <;> ring
+        · refine ⟨?_, by rw [add_sub_cancel_right]; exact lt_trans hy1.1 (by nlinarith [mul_pos ht0 hR₁])⟩
+          have h1 := hrad y hy1.1 ε (by rw [abs_of_pos hε])
+          refine lt_of_eq_of_lt ?_ h1
+          fin_cases i <;> simp [PiLp.add_apply]
+      refine ⟨⟨hrad_both.1, hmem_z.1, hmem_z.2⟩, ⟨x - EuclideanSpace.single i ε, ⟨hrad_both.2, ?_, ?_⟩,
+        sub_add_cancel _ _⟩⟩
+      · simp only [PiLp.sub_apply, PiLp.single_apply, hi.symm, ite_false, sub_zero]; exact hmem_z.1
+      · simp only [PiLp.sub_apply, PiLp.single_apply, hi.symm, ite_false, sub_zero]; exact hmem_z.2
+    have hcut2 : cutPairs (EuclideanSpace.single 2 ε) (cyl (t * R₂) (t * h) \ cyl (t * R₁) (t * h)) =
+        cutPairs (EuclideanSpace.single 2 ε) (cyl (t * R₂) (t * h)) -
+        cutPairs (EuclideanSpace.single 2 ε) (cyl (t * R₁) (t * h)) := by
+      let sh (Z : Set Space) := (· + (EuclideanSpace.single 2 ε : Space)) '' Z
+      have hsh_cyl (r : ℝ) (x : Space) : x ∈ sh (cyl r (t * h)) ↔
+          x 0 ^ 2 + x 1 ^ 2 < r ^ 2 ∧ ε ≤ x 2 ∧ x 2 < t * h + ε := by
+        constructor
+        · rintro ⟨y, ⟨h1, h2, h3⟩, rfl⟩
+          simp only [PiLp.add_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+            show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, add_zero]
+          exact ⟨h1, by linarith, by linarith⟩
+        · rintro ⟨h1, h2, h3⟩
+          refine ⟨x - EuclideanSpace.single 2 ε, ⟨?_, ?_, ?_⟩, sub_add_cancel _ _⟩
+          · simp only [PiLp.sub_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+              show (1 : Fin 3) ≠ 2 by decide, ite_false, sub_zero]; exact h1
+          · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+          · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+      have hsub : symmDiff (cyl (t * R₁) (t * h)) (sh (cyl (t * R₁) (t * h))) ⊆
+          symmDiff (cyl (t * R₂) (t * h)) (sh (cyl (t * R₂) (t * h))) := by
+        intro x hx
+        rw [mem_symmDiff, hsh_cyl] at hx
+        rw [mem_symmDiff, hsh_cyl]
+        simp only [cyl, mem_ofPred_eq] at hx ⊢
+        rcases hx with ⟨⟨h1, h2, h3⟩, hn⟩ | ⟨⟨h1, h2, h3⟩, hn⟩
+        · exact Or.inl ⟨⟨lt_trans h1 (by nlinarith [mul_pos ht0 hR₁]), h2, h3⟩,
+            fun ⟨_, h4, h5⟩ => hn ⟨h1, h4, h5⟩⟩
+        · exact Or.inr ⟨⟨lt_trans h1 (by nlinarith [mul_pos ht0 hR₁]), h2, h3⟩,
+            fun ⟨_, h4, h5⟩ => hn ⟨h1, h4, h5⟩⟩
+      have hsd : symmDiff (cyl (t * R₂) (t * h) \ cyl (t * R₁) (t * h))
+            (sh (cyl (t * R₂) (t * h) \ cyl (t * R₁) (t * h))) =
+          symmDiff (cyl (t * R₂) (t * h)) (sh (cyl (t * R₂) (t * h))) \
+          symmDiff (cyl (t * R₁) (t * h)) (sh (cyl (t * R₁) (t * h))) := by
+        rw [show sh (cyl (t * R₂) (t * h) \ cyl (t * R₁) (t * h)) =
+            sh (cyl (t * R₂) (t * h)) \ sh (cyl (t * R₁) (t * h)) from
+          image_sdiff (add_left_injective _) _ _]
+        ext x
+        rw [mem_symmDiff, Set.mem_sdiff, Set.mem_sdiff, Set.mem_sdiff, mem_symmDiff, mem_symmDiff,
+          hsh_cyl, hsh_cyl]
+        simp only [cyl, mem_ofPred_eq]
+        have himp : x 0 ^ 2 + x 1 ^ 2 < (t * R₁) ^ 2 → x 0 ^ 2 + x 1 ^ 2 < (t * R₂) ^ 2 :=
+          fun h1 => lt_trans h1 (by nlinarith [mul_pos ht0 hR₁])
+        generalize (x 0 ^ 2 + x 1 ^ 2 < (t * R₁) ^ 2) = p1 at himp ⊢
+        generalize (x 0 ^ 2 + x 1 ^ 2 < (t * R₂) ^ 2) = p2 at himp ⊢
+        generalize (0 ≤ x 2 ∧ x 2 < t * h) = q1
+        generalize (ε ≤ x 2 ∧ x 2 < t * h + ε) = q2
+        tauto
+      rw [cutPairs, cutPairs, cutPairs, hsd, measureReal_sdiff hsub
+        (mC1t.symmDiff (measurableSet_shift' _ mC1t))
+        (vol_ne_top ((bC2t.union (isBounded_shift' _ bC2t)).subset symmDiff_subset_union))]
+    have hcut2_val : cutPairs (EuclideanSpace.single 2 ε) (cyl (t * R₁) (t * h)) =
+        2 * Real.pi * R₁ ^ 2 * ε * t ^ 2 := by
+      let D : Set (Fin 2 → ℝ) := {y | y 0 ^ 2 + y 1 ^ 2 < (t * R₁) ^ 2}
+      have mD : MeasurableSet D :=
+        (isOpen_lt (((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2))
+          continuous_const).measurableSet
+      have hpre : symmDiff (cyl (t * R₁) (t * h))
+            ((· + (EuclideanSpace.single 2 ε : Space)) '' cyl (t * R₁) (t * h)) =
+          spaceToProd2 ⁻¹' ((Ico 0 ε ∪ Ico (t * h) (t * h + ε)) ×ˢ D) := by
+        ext x
+        have hsp : spaceToProd2 x = (x 2, ![x 0, x 1]) := by
+          apply spaceToProd2.symm.injective
+          rw [spaceToProd2.symm_apply_apply, spaceToProd2_symm_apply]
+          ext k; fin_cases k <;> rfl
+        have hsh : x ∈ (· + (EuclideanSpace.single 2 ε : Space)) '' cyl (t * R₁) (t * h) ↔
+            x 0 ^ 2 + x 1 ^ 2 < (t * R₁) ^ 2 ∧ ε ≤ x 2 ∧ x 2 < t * h + ε := by
+          constructor
+          · rintro ⟨y, ⟨h1, h2, h3⟩, rfl⟩
+            simp only [PiLp.add_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+              show (1 : Fin 3) ≠ 2 by decide, ite_false, ite_true, add_zero]
+            exact ⟨h1, by linarith, by linarith⟩
+          · rintro ⟨h1, h2, h3⟩
+            refine ⟨x - EuclideanSpace.single 2 ε, ⟨?_, ?_, ?_⟩, sub_add_cancel _ _⟩
+            · simp only [PiLp.sub_apply, PiLp.single_apply, show (0 : Fin 3) ≠ 2 by decide,
+                show (1 : Fin 3) ≠ 2 by decide, ite_false, sub_zero]; exact h1
+            · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+            · simp only [PiLp.sub_apply, PiLp.single_apply, ite_true]; linarith
+        rw [mem_symmDiff, hsh]
+        simp only [cyl, mem_ofPred_eq, mem_preimage, hsp, mem_prod,
+          mem_union, mem_Ico, D, Matrix.cons_val_zero, Matrix.cons_val_one]
+        constructor
+        · rintro (⟨⟨h1, h2, h3⟩, hn⟩ | ⟨⟨h1, h2, h3⟩, hn⟩)
+          · exact ⟨Or.inl ⟨h2, not_le.mp fun hge => hn ⟨h1, hge, by linarith⟩⟩, h1⟩
+          · exact ⟨Or.inr ⟨not_lt.mp fun hlt => hn ⟨h1, by linarith, hlt⟩, h3⟩, h1⟩
+        · rintro ⟨⟨h1, h2⟩ | ⟨h1, h2⟩, h3⟩
+          · exact Or.inl ⟨⟨h3, h1, lt_trans h2 hgaph⟩, fun ⟨_, hge, _⟩ => by linarith⟩
+          · exact Or.inr ⟨⟨h3, by linarith, h2⟩, fun ⟨_, _, hlt⟩ => by linarith⟩
+      have hdisjI : Disjoint (Ico (0 : ℝ) ε) (Ico (t * h) (t * h + ε)) :=
+        Set.disjoint_left.mpr fun z h1 h2 => by linarith [h1.2, h2.1]
+      rw [cutPairs, Measure.real, hpre,
+        spaceToProd2_measurePreserving.measure_preimage
+          ((measurableSet_Ico.union measurableSet_Ico).prod mD).nullMeasurableSet,
+        Measure.prod_prod, measure_union hdisjI measurableSet_Ico, Real.volume_Ico,
+        Real.volume_Ico, sub_zero, add_sub_cancel_left, volume_disk2D' (mul_pos ht0 hR₁).le,
+        ← ENNReal.ofReal_add hε.le hε.le, ← ENNReal.ofReal_mul (by positivity),
+        ENNReal.toReal_ofReal (by positivity)]
+      ring
+    rw [neighbourPairs, neighbourPairs, neighbourPairs, Fin.sum_univ_three, Fin.sum_univ_three,
+      Fin.sum_univ_three, hcut01 0 (by decide), hcut01 1 (by decide), hcut2, hcut2_val]
+    field_simp [ht0.ne']
+    ring
+  exact ⟨S₀, hS₀, hcell, hreg, hnull, hshare, hturn, hmono, hblk, hnotrot, htenShell,
+    (mul_lt_mul_of_pos_left (sphericalShellWallArea_lt_axisStaircase hR₁ hR₂) hε).trans_eq (by ring),
+    htenAnn,
+    (mul_lt_mul_of_pos_left (annularCylWallArea_lt_axisStaircase hR₁ hR₂ hh) hε).trans_eq (by ring)⟩
+
+private theorem integrableOn_restricted_symmDiff (ε : ℝ) {X S : Set Space}
+    (mX : MeasurableSet X) (bX : Bornology.IsBounded X) (mS : MeasurableSet S) :
+    IntegrableOn (fun v : Space => volume.real (symmDiff X ((· + v) '' X) ∩ S))
+      (Metric.closedBall (0 : Space) ε) volume := by
+  let E : Set (Space × Space) :=
+    (((Prod.snd ⁻¹' X) \ ((fun p : Space × Space => p.2 - p.1) ⁻¹' X)) ∪
+     (((fun p : Space × Space => p.2 - p.1) ⁻¹' X) \ (Prod.snd ⁻¹' X))) ∩ (Prod.snd ⁻¹' S)
+  have m1 : MeasurableSet (Prod.snd ⁻¹' X : Set (Space × Space)) := continuous_snd.measurable mX
+  have m2 : MeasurableSet ((fun p : Space × Space => p.2 - p.1) ⁻¹' X) :=
+    (continuous_snd.sub continuous_fst).measurable mX
+  have m3 : MeasurableSet (Prod.snd ⁻¹' S : Set (Space × Space)) := continuous_snd.measurable mS
+  have mE : MeasurableSet E := ((m1.diff m2).union (m2.diff m1)).inter m3
+  have hsec (v : Space) : Prod.mk v ⁻¹' E = symmDiff X ((· + v) '' X) ∩ S := by
+    ext x
+    simp only [E, mem_preimage, mem_inter_iff, mem_union, Set.mem_sdiff, mem_symmDiff,
+      image_add_right]
+    rfl
+  have hm : Measurable (fun v : Space => volume.real (symmDiff X ((· + v) '' X) ∩ S)) := by
+    have h1 : (fun v : Space => volume.real (symmDiff X ((· + v) '' X) ∩ S)) =
+        fun v => (volume (Prod.mk v ⁻¹' E)).toReal := by
+      funext v; rw [Measure.real, hsec v]
+    rw [h1]
+    exact (measurable_measure_prodMk_left mE).ennreal_toReal
+  have hbd : ∀ v : Space, ‖volume.real (symmDiff X ((· + v) '' X) ∩ S)‖ ≤ 2 * volume.real X := by
+    intro v
+    rw [Real.norm_eq_abs, abs_of_nonneg measureReal_nonneg]
+    have h1 : volume.real (symmDiff X ((· + v) '' X) ∩ S) ≤
+        volume.real (X ∪ (· + v) '' X) :=
+      measureReal_mono (inter_subset_left.trans symmDiff_subset_union)
+        (vol_ne_top (bX.union (isBounded_shift' v bX)))
+    have h2 : volume.real (X ∪ (· + v) '' X) ≤ volume.real X + volume.real ((· + v) '' X) :=
+      measureReal_union_le X ((· + v) '' X)
+    have h3 : volume.real ((· + v) '' X) = volume.real X := by
+      rw [Measure.real, Measure.real, image_add_right, measure_preimage_add_right]
+    linarith
+  exact (integrableOn_const Metric.isBounded_closedBall.measure_lt_top.ne).mono'
+    hm.aestronglyMeasurable (ae_of_all _ hbd)
+
+private theorem restricted_symmDiff_ssa {X Y S : Set Space} (a : Space)
+    (mX : MeasurableSet X) (bX : Bornology.IsBounded X)
+    (mY : MeasurableSet Y) (bY : Bornology.IsBounded Y) (mS : MeasurableSet S) :
+    volume.real (symmDiff (X ∪ Y) ((· + a) '' (X ∪ Y)) ∩ S) +
+      volume.real (symmDiff (X ∩ Y) ((· + a) '' (X ∩ Y)) ∩ S) ≤
+    volume.real (symmDiff X ((· + a) '' X) ∩ S) +
+      volume.real (symmDiff Y ((· + a) '' Y) ∩ S) := by
+  let sh (Z : Set Space) := (· + a) '' Z
+  let A := symmDiff X (sh X) ∩ S
+  let B := symmDiff Y (sh Y) ∩ S
+  let C := symmDiff (X ∪ Y) (sh (X ∪ Y)) ∩ S
+  let D := symmDiff (X ∩ Y) (sh (X ∩ Y)) ∩ S
+  have mA : MeasurableSet A := (mX.symmDiff (measurableSet_shift' a mX)).inter mS
+  have mB : MeasurableSet B := (mY.symmDiff (measurableSet_shift' a mY)).inter mS
+  have mC : MeasurableSet C :=
+    ((mX.union mY).symmDiff (measurableSet_shift' a (mX.union mY))).inter mS
+  have mD : MeasurableSet D :=
+    ((mX.inter mY).symmDiff (measurableSet_shift' a (mX.inter mY))).inter mS
+  have fA : volume A ≠ ⊤ :=
+    vol_ne_top ((bX.union (isBounded_shift' a bX)).subset (inter_subset_left.trans symmDiff_subset_union))
+  have fB : volume B ≠ ⊤ :=
+    vol_ne_top ((bY.union (isBounded_shift' a bY)).subset (inter_subset_left.trans symmDiff_subset_union))
+  have fC : volume C ≠ ⊤ :=
+    vol_ne_top (((bX.union bY).union (isBounded_shift' a (bX.union bY))).subset
+      (inter_subset_left.trans symmDiff_subset_union))
+  have fD : volume D ≠ ⊤ :=
+    vol_ne_top (((bX.subset inter_subset_left).union
+      (isBounded_shift' a (bX.subset inter_subset_left))).subset
+      (inter_subset_left.trans symmDiff_subset_union))
+  have hshU : sh (X ∪ Y) = sh X ∪ sh Y := image_union _ X Y
+  have hshI : sh (X ∩ Y) = sh X ∩ sh Y := image_inter (add_left_injective a)
+  have hUsub : C ∪ D ⊆ A ∪ B := by
+    intro x hx
+    simp only [A, B, C, D, hshU, hshI, mem_union, mem_inter_iff, mem_symmDiff] at hx ⊢
+    tauto
+  have hIsub : C ∩ D ⊆ A ∩ B := by
+    intro x hx
+    simp only [A, B, C, D, hshU, hshI, mem_union, mem_inter_iff, mem_symmDiff] at hx ⊢
+    tauto
+  have h1 := measureReal_union_add_inter (μ := volume) (s := C) (t := D) mD fC fD
+  have h2 := measureReal_union_add_inter (μ := volume) (s := A) (t := B) mB fA fB
+  have hle1 : volume.real (C ∪ D) ≤ volume.real (A ∪ B) :=
+    measureReal_mono hUsub (measure_union_ne_top fA fB)
+  have hle2 : volume.real (C ∩ D) ≤ volume.real (A ∩ B) :=
+    measureReal_mono hIsub (measure_ne_top_of_subset inter_subset_left fA)
+  linarith
+
+private theorem atRest_repairedIso_gen {ε : ℝ} (hε : 0 < ε) {X : Set Space}
+    (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :
+    atRest (repairedIso ε) X = isoPairs ε X := by
+  have h0 : 0 ≤ isoPairs ε X :=
+    setIntegral_nonneg measurableSet_closedBall fun _ _ => measureReal_nonneg
+  have hle : repairedIso ε (slice 0 X) = ENNReal.ofReal (isoPairs ε X) := by
+    refine le_antisymm ?_ (le_iInf₂ fun p hp => ?_)
+    · refine (iInf₂_le (f := fun (p : Set Space × Set (Fin 4 → ℝ)) _ =>
+          ENNReal.ofReal (isoPairs ε p.1) +
+            2 * volume (Metric.closedBall (0 : Space) ε) * volume (near ε p.2))
+        (X, ∅) ⟨mX, bX, fun e w _ => by simp⟩).trans_eq ?_
+      simp [near]
+    · by_cases htop : volume (near ε p.2) = ⊤
+      · have hballpos : 0 < volume (Metric.closedBall (0 : Space) ε) :=
+          lt_of_lt_of_le (Metric.measure_ball_pos volume 0 hε)
+            (measure_mono Metric.ball_subset_closedBall)
+        have h2pos : 2 * volume (Metric.closedBall (0 : Space) ε) ≠ 0 :=
+          mul_ne_zero (by norm_num) hballpos.ne'
+        rw [htop, ENNReal.mul_top h2pos, add_top]
+        exact le_top
+      · have hpt : ∀ v ∈ Metric.closedBall (0 : Space) ε,
+            cutPairs v X ≤ cutPairs v p.1 + 2 * volume.real (near ε p.2) := fun v hv => by
+          rw [Metric.mem_closedBall, dist_zero_right] at hv
+          have hsub := symmDiff_sub_of_sameObservers hp.2.2 hv
+          have fY : volume (symmDiff p.1 ((· + v) '' p.1)) ≠ ⊤ :=
+            vol_ne_top ((hp.2.1.union (isBounded_shift' v hp.2.1)).subset symmDiff_subset_union)
+          have fN : volume (near ε p.2 ∪ (· + v) '' near ε p.2) ≠ ⊤ := by
+            refine measure_union_ne_top htop ?_
+            rw [image_add_right, measure_preimage_add_right]; exact htop
+          have h1 : volume.real (symmDiff X ((· + v) '' X)) ≤
+              volume.real (symmDiff p.1 ((· + v) '' p.1) ∪
+                (near ε p.2 ∪ (· + v) '' near ε p.2)) :=
+            measureReal_mono hsub (measure_union_ne_top fY fN)
+          have h2 : volume.real (symmDiff p.1 ((· + v) '' p.1) ∪
+                (near ε p.2 ∪ (· + v) '' near ε p.2)) ≤
+              volume.real (symmDiff p.1 ((· + v) '' p.1)) +
+                volume.real (near ε p.2 ∪ (· + v) '' near ε p.2) := measureReal_union_le _ _
+          have h3 : volume.real (near ε p.2 ∪ (· + v) '' near ε p.2) ≤
+              volume.real (near ε p.2) + volume.real ((· + v) '' near ε p.2) :=
+            measureReal_union_le _ _
+          have h4 : volume.real ((· + v) '' near ε p.2) = volume.real (near ε p.2) := by
+            rw [Measure.real, Measure.real, image_add_right, measure_preimage_add_right]
+          rw [cutPairs, cutPairs]; linarith
+        have iX : IntegrableOn (fun v => cutPairs v X) (Metric.closedBall 0 ε) volume := by
+          simpa [cutPairs] using integrableOn_restricted_symmDiff ε mX bX MeasurableSet.univ
+        have iY : IntegrableOn (fun v => cutPairs v p.1) (Metric.closedBall 0 ε) volume := by
+          simpa [cutPairs] using integrableOn_restricted_symmDiff ε hp.1 hp.2.1 MeasurableSet.univ
+        have hint : isoPairs ε X ≤
+            isoPairs ε p.1 + 2 * volume.real (Metric.closedBall (0 : Space) ε) *
+              volume.real (near ε p.2) := by
+          have h1 := setIntegral_mono_on iX
+            (iY.add (integrableOn_const Metric.isBounded_closedBall.measure_lt_top.ne))
+            measurableSet_closedBall hpt
+          simp only [Pi.add_apply] at h1
+          rw [integral_add iY (integrableOn_const Metric.isBounded_closedBall.measure_lt_top.ne),
+            setIntegral_const, smul_eq_mul] at h1
+          rw [isoPairs, isoPairs]; linarith
+        have hY0 : 0 ≤ isoPairs ε p.1 :=
+          setIntegral_nonneg measurableSet_closedBall fun _ _ => measureReal_nonneg
+        refine (ENNReal.ofReal_le_ofReal hint).trans_eq ?_
+        rw [ENNReal.ofReal_add hY0 (by positivity), ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat,
+          ofReal_measureReal Metric.isBounded_closedBall.measure_lt_top.ne,
+          ofReal_measureReal htop]
+  rw [atRest, hle, ENNReal.toReal_ofReal h0]
+
+private theorem atRest_repairedHalfIso {ε : ℝ} (hε : 0 < ε) {X : Set Space}
+    (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :
+    atRest (repairedHalfIso ε) X = halfIsoPairs ε X := by
+  let H : Set Space := {x : Space | 0 ≤ x 0 + x 1 + x 2}
+  have mH : MeasurableSet H :=
+    (isClosed_le continuous_const
+      ((((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous).add
+        ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous)).add
+        ((EuclideanSpace.proj (2 : Fin 3) : Space →L[ℝ] ℝ).continuous))).measurableSet
+  have h0 : 0 ≤ halfIsoPairs ε X := setIntegral_nonneg measurableSet_closedBall fun _ _ =>
+    add_nonneg measureReal_nonneg measureReal_nonneg
+  have hle : repairedHalfIso ε (slice 0 X) = ENNReal.ofReal (halfIsoPairs ε X) := by
+    refine le_antisymm ?_ (le_iInf₂ fun p hp => ?_)
+    · refine (iInf₂_le (f := fun (p : Set Space × Set (Fin 4 → ℝ)) _ =>
+          ENNReal.ofReal (halfIsoPairs ε p.1) +
+            4 * volume (Metric.closedBall (0 : Space) ε) * volume (near ε p.2))
+        (X, ∅) ⟨mX, bX, fun e w _ => by simp⟩).trans_eq ?_
+      simp [near]
+    · by_cases htop : volume (near ε p.2) = ⊤
+      · have hballpos : 0 < volume (Metric.closedBall (0 : Space) ε) :=
+          lt_of_lt_of_le (Metric.measure_ball_pos volume 0 hε)
+            (measure_mono Metric.ball_subset_closedBall)
+        have h4pos : 4 * volume (Metric.closedBall (0 : Space) ε) ≠ 0 :=
+          mul_ne_zero (by norm_num) hballpos.ne'
+        rw [htop, ENNReal.mul_top h4pos, add_top]
+        exact le_top
+      · have hpt : ∀ v ∈ Metric.closedBall (0 : Space) ε,
+            halfCutPairs v X ≤ halfCutPairs v p.1 + 4 * volume.real (near ε p.2) := fun v hv => by
+          rw [Metric.mem_closedBall, dist_zero_right] at hv
+          have hsub := symmDiff_sub_of_sameObservers hp.2.2 hv
+          have fY : volume (symmDiff p.1 ((· + v) '' p.1)) ≠ ⊤ :=
+            vol_ne_top ((hp.2.1.union (isBounded_shift' v hp.2.1)).subset symmDiff_subset_union)
+          have fN : volume (near ε p.2 ∪ (· + v) '' near ε p.2) ≠ ⊤ := by
+            refine measure_union_ne_top htop ?_
+            rw [image_add_right, measure_preimage_add_right]; exact htop
+          have hNvol : volume.real (near ε p.2 ∪ (· + v) '' near ε p.2) ≤
+              2 * volume.real (near ε p.2) := by
+            have h3 := measureReal_union_le (μ := volume) (near ε p.2) ((· + v) '' near ε p.2)
+            have h4 : volume.real ((· + v) '' near ε p.2) = volume.real (near ε p.2) := by
+              rw [Measure.real, Measure.real, image_add_right, measure_preimage_add_right]
+            linarith
+          have hcut1 : cutPairs v X ≤ cutPairs v p.1 + 2 * volume.real (near ε p.2) := by
+            have h1 := measureReal_mono hsub (measure_union_ne_top fY fN)
+            have h2 := measureReal_union_le (μ := volume)
+              (symmDiff p.1 ((· + v) '' p.1)) (near ε p.2 ∪ (· + v) '' near ε p.2)
+            rw [cutPairs, cutPairs]; linarith
+          have hcut2 : volume.real (symmDiff X ((· + v) '' X) ∩ H) ≤
+              volume.real (symmDiff p.1 ((· + v) '' p.1) ∩ H) + 2 * volume.real (near ε p.2) := by
+            have hsubH : symmDiff X ((· + v) '' X) ∩ H ⊆
+                (symmDiff p.1 ((· + v) '' p.1) ∩ H) ∪ (near ε p.2 ∪ (· + v) '' near ε p.2) := by
+              rintro z ⟨hz, hzH⟩
+              rcases hsub hz with h1 | h2
+              · exact Or.inl ⟨h1, hzH⟩
+              · exact Or.inr h2
+            have h1 := measureReal_mono hsubH
+              (measure_union_ne_top (measure_ne_top_of_subset inter_subset_left fY) fN)
+            have h2 := measureReal_union_le (μ := volume)
+              (symmDiff p.1 ((· + v) '' p.1) ∩ H) (near ε p.2 ∪ (· + v) '' near ε p.2)
+            linarith
+          rw [halfCutPairs, halfCutPairs]; linarith
+        have iX : IntegrableOn (fun v => halfCutPairs v X) (Metric.closedBall 0 ε) volume := by
+          have i1 : IntegrableOn (fun v => cutPairs v X) (Metric.closedBall 0 ε) volume := by
+            simpa [cutPairs] using integrableOn_restricted_symmDiff ε mX bX MeasurableSet.univ
+          exact i1.add (integrableOn_restricted_symmDiff ε mX bX mH)
+        have iY : IntegrableOn (fun v => halfCutPairs v p.1) (Metric.closedBall 0 ε) volume := by
+          have i1 : IntegrableOn (fun v => cutPairs v p.1) (Metric.closedBall 0 ε) volume := by
+            simpa [cutPairs] using integrableOn_restricted_symmDiff ε hp.1 hp.2.1 MeasurableSet.univ
+          exact i1.add (integrableOn_restricted_symmDiff ε hp.1 hp.2.1 mH)
+        have hint : halfIsoPairs ε X ≤
+            halfIsoPairs ε p.1 + 4 * volume.real (Metric.closedBall (0 : Space) ε) *
+              volume.real (near ε p.2) := by
+          have h1 := setIntegral_mono_on iX
+            (iY.add (integrableOn_const Metric.isBounded_closedBall.measure_lt_top.ne))
+            measurableSet_closedBall hpt
+          simp only [Pi.add_apply] at h1
+          rw [integral_add iY (integrableOn_const Metric.isBounded_closedBall.measure_lt_top.ne),
+            setIntegral_const, smul_eq_mul] at h1
+          rw [halfIsoPairs, halfIsoPairs]; linarith
+        have hY0 : 0 ≤ halfIsoPairs ε p.1 := setIntegral_nonneg measurableSet_closedBall fun _ _ =>
+          add_nonneg measureReal_nonneg measureReal_nonneg
+        refine (ENNReal.ofReal_le_ofReal hint).trans_eq ?_
+        rw [ENNReal.ofReal_add hY0 (by positivity), ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4), ENNReal.ofReal_ofNat,
+          ofReal_measureReal Metric.isBounded_closedBall.measure_lt_top.ne,
+          ofReal_measureReal htop]
+  rw [atRest, hle, ENNReal.toReal_ofReal h0]
 
 theorem inhomogeneous_breaks_universal_factor {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
     ∃ S₀ : ℝ≥0∞, S₀ ≠ ⊤ ∧
@@ -4027,13 +5780,645 @@ theorem inhomogeneous_breaks_universal_factor {ε R : ℝ} (hε : 0 < ε) (hR : 
           (Metric.ball (WithLp.toLp 2 ![-2 * R, -2 * R, -2 * R]) R)) atTop (𝓝 L) ∧
         Tendsto (perSquare (atRest (repairedHalfIso ε))
           (Metric.ball (WithLp.toLp 2 ![2 * R, 2 * R, 2 * R]) R)) atTop (𝓝 (2 * L)) := by
-  sorry
+  let H : Set Space := {x : Space | 0 ≤ x 0 + x 1 + x 2}
+  have mH : MeasurableSet H :=
+    (isClosed_le continuous_const
+      ((((EuclideanSpace.proj (0 : Fin 3) : Space →L[ℝ] ℝ).continuous).add
+        ((EuclideanSpace.proj (1 : Fin 3) : Space →L[ℝ] ℝ).continuous)).add
+        ((EuclideanSpace.proj (2 : Fin 3) : Space →L[ℝ] ℝ).continuous))).measurableSet
+  have hat {X : Set Space} (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :=
+    atRest_repairedHalfIso hε mX bX
+  have iHalf {X : Set Space} (mX : MeasurableSet X) (bX : Bornology.IsBounded X) :
+      IntegrableOn (fun v => halfCutPairs v X) (Metric.closedBall 0 ε) volume := by
+    have i1 : IntegrableOn (fun v => cutPairs v X) (Metric.closedBall 0 ε) volume := by
+      simpa [cutPairs] using integrableOn_restricted_symmDiff ε mX bX MeasurableSet.univ
+    exact i1.add (integrableOn_restricted_symmDiff ε mX bX mH)
+  have hnn : ∀ X, MeasurableSet X → Bornology.IsBounded X → 0 ≤ halfIsoPairs ε X :=
+    fun _ _ _ => setIntegral_nonneg measurableSet_closedBall fun _ _ =>
+      add_nonneg measureReal_nonneg measureReal_nonneg
+  have hssa : ∀ X Y, MeasurableSet X → Bornology.IsBounded X → MeasurableSet Y →
+      Bornology.IsBounded Y →
+      halfIsoPairs ε (X ∪ Y) + halfIsoPairs ε (X ∩ Y) ≤
+        halfIsoPairs ε X + halfIsoPairs ε Y := by
+    intro X Y mX bX mY bY
+    have iU := iHalf (mX.union mY) (bX.union bY)
+    have iI := iHalf (mX.inter mY) (bX.subset inter_subset_left)
+    have iX := iHalf mX bX
+    have iY := iHalf mY bY
+    rw [halfIsoPairs, halfIsoPairs, halfIsoPairs, halfIsoPairs,
+      ← integral_add iU iI, ← integral_add iX iY]
+    refine setIntegral_mono_on (iU.add iI) (iX.add iY) measurableSet_closedBall fun v _ => ?_
+    have h1 := restricted_symmDiff_ssa v mX bX mY bY MeasurableSet.univ
+    have h2 := restricted_symmDiff_ssa v mX bX mY bY mH
+    simp only [inter_univ] at h1
+    rw [halfCutPairs, halfCutPairs, halfCutPairs, halfCutPairs, cutPairs, cutPairs, cutPairs,
+      cutPairs]
+    linarith
+  have htri : ∀ X Y, MeasurableSet X → Bornology.IsBounded X → MeasurableSet Y →
+      Bornology.IsBounded Y → Disjoint X Y →
+      halfIsoPairs ε X ≤ halfIsoPairs ε (X ∪ Y) + halfIsoPairs ε Y := by
+    intro X Y mX bX mY bY hdisj
+    have iX := iHalf mX bX
+    have iU := iHalf (mX.union mY) (bX.union bY)
+    have iY := iHalf mY bY
+    rw [halfIsoPairs, halfIsoPairs, halfIsoPairs, ← integral_add iU iY]
+    refine setIntegral_mono_on iX (iU.add iY) measurableSet_closedBall fun v _ => ?_
+    have htriS (S : Set Space) :
+        volume.real (symmDiff X ((· + v) '' X) ∩ S) ≤
+          volume.real (symmDiff (X ∪ Y) ((· + v) '' (X ∪ Y)) ∩ S) +
+            volume.real (symmDiff Y ((· + v) '' Y) ∩ S) := by
+      have hdisj' : Disjoint ((· + v) '' X) ((· + v) '' Y) :=
+        (disjoint_image_iff (add_left_injective v)).mpr hdisj
+      have hsub : symmDiff X ((· + v) '' X) ∩ S ⊆
+          (symmDiff (X ∪ Y) ((· + v) '' (X ∪ Y)) ∩ S) ∪ (symmDiff Y ((· + v) '' Y) ∩ S) := by
+        intro x hx
+        have a1 : x ∈ X → x ∉ Y := fun a b => hdisj.le_bot ⟨a, b⟩
+        have a2 : x ∈ (· + v) '' X → x ∉ (· + v) '' Y := fun a b => hdisj'.le_bot ⟨a, b⟩
+        simp only [image_union, mem_union, mem_inter_iff, mem_symmDiff] at hx ⊢
+        tauto
+      have fU : volume (symmDiff (X ∪ Y) ((· + v) '' (X ∪ Y)) ∩ S) ≠ ⊤ :=
+        vol_ne_top (((bX.union bY).union (isBounded_shift' v (bX.union bY))).subset
+          (inter_subset_left.trans symmDiff_subset_union))
+      have fY : volume (symmDiff Y ((· + v) '' Y) ∩ S) ≠ ⊤ :=
+        vol_ne_top ((bY.union (isBounded_shift' v bY)).subset
+          (inter_subset_left.trans symmDiff_subset_union))
+      exact (measureReal_mono hsub (measure_union_ne_top fU fY)).trans (measureReal_union_le _ _)
+    have h1 := htriS Set.univ
+    have h2 := htriS H
+    simp only [inter_univ] at h1
+    rw [halfCutPairs, halfCutPairs, halfCutPairs, cutPairs, cutPairs, cutPairs]; linarith
+  have hS₀ : 4 * volume (Metric.closedBall (0 : Space) ε) * ENNReal.ofReal (6 * ε ^ 3) ≠ ⊤ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top
+      Metric.isBounded_closedBall.measure_lt_top.ne) ENNReal.ofReal_ne_top
+  have hcell : ∀ Γ, IsCellEntropyUpTo (repairedHalfIso ε) ε
+      (4 * volume (Metric.closedBall (0 : Space) ε) * ENNReal.ofReal (6 * ε ^ 3)) Γ := fun Γ =>
+    { subadditive := fun A B _ => by
+        conv_rhs => simp only [repairedHalfIso, ENNReal.iInf_add, ENNReal.add_iInf]
+        refine le_iInf₂ fun p hp => le_iInf₂ fun q hq => ?_
+        have h1 : SameObservers (A ∪ B) (slice 0 (q.1 ∪ p.1) ∪ (q.2 ∪ p.2)) := fun e w hw => by
+          rw [slice_zero_union]; simp only [meets_union, hq.2.2 e w hw, hp.2.2 e w hw]; tauto
+        refine (iInf₂_le (f := fun (p : Set Space × Set (Fin 4 → ℝ)) _ =>
+            ENNReal.ofReal (halfIsoPairs ε p.1) +
+              4 * volume (Metric.closedBall (0 : Space) ε) * volume (near ε p.2))
+          (q.1 ∪ p.1, q.2 ∪ p.2) ⟨hq.1.union hp.1, hq.2.1.union hp.2.1, h1⟩).trans ?_
+        have h2 : ENNReal.ofReal (halfIsoPairs ε (q.1 ∪ p.1)) ≤
+            ENNReal.ofReal (halfIsoPairs ε q.1) + ENNReal.ofReal (halfIsoPairs ε p.1) := by
+          rw [← ENNReal.ofReal_add (hnn _ hq.1 hq.2.1) (hnn _ hp.1 hp.2.1)]
+          have h3 := hssa _ _ hq.1 hq.2.1 hp.1 hp.2.1
+          have h4 := hnn _ (hq.1.inter hp.1) (hq.2.1.subset inter_subset_left)
+          exact ENNReal.ofReal_le_ofReal (by linarith)
+        have h3 : volume (near ε (q.2 ∪ p.2)) ≤ volume (near ε q.2) + volume (near ε p.2) := by
+          rw [near_union]; exact measure_union_le _ _
+        calc _ ≤ ENNReal.ofReal (halfIsoPairs ε q.1) + ENNReal.ofReal (halfIsoPairs ε p.1) +
+              4 * volume (Metric.closedBall (0 : Space) ε) *
+                (volume (near ε q.2) + volume (near ε p.2)) := by gcongr
+          _ = _ := by ring
+      bending := fun X τ v hv hτ hedge => by
+        have h := sameObservers_bend hv hτ hedge
+        have h1 : ∀ p : Set Space × Set (Fin 4 → ℝ),
+            (MeasurableSet p.1 ∧ Bornology.IsBounded p.1 ∧
+              SameObservers (slice τ X) (slice 0 p.1 ∪ p.2)) ↔
+            (MeasurableSet p.1 ∧ Bornology.IsBounded p.1 ∧
+              SameObservers (slice 0 X) (slice 0 p.1 ∪ p.2)) := fun p =>
+          and_congr_right fun _ => and_congr_right fun _ =>
+            ⟨fun hB e w hw => (h e w hw).symm.trans (hB e w hw),
+             fun hB e w hw => (h e w hw).trans (hB e w hw)⟩
+        simp only [repairedHalfIso, h1]
+      cell_le := fun i η _ a A hA => by
+        refine (iInf₂_le (f := fun (p : Set Space × Set (Fin 4 → ℝ)) _ =>
+            ENNReal.ofReal (halfIsoPairs ε p.1) +
+              4 * volume (Metric.closedBall (0 : Space) ε) * volume (near ε p.2))
+          (∅, (· + a) '' (boostAlong i η '' A))
+          ⟨MeasurableSet.empty, Bornology.isBounded_empty, fun e w _ => by simp [slice]⟩).trans ?_
+        have h0 : halfIsoPairs ε ∅ = 0 := by simp [halfIsoPairs, halfCutPairs, cutPairs]
+        rw [h0, ENNReal.ofReal_zero, zero_add]
+        gcongr
+        exact volume_near_cell_le hε i η a hA }
+  have hnull : NullInsensitive (atRest (repairedHalfIso ε)) := by
+    intro X Y mX bX mY bY hXY
+    rw [hat mX bX, hat mY bY]
+    refine setIntegral_congr_fun measurableSet_closedBall fun v _ => ?_
+    have hnullS (S : Set Space) :
+        volume.real (symmDiff X ((· + v) '' X) ∩ S) =
+          volume.real (symmDiff Y ((· + v) '' Y) ∩ S) := by
+      have hsh0 : volume (symmDiff ((· + v) '' X) ((· + v) '' Y)) = 0 := by
+        rw [← image_symmDiff (add_left_injective v), image_add_right, measure_preimage_add_right]
+        exact hXY
+      have hsd : volume (symmDiff (symmDiff X ((· + v) '' X) ∩ S)
+            (symmDiff Y ((· + v) '' Y) ∩ S)) = 0 := by
+        refine measure_mono_null (fun x hx => ?_) (measure_union_null hXY hsh0)
+        simp only [mem_symmDiff, mem_inter_iff, mem_union] at hx ⊢
+        tauto
+      have hveq : volume (symmDiff X ((· + v) '' X) ∩ S) =
+          volume (symmDiff Y ((· + v) '' Y) ∩ S) :=
+        measure_congr (ae_eq_set.mpr ⟨measure_mono_null Set.subset_union_left hsd,
+          measure_mono_null Set.subset_union_right hsd⟩)
+      simp only [Measure.real, hveq]
+    have h1 := hnullS Set.univ
+    have h2 := hnullS H
+    simp only [inter_univ] at h1
+    rw [halfCutPairs, halfCutPairs, cutPairs, cutPairs, h1, h2]
+  have hshare : ShareFadesAcross (atRest (repairedHalfIso ε)) ε 0 := by
+    intro L i u v u' v' _ _ hgap _
+    have hb := slab_mem_blocks L i
+    have m1 := measurableSet_of_mem_blocks (hb u v)
+    have b1 := isBounded_of_mem_blocks (hb u v)
+    have m2 := measurableSet_of_mem_blocks (hb u' v')
+    have b2 := isBounded_of_mem_blocks (hb u' v')
+    rw [shared, slab_union, hat m1 b1, hat m2 b2, hat (m1.union m2) (b1.union b2)]
+    have hadd : halfIsoPairs ε (slab L i (Ico u v) ∪ slab L i (Ico u' v')) =
+        halfIsoPairs ε (slab L i (Ico u v)) + halfIsoPairs ε (slab L i (Ico u' v')) := by
+      rw [halfIsoPairs, halfIsoPairs, halfIsoPairs, ← integral_add (iHalf m1 b1) (iHalf m2 b2)]
+      refine setIntegral_congr_fun measurableSet_closedBall fun w hw => ?_
+      rw [Metric.mem_closedBall, dist_zero_right] at hw
+      have hsep : ∀ x ∈ slab L i (Ico u v), ∀ y ∈ slab L i (Ico u' v'), ‖w‖ < ‖x - y‖ :=
+        fun x hx y hy => hw.trans_lt (hgap.trans_lt (gap_lt_norm hx hy))
+      have haddS (S : Set Space) (mS : MeasurableSet S) :
+          volume.real (symmDiff (slab L i (Ico u v) ∪ slab L i (Ico u' v'))
+              ((· + w) '' (slab L i (Ico u v) ∪ slab L i (Ico u' v'))) ∩ S) =
+          volume.real (symmDiff (slab L i (Ico u v)) ((· + w) '' slab L i (Ico u v)) ∩ S) +
+          volume.real (symmDiff (slab L i (Ico u' v')) ((· + w) '' slab L i (Ico u' v')) ∩ S) := by
+        let X := slab L i (Ico u v)
+        let Y := slab L i (Ico u' v')
+        have hXY : Disjoint X Y := Set.disjoint_left.mpr fun x hx hy => by
+          have := hsep x hx x hy; simp at this; linarith [norm_nonneg w]
+        have hXY' : Disjoint ((· + w) '' X) ((· + w) '' Y) :=
+          (disjoint_image_iff (add_left_injective w)).mpr hXY
+        have hXsY : Disjoint X ((· + w) '' Y) := Set.disjoint_left.mpr fun x hx ⟨y, hy, hyx⟩ => by
+          have h1 := hsep x hx y hy
+          have h2 : x - y = w := by rw [← hyx]; exact add_sub_cancel_left y w
+          rw [h2] at h1; exact lt_irrefl _ h1
+        have hYsX : Disjoint Y ((· + w) '' X) := Set.disjoint_left.mpr fun y hy ⟨x, hx, hxy⟩ => by
+          have h1 := hsep x hx y hy
+          have h2 : x - y = -w := by rw [← hxy]; exact sub_add_cancel_left x w
+          rw [h2, norm_neg] at h1; exact lt_irrefl _ h1
+        have hdisj : Disjoint (symmDiff X ((· + w) '' X) ∩ S) (symmDiff Y ((· + w) '' Y) ∩ S) :=
+          Set.disjoint_left.mpr fun x ⟨hx1, _⟩ ⟨hx2, _⟩ => by
+            have a1 : x ∈ X → x ∉ Y := fun a b => hXY.le_bot ⟨a, b⟩
+            have a2 : x ∈ (· + w) '' X → x ∉ (· + w) '' Y := fun a b => hXY'.le_bot ⟨a, b⟩
+            have a3 : x ∈ X → x ∉ (· + w) '' Y := fun a b => hXsY.le_bot ⟨a, b⟩
+            have a4 : x ∈ Y → x ∉ (· + w) '' X := fun a b => hYsX.le_bot ⟨a, b⟩
+            simp only [mem_symmDiff] at hx1 hx2; tauto
+        have hsd : symmDiff (X ∪ Y) ((· + w) '' (X ∪ Y)) ∩ S =
+            (symmDiff X ((· + w) '' X) ∩ S) ∪ (symmDiff Y ((· + w) '' Y) ∩ S) := by
+          ext x
+          have a1 : x ∈ X → x ∉ Y := fun a b => hXY.le_bot ⟨a, b⟩
+          have a2 : x ∈ (· + w) '' X → x ∉ (· + w) '' Y := fun a b => hXY'.le_bot ⟨a, b⟩
+          have a3 : x ∈ X → x ∉ (· + w) '' Y := fun a b => hXsY.le_bot ⟨a, b⟩
+          have a4 : x ∈ Y → x ∉ (· + w) '' X := fun a b => hYsX.le_bot ⟨a, b⟩
+          simp only [image_union, mem_union, mem_inter_iff, mem_symmDiff]; tauto
+        rw [hsd, measureReal_union hdisj ((m2.symmDiff (measurableSet_shift' w m2)).inter mS)
+          (vol_ne_top ((b1.union (isBounded_shift' w b1)).subset
+            (inter_subset_left.trans symmDiff_subset_union)))
+          (vol_ne_top ((b2.union (isBounded_shift' w b2)).subset
+            (inter_subset_left.trans symmDiff_subset_union)))]
+      have h1 := haddS Set.univ MeasurableSet.univ
+      have h2 := haddS H mH
+      simp only [inter_univ] at h1
+      rw [halfCutPairs, halfCutPairs, halfCutPairs, cutPairs, cutPairs, cutPairs]; linarith
+    rw [hadd]; simp
+  have hturn : SameInAllDirections (atRest (repairedHalfIso ε)) := by
+    intro L τ
+    have mb (M : Fin 3 → ℝ) : MeasurableSet (box M) := measurableSet_cuboid 0 M
+    have bb (M : Fin 3 → ℝ) : Bornology.IsBounded (box M) := isBounded_cuboid 0 M
+    rw [hat (mb (L ∘ τ)) (bb (L ∘ τ)), hat (mb L) (bb L)]
+    let P : Space ≃ₗᵢ[ℝ] Space :=
+      { toFun := fun x => WithLp.toLp 2 fun j => x (τ j)
+        invFun := fun x => WithLp.toLp 2 fun j => x (τ.symm j)
+        left_inv := fun x => by ext j; simp
+        right_inv := fun x => by ext j; simp
+        map_add' := fun x y => by ext j; simp
+        map_smul' := fun r x => by ext j; simp
+        norm_map' := fun x => by
+          refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
+          rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+          exact Equiv.sum_comp τ fun j => ‖x j‖ ^ 2 }
+    have hPbox : box (L ∘ τ) = P '' box L := by
+      ext x
+      rw [P.image_eq_preimage_symm]
+      constructor
+      · intro hx j
+        have h1 := hx (τ.symm j)
+        change 0 ≤ x (τ.symm j) ∧ x (τ.symm j) < L j
+        simpa [Function.comp_apply] using h1
+      · intro hx j
+        have h1 := hx (τ j)
+        change 0 ≤ x (τ.symm (τ j)) ∧ x (τ.symm (τ j)) < L (τ j) at h1
+        simpa using h1
+    have hPH : P.symm ⁻¹' H = H := by
+      ext x
+      have hsum : ∑ j : Fin 3, (P.symm x) j = ∑ j : Fin 3, x j :=
+        Equiv.sum_comp τ.symm fun j => x j
+      simp only [Fin.sum_univ_three] at hsum
+      simp only [mem_preimage, H, mem_ofPred_eq, hsum]
+    have hcut_P (v : Space) : halfCutPairs v (P '' box L) = halfCutPairs (P.symm v) (box L) := by
+      have hsh : (· + v) '' (P '' box L) = P '' ((· + P.symm v) '' box L) := by
+        ext x; simp only [mem_image]
+        constructor
+        · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
+          exact ⟨y + P.symm v, ⟨y, hy, rfl⟩, by rw [P.map_add, P.apply_symm_apply]⟩
+        · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
+          exact ⟨P y, ⟨y, hy, rfl⟩, by rw [P.map_add, P.apply_symm_apply]⟩
+      have hsd : symmDiff (P '' box L) ((· + v) '' (P '' box L)) =
+          P.symm ⁻¹' symmDiff (box L) ((· + P.symm v) '' box L) := by
+        rw [hsh, ← image_symmDiff P.injective, P.image_eq_preimage_symm]
+      have mSD : MeasurableSet (symmDiff (box L) ((· + P.symm v) '' box L)) :=
+        (measurableSet_cuboid 0 L).symmDiff (measurableSet_shift' _ (measurableSet_cuboid 0 L))
+      have h1 : cutPairs v (P '' box L) = cutPairs (P.symm v) (box L) := by
+        rw [cutPairs, cutPairs, Measure.real, Measure.real, hsd,
+          P.symm.measurePreserving.measure_preimage mSD.nullMeasurableSet]
+      have h2 : volume.real (symmDiff (P '' box L) ((· + v) '' (P '' box L)) ∩ H) =
+          volume.real (symmDiff (box L) ((· + P.symm v) '' box L) ∩ H) := by
+        have hinter : symmDiff (P '' box L) ((· + v) '' (P '' box L)) ∩ H =
+            P.symm ⁻¹' (symmDiff (box L) ((· + P.symm v) '' box L) ∩ H) := by
+          rw [hsd, preimage_inter, hPH]
+        rw [Measure.real, Measure.real, hinter,
+          P.symm.measurePreserving.measure_preimage (mSD.inter mH).nullMeasurableSet]
+      rw [halfCutPairs, halfCutPairs, h1, h2]
+    have hballP : P.symm ⁻¹' Metric.closedBall (0 : Space) ε = Metric.closedBall (0 : Space) ε := by
+      ext v; simp [Metric.mem_closedBall, dist_zero_right]
+    rw [hPbox, halfIsoPairs, halfIsoPairs]
+    have h1 : (∫ v in Metric.closedBall (0 : Space) ε, halfCutPairs v (P '' box L)) =
+        ∫ v in P.symm ⁻¹' Metric.closedBall (0 : Space) ε, halfCutPairs (P.symm v) (box L) := by
+      rw [hballP]
+      exact setIntegral_congr_fun measurableSet_closedBall fun v _ => hcut_P v
+    rw [h1]
+    exact P.symm.measurePreserving.setIntegral_preimage_emb
+      P.symm.toHomeomorph.isOpenEmbedding.measurableEmbedding
+      (fun v => halfCutPairs v (box L)) (Metric.closedBall (0 : Space) ε)
+  obtain ⟨σ, hσpos, -, -, -, -, -, -, -⟩ := isotropic_witness_smooth_and_nonconvex hε
+  obtain ⟨S₀', hS₀', hcell', hreg', hrot', hnull', hshare', hmono', X', hXblk', hXpos'⟩ :=
+    isotropic_witness_meets_all_convex hε
+  obtain ⟨σ₀, -, hblk₀, hpos₀, -, hball₀⟩ :=
+    entropy_has_roundBody_factor hε hS₀' hcell' hreg' hrot' hnull' hshare'
+      tendsto_const_nhds hmono'
+  have hσ₀pos : 0 < σ₀ := hpos₀.mpr ⟨X', hXblk', hXpos'⟩
+  let vNeg : Space := WithLp.toLp 2 ![-2 * R, -2 * R, -2 * R]
+  let vPos : Space := WithLp.toLp 2 ![2 * R, 2 * R, 2 * R]
+  set L : ℝ := σ₀ * ballWallArea R
+  have hLpos : 0 < L := mul_pos hσ₀pos (by rw [ballWallArea]; positivity)
+  have hneg_ten : Tendsto (perSquare (atRest (repairedHalfIso ε)) (Metric.ball vNeg R))
+      atTop (𝓝 L) := by
+    refine (hball₀ hR vNeg).congr' ?_
+    filter_upwards [eventually_gt_atTop (ε / R)] with t ht
+    have ht0 : 0 < t := lt_trans (by positivity) ht
+    have hgap : ε < t * R := (div_lt_iff₀ hR).mp ht
+    rw [perSquare, perSquare,
+      atRest_repairedIso_gen hε (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball),
+      hat (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball)]
+    congr 1
+    rw [isoPairs, halfIsoPairs]
+    refine setIntegral_congr_fun measurableSet_closedBall fun w hw => ?_
+    rw [Metric.mem_closedBall, dist_zero_right] at hw
+    have hemp : symmDiff (grown t (Metric.ball vNeg R))
+        ((· + w) '' grown t (Metric.ball vNeg R)) ∩ H = ∅ := by
+      refine eq_empty_of_forall_notMem fun x ⟨hx, hxH⟩ => ?_
+      have hxsum : x 0 + x 1 + x 2 < 0 := by
+        have hball_sum (y : Space) (hy : y ∈ Metric.ball vNeg R) :
+            y 0 + y 1 + y 2 < -3 * R := by
+          rw [Metric.mem_ball, dist_eq_norm] at hy
+          have hc (j : Fin 3) : |y j - vNeg j| < R :=
+            lt_of_le_of_lt (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (y - vNeg) j) hy
+          have h0 := (abs_lt.mp (hc 0)).2; have h1 := (abs_lt.mp (hc 1)).2
+          have h2 := (abs_lt.mp (hc 2)).2
+          simp only [vNeg, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h0 h1 h2
+          linarith
+        rcases hx with ⟨⟨y, hy, rfl⟩, _⟩ | ⟨⟨_, ⟨y, hy, rfl⟩, rfl⟩, _⟩
+        · have hy' := hball_sum y hy
+          simp only [PiLp.smul_apply, smul_eq_mul]; nlinarith
+        · have hy' := hball_sum y hy
+          have hwj (j : Fin 3) : |w j| ≤ ε :=
+            le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j) hw
+          have hw0 := (abs_le.mp (hwj 0)).2; have hw1 := (abs_le.mp (hwj 1)).2
+          have hw2 := (abs_le.mp (hwj 2)).2
+          simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; nlinarith
+      have hxge : 0 ≤ x 0 + x 1 + x 2 := hxH
+      linarith
+    rw [halfCutPairs, hemp, Measure.real, measure_empty, ENNReal.toReal_zero, add_zero]
+  have hpos_ten : Tendsto (perSquare (atRest (repairedHalfIso ε)) (Metric.ball vPos R))
+      atTop (𝓝 (2 * L)) := by
+    refine ((hball₀ hR vPos).const_mul 2).congr' ?_
+    filter_upwards [eventually_gt_atTop (ε / R)] with t ht
+    have ht0 : 0 < t := lt_trans (by positivity) ht
+    have hgap : ε < t * R := (div_lt_iff₀ hR).mp ht
+    rw [perSquare, perSquare, mul_div_assoc',
+      atRest_repairedIso_gen hε (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball),
+      hat (measurableSet_grown' ht0 Metric.isOpen_ball.measurableSet)
+        (isBounded_grown' t Metric.isBounded_ball)]
+    congr 1
+    rw [isoPairs, halfIsoPairs, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_closedBall fun w hw => ?_
+    rw [Metric.mem_closedBall, dist_zero_right] at hw
+    have hsubH : symmDiff (grown t (Metric.ball vPos R))
+        ((· + w) '' grown t (Metric.ball vPos R)) ⊆ H := by
+      intro x hx
+      change 0 ≤ x 0 + x 1 + x 2
+      have hball_sum (y : Space) (hy : y ∈ Metric.ball vPos R) :
+          3 * R < y 0 + y 1 + y 2 := by
+        rw [Metric.mem_ball, dist_eq_norm] at hy
+        have hc (j : Fin 3) : |y j - vPos j| < R :=
+          lt_of_le_of_lt (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (y - vPos) j) hy
+        have h0 := (abs_lt.mp (hc 0)).1; have h1 := (abs_lt.mp (hc 1)).1
+        have h2 := (abs_lt.mp (hc 2)).1
+        simp only [vPos, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h0 h1 h2
+        linarith
+      rcases hx with ⟨⟨y, hy, rfl⟩, _⟩ | ⟨⟨_, ⟨y, hy, rfl⟩, rfl⟩, _⟩
+      · have hy' := hball_sum y hy
+        simp only [PiLp.smul_apply, smul_eq_mul]; nlinarith
+      · have hy' := hball_sum y hy
+        have hwj (j : Fin 3) : |w j| ≤ ε :=
+          le_trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j) hw
+        have hw0 := (abs_le.mp (hwj 0)).1; have hw1 := (abs_le.mp (hwj 1)).1
+        have hw2 := (abs_le.mp (hwj 2)).1
+        simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]; nlinarith
+    rw [halfCutPairs, inter_eq_left.mpr hsubH, ← cutPairs]; ring
+  have hnotreg : ¬ IsRegionEntropy (atRest (repairedHalfIso ε)) := fun hreg => by
+    have hsh : Metric.ball vPos R = (· + (vPos - vNeg)) '' Metric.ball vNeg R := by
+      ext x; simp only [mem_image, Metric.mem_ball, dist_eq_norm]
+      constructor
+      · intro hx
+        refine ⟨x - (vPos - vNeg), ?_, sub_add_cancel _ _⟩
+        have : x - (vPos - vNeg) - vNeg = x - vPos := by abel
+        rwa [this]
+      · rintro ⟨y, hy, rfl⟩
+        have : y + (vPos - vNeg) - vPos = y - vNeg := by abel
+        rwa [this]
+    have heq_ten : Tendsto (perSquare (atRest (repairedHalfIso ε)) (Metric.ball vPos R))
+        atTop (𝓝 L) := by
+      refine hneg_ten.congr' ?_
+      filter_upwards [eventually_gt_atTop 0] with t ht
+      rw [hsh]
+      exact (perSquare_shift hreg Metric.isOpen_ball.measurableSet Metric.isBounded_ball _ ht).symm
+    have h2L : L = 2 * L := tendsto_nhds_unique heq_ten hpos_ten
+    linarith
+  exact ⟨_, hS₀, hcell,
+    fun X mX bX => by rw [hat mX bX]; exact hnn X mX bX,
+    fun X Y mX bX mY bY => by
+      rw [hat mX bX, hat mY bY, hat (mX.union mY) (bX.union bY),
+        hat (mX.inter mY) (bX.subset inter_subset_left)]
+      exact hssa X Y mX bX mY bY,
+    fun X Y mX bX mY bY hd => by
+      rw [hat mX bX, hat mY bY, hat (mX.union mY) (bX.union bY)]
+      exact htri X Y mX bX mY bY hd,
+    hnull, hshare, hturn, hnotreg, L, hLpos, hneg_ten, hpos_ten⟩
 
 theorem irregular_open_set_diverges {ε : ℝ} (hε : 0 < ε) :
     IsOpen infiniteAreaBalls ∧ MeasurableSet infiniteAreaBalls ∧
       Bornology.IsBounded infiniteAreaBalls ∧ infiniteAreaBalls ⊆ box 1 ∧
       Tendsto (perSquare (atRest (repairedIso ε)) infiniteAreaBalls) atTop atTop := by
-  sorry
+  have hopen : IsOpen infiniteAreaBalls :=
+    isOpen_iUnion fun _ => isOpen_iUnion fun _ => isOpen_iUnion fun _ => Metric.isOpen_ball
+  have hmeas : MeasurableSet infiniteAreaBalls := hopen.measurableSet
+  have hball_coord (k : ℕ) (i j : Fin (2 ^ (k + 1))) {x : Space}
+      (hx : x ∈ Metric.ball (slabBallCenter k i.val j.val) (slabBallRadius k)) :
+      (5 / 4 : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) < x 0 ∧ x 0 < (7 / 4 : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) ∧
+      ((i.val : ℝ) + 1 / 4) * (2 : ℝ)⁻¹ ^ (k + 1) < x 1 ∧
+        x 1 < ((i.val : ℝ) + 3 / 4) * (2 : ℝ)⁻¹ ^ (k + 1) ∧
+      ((j.val : ℝ) + 1 / 4) * (2 : ℝ)⁻¹ ^ (k + 1) < x 2 ∧
+        x 2 < ((j.val : ℝ) + 3 / 4) * (2 : ℝ)⁻¹ ^ (k + 1) := by
+    rw [Metric.mem_ball, dist_eq_norm] at hx
+    have hrad : slabBallRadius k = (1 / 4 : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) := by
+      rw [slabBallRadius, show k + 3 = (k + 1) + 2 by omega, pow_add]; norm_num; ring
+    have hc (a : Fin 3) : |x a - slabBallCenter k i.val j.val a| <
+        (1 / 4 : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) := by
+      rw [← hrad]
+      exact lt_of_le_of_lt
+        (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - slabBallCenter k i.val j.val) a)
+        hx
+    have h0 := abs_lt.mp (hc 0); have h1 := abs_lt.mp (hc 1); have h2 := abs_lt.mp (hc 2)
+    simp only [slabBallCenter, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      at h0 h1 h2
+    exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
+  have hsub : infiniteAreaBalls ⊆ box 1 := by
+    intro x hx
+    obtain ⟨k, i, j, hxb⟩ := by simpa [infiniteAreaBalls] using hx
+    have hc := hball_coord k i j hxb
+    have hp : (0 : ℝ) < (2 : ℝ)⁻¹ ^ (k + 1) := by positivity
+    have hple : (2 : ℝ)⁻¹ ^ (k + 1) ≤ 1 / 2 := by
+      rw [pow_succ']
+      have hle1 : (2 : ℝ)⁻¹ ^ k ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
+      linarith
+    have hi1 : ((i.val : ℝ) + 1) * (2 : ℝ)⁻¹ ^ (k + 1) ≤ 1 := by
+      have hi : ((i.val : ℝ) + 1) ≤ ((2 ^ (k + 1) : ℕ) : ℝ) := by exact_mod_cast i.isLt
+      have hinv : ((2 ^ (k + 1) : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) = 1 := by
+        rw [Nat.cast_pow, Nat.cast_ofNat, ← mul_pow]; norm_num
+      nlinarith
+    have hj1 : ((j.val : ℝ) + 1) * (2 : ℝ)⁻¹ ^ (k + 1) ≤ 1 := by
+      have hj : ((j.val : ℝ) + 1) ≤ ((2 ^ (k + 1) : ℕ) : ℝ) := by exact_mod_cast j.isLt
+      have hinv : ((2 ^ (k + 1) : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) = 1 := by
+        rw [Nat.cast_pow, Nat.cast_ofNat, ← mul_pow]; norm_num
+      nlinarith
+    intro a; fin_cases a
+    · simp only [Fin.zero_eta, Pi.zero_apply, Pi.one_apply]
+      exact ⟨by linarith, by linarith⟩
+    · simp only [Fin.mk_one, Pi.zero_apply, Pi.one_apply]
+      have : (0 : ℝ) ≤ i.val := Nat.cast_nonneg _
+      exact ⟨by nlinarith, by nlinarith⟩
+    · simp only [Fin.reduceFinMk, Pi.zero_apply, Pi.one_apply]
+      have : (0 : ℝ) ≤ j.val := Nat.cast_nonneg _
+      exact ⟨by nlinarith, by nlinarith⟩
+  have hbdd : Bornology.IsBounded infiniteAreaBalls := (isBounded_cuboid 0 1).subset hsub
+  obtain ⟨S₀, hS₀, hcell, hreg, hrot, hnull, hshare, hmono, X₀, hXblk, hXpos⟩ :=
+    isotropic_witness_meets_all_convex hε
+  obtain ⟨σ, hσ0, hblk, hpos, -, hball_ten⟩ :=
+    entropy_has_roundBody_factor hε hS₀ hcell hreg hrot hnull hshare tendsto_const_nhds hmono
+  have hσpos : 0 < σ := hpos.mpr ⟨X₀, hXblk, hXpos⟩
+  have hdiv : Tendsto (perSquare (atRest (repairedIso ε)) infiniteAreaBalls) atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro M
+    obtain ⟨K, hK⟩ := exists_nat_gt ((M + 1) / (σ * (Real.pi / 4)))
+    let Idx := (k : Fin K) × Fin (2 ^ (k.val + 1)) × Fin (2 ^ (k.val + 1))
+    let B (p : Idx) : Set Space :=
+      Metric.ball (slabBallCenter p.1.val p.2.1.val p.2.2.val) (slabBallRadius p.1.val)
+    let U_K : Set Space := ⋃ p ∈ (Finset.univ : Finset Idx), B p
+    let Rest_K : Set Space := infiniteAreaBalls \ U_K
+    have hsep_B : ∀ p ∈ (Finset.univ : Finset Idx), ∀ q ∈ (Finset.univ : Finset Idx), p ≠ q →
+        ∃ δ > 0, ∀ x ∈ B p, ∀ y ∈ B q, δ ≤ ‖x - y‖ := by
+      intro p _ q _ hpq
+      by_cases hk : p.1 = q.1
+      · refine ⟨(1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (p.1.val + 1), by positivity, fun x hx y hy => ?_⟩
+        have hxc := hball_coord p.1.val p.2.1 p.2.2 hx
+        have hyc := hball_coord q.1.val q.2.1 q.2.2 hy
+        have hq_pow : (2 : ℝ)⁻¹ ^ (q.1.val + 1) = (2 : ℝ)⁻¹ ^ (p.1.val + 1) := by
+          rw [congrArg Fin.val hk]
+        rw [hq_pow] at hyc
+        have hne : p.2.1.val ≠ q.2.1.val ∨ p.2.2.val ≠ q.2.2.val := by
+          by_contra! h
+          apply hpq
+          cases p with | mk pk p2 =>
+          cases q with | mk qk q2 =>
+          dsimp only at hk h
+          subst hk
+          congr 1
+          exact Prod.ext (Fin.ext h.1) (Fin.ext h.2)
+        have hpos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ (p.1.val + 1) := by positivity
+        rcases hne with hi | hj
+        · have habs : (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (p.1.val + 1) ≤ |x 1 - y 1| := by
+            rcases lt_or_gt_of_ne hi with hlt | hgt
+            · have h1 : (p.2.1.val : ℝ) + 1 ≤ (q.2.1.val : ℝ) := by
+                exact_mod_cast Nat.succ_le_of_lt hlt
+              rw [abs_sub_comm]
+              exact le_trans (by nlinarith) (le_abs_self _)
+            · have h1 : (q.2.1.val : ℝ) + 1 ≤ (p.2.1.val : ℝ) := by
+                exact_mod_cast Nat.succ_le_of_lt hgt
+              exact le_trans (by nlinarith) (le_abs_self _)
+          exact habs.trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 1)
+        · have habs : (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (p.1.val + 1) ≤ |x 2 - y 2| := by
+            rcases lt_or_gt_of_ne hj with hlt | hgt
+            · have h1 : (p.2.2.val : ℝ) + 1 ≤ (q.2.2.val : ℝ) := by
+                exact_mod_cast Nat.succ_le_of_lt hlt
+              rw [abs_sub_comm]
+              exact le_trans (by nlinarith) (le_abs_self _)
+            · have h1 : (q.2.2.val : ℝ) + 1 ≤ (p.2.2.val : ℝ) := by
+                exact_mod_cast Nat.succ_le_of_lt hgt
+              exact le_trans (by nlinarith) (le_abs_self _)
+          exact habs.trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 2)
+      · have hne : p.1.val ≠ q.1.val := fun h => hk (Fin.ext h)
+        refine ⟨(3 / 8 : ℝ) * (2 : ℝ)⁻¹ ^ (max p.1.val q.1.val + 1), by positivity,
+          fun x hx y hy => ?_⟩
+        have hxc := hball_coord p.1.val p.2.1 p.2.2 hx
+        have hyc := hball_coord q.1.val q.2.1 q.2.2 hy
+        have h0_bound : (3 / 8 : ℝ) * (2 : ℝ)⁻¹ ^ (max p.1.val q.1.val + 1) ≤ |x 0 - y 0| := by
+          rcases lt_or_gt_of_ne hne with hlt | hgt
+          · have hqle : (2 : ℝ)⁻¹ ^ (q.1.val + 1) ≤ (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (p.1.val + 1) := by
+              calc (2 : ℝ)⁻¹ ^ (q.1.val + 1)
+                  ≤ (2 : ℝ)⁻¹ ^ ((p.1.val + 1) + 1) :=
+                    pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+                _ = (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (p.1.val + 1) := by rw [pow_succ']; norm_num
+            have hmle : (2 : ℝ)⁻¹ ^ (max p.1.val q.1.val + 1) ≤ (2 : ℝ)⁻¹ ^ (p.1.val + 1) :=
+              pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+            exact le_trans (by linarith) (le_abs_self _)
+          · have hple : (2 : ℝ)⁻¹ ^ (p.1.val + 1) ≤ (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (q.1.val + 1) := by
+              calc (2 : ℝ)⁻¹ ^ (p.1.val + 1)
+                  ≤ (2 : ℝ)⁻¹ ^ ((q.1.val + 1) + 1) :=
+                    pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+                _ = (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ (q.1.val + 1) := by rw [pow_succ']; norm_num
+            have hmle : (2 : ℝ)⁻¹ ^ (max p.1.val q.1.val + 1) ≤ (2 : ℝ)⁻¹ ^ (q.1.val + 1) :=
+              pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+            rw [abs_sub_comm]
+            exact le_trans (by linarith) (le_abs_self _)
+        exact h0_bound.trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0)
+    have hU_ten := finset_separated_union_has_surface_factor hreg hblk
+      (Finset.univ : Finset Idx) B (fun p => σ * ballWallArea (slabBallRadius p.1.val))
+      (fun _ _ => Metric.isOpen_ball.measurableSet) (fun _ _ => Metric.isBounded_ball) hsep_B
+      (fun p _ => hball_ten (by rw [slabBallRadius]; positivity) _)
+    have hU_sum : (∑ p : Idx, σ * ballWallArea (slabBallRadius p.1.val)) =
+        σ * ((K : ℝ) * (Real.pi / 4)) := by
+      rw [← Finset.mul_sum]
+      congr 1
+      rw [Fintype.sum_sigma]
+      have hterm (k : Fin K) :
+          (∑ pq : Fin (2 ^ (k.val + 1)) × Fin (2 ^ (k.val + 1)),
+            ballWallArea (slabBallRadius k.val)) = Real.pi / 4 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul,
+          ballWallArea, slabBallRadius, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+        have hpow : (2 : ℝ)⁻¹ ^ (k.val + 3) = (2 : ℝ)⁻¹ ^ (k.val + 1) * (1 / 4 : ℝ) := by
+          rw [show k.val + 3 = (k.val + 1) + 2 by omega, pow_add]; norm_num
+        have hinv : (2 : ℝ) ^ (k.val + 1) * (2 : ℝ)⁻¹ ^ (k.val + 1) = 1 := by
+          rw [← mul_pow]; norm_num
+        rw [hpow]
+        calc ((2 : ℝ) ^ (k.val + 1) * (2 : ℝ) ^ (k.val + 1)) *
+            (4 * Real.pi * ((2 : ℝ)⁻¹ ^ (k.val + 1) * (1 / 4)) ^ 2)
+            = ((2 : ℝ) ^ (k.val + 1) * (2 : ℝ)⁻¹ ^ (k.val + 1)) ^ 2 * (Real.pi / 4) := by ring
+          _ = 1 ^ 2 * (Real.pi / 4) := by rw [hinv]
+          _ = Real.pi / 4 := by ring
+      simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hU_sum] at hU_ten
+    have mU : MeasurableSet U_K :=
+      Finset.measurableSet_biUnion _ fun _ _ => Metric.isOpen_ball.measurableSet
+    have hUsub : U_K ⊆ infiniteAreaBalls := by
+      intro x hx
+      obtain ⟨p, -, hxp⟩ := mem_iUnion₂.mp hx
+      exact mem_iUnion.mpr ⟨p.1.val, mem_iUnion.mpr ⟨p.2.1, mem_iUnion.mpr ⟨p.2.2, hxp⟩⟩⟩
+    have bU : Bornology.IsBounded U_K := hbdd.subset hUsub
+    have hsep_UR : ∀ x ∈ U_K, ∀ y ∈ Rest_K,
+        (3 / 8 : ℝ) * (2 : ℝ)⁻¹ ^ K ≤ ‖x - y‖ := by
+      intro x hx y hy
+      obtain ⟨p, -, hxp⟩ := mem_iUnion₂.mp hx
+      obtain ⟨k', i', j', hyb⟩ := by simpa [infiniteAreaBalls] using hy.1
+      have hk' : K ≤ k' := by
+        by_contra! hlt
+        exact hy.2 (mem_iUnion₂.mpr ⟨⟨⟨k', hlt⟩, i', j'⟩, Finset.mem_univ _, hyb⟩)
+      have hxc := hball_coord p.1.val p.2.1 p.2.2 hxp
+      have hyc := hball_coord k' i' j' hyb
+      have hpx : (2 : ℝ)⁻¹ ^ K ≤ (2 : ℝ)⁻¹ ^ (p.1.val + 1) :=
+        pow_le_pow_of_le_one (by positivity) (by norm_num) p.1.isLt
+      have hqy : (2 : ℝ)⁻¹ ^ (k' + 1) ≤ (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ K := by
+        calc (2 : ℝ)⁻¹ ^ (k' + 1)
+            ≤ (2 : ℝ)⁻¹ ^ (K + 1) :=
+              pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+          _ = (1 / 2 : ℝ) * (2 : ℝ)⁻¹ ^ K := by rw [pow_succ']; norm_num
+      have h0 : (3 / 8 : ℝ) * (2 : ℝ)⁻¹ ^ K ≤ |x 0 - y 0| :=
+        le_trans (by linarith) (le_abs_self _)
+      exact h0.trans (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0)
+    have hsh0 := separated_shared_isLittleO hreg hblk mU bU (hmeas.diff mU)
+      (hbdd.subset Set.sdiff_subset) (by positivity : 0 < (3 / 8 : ℝ) * (2 : ℝ)⁻¹ ^ K) hsep_UR
+    have hsh_ten : Tendsto (fun t => perSquare (atRest (repairedIso ε)) U_K t +
+        perSquare (atRest (repairedIso ε)) Rest_K t -
+        perSquare (atRest (repairedIso ε)) infiniteAreaBalls t) atTop (𝓝 0) := by
+      have hunion : U_K ∪ Rest_K = infiniteAreaBalls := Set.union_sdiff_cancel hUsub
+      rw [← hunion]
+      have h1 := hsh0.tendsto_div_nhds_zero
+      refine h1.congr' ?_
+      filter_upwards [eventually_gt_atTop 0] with t ht
+      simp only [perSquare, add_div, sub_div, grown_union, Rest_K]
+    have hU_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hU_ten) (1 / 2) (by norm_num))
+    have hsh_ev := eventually_atTop.mpr ((Metric.tendsto_atTop.mp hsh_ten) (1 / 2) (by norm_num))
+    have hall : ∀ᶠ t in atTop, M ≤ perSquare (atRest (repairedIso ε)) infiniteAreaBalls t := by
+      filter_upwards [hU_ev, hsh_ev, eventually_gt_atTop 0] with t htU htS ht0
+      rw [Real.dist_eq, abs_lt] at htU
+      rw [Real.dist_eq, sub_zero, abs_lt] at htS
+      have hRnn : 0 ≤ perSquare (atRest (repairedIso ε)) Rest_K t :=
+        div_nonneg (hreg.nonneg _ (measurableSet_grown' ht0 (hmeas.diff mU))
+          (isBounded_grown' t (hbdd.subset Set.sdiff_subset))) (sq_nonneg t)
+      have hKM : M + 1 < σ * ((K : ℝ) * (Real.pi / 4)) := by
+        have h1 := (div_lt_iff₀ (show 0 < σ * (Real.pi / 4) by positivity)).mp hK
+        linarith
+      linarith
+    exact eventually_atTop.mp hall
+  exact ⟨hopen, hmeas, hbdd, hsub, hdiv⟩
+
+assert_no_sorry hemisphereWallArea_smul
+assert_no_sorry capsuleWallArea_smul
+assert_no_sorry sphericalShellWallArea_smul
+assert_no_sorry annularCylWallArea_smul
+assert_no_sorry spoolWallArea_smul
+assert_no_sorry nestedBallInShellWallArea_smul
+assert_no_sorry sphericalShellWallArea_lt_axisStaircase
+assert_no_sorry annularCylWallArea_lt_axisStaircase
+assert_no_sorry not_convex_sphericalShell
+assert_no_sorry not_convex_annularCyl
+assert_no_sorry not_convex_spool
+assert_no_sorry ellipsoid_convex_bounded_interior
+assert_no_sorry separated_shared_isLittleO
+assert_no_sorry separated_union_has_surface_factor
+assert_no_sorry finset_separated_union_has_surface_factor
+assert_no_sorry plane_gluing_shared_tendsto
+assert_no_sorry plane_gluing_has_surface_factor
+assert_no_sorry box_diff_has_surface_factor
+assert_no_sorry convexWallArea_mono
+assert_no_sorry convexWallArea_polySet
+assert_no_sorry convexBody_has_surface_factor_of_factor
+assert_no_sorry convexWallArea_ball
+assert_no_sorry convexWallArea_cyl
+assert_no_sorry convexWallArea_hemisphere
+assert_no_sorry convexWallArea_ellipsoid_bounds
+assert_no_sorry ellipsoid_has_surface_factor_of_factor
+assert_no_sorry capsule_has_surface_factor_of_factor
+assert_no_sorry convexWallArea_capsule
+assert_no_sorry convex_shell_has_surface_factor_of_factor
+assert_no_sorry sphericalShell_has_surface_factor_of_factor
+assert_no_sorry annularCyl_has_surface_factor_of_factor
+assert_no_sorry spool_has_surface_factor_of_factor
+assert_no_sorry nestedBallInShell_has_surface_factor_of_factor
+assert_no_sorry entropy_has_smoothAndNonConvex_factor
+assert_no_sorry isotropic_witness_smooth_and_nonconvex
+assert_no_sorry axis_rules_fail_on_nonconvex_shells
+assert_no_sorry inhomogeneous_breaks_universal_factor
+assert_no_sorry irregular_open_set_diverges
 
 assert_pure_kernel convexWallArea
 assert_pure_kernel ellipsoid
@@ -4055,5 +6440,43 @@ assert_pure_kernel repairedHalfIso
 assert_pure_kernel slabBallCenter
 assert_pure_kernel slabBallRadius
 assert_pure_kernel infiniteAreaBalls
+assert_pure_kernel hemisphereWallArea_smul
+assert_pure_kernel capsuleWallArea_smul
+assert_pure_kernel sphericalShellWallArea_smul
+assert_pure_kernel annularCylWallArea_smul
+assert_pure_kernel spoolWallArea_smul
+assert_pure_kernel nestedBallInShellWallArea_smul
+assert_pure_kernel sphericalShellWallArea_lt_axisStaircase
+assert_pure_kernel annularCylWallArea_lt_axisStaircase
+assert_pure_kernel not_convex_sphericalShell
+assert_pure_kernel not_convex_annularCyl
+assert_pure_kernel not_convex_spool
+assert_pure_kernel ellipsoid_convex_bounded_interior
+assert_pure_kernel separated_shared_isLittleO
+assert_pure_kernel separated_union_has_surface_factor
+assert_pure_kernel finset_separated_union_has_surface_factor
+assert_pure_kernel plane_gluing_shared_tendsto
+assert_pure_kernel plane_gluing_has_surface_factor
+assert_pure_kernel box_diff_has_surface_factor
+assert_pure_kernel convexWallArea_mono
+assert_pure_kernel convexWallArea_polySet
+assert_pure_kernel convexBody_has_surface_factor_of_factor
+assert_pure_kernel convexWallArea_ball
+assert_pure_kernel convexWallArea_cyl
+assert_pure_kernel convexWallArea_hemisphere
+assert_pure_kernel convexWallArea_ellipsoid_bounds
+assert_pure_kernel ellipsoid_has_surface_factor_of_factor
+assert_pure_kernel capsule_has_surface_factor_of_factor
+assert_pure_kernel convexWallArea_capsule
+assert_pure_kernel convex_shell_has_surface_factor_of_factor
+assert_pure_kernel sphericalShell_has_surface_factor_of_factor
+assert_pure_kernel annularCyl_has_surface_factor_of_factor
+assert_pure_kernel spool_has_surface_factor_of_factor
+assert_pure_kernel nestedBallInShell_has_surface_factor_of_factor
+assert_pure_kernel entropy_has_smoothAndNonConvex_factor
+assert_pure_kernel isotropic_witness_smooth_and_nonconvex
+assert_pure_kernel axis_rules_fail_on_nonconvex_shells
+assert_pure_kernel inhomogeneous_breaks_universal_factor
+assert_pure_kernel irregular_open_set_diverges
 
 end PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor
