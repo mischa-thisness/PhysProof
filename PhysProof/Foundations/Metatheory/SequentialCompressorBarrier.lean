@@ -51,9 +51,9 @@ theorem sequential_compressor_example_and_controls :
         ∀ n : ℕ, seqKLBits μ q n < 1) ∧
     (∃ q : CompRatSeqMeasure,
       (¬ ∀ w : List Bool, 0 < q.prob w) ∧
-      ∀ μ : CompRatSeqMeasure,
-        (∀ n : ℕ, ∃ w : List.Vector Bool n, μ.prob w.1 = 1) →
-        ∀ n : ℕ, seqKLBits μ q n = 0) := by
+      ∃ μ : CompRatSeqMeasure,
+        (∀ n : ℕ, ∃ w : List.Vector Bool n, μ.prob w.1 = 1) ∧
+        ∃ (n : ℕ) (w : List.Vector Bool n), μ.prob w.1 = 1 ∧ q.prob w.1 = 0) := by
   sorry
 
 end PhysProof.Metatheory.SequentialCompressorBarrier

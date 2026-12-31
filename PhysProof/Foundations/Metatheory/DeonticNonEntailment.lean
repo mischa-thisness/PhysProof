@@ -1,6 +1,6 @@
 import Mathlib.Data.Set.Basic
 
-/-! Deontic Non-Entailment in KD — Satisfiable descriptive theories in propositional serial KD entail neither O φ nor O ¬φ for contingent descriptive φ; normative bridge premises and mixed sentences like p ∨ O q are not covered. -/
+/-! Local KD Non-Entailment — Under local (single-world) propositional serial KD consequence, satisfiable descriptive theories entail neither O φ nor O ¬φ for contingent descriptive φ; bridge premises and mixed p ∨ O q are excluded. -/
 
 namespace PhysProof.Metatheory.DeonticNonEntailment
 

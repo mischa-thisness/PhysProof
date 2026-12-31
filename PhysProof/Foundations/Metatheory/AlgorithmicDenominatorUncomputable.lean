@@ -2,7 +2,7 @@ import PhysProof.Foundations.AlgorithmicInfo.CanonicalKPlain
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Basic
 
-/-! Algorithmic Denominator Uncomputability — Unbounded plain Kolmogorov complexity `K_plain` resists computable positive-factor rational approximation and finite-probe bounds; resource-bounded `KT` is computable. -/
+/-! Plain Kolmogorov Complexity Barriers — Unbounded `K_plain` admits no computable positive-factor rational lower approximation and finite input-output probes leave table `K_plain` unbounded; logarithmic-fuel `KT` is computable. -/
 
 namespace PhysProof.Metatheory.AlgorithmicDenominatorUncomputable
 
@@ -15,7 +15,7 @@ def encodesTable (c : Code) (M tbl : ℕ) : Prop :=
     (∀ (i : ℕ) (hi : i < ys.length), ys[i] ∈ c.eval i) ∧
     tbl = Encodable.encode ys
 
-theorem extractable_denominator_no_computable_factor_approx
+theorem kPlain_no_computable_factor_approx
     (αNum αDen : ℕ) (hαNum : 0 < αNum) (hαDen : 0 < αDen) :
     ¬ ∃ (estNum estDen : ℕ → ℕ),
       Computable estNum ∧ Computable estDen ∧
@@ -26,7 +26,7 @@ theorem extractable_denominator_no_computable_factor_approx
         (estNum x : ℝ) / (estDen x : ℝ) ≤ ((K_plain x + 1 : ℕ) : ℝ) := by
   sorry
 
-theorem finite_probe_denominator_unbounded
+theorem finite_probe_kPlain_table_unbounded
     (S : Finset ℕ) (c₀ : Code) (h₀ : ∀ n ∈ S, (c₀.eval n).Dom) (B : ℕ) :
     ∃ (M : ℕ) (c₁ : Code),
       (∀ n ∈ S, n < M ∧ c₁.eval n = c₀.eval n) ∧
@@ -34,7 +34,7 @@ theorem finite_probe_denominator_unbounded
       ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ B < K_plain tbl := by
   sorry
 
-theorem denominator_examples_and_controls :
+theorem kPlain_examples_and_controls :
     ((¬ ∃ (estNum estDen : ℕ → ℕ),
       Computable estNum ∧ Computable estDen ∧
       ∀ x : ℕ,
