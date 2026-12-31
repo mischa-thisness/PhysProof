@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Pregeometry.TwoLayerOscillatingSum
 import PhysProof.Foundations.Pregeometry.ThreeLayerOrdersDimension
 
-/-! Canonical k-Quasi-Layer Link Action Sum — For the link action (not full 4D BD) at cos(βc₄) ≤ -1/2, the sum over canonical ≤k-quasi-layered orders has norm ≤ (2k-1)^n, o(2D order count); B6 stays open. -/
+/-! Canonical k-Quasi-Layer Link Action Sum — For the link action (not full 4D BD), fixed k ≥ 1, cos(βc₄) ≤ -1/2, the sum over labelled no-skip-link ≤k-layered orders has norm ≤ (2k-1)^n, o(2D order count); B6 stays open. -/
 
 noncomputable section
 open Finset Filter Topology
@@ -1161,7 +1161,7 @@ private theorem norm_one_add_pow_sub_one_le_two {z : ℂ} (hz : ‖1 + z‖ ≤ 
     _ = 2 := by norm_num
 
 private theorem sum_two_pow_mul_norm_layerWeight_le (k : ℕ) :
-    ∀ (n : ℕ) {z : ℂ} (_ : ‖1 + z‖ ≤ 1),
+    ∀ (n : ℕ) {z : ℂ}, ‖1 + z‖ ≤ 1 →
       ∑ m ∈ Finset.range (n + 1), (2 : ℝ) ^ m * ‖canonicalKQLLinkLayerWeight k n m z‖ ≤
         (2 * (k : ℝ)) ^ n := by
   induction k with
