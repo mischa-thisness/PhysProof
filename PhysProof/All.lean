@@ -651,6 +651,7 @@ import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
 import PhysProof.Foundations.Pregeometry.CausalDynamicalTriangulations
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBits
 import PhysProof.Foundations.Pregeometry.CausalOrderFromBitsLimits
+import PhysProof.Foundations.Pregeometry.CausalOrderGame
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.CausalSetBipartiteCount
 import PhysProof.Foundations.Pregeometry.CausalSetGrainTension

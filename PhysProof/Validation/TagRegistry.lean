@@ -248,6 +248,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.CausalOrderGame
 import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
 import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
@@ -4943,7 +4944,7 @@ add_to_lit_ref BIB "BaumelerWolf2016" "process functions" PhysProof.Pregeometry.
 assert_premises_not_refutable PhysProof.Pregeometry.CausalOrderFromBits.consistent_iff_pastFinite_order
 
 add_to_lit_ref BIB "TselentisBaumeler2023" "Theorem 5" PhysProof.Pregeometry.CausalOrderFromBits.loop_has_inactive_influence
-add_to_lit_ref BIB "Baumeler2019" "Theorem 3" PhysProof.Pregeometry.CausalOrderFromBits.two_events_ordered
+add_to_lit_ref BIB "Baumeler2019" "Section III" PhysProof.Pregeometry.CausalOrderFromBits.two_events_ordered
 add_to_lit_ref BIB "Dourdent2026" "Theorem 7, finite" PhysProof.Pregeometry.CausalOrderFromBits.atMostOneOutcome_iff
 add_to_lit_ref BIB "BaumelerWolf2016" "circle of three" PhysProof.Pregeometry.CausalOrderFromBits.circleRule_consistent
 
@@ -5593,6 +5594,11 @@ add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.FermionPCTAndMassles
 add_to_lit_ref BIB "OsterwalderSchrader1973" "axioms, rebuilding" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
 add_to_lit_ref BIB "OsterwalderSchrader1975" "growth condition" PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
 assert_premises_not_refutable PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+
+add_to_phys_tag "PP-0536" "Three without an order" PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+add_to_lit_ref BIB "BaumelerWolf2016" "Example 4, Table I" PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+assert_premises_not_refutable PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

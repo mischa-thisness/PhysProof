@@ -1743,11 +1743,12 @@ assert_pure_kernel PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_
 assert_pure_kernel PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 413 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
+info: 414 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

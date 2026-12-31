@@ -2781,4 +2781,9 @@ alignment:
       module: PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
       status: special_case
       note: "PP-0535; qft-gauge-geometry; bosonic fields only; example: the free scalar field without mass, whose reconstruction has no gap"
+    - source: "Baumeler and Wolf (2016), Example 4 and Table I: a game for three that a consistent rule with a loop always wins, while players in an order that may be chosen on the way win at most 3 of 4 rounds on average"
+      lean: PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+      module: PhysProof.Foundations.Pregeometry.CausalOrderGame
+      status: clauses
+      note: "PP-0536; gravity-holography; deterministic strategies and finite mixtures on fair bits; the bound 5/8 for a fixed order is in the same module"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
