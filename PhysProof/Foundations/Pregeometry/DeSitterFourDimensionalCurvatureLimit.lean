@@ -4964,6 +4964,690 @@ theorem expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
   rw [hR, show -(12 * H ^ 2 / 2) = -(6 * H ^ 2) by ring] at h
   exact h
 
+private theorem taylor3_bound_of_hasDerivAt {f f1 f2 f3 : ℝ → ℝ} {q M : ℝ}
+    (hq : 0 ≤ q)
+    (hf1 : ∀ x ∈ Set.Icc 0 q, HasDerivAt f (f1 x) x)
+    (hf2 : ∀ x ∈ Set.Icc 0 q, HasDerivAt f1 (f2 x) x)
+    (hf3 : ∀ x ∈ Set.Icc 0 q, HasDerivAt f2 (f3 x) x)
+    (hc1 : ContinuousOn f1 (Set.Icc 0 q))
+    (hc2 : ContinuousOn f2 (Set.Icc 0 q))
+    (hc3 : ContinuousOn f3 (Set.Icc 0 q))
+    (hM : ∀ x ∈ Set.Icc 0 q, |f3 x| ≤ M) :
+    |f q - (f 0 + f1 0 * q + f2 0 / 2 * q ^ 2)| ≤ M * q ^ 3 / 6 := by
+  have hstep1 : ∀ x ∈ Set.Icc 0 q, |f2 x - f2 0| ≤ M * x := by
+    intro x hx
+    have hsub : Set.Icc 0 x ⊆ Set.Icc 0 q := Set.Icc_subset_Icc_right hx.2
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t ht => hf3 t (hsub (by rwa [Set.uIcc_of_le hx.1] at ht)))
+      ((hc3.mono hsub).intervalIntegrable_of_Icc hx.1)
+    rw [← hftc, ← Real.norm_eq_abs]
+    have h1 := intervalIntegral.norm_integral_le_integral_norm (μ := volume) (f := f3) hx.1
+    have h2 : ∫ t in (0 : ℝ)..x, ‖f3 t‖ ≤ ∫ _ in (0 : ℝ)..x, M := by
+      refine intervalIntegral.integral_mono_on hx.1
+        ((hc3.mono hsub).norm.intervalIntegrable_of_Icc hx.1)
+        intervalIntegrable_const fun t ht => ?_
+      rw [Real.norm_eq_abs]
+      exact hM t (hsub ht)
+    rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h2
+    linarith [h1.trans h2]
+  have hstep2 : ∀ x ∈ Set.Icc 0 q, |f1 x - f1 0 - f2 0 * x| ≤ M * x ^ 2 / 2 := by
+    intro x hx
+    have hsub : Set.Icc 0 x ⊆ Set.Icc 0 q := Set.Icc_subset_Icc_right hx.2
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (a := (0 : ℝ)) (b := x) (f := fun t => f1 t - f2 0 * t) (f' := fun t => f2 t - f2 0)
+      (fun t ht => by
+        have ht' : t ∈ Set.Icc 0 q := hsub (by rwa [Set.uIcc_of_le hx.1] at ht)
+        exact ((hf2 t ht').sub ((hasDerivAt_id t).const_mul (f2 0))).congr_deriv (by ring))
+      (((hc2.mono hsub).sub continuousOn_const).intervalIntegrable_of_Icc hx.1)
+    have hrew : f1 x - f1 0 - f2 0 * x = (f1 x - f2 0 * x) - (f1 0 - f2 0 * 0) := by ring
+    rw [hrew, ← hftc, ← Real.norm_eq_abs]
+    have h1 := intervalIntegral.norm_integral_le_integral_norm (μ := volume)
+      (f := fun t => f2 t - f2 0) hx.1
+    have h2 : ∫ t in (0 : ℝ)..x, ‖f2 t - f2 0‖ ≤ ∫ t in (0 : ℝ)..x, M * t := by
+      refine intervalIntegral.integral_mono_on hx.1
+        (((hc2.mono hsub).sub continuousOn_const).norm.intervalIntegrable_of_Icc hx.1)
+        ((continuous_const.mul continuous_id).continuousOn.intervalIntegrable_of_Icc hx.1)
+        fun t ht => ?_
+      rw [Real.norm_eq_abs]
+      exact hstep1 t (hsub ht)
+    have hval : ∫ t in (0 : ℝ)..x, M * t = M * x ^ 2 / 2 := by
+      have hd : ∀ t ∈ Set.uIcc (0 : ℝ) x,
+          HasDerivAt (fun u : ℝ => M * u ^ 2 / 2) (M * t) t := fun t _ =>
+        (((hasDerivAt_pow 2 t).const_mul M).div_const 2).congr_deriv (by ring)
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+        ((continuous_const.mul continuous_id).continuousOn.intervalIntegrable_of_Icc hx.1)]
+      ring
+    linarith [h1.trans h2]
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (a := (0 : ℝ)) (b := q)
+    (f := fun t => f t - f1 0 * t - f2 0 / 2 * t ^ 2)
+    (f' := fun t => f1 t - f1 0 - f2 0 * t)
+    (fun t ht => by
+      have ht' : t ∈ Set.Icc 0 q := by rwa [Set.uIcc_of_le hq] at ht
+      have hd := ((hf1 t ht').sub ((hasDerivAt_id t).const_mul (f1 0))).sub
+        ((hasDerivAt_pow 2 t).const_mul (f2 0 / 2))
+      exact hd.congr_deriv (by ring))
+    (((hc1.sub continuousOn_const).sub
+      (continuousOn_const.mul continuousOn_id)).intervalIntegrable_of_Icc hq)
+  have hrew : f q - (f 0 + f1 0 * q + f2 0 / 2 * q ^ 2) =
+      (f q - f1 0 * q - f2 0 / 2 * q ^ 2) - (f 0 - f1 0 * 0 - f2 0 / 2 * 0 ^ 2) := by ring
+  rw [hrew, ← hftc, ← Real.norm_eq_abs]
+  have h1 := intervalIntegral.norm_integral_le_integral_norm (μ := volume)
+    (f := fun t => f1 t - f1 0 - f2 0 * t) hq
+  have h2 : ∫ t in (0 : ℝ)..q, ‖f1 t - f1 0 - f2 0 * t‖ ≤
+      ∫ t in (0 : ℝ)..q, M * t ^ 2 / 2 := by
+    refine intervalIntegral.integral_mono_on hq
+      (((hc1.sub continuousOn_const).sub
+        (continuousOn_const.mul continuousOn_id)).norm.intervalIntegrable_of_Icc hq)
+      (((continuous_const.mul (continuous_id.pow 2)).div_const
+        2).continuousOn.intervalIntegrable_of_Icc hq)
+      fun t ht => ?_
+    rw [Real.norm_eq_abs]
+    exact hstep2 t ht
+  have hval : ∫ t in (0 : ℝ)..q, M * t ^ 2 / 2 = M * q ^ 3 / 6 := by
+    have hd : ∀ t ∈ Set.uIcc (0 : ℝ) q,
+        HasDerivAt (fun u : ℝ => M * u ^ 3 / 6) (M * t ^ 2 / 2) t := fun t _ =>
+      (((hasDerivAt_pow 3 t).const_mul M).div_const 6).congr_deriv (by ring)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+      (((continuous_const.mul (continuous_id.pow 2)).div_const
+        2).continuousOn.intervalIntegrable_of_Icc hq)]
+    ring
+  linarith [h1.trans h2]
+
+private theorem integral_Ioo_affine_unit {a b : ℝ} (hab : a < b) (g : ℝ → ℝ) :
+    ∫ t in Set.Ioo a b, g t = (b - a) * ∫ u in Set.Ioo (0 : ℝ) 1, g (a + u * (b - a)) := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le,
+    ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
+  have h1 := intervalIntegral.mul_integral_comp_mul_right (a := (0 : ℝ)) (b := 1) (c := b - a)
+    (f := fun y => g (a + y))
+  simp only [zero_mul, one_mul] at h1
+  rw [h1, intervalIntegral.integral_comp_add_left (f := g) a, add_zero, add_sub_cancel]
+
+private theorem ds4Wing_smooth_approx {T δ : ℝ} {dvec : Space3}
+    (hδ : 0 < δ) (hTd : δ ≤ T - ‖dvec‖) {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    let S₀ := ds4SquareCutoff δ
+    ∃ q_w W₀ W₁ W₂ C_W : ℝ, 0 < q_w ∧ q_w ≤ 1 / 2 ∧ 0 ≤ C_W ∧
+      ∀ q ∈ Set.Ioo (0 : ℝ) q_w,
+        |(4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+          (∫ dir : Sphere2,
+            (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
+              φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t))
+            ∂sphereMeasure) -
+          (W₀ + W₁ * q + W₂ * q ^ 2)| ≤ C_W * q ^ 3 := by
+  intro S₀
+  have hS := ds4SquareCutoff_mem_Ioo hδ
+  have hS0 : 0 < S₀ := hS.1
+  have hS1 : S₀ < 1 := hS.2
+  have hb0_pos : 0 < T ^ 2 - ‖dvec‖ ^ 2 := by
+    have hd_nn : 0 ≤ ‖dvec‖ := norm_nonneg dvec
+    nlinarith
+  let b0 : ℝ := T ^ 2 - ‖dvec‖ ^ 2
+  let Afn : Space3 → ℝ := fun v => b0 + 2 * (T - inner ℝ v dvec)
+  let Bfn : ℝ → ℝ := fun q => b0 + q * (b0 + 4 * T + 4)
+  let Cfn : Space3 → ℝ → ℝ := fun v q => q * (b0 + 2 * (T + inner ℝ v dvec))
+  let discFn : Space3 → ℝ → ℝ := fun v q => Bfn q ^ 2 - 4 * Afn v * Cfn v q
+  let tpFn : Space3 → ℝ → ℝ := fun v q => (Bfn q + Real.sqrt (discFn v q)) / (2 * Afn v)
+  let tVal : (Space3 × ℝ) → ℝ → ℝ := fun p q => S₀ + p.2 * (tpFn p.1 q - S₀)
+  let F : (Space3 × ℝ) × ℝ → ℝ := fun x =>
+    (tpFn x.1.1 x.2 - S₀) *
+      φ (ds4PointST x.1.1 (x.2 / tVal x.1 x.2) (tVal x.1 x.2)) *
+      ((tVal x.1 x.2 - x.2 / tVal x.1 x.2) ^ 2 / tVal x.1 x.2)
+  have hA_cont : Continuous (fun x : (Space3 × ℝ) × ℝ => Afn x.1.1) :=
+    continuous_const.add (continuous_const.mul (continuous_const.sub
+      ((continuous_fst.comp continuous_fst).inner continuous_const)))
+  have hB_cont : Continuous (fun x : (Space3 × ℝ) × ℝ => Bfn x.2) :=
+    continuous_const.add (continuous_snd.mul continuous_const)
+  have hC_cont : Continuous (fun x : (Space3 × ℝ) × ℝ => Cfn x.1.1 x.2) :=
+    continuous_snd.mul (continuous_const.add (continuous_const.mul (continuous_const.add
+      ((continuous_fst.comp continuous_fst).inner continuous_const))))
+  have hdisc_cont : Continuous (fun x : (Space3 × ℝ) × ℝ => discFn x.1.1 x.2) :=
+    (hB_cont.pow 2).sub ((continuous_const.mul hA_cont).mul hC_cont)
+  let U1 : Set ((Space3 × ℝ) × ℝ) := {x | 0 < Afn x.1.1 ∧ 0 < discFn x.1.1 x.2}
+  have hU1_open : IsOpen U1 :=
+    (isOpen_lt (continuous_const (y := (0 : ℝ))) hA_cont).inter
+      (isOpen_lt (continuous_const (y := (0 : ℝ))) hdisc_cont)
+  have htp_cont : ContinuousOn (fun x : (Space3 × ℝ) × ℝ => tpFn x.1.1 x.2) U1 :=
+    (hB_cont.continuousOn.add (Real.continuous_sqrt.comp hdisc_cont).continuousOn).div
+      (continuousOn_const.mul hA_cont.continuousOn) fun x hx =>
+        mul_ne_zero two_ne_zero hx.1.ne'
+  have htVal_cont : ContinuousOn (fun x : (Space3 × ℝ) × ℝ => tVal x.1 x.2) U1 :=
+    continuousOn_const.add
+      ((continuous_snd.comp continuous_fst).continuousOn.mul (htp_cont.sub continuousOn_const))
+  let U2 : Set ((Space3 × ℝ) × ℝ) := U1 ∩ (fun x => tVal x.1 x.2) ⁻¹' Set.Ioo (0 : ℝ) 1
+  have hU2_open : IsOpen U2 := htVal_cont.isOpen_inter_preimage hU1_open isOpen_Ioo
+  have hsVal_cont : ContinuousOn (fun x : (Space3 × ℝ) × ℝ => x.2 / tVal x.1 x.2) U2 :=
+    continuous_snd.continuousOn.div (htVal_cont.mono Set.inter_subset_left) fun x hx =>
+      hx.2.1.ne'
+  let U : Set ((Space3 × ℝ) × ℝ) := U2 ∩ (fun x => x.2 / tVal x.1 x.2) ⁻¹' Set.Iio (1 : ℝ)
+  have hU_open : IsOpen U := hsVal_cont.isOpen_inter_preimage hU2_open isOpen_Iio
+  have hF_smooth : ContDiffOn ℝ ∞ F U := by
+    have hv_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => x.1.1) U :=
+      (contDiff_fst.comp contDiff_fst).contDiffOn
+    have hu_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => x.1.2) U :=
+      (contDiff_snd.comp contDiff_fst).contDiffOn
+    have hq_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => x.2) U :=
+      contDiff_snd.contDiffOn
+    have hinner_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => inner ℝ x.1.1 dvec) U :=
+      hv_sm.inner ℝ contDiffOn_const
+    have hA_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => Afn x.1.1) U :=
+      contDiffOn_const.add (contDiffOn_const.mul (contDiffOn_const.sub hinner_sm))
+    have hB_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => Bfn x.2) U :=
+      contDiffOn_const.add (hq_sm.mul contDiffOn_const)
+    have hC_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => Cfn x.1.1 x.2) U :=
+      hq_sm.mul (contDiffOn_const.add (contDiffOn_const.mul (contDiffOn_const.add hinner_sm)))
+    have hdisc_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => discFn x.1.1 x.2) U :=
+      (hB_sm.pow 2).sub ((contDiffOn_const.mul hA_sm).mul hC_sm)
+    have htp_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => tpFn x.1.1 x.2) U :=
+      (hB_sm.add (hdisc_sm.sqrt fun x hx => hx.1.1.2.ne')).div
+        (contDiffOn_const.mul hA_sm) fun x hx => mul_ne_zero two_ne_zero hx.1.1.1.ne'
+    have htVal_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => tVal x.1 x.2) U :=
+      contDiffOn_const.add (hu_sm.mul (htp_sm.sub contDiffOn_const))
+    have hsVal_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ => x.2 / tVal x.1 x.2) U :=
+      hq_sm.div htVal_sm fun x hx => hx.1.2.1.ne'
+    have h1ms : ∀ x ∈ U, 1 - x.2 / tVal x.1 x.2 ≠ 0 := fun x hx =>
+      (sub_pos.mpr hx.2).ne'
+    have h1mt : ∀ x ∈ U, 1 - tVal x.1 x.2 ≠ 0 := fun x hx =>
+      (sub_pos.mpr hx.1.2.2).ne'
+    have hsfrac_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ =>
+        (x.2 / tVal x.1 x.2) / (1 - x.2 / tVal x.1 x.2)) U :=
+      hsVal_sm.div (contDiffOn_const.sub hsVal_sm) h1ms
+    have htfrac_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ =>
+        tVal x.1 x.2 / (1 - tVal x.1 x.2)) U :=
+      htVal_sm.div (contDiffOn_const.sub htVal_sm) h1mt
+    have hpt_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ =>
+        ds4PointST x.1.1 (x.2 / tVal x.1 x.2) (tVal x.1 x.2)) U :=
+      (((contDiffOn_const.add hsfrac_sm).add htfrac_sm).neg).prodMk
+        ((htfrac_sm.sub hsfrac_sm).smul hv_sm)
+    have hφ_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ =>
+        φ (ds4PointST x.1.1 (x.2 / tVal x.1 x.2) (tVal x.1 x.2))) U :=
+      hφ.comp_contDiffOn hpt_sm
+    have hwt_sm : ContDiffOn ℝ ∞ (fun x : (Space3 × ℝ) × ℝ =>
+        (tVal x.1 x.2 - x.2 / tVal x.1 x.2) ^ 2 / tVal x.1 x.2) U :=
+      ((htVal_sm.sub hsVal_sm).pow 2).div htVal_sm fun x hx => hx.1.2.1.ne'
+    exact ((htp_sm.sub contDiffOn_const).mul hφ_sm).mul hwt_sm
+  let e_q : (Space3 × ℝ) × ℝ := ((0, 0), 1)
+  let d1F : (Space3 × ℝ) × ℝ → ℝ := fun x => fderiv ℝ F x e_q
+  let d2F : (Space3 × ℝ) × ℝ → ℝ := fun x => fderiv ℝ d1F x e_q
+  let d3F : (Space3 × ℝ) × ℝ → ℝ := fun x => fderiv ℝ d2F x e_q
+  have hd1_sm : ContDiffOn ℝ ∞ d1F U :=
+    (hF_smooth.fderiv_of_isOpen hU_open (by simp)).clm_apply contDiffOn_const
+  have hd2_sm : ContDiffOn ℝ ∞ d2F U :=
+    (hd1_sm.fderiv_of_isOpen hU_open (by simp)).clm_apply contDiffOn_const
+  have hd3_sm : ContDiffOn ℝ ∞ d3F U :=
+    (hd2_sm.fderiv_of_isOpen hU_open (by simp)).clm_apply contDiffOn_const
+  have hhasDeriv : ∀ {G : (Space3 × ℝ) × ℝ → ℝ}, ContDiffOn ℝ ∞ G U →
+      ∀ {p : Space3 × ℝ} {r : ℝ}, (p, r) ∈ U →
+        HasDerivAt (fun t => G (p, t)) (fderiv ℝ G (p, r) e_q) r := by
+    intro G hG p r hpr
+    have hdiff : DifferentiableAt ℝ G (p, r) :=
+      (hG.differentiableOn (by simp) (p, r) hpr).differentiableAt (hU_open.mem_nhds hpr)
+    have hline : HasDerivAt (fun t : ℝ => (p, t)) e_q r :=
+      (hasDerivAt_const r p).prodMk (hasDerivAt_id r)
+    exact hdiff.hasFDerivAt.comp_hasDerivAt r hline
+  let K_E : Set (Space3 × ℝ) := Metric.sphere (0 : Space3) 1 ×ˢ Set.Icc (0 : ℝ) 1
+  have hKE_comp : IsCompact K_E := (isCompact_sphere (0 : Space3) 1).prod isCompact_Icc
+  have hKE_ne : K_E.Nonempty :=
+    ⟨(EuclideanSpace.single 0 (1 : ℝ), 0), by
+      refine ⟨?_, by norm_num⟩
+      rw [mem_sphere_zero_iff_norm]
+      have hsq : ‖EuclideanSpace.single (0 : Fin 3) (1 : ℝ)‖ ^ 2 = 1 := by
+        rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]; simp
+      have h0 : 0 ≤ ‖EuclideanSpace.single (0 : Fin 3) (1 : ℝ)‖ := norm_nonneg _
+      nlinarith⟩
+  have hKE_zero : ∀ p ∈ K_E, (p, (0 : ℝ)) ∈ U := by
+    intro p hp
+    have hv_norm : ‖p.1‖ = 1 := mem_sphere_zero_iff_norm.mp hp.1
+    have hcs := abs_real_inner_le_norm p.1 dvec
+    rw [hv_norm, one_mul] at hcs
+    have hcs_b := abs_le.mp hcs
+    have hA_pos : 0 < Afn p.1 := by dsimp only [Afn, b0]; linarith
+    have hdisc_eq : discFn p.1 0 = b0 ^ 2 := by dsimp only [discFn, Bfn, Cfn]; ring
+    have hdisc_pos : 0 < discFn p.1 0 := by rw [hdisc_eq]; positivity
+    have htp0 : tpFn p.1 0 = b0 / Afn p.1 := by
+      dsimp only [tpFn]
+      rw [hdisc_eq, Real.sqrt_sq hb0_pos.le]
+      dsimp only [Bfn]
+      field_simp [hA_pos.ne']
+      ring
+    have htp_gt_S₀ : S₀ < tpFn p.1 0 := by
+      rw [htp0, lt_div_iff₀ hA_pos]
+      have hS_eq : S₀ = δ / (δ + 4) := by
+        dsimp only [S₀, ds4SquareCutoff]; field_simp [(by linarith : δ + 4 ≠ 0)]; ring
+      rw [hS_eq, div_mul_eq_mul_div, div_lt_iff₀ (by linarith : 0 < δ + 4)]
+      have hTd1 : δ * (T + ‖dvec‖) ≤ b0 := by
+        dsimp only [b0]; nlinarith [norm_nonneg dvec]
+      dsimp only [Afn]
+      nlinarith [norm_nonneg dvec]
+    have htp_lt_one : tpFn p.1 0 < 1 := by
+      rw [htp0, div_lt_one hA_pos]
+      dsimp only [Afn]
+      linarith
+    have ht_lo : S₀ ≤ tVal p 0 := by
+      dsimp only [tVal]
+      have : 0 ≤ p.2 * (tpFn p.1 0 - S₀) := mul_nonneg hp.2.1 (sub_pos.mpr htp_gt_S₀).le
+      linarith
+    have ht_hi : tVal p 0 ≤ tpFn p.1 0 := by
+      dsimp only [tVal]
+      have : p.2 * (tpFn p.1 0 - S₀) ≤ 1 * (tpFn p.1 0 - S₀) :=
+        mul_le_mul_of_nonneg_right hp.2.2 (sub_pos.mpr htp_gt_S₀).le
+      linarith
+    refine ⟨⟨⟨hA_pos, hdisc_pos⟩, hS0.trans_le ht_lo, ht_hi.trans_lt htp_lt_one⟩, ?_⟩
+    simp only [Set.mem_preimage, Set.mem_Iio, zero_div]
+    norm_num
+  have htube : ∃ q_sm : ℝ, 0 < q_sm ∧ q_sm ≤ 1 / 2 ∧ K_E ×ˢ Set.Icc (0 : ℝ) q_sm ⊆ U := by
+    have hrad : ∀ p : K_E, ∃ r : ℝ, 0 < r ∧
+        Metric.ball p.1 r ×ˢ Metric.ball (0 : ℝ) r ⊆ U := fun p => by
+      obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU_open (p.1, (0 : ℝ)) (hKE_zero p.1 p.2)
+      refine ⟨r, hr, fun x hx => hball ?_⟩
+      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
+      exact ⟨Metric.mem_ball.mp hx.1, Metric.mem_ball.mp hx.2⟩
+    choose rad hrad_pos hrad_sub using hrad
+    have hcov : K_E ⊆ ⋃ p : K_E, Metric.ball p.1 (rad p) := fun p hp =>
+      Set.mem_iUnion.mpr ⟨⟨p, hp⟩, Metric.mem_ball_self (hrad_pos ⟨p, hp⟩)⟩
+    obtain ⟨t, ht⟩ := hKE_comp.elim_finite_subcover (fun p : K_E => Metric.ball p.1 (rad p))
+      (fun _ => Metric.isOpen_ball) hcov
+    have ht_ne : t.Nonempty := by
+      obtain ⟨p0, hp0⟩ := hKE_ne
+      obtain ⟨p, hp_mem, _⟩ := Set.mem_iUnion₂.mp (ht hp0)
+      exact ⟨p, hp_mem⟩
+    let r_min : ℝ := t.inf' ht_ne rad
+    have hr_min_pos : 0 < r_min := (Finset.lt_inf'_iff ht_ne).mpr fun p _ => hrad_pos p
+    refine ⟨min (r_min / 2) (1 / 2), lt_min (by positivity) (by norm_num), min_le_right _ _,
+      fun x hx => ?_⟩
+    obtain ⟨p, hp_mem, hxp⟩ := Set.mem_iUnion₂.mp (ht hx.1)
+    refine hrad_sub p ⟨hxp, ?_⟩
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_nonneg hx.2.1]
+    have hle : r_min ≤ rad p := Finset.inf'_le rad hp_mem
+    have hxle : x.2 ≤ r_min / 2 := hx.2.2.trans (min_le_left _ _)
+    linarith
+  obtain ⟨q_sm, hq_sm_pos, hq_sm_half, hK_sub_U⟩ := htube
+  let q_w : ℝ := min q_sm (min (S₀ ^ 2) (δ / (δ + 2)))
+  have hqw_pos : 0 < q_w := lt_min hq_sm_pos (lt_min (sq_pos_of_pos hS0) (by positivity))
+  have hqw_half : q_w ≤ 1 / 2 := (min_le_left _ _).trans hq_sm_half
+  have hK_prod_comp : IsCompact (K_E ×ˢ Set.Icc (0 : ℝ) q_sm) := hKE_comp.prod isCompact_Icc
+  obtain ⟨M₃_raw, hM₃_raw⟩ := hK_prod_comp.exists_bound_of_continuousOn
+    (hd3_sm.continuousOn.mono hK_sub_U)
+  let M₃ : ℝ := max M₃_raw 0
+  have hM₃_nn : 0 ≤ M₃ := le_max_right _ _
+  have hM₃_bd : ∀ x ∈ K_E ×ˢ Set.Icc (0 : ℝ) q_sm, |d3F x| ≤ M₃ := fun x hx => by
+    have := hM₃_raw x hx
+    rw [Real.norm_eq_abs] at this
+    exact this.trans (le_max_left _ _)
+  let μI : Measure ℝ := volume.restrict (Set.Ioo (0 : ℝ) 1)
+  let μP : Measure (Sphere2 × ℝ) := sphereMeasure.prod μI
+  have hμI_univ : μI.real Set.univ = 1 := by
+    simp only [μI, Measure.real, Measure.restrict_apply_univ, Real.volume_Ioo, sub_zero,
+      ENNReal.ofReal_one, ENNReal.toReal_one]
+  have hμP_univ : μP.real Set.univ = 4 * Real.pi := by
+    dsimp only [μP]
+    rw [Measure.real, ← Set.univ_prod_univ, Measure.prod_prod, ENNReal.toReal_mul]
+    change sphereMeasure.real Set.univ * μI.real Set.univ = 4 * Real.pi
+    rw [sphereMeasure_real_univ, hμI_univ, mul_one]
+  have hInt_of_cont : ∀ {G : (Space3 × ℝ) × ℝ → ℝ}, ContinuousOn G U →
+      ∀ {q : ℝ}, q ∈ Set.Icc (0 : ℝ) q_sm →
+        Integrable (fun p : Sphere2 × ℝ => G ((p.1.1, p.2), q)) μP := by
+    intro G hG q hq
+    have hmap_cont : Continuous (fun p : Sphere2 × ℝ => ((p.1.1, p.2), q)) :=
+      ((continuous_subtypeVal.comp continuous_fst).prodMk continuous_snd).prodMk continuous_const
+    have hmap_sub : Set.MapsTo (fun p : Sphere2 × ℝ => ((p.1.1, p.2), q))
+        ((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1) (K_E ×ˢ Set.Icc (0 : ℝ) q_sm) := by
+      intro p hp
+      exact ⟨⟨p.1.property, hp.2⟩, hq⟩
+    obtain ⟨B, hB⟩ := ((isCompact_univ : IsCompact (Set.univ : Set Sphere2)).prod
+      isCompact_Icc).exists_bound_of_continuousOn
+      ((hG.mono hK_sub_U).comp hmap_cont.continuousOn hmap_sub)
+    have hset_m : MeasurableSet ((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1) :=
+      MeasurableSet.univ.prod measurableSet_Icc
+    have hae_set : ∀ᵐ p : Sphere2 × ℝ ∂μP,
+        p ∈ (Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1 := by
+      have h1 : ∀ᵐ u : ℝ ∂μI, u ∈ Set.Icc (0 : ℝ) 1 := by
+        filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+        exact Set.Ioo_subset_Icc_self hu
+      have h2 : μP (((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1)ᶜ) = 0 := by
+        have hcomp : ((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1)ᶜ =
+            (Set.univ : Set Sphere2) ×ˢ (Set.Icc (0 : ℝ) 1)ᶜ := by
+          ext ⟨dir, u⟩; simp
+        rw [hcomp, Measure.prod_prod]
+        have hμI0 : μI (Set.Icc (0 : ℝ) 1)ᶜ = 0 := by
+          rw [ae_iff] at h1; exact h1
+        rw [hμI0, mul_zero]
+      exact ae_iff.mpr h2
+    have hmeas : AEStronglyMeasurable (fun p : Sphere2 × ℝ => G ((p.1.1, p.2), q)) μP := by
+      have hcont_on : ContinuousOn (fun p : Sphere2 × ℝ => G ((p.1.1, p.2), q))
+          ((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1) :=
+        (hG.mono hK_sub_U).comp hmap_cont.continuousOn hmap_sub
+      have hsm := hcont_on.aestronglyMeasurable hset_m (μ := μP)
+      have hrest : μP.restrict ((Set.univ : Set Sphere2) ×ˢ Set.Icc (0 : ℝ) 1) = μP :=
+        Measure.restrict_eq_self_of_ae_mem hae_set
+      rwa [hrest] at hsm
+    refine Integrable.mono' (integrable_const (max B 0)) hmeas ?_
+    filter_upwards [hae_set] with p hp
+    exact (hB p hp).trans (le_max_left _ _)
+  let c0 : ℝ := (4 * Real.pi)⁻¹ * ∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), 0) ∂μP
+  let c1 : ℝ := (4 * Real.pi)⁻¹ * ∫ p : Sphere2 × ℝ, d1F ((p.1.1, p.2), 0) ∂μP
+  let c2 : ℝ := (4 * Real.pi)⁻¹ * ∫ p : Sphere2 × ℝ, d2F ((p.1.1, p.2), 0) / 2 ∂μP
+  let W₀ : ℝ := c0
+  let W₁ : ℝ := 4 * c0 + c1
+  let W₂ : ℝ := 10 * c0 + 4 * c1 + c2
+  let M_c : ℝ := max (max |c0| (max |c1| |c2|)) 10
+  have hMc : 10 ≤ M_c := le_max_right _ _
+  let C_raw : ℝ := M₃ / 6
+  have hCraw : 0 ≤ C_raw := by positivity
+  let C_W : ℝ := C_raw * (3 * M_c + 2000) + 3 * M_c * 2000 + 3 * M_c ^ 2
+  refine ⟨q_w, W₀, W₁, W₂, C_W, hqw_pos, hqw_half, by positivity, fun q hq => ?_⟩
+  have hq0 : 0 < q := hq.1
+  have hq_sm_le : q ≤ q_sm := hq.2.le.trans (min_le_left _ _)
+  have hqS : q < S₀ ^ 2 := hq.2.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hqd : q < δ / (δ + 2) := hq.2.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hq_half : q ≤ 1 / 2 := hq.2.le.trans hqw_half
+  have hq_lt1 : q < 1 := hq_half.trans_lt (by norm_num)
+  have hI_eq : ∫ dir : Sphere2,
+      (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
+        φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t)) ∂sphereMeasure =
+      ∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP := by
+    have hF_int := hInt_of_cont hF_smooth.continuousOn ⟨hq0.le, hq_sm_le⟩
+    rw [integral_prod _ hF_int]
+    refine integral_congr_ae (Eventually.of_forall fun dir => ?_)
+    dsimp only
+    obtain ⟨hStp, _, _⟩ := ds4PointST_mem_openInterval_wing_iff hδ hTd dir hq0 hqS hqd
+    have htp_eq : ds4CollarRadius T dvec dir q = tpFn dir.1 q := rfl
+    rw [htp_eq] at hStp ⊢
+    rw [integral_Ioo_affine_unit hStp, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun u _ => ?_
+    dsimp only [F, tVal]
+    ring
+  have hraw_err : |(4 * Real.pi)⁻¹ * (∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP) -
+      (c0 + c1 * q + c2 * q ^ 2)| ≤ C_raw * q ^ 3 := by
+    have hpi : 0 < 4 * Real.pi := by positivity
+    have hIntF := hInt_of_cont hF_smooth.continuousOn ⟨hq0.le, hq_sm_le⟩
+    have hInt0 := hInt_of_cont hF_smooth.continuousOn ⟨le_refl 0, hq_sm_pos.le⟩
+    have hInt1 := (hInt_of_cont hd1_sm.continuousOn ⟨le_refl 0, hq_sm_pos.le⟩).mul_const q
+    have hInt2 : Integrable (fun p : Sphere2 × ℝ => d2F ((p.1.1, p.2), 0) / 2 * q ^ 2) μP :=
+      ((hInt_of_cont hd2_sm.continuousOn ⟨le_refl 0, hq_sm_pos.le⟩).div_const 2).mul_const (q ^ 2)
+    have hInt01 : Integrable (fun p : Sphere2 × ℝ =>
+        F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q) μP := hInt0.add hInt1
+    have hInt012 : Integrable (fun p : Sphere2 × ℝ =>
+        F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q + d2F ((p.1.1, p.2), 0) / 2 * q ^ 2) μP :=
+      hInt01.add hInt2
+    have hsub_eq : (4 * Real.pi)⁻¹ * (∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP) -
+        (c0 + c1 * q + c2 * q ^ 2) =
+        (4 * Real.pi)⁻¹ * ∫ p : Sphere2 × ℝ,
+          (F ((p.1.1, p.2), q) - (F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q +
+            d2F ((p.1.1, p.2), 0) / 2 * q ^ 2)) ∂μP := by
+      rw [integral_sub hIntF hInt012, integral_add hInt01 hInt2, integral_add hInt0 hInt1,
+        integral_mul_const, integral_mul_const]
+      dsimp only [c0, c1, c2]
+      ring
+    rw [hsub_eq, abs_mul, abs_of_pos (inv_pos.mpr hpi)]
+    have hpt_bd : ∀ᵐ p : Sphere2 × ℝ ∂μP,
+        |F ((p.1.1, p.2), q) - (F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q +
+          d2F ((p.1.1, p.2), 0) / 2 * q ^ 2)| ≤ C_raw * q ^ 3 := by
+      have hae_u : ∀ᵐ p : Sphere2 × ℝ ∂μP, p.2 ∈ Set.Icc (0 : ℝ) 1 := by
+        have h1 : ∀ᵐ u : ℝ ∂μI, u ∈ Set.Icc (0 : ℝ) 1 := by
+          filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+          exact Set.Ioo_subset_Icc_self hu
+        have hμI0 : μI (Set.Icc (0 : ℝ) 1)ᶜ = 0 := by rw [ae_iff] at h1; exact h1
+        have h2 : μP ((Set.univ : Set Sphere2) ×ˢ (Set.Icc (0 : ℝ) 1)ᶜ) = 0 := by
+          rw [Measure.prod_prod, hμI0, mul_zero]
+        refine ae_iff.mpr ?_
+        have hsub : {p : Sphere2 × ℝ | ¬ p.2 ∈ Set.Icc (0 : ℝ) 1} =
+            (Set.univ : Set Sphere2) ×ˢ (Set.Icc (0 : ℝ) 1)ᶜ := by ext ⟨_, _⟩; simp
+        rwa [hsub]
+      filter_upwards [hae_u] with p hp
+      have hpK : (p.1.1, p.2) ∈ K_E := ⟨p.1.property, hp⟩
+      have hseg : ∀ r ∈ Set.Icc (0 : ℝ) q, ((p.1.1, p.2), r) ∈ U := fun r hr =>
+        hK_sub_U ⟨hpK, ⟨hr.1, hr.2.trans hq_sm_le⟩⟩
+      have hcont_seg : ∀ {G : (Space3 × ℝ) × ℝ → ℝ}, ContinuousOn G U →
+          ContinuousOn (fun r => G ((p.1.1, p.2), r)) (Set.Icc (0 : ℝ) q) := fun hG =>
+        hG.comp (continuous_const.prodMk continuous_id).continuousOn hseg
+      have ht := taylor3_bound_of_hasDerivAt hq0.le
+        (fun r hr => hhasDeriv hF_smooth (hseg r hr))
+        (fun r hr => hhasDeriv hd1_sm (hseg r hr))
+        (fun r hr => hhasDeriv hd2_sm (hseg r hr))
+        (hcont_seg hd1_sm.continuousOn) (hcont_seg hd2_sm.continuousOn)
+        (hcont_seg hd3_sm.continuousOn)
+        (fun r hr => hM₃_bd _ ⟨hpK, ⟨hr.1, hr.2.trans hq_sm_le⟩⟩)
+      dsimp only [C_raw]
+      linarith
+    have h1 := abs_integral_le_integral_abs (f := fun p : Sphere2 × ℝ =>
+      F ((p.1.1, p.2), q) - (F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q +
+        d2F ((p.1.1, p.2), 0) / 2 * q ^ 2)) (μ := μP)
+    have h2 : ∫ p : Sphere2 × ℝ,
+        |F ((p.1.1, p.2), q) - (F ((p.1.1, p.2), 0) + d1F ((p.1.1, p.2), 0) * q +
+          d2F ((p.1.1, p.2), 0) / 2 * q ^ 2)| ∂μP ≤
+        ∫ _ : Sphere2 × ℝ, (C_raw * q ^ 3) ∂μP :=
+      integral_mono_ae (hIntF.sub hInt012).abs
+        (integrable_const _) hpt_bd
+    rw [integral_const, hμP_univ, smul_eq_mul] at h2
+    calc (4 * Real.pi)⁻¹ * _ ≤ (4 * Real.pi)⁻¹ * (4 * Real.pi * (C_raw * q ^ 3)) :=
+          mul_le_mul_of_nonneg_left (h1.trans h2) (inv_pos.mpr hpi).le
+      _ = C_raw * q ^ 3 := by field_simp [hpi.ne']
+  have hprod := poly2_mul_approx hq0.le hq_lt1.le (by linarith : 0 ≤ M_c) hCraw
+    (by norm_num : (0 : ℝ) ≤ 2000)
+    ((le_max_left _ _).trans (le_max_left _ _))
+    (((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_left _ _))
+    (((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_left _ _))
+    (by rw [abs_of_pos one_pos]; linarith)
+    (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 4)]; linarith)
+    (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 10)]; linarith)
+    hraw_err (inv_one_sub_pow4_approx hq0.le hq_half)
+  rw [hI_eq]
+  have heq : (4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ * ∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP -
+      (W₀ + W₁ * q + W₂ * q ^ 2) =
+      ((4 * Real.pi)⁻¹ * ∫ p : Sphere2 × ℝ, F ((p.1.1, p.2), q) ∂μP) * ((1 - q) ^ 4)⁻¹ -
+        (c0 * 1 + (c0 * 4 + c1 * 1) * q + (c0 * 10 + c1 * 4 + c2 * 1) * q ^ 2) := by
+    dsimp only [W₀, W₁, W₂]; ring
+  rw [heq]
+  exact hprod
+
+private theorem exists_bound_on_openInterval {p x : Event4} {φ : Event4 → ℝ}
+    (hφ : Continuous φ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ y ∈ openInterval p x, |φ y| ≤ C := by
+  let R : ℝ := |x.1 - p.1| + ‖p.2‖ + 1
+  let B : Set Event4 := Set.Icc p.1 x.1 ×ˢ Metric.closedBall (0 : Space3) R
+  have hB : IsCompact B := isCompact_Icc.prod (isCompact_closedBall (0 : Space3) R)
+  obtain ⟨C0, hC0⟩ := hB.exists_bound_of_continuousOn hφ.continuousOn
+  refine ⟨max C0 0, le_max_right _ _, fun y hy => ?_⟩
+  have hy1 : y.1 ∈ Set.Icc p.1 x.1 := by
+    have h1 : ‖y.2 - p.2‖ < y.1 - p.1 := hy.1
+    have h2 : ‖x.2 - y.2‖ < x.1 - y.1 := hy.2
+    exact ⟨by linarith [norm_nonneg (y.2 - p.2)], by linarith [norm_nonneg (x.2 - y.2)]⟩
+  have hy2 : y.2 ∈ Metric.closedBall (0 : Space3) R := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have htri : ‖y.2‖ ≤ ‖y.2 - p.2‖ + ‖p.2‖ := by
+      have hsub : y.2 = (y.2 - p.2) + p.2 := by abel
+      calc ‖y.2‖ = ‖(y.2 - p.2) + p.2‖ := congrArg norm hsub
+        _ ≤ ‖y.2 - p.2‖ + ‖p.2‖ := norm_add_le (y.2 - p.2) p.2
+    have h1 : ‖y.2 - p.2‖ < y.1 - p.1 := hy.1
+    have hab : x.1 - p.1 ≤ |x.1 - p.1| := le_abs_self _
+    dsimp only [R]
+    linarith [hy1.2]
+  have hbd := hC0 y ⟨hy1, hy2⟩
+  rw [Real.norm_eq_abs] at hbd
+  exact hbd.trans (le_max_left _ _)
+
+private theorem covariantDalembertian_deSitter4Metric_one_eq_waveOperator
+    {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ) :
+    PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric 1)
+        (fun q => ψ (event4ToCoordinates.symm q)) (event4ToCoordinates ((-1 : ℝ), (0 : Space3))) =
+      waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0) := by
+  let x1 : Event4 := (-1, 0)
+  let x1c : PhysProof.EinsteinFromClausius.Coordinates := event4ToCoordinates x1
+  let Ψ : PhysProof.EinsteinFromClausius.Coordinates → ℝ :=
+    fun q => ψ (event4ToCoordinates.symm q)
+  let E_eq := event4ToCoordinates.symm
+  have hEx1 : E_eq x1c = x1 := event4ToCoordinates.symm_apply_apply x1
+  have he0 : E_eq (Pi.single (0 : Fin 4) (1 : ℝ)) = ((1 : ℝ), (0 : Space3)) := by
+    apply event4ToCoordinates.injective
+    rw [event4ToCoordinates.apply_symm_apply]
+    funext j
+    refine Fin.cases ?_ (fun i => ?_) j
+    · simp [event4ToCoordinates_zero]
+    · simp [event4ToCoordinates_succ, Fin.succ_ne_zero i]
+  have hes : ∀ i : Fin 3,
+      E_eq (Pi.single i.succ (1 : ℝ)) = ((0 : ℝ), EuclideanSpace.single i (1 : ℝ)) := by
+    intro i
+    apply event4ToCoordinates.injective
+    rw [event4ToCoordinates.apply_symm_apply]
+    funext j
+    refine Fin.cases ?_ (fun k => ?_) j
+    · simp [event4ToCoordinates_zero, (Fin.succ_ne_zero i).symm]
+    · rw [event4ToCoordinates_succ]
+      by_cases hki : k = i
+      · subst hki; simp
+      · have hne : k.succ ≠ i.succ := fun h => hki (Fin.succ_injective _ h)
+        simp [hne, hki]
+  have hpd1 : ∀ (c : Fin 4) (q : PhysProof.EinsteinFromClausius.Coordinates),
+      PhysProof.CoordinateCurvature.pd c Ψ q = fderiv ℝ ψ (E_eq q) (E_eq (Pi.single c 1)) := by
+    intro c q
+    have hψd : HasFDerivAt ψ (fderiv ℝ ψ (E_eq q)) (E_eq q) :=
+      ((contDiff_infty_iff_fderiv.mp hψ).1 (E_eq q)).hasFDerivAt
+    have hcomp : HasFDerivAt Ψ ((fderiv ℝ ψ (E_eq q)).comp E_eq.toContinuousLinearMap) q :=
+      hψd.comp q E_eq.hasFDerivAt
+    rw [PhysProof.CoordinateCurvature.pd, hcomp.fderiv]
+    rfl
+  have hpd2 : ∀ c : Fin 4,
+      PhysProof.CoordinateCurvature.pd c (PhysProof.CoordinateCurvature.pd c Ψ) x1c =
+        secondDerivative ψ x1 (E_eq (Pi.single c 1)) (E_eq (Pi.single c 1)) := by
+    intro c
+    let v : Event4 := E_eq (Pi.single c 1)
+    have hfun : PhysProof.CoordinateCurvature.pd c Ψ =
+        fun q => (ContinuousLinearMap.apply ℝ ℝ v) (fderiv ℝ ψ (E_eq q)) :=
+      funext fun q => hpd1 c q
+    rw [PhysProof.CoordinateCurvature.pd, hfun]
+    have hψ1 : ContDiff ℝ ∞ (fderiv ℝ ψ) := (contDiff_infty_iff_fderiv.mp hψ).2
+    have hfd1 : HasFDerivAt (fderiv ℝ ψ) (fderiv ℝ (fderiv ℝ ψ) x1) x1 :=
+      ((contDiff_infty_iff_fderiv.mp hψ1).1 x1).hasFDerivAt
+    have hcomp1 : HasFDerivAt (fun q => fderiv ℝ ψ (E_eq q))
+        ((fderiv ℝ (fderiv ℝ ψ) x1).comp E_eq.toContinuousLinearMap) x1c :=
+      (hEx1 ▸ hfd1).comp x1c E_eq.hasFDerivAt
+    have hcomp2 := (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp x1c hcomp1
+    change fderiv ℝ (⇑(ContinuousLinearMap.apply ℝ ℝ v) ∘ fun q => fderiv ℝ ψ (E_eq q)) x1c
+      (Pi.single c 1) = _
+    rw [hcomp2.fderiv]
+    rfl
+  have hx1_0 : x1c 0 = -1 := event4ToCoordinates_zero x1
+  change PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric 1) Ψ x1c = _
+  rw [covariantDalembertian_deSitter4Metric one_pos Ψ (by rw [hx1_0]; norm_num), hx1_0,
+    hpd1 0 x1c, hEx1, he0, hpd2 0, he0]
+  simp_rw [hpd2, hes]
+  unfold waveOperator
+  ring
+
+private theorem ds4Profile_smooth_approx {T δ : ℝ} {dvec : Space3}
+    (hδ : 0 < δ) (hTd : δ ≤ T - ‖dvec‖) {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    let D : Set Event4 := openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))
+    let box_val : ℝ := waveOperator φ (-1, 0) - 2 * fderiv ℝ φ (-1, 0) (1, 0)
+    ∃ q₀ a₀ a₁ a₂ C_E : ℝ, 0 < q₀ ∧ q₀ < 1 ∧ 0 ≤ C_E ∧
+      ∀ q ∈ Set.Ioo (0 : ℝ) q₀,
+        |ds4Profile D φ q -
+          (a₀ + a₁ * q + a₂ * q ^ 2 +
+            ((-φ (-1, 0)) * q + (-4 * φ (-1, 0) + box_val / 2) * q ^ 2) *
+              Real.log (1 / q))| ≤ C_E * (q ^ 2 * Real.sqrt q) := by
+  intro D box_val
+  let S₀ : ℝ := ds4SquareCutoff δ
+  have hS := ds4SquareCutoff_mem_Ioo hδ
+  have hS0 : 0 < S₀ := hS.1
+  have hS1 : S₀ < 1 := hS.2
+  obtain ⟨A₀, A₁, A₂, C_sq, hCsq, hsq⟩ := ds4SquareProfile_smooth_approx hS0 hS1 hφ
+  obtain ⟨q_w, W₀, W₁, W₂, C_W, hqw_pos, hqw_half, hCW, hwing⟩ := ds4Wing_smooth_approx hδ hTd hφ
+  obtain ⟨M_φ, hMφ0, hMφ⟩ := exists_bound_on_openInterval (p := (-1 - T, dvec)) (x := (-1, 0))
+    hφ.continuous
+  let q₀ : ℝ := min q_w (min (S₀ ^ 2 / 2) (δ / (δ + 2)))
+  have hq₀_pos : 0 < q₀ := lt_min hqw_pos (lt_min (by positivity) (by positivity))
+  have hq₀_half : q₀ ≤ 1 / 2 := (min_le_left _ _).trans hqw_half
+  have hq₀_lt1 : q₀ < 1 := hq₀_half.trans_lt (by norm_num)
+  let a₀ : ℝ := (8 * Real.pi)⁻¹ * A₀ + W₀
+  let a₁ : ℝ := (8 * Real.pi)⁻¹ * A₁ + W₁
+  let a₂ : ℝ := (8 * Real.pi)⁻¹ * A₂ + W₂
+  let C_E : ℝ := (8 * Real.pi)⁻¹ * C_sq + C_W
+  refine ⟨q₀, a₀, a₁, a₂, C_E, hq₀_pos, hq₀_lt1, by positivity, fun q hq => ?_⟩
+  have hq0 : 0 < q := hq.1
+  have hq_w : q < q_w := hq.2.trans_le (min_le_left _ _)
+  have hqS2 : q < S₀ ^ 2 / 2 := hq.2.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hqS : q < S₀ ^ 2 := by nlinarith [sq_pos_of_pos hS0]
+  have hqd : q < δ / (δ + 2) := hq.2.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hq_lt1 : q < 1 := hq.2.trans hq₀_lt1
+  have hsplit := ds4Profile_split hδ hTd hφ.continuous.measurable hMφ0 hMφ hq0 hqS hqd
+  dsimp only at hsplit
+  have hsq_eq : (8 * Real.pi)⁻¹ * ds4SquareProfile S₀ φ q =
+      (8 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+        ∫ dir : Sphere2, (∫ t in Set.Ioo (q / S₀) S₀,
+          φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t)) ∂sphereMeasure := by
+    unfold ds4SquareProfile ds4RadialKernel
+    rw [inv_pow, mul_assoc]
+    congr 2
+    refine integral_congr_ae (Eventually.of_forall fun dir => ?_)
+    refine setIntegral_congr_fun measurableSet_Ioo fun t _ => ?_
+    ring
+  have hprof_eq : ds4Profile D φ q =
+      (8 * Real.pi)⁻¹ * ds4SquareProfile S₀ φ q +
+        (4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+          (∫ dir : Sphere2,
+            (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
+              φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t))
+            ∂sphereMeasure) := by
+    rw [hsplit, mul_add, ← hsq_eq]
+    congr 1
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    field_simp [hpi]
+    ring
+  have hlog_eq : ((-φ (-1, 0)) * q + (-4 * φ (-1, 0) + box_val / 2) * q ^ 2) * Real.log (1 / q) =
+      (8 * Real.pi)⁻¹ *
+        ((8 * Real.pi * φ (-1, 0) * q +
+          (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * q ^ 2) * Real.log q) := by
+    rw [one_div, Real.log_inv]
+    have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+    field_simp [hpi]
+    ring
+  have h1 := hsq q ⟨hq0, hqS2⟩
+  have h2 := hwing q ⟨hq0, hq_w⟩
+  have hq3_le : q ^ 3 ≤ q ^ 2 * Real.sqrt q := by
+    have hq2_le : q ^ 2 ≤ q := by rw [sq]; exact mul_le_of_le_one_right hq0.le hq_lt1.le
+    have hs : q ≤ Real.sqrt q := by
+      have := Real.sqrt_le_sqrt hq2_le
+      rwa [Real.sqrt_sq hq0.le] at this
+    calc q ^ 3 = q ^ 2 * q := by ring
+      _ ≤ q ^ 2 * Real.sqrt q := mul_le_mul_of_nonneg_left hs (sq_nonneg q)
+  have hpi_pos : 0 < 8 * Real.pi := by positivity
+  have hdiff_eq : ds4Profile D φ q -
+      (a₀ + a₁ * q + a₂ * q ^ 2 +
+        ((-φ (-1, 0)) * q + (-4 * φ (-1, 0) + box_val / 2) * q ^ 2) * Real.log (1 / q)) =
+      (8 * Real.pi)⁻¹ * (ds4SquareProfile S₀ φ q -
+        (A₀ + A₁ * q + A₂ * q ^ 2 +
+          (8 * Real.pi * φ (-1, 0) * q +
+            (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * q ^ 2) * Real.log q)) +
+      ((4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+        (∫ dir : Sphere2,
+          (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
+            φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t))
+          ∂sphereMeasure) - (W₀ + W₁ * q + W₂ * q ^ 2)) := by
+    rw [hprof_eq, hlog_eq]
+    dsimp only [a₀, a₁, a₂]
+    ring
+  rw [hdiff_eq]
+  have htri := abs_add_le
+    ((8 * Real.pi)⁻¹ * (ds4SquareProfile S₀ φ q -
+      (A₀ + A₁ * q + A₂ * q ^ 2 +
+        (8 * Real.pi * φ (-1, 0) * q +
+          (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * q ^ 2) * Real.log q)))
+    ((4 * Real.pi)⁻¹ * ((1 - q) ^ 4)⁻¹ *
+      (∫ dir : Sphere2,
+        (∫ t in Set.Ioo S₀ (ds4CollarRadius T dvec dir q),
+          φ (ds4PointST (dir : Space3) (q / t) t) * ((t - q / t) ^ 2 / t))
+        ∂sphereMeasure) - (W₀ + W₁ * q + W₂ * q ^ 2))
+  rw [abs_mul, abs_of_pos (inv_pos.mpr hpi_pos)] at htri
+  have hb1 : (8 * Real.pi)⁻¹ * |ds4SquareProfile S₀ φ q -
+      (A₀ + A₁ * q + A₂ * q ^ 2 +
+        (8 * Real.pi * φ (-1, 0) * q +
+          (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * q ^ 2) * Real.log q)| ≤
+      (8 * Real.pi)⁻¹ * C_sq * (q ^ 2 * Real.sqrt q) := by
+    have := mul_le_mul_of_nonneg_left h1 (inv_pos.mpr hpi_pos).le
+    linarith
+  have hb2 : C_W * q ^ 3 ≤ C_W * (q ^ 2 * Real.sqrt q) := mul_le_mul_of_nonneg_left hq3_le hCW
+  dsimp only [C_E]
+  linarith
+
 theorem expected_sprinkledOperator_deSitter4_tendsto
     {H : ℝ} (hH : 0 < H) {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x)
     {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
@@ -4980,7 +5664,66 @@ theorem expected_sprinkledOperator_deSitter4_tendsto
             (fun q => φ (event4ToCoordinates.symm q)) (event4ToCoordinates x) -
           PhysProof.CoordinateCurvature.scalarCurvature (deSitter4Metric H)
             (event4ToCoordinates x) / 2 * φ x)) := by
-  sorry
+  let lam : ℝ := -x.1
+  have hlam : 0 < lam := neg_pos.mpr hx
+  let T : ℝ := (x.1 - p.1) / lam
+  let dvec : Space3 := lam⁻¹ • (p.2 - x.2)
+  let ψ : Event4 → ℝ := fun z => φ (ds4ScaleTranslate lam x.2 z)
+  have hψ_smooth : ContDiff ℝ ∞ ψ := by
+    have hmap : ContDiff ℝ ∞ (ds4ScaleTranslate lam x.2) :=
+      (contDiff_const.mul contDiff_fst).prodMk
+        (contDiff_const.add (contDiff_snd.const_smul lam))
+    exact hφ.comp hmap
+  have hnorm_lt : ‖dvec‖ < T := by
+    have hp : ‖x.2 - p.2‖ < x.1 - p.1 := hpx
+    dsimp only [dvec, T]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hlam), norm_sub_rev,
+      inv_mul_eq_div]
+    exact div_lt_div_of_pos_right hp hlam
+  let δ : ℝ := T - ‖dvec‖
+  have hδ : 0 < δ := sub_pos.mpr hnorm_lt
+  have hTd : δ ≤ T - ‖dvec‖ := le_refl _
+  obtain ⟨C_φ, _, hCφ⟩ := exists_bound_on_openInterval (p := p) (x := x) hφ.continuous
+  obtain ⟨C_ψ, hCψ0, hCψ⟩ :=
+    exists_bound_on_openInterval (p := (-1 - T, dvec)) (x := (-1, 0)) hψ_smooth.continuous
+  obtain ⟨q₀, a₀, a₁, a₂, C_E, hq₀, hq₀1, hCE, hG⟩ := ds4Profile_smooth_approx hδ hTd hψ_smooth
+  let box_val : ℝ := waveOperator ψ (-1, 0) - 2 * fderiv ℝ ψ (-1, 0) (1, 0)
+  have hmeas : AEStronglyMeasurable
+      (ds4Profile (openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3))) ψ)
+      (volume.restrict (Set.Ioo (0 : ℝ) q₀)) :=
+    aestronglyMeasurable_ds4Profile (isOpen_openInterval _ _).measurableSet
+      hψ_smooth.continuous.measurable q₀
+  have hnear_lim := asymptotic_q_tendsto_of_bound hq₀ hq₀1 hCE hmeas hG
+  have htail_lim := ds4_tail_integral_tendsto_zero (φ := ψ) hnorm_lt hq₀ hq₀1 hCψ0 hCψ
+  have hunit_lim : Tendsto (fun ρ₁ : ℝ => 4 / Real.sqrt 6 * Real.sqrt ρ₁ *
+      (ρ₁ * ∫ z in openInterval ((-1 - T : ℝ), dvec) ((-1 : ℝ), (0 : Space3)),
+          layerKernel (ρ₁ * deSitter4DiamondVolume 1 z (-1, 0)) * ψ z
+            ∂deSitter4Measure 1 - ψ (-1, 0)))
+      atTop (𝓝 (2 * ((-4 * ψ (-1, 0) + box_val / 2) - (-ψ (-1, 0))) + 0)) := by
+    refine (hnear_lim.add htail_lim).congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with ρ₁ hρ₁
+    exact (deSitter4_bd_unit_split (φ := ψ) hnorm_lt hq₀ hq₀1
+      hψ_smooth.continuous.measurable hCψ0 hCψ hρ₁).symm
+  have hρ_top : Tendsto (fun ρ : ℝ≥0 => (ρ : ℝ) / H ^ 4) atTop atTop := by
+    refine Filter.tendsto_atTop_atTop.mpr fun B =>
+      ⟨⟨max B 0 * H ^ 4, by positivity⟩, fun ρ hρ => ?_⟩
+    have h1 : max B 0 * H ^ 4 ≤ (ρ : ℝ) := hρ
+    exact (le_max_left B 0).trans ((le_div_iff₀ (pow_pos hH 4)).mpr h1)
+  have htarget : H ^ 2 * (2 * ((-4 * ψ (-1, 0) + box_val / 2) - (-ψ (-1, 0))) + 0) =
+      PhysProof.CurvedFieldConservation.covariantDalembertian (deSitter4Metric H)
+          (fun q => φ (event4ToCoordinates.symm q)) (event4ToCoordinates x) -
+        PhysProof.CoordinateCurvature.scalarCurvature (deSitter4Metric H)
+          (event4ToCoordinates x) / 2 * φ x := by
+    rw [← covariantDalembertian_rescale hH hx hφ,
+      covariantDalembertian_deSitter4Metric_one_eq_waveOperator hψ_smooth]
+    dsimp only [box_val]
+    ring
+  have hfull := (hunit_lim.comp hρ_top).const_mul (H ^ 2)
+  rw [htarget] at hfull
+  refine hfull.congr fun ρ => ?_
+  dsimp only [Function.comp_apply]
+  rw [expected_sprinkledOperator_deSitter4_eq_integral hH hx hpx hφ.continuous.measurable hCφ ρ,
+    deSitter4_bd_integral_rescale hH hx φ (NNReal.coe_nonneg ρ)]
 
 private theorem deSitter4_const_one_uniform_bound {δ Tmax Vmax : ℝ}
     (hδ : 0 < δ) (hδT : δ ≤ Tmax) (hVmax : 0 ≤ Vmax) :
@@ -5284,7 +6027,6 @@ theorem integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
       congr 3
       have hsub : openInterval p (yOf q) ⊆ openInterval p x₀ := fun z hz => by
         refine ⟨hz.1, ?_⟩
-        change ‖x₀.2 - z.2‖ < x₀.1 - z.1
         have htri : ‖x₀.2 - z.2‖ ≤ ‖x₀.2 - (yOf q).2‖ + ‖(yOf q).2 - z.2‖ := by
           rw [show x₀.2 - z.2 = (x₀.2 - (yOf q).2) + ((yOf q).2 - z.2) by abel]
           exact norm_add_le _ _
@@ -5436,6 +6178,48 @@ theorem witness_interiorBox_hypotheses :
       rw [zero_sub, norm_neg, ht]
       linarith [h0.2]
 
+assert_no_sorry deSitter4Metric_isMetricOn
+assert_pure_kernel deSitter4Metric_isMetricOn
+assert_statement_coupled deSitter4Metric_isMetricOn
+  [PhysProof.CoordinateCurvature.IsMetricOn, deSitter4Metric]
+assert_no_sorry deSitter4Measure_eq_lorentzianVolume
+assert_pure_kernel deSitter4Measure_eq_lorentzianVolume
+assert_statement_coupled deSitter4Measure_eq_lorentzianVolume
+  [deSitter4Measure, PhysProof.Pregeometry.CurvedVolumeMetricRecovery.lorentzianVolume,
+    event4ToCoordinates]
+assert_no_sorry deSitter4Measure_openInterval_eq
+assert_pure_kernel deSitter4Measure_openInterval_eq
+assert_statement_coupled deSitter4Measure_openInterval_eq
+  [deSitter4Measure, deSitter4DiamondVolume, openInterval, chronologicalPast]
+assert_no_sorry scalarCurvature_deSitter4Metric
+assert_pure_kernel scalarCurvature_deSitter4Metric
+assert_statement_coupled scalarCurvature_deSitter4Metric
+  [PhysProof.CoordinateCurvature.scalarCurvature, deSitter4Metric]
+assert_no_sorry covariantDalembertian_deSitter4Metric
+assert_pure_kernel covariantDalembertian_deSitter4Metric
+assert_statement_coupled covariantDalembertian_deSitter4Metric
+  [PhysProof.CurvedFieldConservation.covariantDalembertian, deSitter4Metric]
+assert_no_sorry expected_sprinkledOperator_deSitter4_const_one_tendsto
+assert_pure_kernel expected_sprinkledOperator_deSitter4_const_one_tendsto
+assert_statement_coupled expected_sprinkledOperator_deSitter4_const_one_tendsto
+  [sprinkledOperator, finiteVolumeLaw, deSitter4Measure, openInterval,
+    PhysProof.CoordinateCurvature.scalarCurvature, deSitter4Metric]
+assert_no_sorry expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
+assert_pure_kernel expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
+assert_statement_coupled expected_sprinkledOperator_deSitter4_const_one_tendsto_neg_six_mul_sq
+  [sprinkledOperator, finiteVolumeLaw, deSitter4Measure, openInterval]
+assert_no_sorry expected_sprinkledOperator_deSitter4_tendsto
+assert_pure_kernel expected_sprinkledOperator_deSitter4_tendsto
+assert_statement_coupled expected_sprinkledOperator_deSitter4_tendsto
+  [sprinkledOperator, finiteVolumeLaw, deSitter4Measure, openInterval,
+    PhysProof.CurvedFieldConservation.covariantDalembertian,
+    PhysProof.CoordinateCurvature.scalarCurvature, deSitter4Metric]
+assert_no_sorry integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
+assert_pure_kernel integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
+assert_statement_coupled integral_expected_tipCurvature_deSitter4_tendsto_ehActionOn
+  [sprinkledOperator, finiteVolumeLaw, deSitter4Measure, openInterval,
+    PhysProof.Pregeometry.CurvedVolumeMetricRecovery.volDensity,
+    PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn, deSitter4Metric]
 assert_pure_kernel isFiniteMeasure_deSitter4Measure_openInterval
 assert_pure_kernel neZero_deSitter4Measure_openInterval
 assert_pure_kernel witness_upright_hypotheses

@@ -3058,6 +3058,2860 @@ theorem ds4_master_tendsto {F : ℝ → ℝ} {p₀ pmax A₀ A₁ A₂ B₁ B₂
 
 end AsymptoticEngine
 
+section TaylorAndRationalHelpers
+
+private theorem nonneg_of_deriv_nonneg {g g' : ℝ → ℝ} {a : ℝ} (ha : 0 ≤ a)
+    (hg0 : 0 ≤ g 0) (hd : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt g (g' x) x)
+    (hnn : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ g' x) : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ g x := by
+  have hm : MonotoneOn g (Icc 0 a) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc 0 a)
+      (fun x hx => (hd x hx).continuousAt.continuousWithinAt)
+      (fun x hx => (hd x (interior_subset hx)).differentiableAt.differentiableWithinAt)
+      (fun x hx => by rw [(hd x (interior_subset hx)).deriv]; exact hnn x (interior_subset hx))
+  intro x hx
+  exact hg0.trans (hm ⟨le_rfl, ha⟩ hx hx.1)
+
+private theorem taylor1_bound {f f' : ℝ → ℝ} {a M : ℝ} (ha : 0 ≤ a)
+    (h1 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f (f' x) x)
+    (hM : ∀ x ∈ Icc (0 : ℝ) a, |f' x| ≤ M) :
+    ∀ x ∈ Icc (0 : ℝ) a, |f x - f 0| ≤ M * x := by
+  have hlo : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ M * x - (f x - f 0) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M - f' x) ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ => M * t - (f t - f 0)) _ x :=
+          ((hasDerivAt_id x).const_mul M).sub ((h1 x hx).sub (hasDerivAt_const x (f 0)))
+        convert h using 1; ring)
+      (fun x hx => by linarith [(abs_le.mp (hM x hx)).2])
+  have hhi : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ M * x + (f x - f 0) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M + f' x) ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ => M * t + (f t - f 0)) _ x :=
+          ((hasDerivAt_id x).const_mul M).add ((h1 x hx).sub (hasDerivAt_const x (f 0)))
+        convert h using 1; ring)
+      (fun x hx => by linarith [(abs_le.mp (hM x hx)).1])
+  intro x hx
+  rw [abs_le]
+  exact ⟨by linarith [hhi x hx], by linarith [hlo x hx]⟩
+
+private theorem taylor2_bound {f f' f'' : ℝ → ℝ} {a M : ℝ} (ha : 0 ≤ a)
+    (h1 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f (f' x) x)
+    (h2 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f' (f'' x) x)
+    (hM : ∀ x ∈ Icc (0 : ℝ) a, |f'' x| ≤ M) :
+    ∀ x ∈ Icc (0 : ℝ) a, |f x - (f 0 + f' 0 * x)| ≤ M / 2 * x ^ 2 := by
+  have hd1 := taylor1_bound ha h2 hM
+  have hlo : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ M / 2 * x ^ 2 - (f x - (f 0 + f' 0 * x)) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M * x - (f' x - f' 0)) ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ => M / 2 * t ^ 2 - (f t - (f 0 + f' 0 * t))) _ x :=
+          ((hasDerivAt_pow 2 x).const_mul (M / 2)).sub
+            ((h1 x hx).sub ((hasDerivAt_const x (f 0)).add ((hasDerivAt_id x).const_mul (f' 0))))
+        convert h using 1; norm_num; ring)
+      (fun x hx => by linarith [(abs_le.mp (hd1 x hx)).2])
+  have hhi : ∀ x ∈ Icc (0 : ℝ) a, 0 ≤ M / 2 * x ^ 2 + (f x - (f 0 + f' 0 * x)) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M * x + (f' x - f' 0)) ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ => M / 2 * t ^ 2 + (f t - (f 0 + f' 0 * t))) _ x :=
+          ((hasDerivAt_pow 2 x).const_mul (M / 2)).add
+            ((h1 x hx).sub ((hasDerivAt_const x (f 0)).add ((hasDerivAt_id x).const_mul (f' 0))))
+        convert h using 1; norm_num; ring)
+      (fun x hx => by linarith [(abs_le.mp (hd1 x hx)).1])
+  intro x hx
+  rw [abs_le]
+  exact ⟨by linarith [hhi x hx], by linarith [hlo x hx]⟩
+
+private theorem taylor3_bound {f f' f'' f''' : ℝ → ℝ} {a M : ℝ} (ha : 0 ≤ a)
+    (h1 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f (f' x) x)
+    (h2 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f' (f'' x) x)
+    (h3 : ∀ x ∈ Icc (0 : ℝ) a, HasDerivAt f'' (f''' x) x)
+    (hM : ∀ x ∈ Icc (0 : ℝ) a, |f''' x| ≤ M) :
+    ∀ x ∈ Icc (0 : ℝ) a,
+      |f x - (f 0 + f' 0 * x + f'' 0 / 2 * x ^ 2)| ≤ M / 6 * x ^ 3 := by
+  have hd2 := taylor2_bound ha h2 h3 hM
+  have hlo : ∀ x ∈ Icc (0 : ℝ) a,
+      0 ≤ M / 6 * x ^ 3 - (f x - (f 0 + f' 0 * x + f'' 0 / 2 * x ^ 2)) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M / 2 * x ^ 2 - (f' x - (f' 0 + f'' 0 * x)))
+      ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ =>
+            M / 6 * t ^ 3 - (f t - (f 0 + f' 0 * t + f'' 0 / 2 * t ^ 2))) _ x :=
+          ((hasDerivAt_pow 3 x).const_mul (M / 6)).sub
+            ((h1 x hx).sub (((hasDerivAt_const x (f 0)).add
+              ((hasDerivAt_id x).const_mul (f' 0))).add
+              ((hasDerivAt_pow 2 x).const_mul (f'' 0 / 2))))
+        convert h using 1; norm_num; ring)
+      (fun x hx => by linarith [(abs_le.mp (hd2 x hx)).2])
+  have hhi : ∀ x ∈ Icc (0 : ℝ) a,
+      0 ≤ M / 6 * x ^ 3 + (f x - (f 0 + f' 0 * x + f'' 0 / 2 * x ^ 2)) :=
+    nonneg_of_deriv_nonneg (g' := fun x => M / 2 * x ^ 2 + (f' x - (f' 0 + f'' 0 * x)))
+      ha (by ring_nf; exact le_rfl)
+      (fun x hx => by
+        have h : HasDerivAt (fun t : ℝ =>
+            M / 6 * t ^ 3 + (f t - (f 0 + f' 0 * t + f'' 0 / 2 * t ^ 2))) _ x :=
+          ((hasDerivAt_pow 3 x).const_mul (M / 6)).add
+            ((h1 x hx).sub (((hasDerivAt_const x (f 0)).add
+              ((hasDerivAt_id x).const_mul (f' 0))).add
+              ((hasDerivAt_pow 2 x).const_mul (f'' 0 / 2))))
+        convert h using 1; norm_num; ring)
+      (fun x hx => by linarith [(abs_le.mp (hd2 x hx)).1])
+  intro x hx
+  rw [abs_le]
+  exact ⟨by linarith [hhi x hx], by linarith [hlo x hx]⟩
+
+private theorem p_cube_le_sq_sqrt {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    p ^ 3 ≤ p ^ 2 * Real.sqrt p := by
+  have hsq : p ≤ Real.sqrt p := by
+    have : p ^ 2 ≤ p := by nlinarith
+    calc p = Real.sqrt (p ^ 2) := (Real.sqrt_sq hp0.le).symm
+      _ ≤ Real.sqrt p := Real.sqrt_le_sqrt this
+  exact (show p ^ 3 = p ^ 2 * p by ring) ▸ mul_le_mul_of_nonneg_left hsq (sq_nonneg p)
+
+private theorem p_mul_abs_log_le_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    p * |Real.log p| ≤ 1 := by
+  rw [abs_of_nonpos (Real.log_nonpos hp0.le hp1.le)]
+  have hl : Real.log p⁻¹ ≤ p⁻¹ - 1 := Real.log_le_sub_one_of_pos (inv_pos.mpr hp0)
+  rw [Real.log_inv] at hl
+  have hm := mul_le_mul_of_nonneg_left hl hp0.le
+  rw [mul_sub, mul_inv_cancel₀ hp0.ne', mul_one] at hm
+  linarith
+
+private theorem p_cube_mul_abs_log_le {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    p ^ 3 * |Real.log p| ≤ 2 * (p ^ 2 * Real.sqrt p) := by
+  rw [abs_of_nonpos (Real.log_nonpos hp0.le hp1.le)]
+  have hsq : 0 < Real.sqrt p := Real.sqrt_pos.mpr hp0
+  have hl2 : Real.log (1 / Real.sqrt p) ≤ 1 / Real.sqrt p - 1 :=
+    Real.log_le_sub_one_of_pos (one_div_pos.mpr hsq)
+  have hl3 : -Real.log p = 2 * Real.log (1 / Real.sqrt p) := by
+    rw [one_div, Real.log_inv, Real.log_sqrt hp0.le]; ring
+  have hmul : p * (-Real.log p) ≤ 2 * Real.sqrt p := by
+    have h1 : p * (1 / Real.sqrt p) = Real.sqrt p := by
+      field_simp [hsq.ne']; exact (Real.sq_sqrt hp0.le).symm
+    have h2 := mul_le_mul_of_nonneg_left hl2 hp0.le
+    have h3 : p * (1 / Real.sqrt p - 1) = Real.sqrt p - p := by rw [mul_sub, h1, mul_one]
+    have h4 : p * (-Real.log p) = 2 * (p * Real.log (1 / Real.sqrt p)) := by rw [hl3]; ring
+    linarith
+  have hm := mul_le_mul_of_nonneg_left hmul (sq_nonneg p)
+  linarith [show p ^ 2 * (p * -Real.log p) = p ^ 3 * -Real.log p by ring]
+
+private theorem inv_one_sub_pow_four_approx {p p₀ : ℝ}
+    (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hp₀1 : p₀ < 1) :
+    |(1 - p)⁻¹ ^ 4 - (1 + 4 * p + 10 * p ^ 2)| ≤ 111 / (1 - p₀) ^ 4 * p ^ 3 := by
+  have hp1 : p < 1 := hpp₀.trans_lt hp₀1
+  have h1p : 0 < 1 - p := by linarith
+  have h1p₀ : 0 < 1 - p₀ := by linarith
+  have heq : (1 - p)⁻¹ ^ 4 - (1 + 4 * p + 10 * p ^ 2) =
+      (20 * p ^ 3 - 45 * p ^ 4 + 36 * p ^ 5 - 10 * p ^ 6) / (1 - p) ^ 4 := by
+    field_simp [h1p.ne']; ring
+  rw [heq, abs_div, abs_of_pos (pow_pos h1p 4)]
+  have hp4 : p ^ 4 ≤ p ^ 3 := by
+    calc p ^ 4 = p ^ 3 * p := by ring
+      _ ≤ p ^ 3 * 1 := mul_le_mul_of_nonneg_left hp1.le (pow_nonneg hp0.le 3)
+      _ = p ^ 3 := mul_one _
+  have hp5 : p ^ 5 ≤ p ^ 3 := by
+    calc p ^ 5 = p ^ 4 * p := by ring
+      _ ≤ p ^ 3 * 1 := mul_le_mul hp4 hp1.le hp0.le (pow_nonneg hp0.le 3)
+      _ = p ^ 3 := mul_one _
+  have hp6 : p ^ 6 ≤ p ^ 3 := by
+    calc p ^ 6 = p ^ 5 * p := by ring
+      _ ≤ p ^ 3 * 1 := mul_le_mul hp5 hp1.le hp0.le (pow_nonneg hp0.le 3)
+      _ = p ^ 3 := mul_one _
+  have hnum : |20 * p ^ 3 - 45 * p ^ 4 + 36 * p ^ 5 - 10 * p ^ 6| ≤ 111 * p ^ 3 := by
+    have t1 := abs_sub (20 * p ^ 3 - 45 * p ^ 4 + 36 * p ^ 5) (10 * p ^ 6)
+    have t2 := abs_add_le (20 * p ^ 3 - 45 * p ^ 4) (36 * p ^ 5)
+    have t3 := abs_sub (20 * p ^ 3) (45 * p ^ 4)
+    rw [abs_of_nonneg (by positivity : 0 ≤ 10 * p ^ 6)] at t1
+    rw [abs_of_nonneg (by positivity : 0 ≤ 36 * p ^ 5)] at t2
+    rw [abs_of_nonneg (by positivity : 0 ≤ 20 * p ^ 3),
+      abs_of_nonneg (by positivity : 0 ≤ 45 * p ^ 4)] at t3
+    linarith
+  calc |20 * p ^ 3 - 45 * p ^ 4 + 36 * p ^ 5 - 10 * p ^ 6| / (1 - p) ^ 4
+      ≤ (111 * p ^ 3) / (1 - p₀) ^ 4 :=
+        div_le_div₀ (by positivity) hnum (pow_pos h1p₀ 4)
+          (pow_le_pow_left₀ h1p₀.le (by linarith) 4)
+    _ = 111 / (1 - p₀) ^ 4 * p ^ 3 := by ring
+
+private theorem inv_one_sub_mul_approx {c p p₀ : ℝ}
+    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp₀ : c * p₀ < 1) :
+    |(1 - c * p)⁻¹ - (1 + c * p + c ^ 2 * p ^ 2)| ≤ c ^ 3 / (1 - c * p₀) * p ^ 3 := by
+  have h1 : 0 < 1 - c * p₀ := by linarith
+  have h2 : 0 < 1 - c * p := by nlinarith
+  have heq : (1 - c * p)⁻¹ - (1 + c * p + c ^ 2 * p ^ 2) = c ^ 3 * p ^ 3 / (1 - c * p) := by
+    field_simp [h2.ne']; ring
+  rw [heq, abs_of_nonneg (by positivity)]
+  calc c ^ 3 * p ^ 3 / (1 - c * p)
+      ≤ c ^ 3 * p ^ 3 / (1 - c * p₀) :=
+        div_le_div_of_nonneg_left (by positivity) h1 (by nlinarith)
+    _ = c ^ 3 / (1 - c * p₀) * p ^ 3 := by ring
+
+private theorem log_one_sub_mul_approx {c p p₀ : ℝ}
+    (hc : 0 ≤ c) (hp0 : 0 < p) (hpp₀ : p ≤ p₀) (hcp₀ : c * p₀ < 1) :
+    |Real.log (1 - c * p) - (-(c * p) - c ^ 2 / 2 * p ^ 2)| ≤
+      c ^ 3 / (3 * (1 - c * p₀) ^ 3) * p ^ 3 := by
+  have h1 : 0 < 1 - c * p₀ := by linarith
+  have hd1 : ∀ x ∈ Icc (0 : ℝ) p₀,
+      HasDerivAt (fun t : ℝ => Real.log (1 - c * t)) (-c / (1 - c * x)) x := by
+    intro x hx
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hs : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
+      have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
+        (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul c)
+      convert h using 1; ring
+    exact hs.log hcx
+  have hd2 : ∀ x ∈ Icc (0 : ℝ) p₀,
+      HasDerivAt (fun t : ℝ => -c / (1 - c * t)) (-(c ^ 2) / (1 - c * x) ^ 2) x := by
+    intro x hx
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hs : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
+      have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
+        (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul c)
+      convert h using 1; ring
+    have h : HasDerivAt (fun t : ℝ => -c / (1 - c * t)) _ x :=
+      (hasDerivAt_const x (-c)).div hs hcx
+    convert h using 1; field_simp [hcx]; ring
+  have hd3 : ∀ x ∈ Icc (0 : ℝ) p₀,
+      HasDerivAt (fun t : ℝ => -(c ^ 2) / (1 - c * t) ^ 2)
+        (-(2 * c ^ 3) / (1 - c * x) ^ 3) x := by
+    intro x hx
+    have hcx : 1 - c * x ≠ 0 := ne_of_gt (by nlinarith [hx.2])
+    have hs : HasDerivAt (fun t : ℝ => (1 - c * t) ^ 2) (-(2 * c) * (1 - c * x)) x := by
+      have h1' : HasDerivAt (fun t : ℝ => 1 - c * t) (-c) x := by
+        have h : HasDerivAt (fun t : ℝ => 1 - c * t) _ x :=
+          (hasDerivAt_const x (1 : ℝ)).sub ((hasDerivAt_id x).const_mul c)
+        convert h using 1; ring
+      have h : HasDerivAt (fun t : ℝ => (1 - c * t) ^ 2) _ x := h1'.pow 2
+      convert h using 1; norm_num; ring
+    have h : HasDerivAt (fun t : ℝ => -(c ^ 2) / (1 - c * t) ^ 2) _ x :=
+      (hasDerivAt_const x (-(c ^ 2))).div hs (pow_ne_zero 2 hcx)
+    convert h using 1; field_simp [hcx]; ring
+  have hM : ∀ x ∈ Icc (0 : ℝ) p₀,
+      |-(2 * c ^ 3) / (1 - c * x) ^ 3| ≤ 2 * c ^ 3 / (1 - c * p₀) ^ 3 := by
+    intro x hx
+    have hcx : 0 < 1 - c * x := by nlinarith [hx.2]
+    rw [neg_div, abs_neg, abs_of_nonneg (by positivity)]
+    exact div_le_div_of_nonneg_left (by positivity) (pow_pos h1 3)
+      (pow_le_pow_left₀ h1.le (by nlinarith [hx.2]) 3)
+  have ht := taylor3_bound (hp0.le.trans hpp₀) hd1 hd2 hd3 hM p ⟨hp0.le, hpp₀⟩
+  simp only [mul_zero, sub_zero, Real.log_one, div_one, one_pow, zero_add] at ht
+  have heq1 : Real.log (1 - c * p) - (-(c * p) - c ^ 2 / 2 * p ^ 2) =
+      Real.log (1 - c * p) - (-c * p + -(c ^ 2) / 2 * p ^ 2) := by ring
+  have heq2 : 2 * c ^ 3 / (1 - c * p₀) ^ 3 / 6 * p ^ 3 =
+      c ^ 3 / (3 * (1 - c * p₀) ^ 3) * p ^ 3 := by field_simp [h1.ne']; ring
+  rw [heq1, ← heq2]
+  exact ht
+
+private theorem mul_inv_one_sub_pow_four_approx {f : ℝ → ℝ}
+    {p₀ u₀ u₁ u₂ v₁ v₂ C_f : ℝ} (hp₀ : 0 < p₀) (hp₀1 : p₀ < 1)
+    (hf : ∀ p ∈ Ioo (0 : ℝ) p₀,
+      |f p - (u₀ + u₁ * p + u₂ * p ^ 2 + (v₁ * p + v₂ * p ^ 2) * Real.log p)| ≤
+        C_f * (p ^ 2 * Real.sqrt p)) :
+    ∀ p ∈ Ioo (0 : ℝ) p₀,
+      |4 * Real.pi * (1 - p)⁻¹ ^ 4 * f p -
+          (4 * Real.pi * u₀ + 4 * Real.pi * (u₁ + 4 * u₀) * p +
+            4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀) * p ^ 2 +
+            (4 * Real.pi * v₁ * p + 4 * Real.pi * (v₂ + 4 * v₁) * p ^ 2) * Real.log p)| ≤
+        4 * Real.pi *
+          (C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 *
+            (p ^ 2 * Real.sqrt p) := by
+  intro p hp
+  have hp0 : 0 < p := hp.1
+  have hp1 : p < 1 := hp.2.trans hp₀1
+  have h1p : 0 < 1 - p := by linarith
+  have h1p₀ : 0 < 1 - p₀ := by linarith
+  have hinv1 : 1 ≤ 1 / (1 - p₀) ^ 4 := by
+    rw [one_le_div (pow_pos h1p₀ 4)]
+    have hle1 : 1 - p₀ ≤ 1 := by linarith
+    have hsq : (1 - p₀) ^ 2 ≤ 1 := by nlinarith
+    have hsq0 : 0 ≤ (1 - p₀) ^ 2 := sq_nonneg (1 - p₀)
+    nlinarith [show (1 - p₀) ^ 4 = ((1 - p₀) ^ 2) ^ 2 by ring]
+  let P : ℝ := u₀ + u₁ * p + u₂ * p ^ 2 + (v₁ * p + v₂ * p ^ 2) * Real.log p
+  let Q : ℝ := 1 + 4 * p + 10 * p ^ 2
+  let R : ℝ := u₀ + (u₁ + 4 * u₀) * p + (u₂ + 4 * u₁ + 10 * u₀) * p ^ 2 +
+    (v₁ * p + (v₂ + 4 * v₁) * p ^ 2) * Real.log p
+  have hsplit : (1 - p)⁻¹ ^ 4 * f p - R =
+      (1 - p)⁻¹ ^ 4 * (f p - P) + ((1 - p)⁻¹ ^ 4 - Q) * P + (Q * P - R) := by ring
+  have h4pi : 4 * Real.pi * (1 - p)⁻¹ ^ 4 * f p -
+      (4 * Real.pi * u₀ + 4 * Real.pi * (u₁ + 4 * u₀) * p +
+        4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀) * p ^ 2 +
+        (4 * Real.pi * v₁ * p + 4 * Real.pi * (v₂ + 4 * v₁) * p ^ 2) * Real.log p) =
+      4 * Real.pi * ((1 - p)⁻¹ ^ 4 * f p - R) := by simp only [R]; ring
+  have hrhs : 4 * Real.pi *
+      (C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) =
+      4 * Real.pi * ((C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 *
+        (p ^ 2 * Real.sqrt p)) := by ring
+  rw [h4pi, abs_mul, abs_of_pos (by positivity : 0 < 4 * Real.pi), hrhs]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  rw [hsplit]
+  have hq3 : p ^ 3 ≤ p ^ 2 * Real.sqrt p := p_cube_le_sq_sqrt hp0 hp1
+  have hq4 : p ^ 4 ≤ p ^ 2 * Real.sqrt p := by
+    have : p ^ 4 ≤ p ^ 3 := by
+      calc p ^ 4 = p ^ 3 * p := by ring
+        _ ≤ p ^ 3 * 1 := mul_le_mul_of_nonneg_left hp1.le (pow_nonneg hp0.le 3)
+        _ = p ^ 3 := mul_one _
+    exact this.trans hq3
+  have hq3l : p ^ 3 * |Real.log p| ≤ 2 * (p ^ 2 * Real.sqrt p) := p_cube_mul_abs_log_le hp0 hp1
+  have hq4l : p ^ 4 * |Real.log p| ≤ 2 * (p ^ 2 * Real.sqrt p) := by
+    have : p ^ 4 * |Real.log p| ≤ p ^ 3 * |Real.log p| :=
+      mul_le_mul_of_nonneg_right (by nlinarith [pow_nonneg hp0.le 3]) (abs_nonneg _)
+    exact this.trans hq3l
+  have h1 : |(1 - p)⁻¹ ^ 4 * (f p - P)| ≤ C_f / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+    rw [abs_mul, abs_of_pos (pow_pos (inv_pos.mpr h1p) 4)]
+    have hi : (1 - p)⁻¹ ^ 4 ≤ 1 / (1 - p₀) ^ 4 := by
+      rw [one_div, inv_pow]
+      exact inv_anti₀ (pow_pos h1p₀ 4) (pow_le_pow_left₀ h1p₀.le (by linarith [hp.2]) 4)
+    calc (1 - p)⁻¹ ^ 4 * |f p - P|
+        ≤ (1 / (1 - p₀) ^ 4) * (C_f * (p ^ 2 * Real.sqrt p)) :=
+          mul_le_mul hi (hf p hp) (abs_nonneg _) (by positivity)
+      _ = C_f / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by ring
+  have hPbd : |P| ≤ |u₀| + |u₁| + |u₂| + |v₁| + |v₂| := by
+    have hpl : p * |Real.log p| ≤ 1 := p_mul_abs_log_le_one hp0 hp1
+    have hpl2 : p ^ 2 * |Real.log p| ≤ 1 := by
+      have : p ^ 2 * |Real.log p| ≤ p * |Real.log p| :=
+        mul_le_mul_of_nonneg_right (by nlinarith) (abs_nonneg _)
+      exact this.trans hpl
+    have t1 := abs_add_le (u₀ + u₁ * p + u₂ * p ^ 2) ((v₁ * p + v₂ * p ^ 2) * Real.log p)
+    have t2 := abs_add_le (u₀ + u₁ * p) (u₂ * p ^ 2)
+    have t3 := abs_add_le u₀ (u₁ * p)
+    have t4 : |(v₁ * p + v₂ * p ^ 2) * Real.log p| ≤ |v₁| + |v₂| := by
+      rw [show (v₁ * p + v₂ * p ^ 2) * Real.log p =
+        v₁ * (p * Real.log p) + v₂ * (p ^ 2 * Real.log p) by ring]
+      have s := abs_add_le (v₁ * (p * Real.log p)) (v₂ * (p ^ 2 * Real.log p))
+      rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos hp0, abs_pow, abs_of_pos hp0] at s
+      have m1 : |v₁| * (p * |Real.log p|) ≤ |v₁| := by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left hpl (abs_nonneg v₁)
+      have m2 : |v₂| * (p ^ 2 * |Real.log p|) ≤ |v₂| := by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left hpl2 (abs_nonneg v₂)
+      linarith
+    rw [abs_mul, abs_pow, abs_of_pos hp0] at t2
+    rw [abs_mul, abs_of_pos hp0] at t3
+    have m1 : |u₁| * p ≤ |u₁| := by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left hp1.le (abs_nonneg u₁)
+    have m2 : |u₂| * p ^ 2 ≤ |u₂| := by
+      have : p ^ 2 ≤ 1 := by nlinarith
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left this (abs_nonneg u₂)
+    linarith
+  have h2 : |((1 - p)⁻¹ ^ 4 - Q) * P| ≤
+      111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+    rw [abs_mul]
+    have hq4' := inv_one_sub_pow_four_approx hp0 hp.2.le hp₀1
+    calc |(1 - p)⁻¹ ^ 4 - Q| * |P|
+        ≤ (111 / (1 - p₀) ^ 4 * p ^ 3) * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) :=
+          mul_le_mul hq4' hPbd (abs_nonneg _) (by positivity)
+      _ = 111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * p ^ 3 := by ring
+      _ ≤ 111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) :=
+          mul_le_mul_of_nonneg_left hq3 (by positivity)
+  have h3 : |Q * P - R| ≤
+      100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+    have hre : Q * P - R = (4 * u₂ + 10 * u₁) * p ^ 3 + 10 * u₂ * p ^ 4 +
+        (4 * v₂ + 10 * v₁) * (p ^ 3 * Real.log p) + 10 * v₂ * (p ^ 4 * Real.log p) := by
+      simp only [Q, P, R]; ring
+    rw [hre]
+    have t1 := abs_add_le ((4 * u₂ + 10 * u₁) * p ^ 3 + 10 * u₂ * p ^ 4 +
+      (4 * v₂ + 10 * v₁) * (p ^ 3 * Real.log p)) (10 * v₂ * (p ^ 4 * Real.log p))
+    have t2 := abs_add_le ((4 * u₂ + 10 * u₁) * p ^ 3 + 10 * u₂ * p ^ 4)
+      ((4 * v₂ + 10 * v₁) * (p ^ 3 * Real.log p))
+    have t3 := abs_add_le ((4 * u₂ + 10 * u₁) * p ^ 3) (10 * u₂ * p ^ 4)
+    have s1 : |(4 * u₂ + 10 * u₁) * p ^ 3| ≤ (4 * |u₂| + 10 * |u₁|) * (p ^ 2 * Real.sqrt p) := by
+      rw [abs_mul, abs_of_pos (pow_pos hp0 3)]
+      have ta := abs_add_le (4 * u₂) (10 * u₁)
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+        abs_of_pos (by norm_num : (0 : ℝ) < 10)] at ta
+      exact mul_le_mul ta hq3 (pow_nonneg hp0.le 3) (by positivity)
+    have s2 : |10 * u₂ * p ^ 4| ≤ 10 * |u₂| * (p ^ 2 * Real.sqrt p) := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10),
+        abs_of_pos (pow_pos hp0 4)]
+      exact mul_le_mul_of_nonneg_left hq4 (by positivity)
+    have s3 : |(4 * v₂ + 10 * v₁) * (p ^ 3 * Real.log p)| ≤
+        (8 * |v₂| + 20 * |v₁|) * (p ^ 2 * Real.sqrt p) := by
+      rw [abs_mul, abs_mul, abs_of_pos (pow_pos hp0 3)]
+      have ta := abs_add_le (4 * v₂) (10 * v₁)
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+        abs_of_pos (by norm_num : (0 : ℝ) < 10)] at ta
+      calc |4 * v₂ + 10 * v₁| * (p ^ 3 * |Real.log p|)
+          ≤ (4 * |v₂| + 10 * |v₁|) * (2 * (p ^ 2 * Real.sqrt p)) :=
+            mul_le_mul ta hq3l (by positivity) (by positivity)
+        _ = (8 * |v₂| + 20 * |v₁|) * (p ^ 2 * Real.sqrt p) := by ring
+    have s4 : |10 * v₂ * (p ^ 4 * Real.log p)| ≤ 20 * |v₂| * (p ^ 2 * Real.sqrt p) := by
+      rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10),
+        abs_of_pos (pow_pos hp0 4)]
+      calc 10 * |v₂| * (p ^ 4 * |Real.log p|)
+          ≤ 10 * |v₂| * (2 * (p ^ 2 * Real.sqrt p)) :=
+            mul_le_mul_of_nonneg_left hq4l (by positivity)
+        _ = 20 * |v₂| * (p ^ 2 * Real.sqrt p) := by ring
+    have hsum : |((4 * u₂ + 10 * u₁) * p ^ 3 + 10 * u₂ * p ^ 4 +
+        (4 * v₂ + 10 * v₁) * (p ^ 3 * Real.log p) + 10 * v₂ * (p ^ 4 * Real.log p))| ≤
+        100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) * (p ^ 2 * Real.sqrt p) := by
+      have hp2s : 0 ≤ p ^ 2 * Real.sqrt p := by positivity
+      have h0 : 0 ≤ |u₀| * (p ^ 2 * Real.sqrt p) := mul_nonneg (abs_nonneg _) hp2s
+      have h1' : 0 ≤ |u₁| * (p ^ 2 * Real.sqrt p) := mul_nonneg (abs_nonneg _) hp2s
+      have h2' : 0 ≤ |u₂| * (p ^ 2 * Real.sqrt p) := mul_nonneg (abs_nonneg _) hp2s
+      have h3' : 0 ≤ |v₁| * (p ^ 2 * Real.sqrt p) := mul_nonneg (abs_nonneg _) hp2s
+      have h4' : 0 ≤ |v₂| * (p ^ 2 * Real.sqrt p) := mul_nonneg (abs_nonneg _) hp2s
+      linarith
+    exact hsum.trans (by
+      have hxnn : 0 ≤ 100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) * (p ^ 2 * Real.sqrt p) := by
+        positivity
+      calc 100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) * (p ^ 2 * Real.sqrt p)
+          = 100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) * (p ^ 2 * Real.sqrt p) * 1 :=
+            (mul_one _).symm
+        _ ≤ 100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) * (p ^ 2 * Real.sqrt p) *
+              (1 / (1 - p₀) ^ 4) := mul_le_mul_of_nonneg_left hinv1 hxnn
+        _ = 100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 *
+              (p ^ 2 * Real.sqrt p) := by ring)
+  have t1 := abs_add_le ((1 - p)⁻¹ ^ 4 * (f p - P) + ((1 - p)⁻¹ ^ 4 - Q) * P) (Q * P - R)
+  have t2 := abs_add_le ((1 - p)⁻¹ ^ 4 * (f p - P)) (((1 - p)⁻¹ ^ 4 - Q) * P)
+  have hS : 0 ≤ (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+    positivity
+  have hcomb : C_f / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) +
+      111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) +
+      100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) ≤
+      (C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+    have heq : (C_f + 250 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|)) / (1 - p₀) ^ 4 *
+        (p ^ 2 * Real.sqrt p) -
+        (C_f / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) +
+          111 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p) +
+          100 * (|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p)) =
+        39 * ((|u₀| + |u₁| + |u₂| + |v₁| + |v₂|) / (1 - p₀) ^ 4 * (p ^ 2 * Real.sqrt p)) := by
+      ring
+    linarith
+  linarith
+
+end TaylorAndRationalHelpers
+
+def ds4RadialKernel (p t : ℝ) : ℝ := (t - p / t) ^ 2 / t
+
+def ds4SquareProfile (S₀ : ℝ) (φ : Event4 → ℝ) (p : ℝ) : ℝ :=
+  (1 - p)⁻¹ ^ 4 *
+    ∫ dir : Sphere2,
+      (∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t * φ (ds4PointST (dir : Space3) (p / t) t))
+      ∂sphereMeasure
+
+def ds4SquareMonomial0 (S₀ p : ℝ) : ℝ :=
+  4 * Real.pi * (1 - p)⁻¹ ^ 4 * ∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t
+
+def ds4SquareMonomial1 (S₀ p : ℝ) : ℝ :=
+  4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+    ∫ t in Ioo (p / S₀) S₀,
+      ds4RadialKernel p t * (-(p / t / (1 - p / t) + t / (1 - t)))
+
+def ds4SquareMonomial2Diff (S₀ p : ℝ) : ℝ :=
+  4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+    ∫ t in Ioo (p / S₀) S₀,
+      ds4RadialKernel p t * (4 * (p / t / (1 - p / t)) * (t / (1 - t)))
+
+def ds4SquareMonomial3 (S₀ p : ℝ) : ℝ :=
+  4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+    ∫ t in Ioo (p / S₀) S₀,
+      ds4RadialKernel p t * (t / (1 - t) - p / t / (1 - p / t)) ^ 2
+
+def ds4SquareMonomial2 (S₀ p : ℝ) : ℝ :=
+  4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+    ∫ t in Ioo (p / S₀) S₀,
+      ds4RadialKernel p t * (-(p / t / (1 - p / t) + t / (1 - t))) ^ 2
+
+section InnerSquareMonomials
+
+private theorem p_div_S₀_bounds {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
+    p < p / S₀ ∧ p / S₀ < S₀ ∧ p / S₀ < 1 / 2 ∧ p < 1 / 2 := by
+  have hpS : p / S₀ < S₀ / 2 := by
+    rw [div_lt_iff₀ hS₀]; linarith [show S₀ / 2 * S₀ = S₀ ^ 2 / 2 by ring]
+  have hlt1 : p < p / S₀ := by rw [lt_div_iff₀ hS₀]; nlinarith
+  have hS2 : S₀ / 2 < 1 / 2 := by linarith
+  have hS2' : S₀ / 2 < S₀ := by linarith
+  exact ⟨hlt1, hpS.trans hS2', hpS.trans hS2, hlt1.trans (hpS.trans hS2)⟩
+
+private theorem integral_Ioo_t {a b : ℝ} (hab : a < b) :
+    ∫ t in Ioo a b, t = (b ^ 2 - a ^ 2) / 2 := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le, integral_id]
+
+private theorem integral_Ioo_one_val {a b : ℝ} (hab : a < b) :
+    ∫ _ in Ioo a b, (1 : ℝ) = b - a := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le,
+    intervalIntegral.integral_const, smul_eq_mul, mul_one]
+
+private theorem integral_Ioo_inv_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    ∫ t in Ioo a b, (1 / t : ℝ) = Real.log b - Real.log a := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / t) (uIcc a b) := by
+    rw [uIcc_of_le hab.le]
+    exact ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := id)
+      continuousOn_const continuousOn_id fun t ht => (ha.trans_le ht.1).ne'
+  refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht => ?_) hcont.intervalIntegrable
+  rw [uIcc_of_le hab.le] at ht
+  have h := Real.hasDerivAt_log (ha.trans_le ht.1).ne'
+  rwa [← one_div] at h
+
+private theorem integral_Ioo_inv_sq_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    ∫ t in Ioo a b, (1 / t ^ 2 : ℝ) = 1 / a - 1 / b := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / t ^ 2) (uIcc a b) := by
+    rw [uIcc_of_le hab.le]
+    exact ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t ^ 2)
+      continuousOn_const (continuousOn_id.pow 2) fun t ht => pow_ne_zero 2 (ha.trans_le ht.1).ne'
+  have hder : ∀ t ∈ uIcc a b, HasDerivAt (fun x : ℝ => -(1 / x)) (1 / t ^ 2) t := by
+    intro t ht
+    rw [uIcc_of_le hab.le] at ht
+    have ht0 : t ≠ 0 := (ha.trans_le ht.1).ne'
+    have h : HasDerivAt (fun x : ℝ => -(1 / x)) _ t :=
+      ((hasDerivAt_const t (1 : ℝ)).div (hasDerivAt_id t) ht0).neg
+    convert h using 1; simp only [id_eq]; field_simp [ht0]; ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
+  ring
+
+private theorem integral_Ioo_inv_cube_val {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    ∫ t in Ioo a b, (1 / t ^ 3 : ℝ) = (1 / a ^ 2 - 1 / b ^ 2) / 2 := by
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / t ^ 3) (uIcc a b) := by
+    rw [uIcc_of_le hab.le]
+    exact ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t ^ 3)
+      continuousOn_const (continuousOn_id.pow 3) fun t ht => pow_ne_zero 3 (ha.trans_le ht.1).ne'
+  have hder : ∀ t ∈ uIcc a b, HasDerivAt (fun x : ℝ => -(1 / (2 * x ^ 2))) (1 / t ^ 3) t := by
+    intro t ht
+    rw [uIcc_of_le hab.le] at ht
+    have ht0 : t ≠ 0 := (ha.trans_le ht.1).ne'
+    have h : HasDerivAt (fun x : ℝ => -(1 / (2 * x ^ 2))) _ t :=
+      ((hasDerivAt_const t (1 : ℝ)).div ((hasDerivAt_pow 2 t).const_mul 2)
+        (by positivity)).neg
+    convert h using 1; norm_num; field_simp [ht0]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
+  ring
+
+private theorem integral_Ioo_pole_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
+    ∫ t in Ioo (p / S₀) S₀, (1 / (1 - t) + 1 / (t - p)) =
+      -Real.log p + 2 * Real.log (S₀ / (1 - S₀)) + 2 * Real.log (1 - p / S₀) := by
+  obtain ⟨hpa, hab, ha2, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / (1 - t) + 1 / (t - p)) (uIcc (p / S₀) S₀) := by
+    rw [uIcc_of_le hab.le]
+    exact (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ : ℝ => (1 : ℝ))
+      (g := fun t : ℝ => 1 - t) continuousOn_const (continuousOn_const.sub continuousOn_id)
+      fun t ht => ne_of_gt (by linarith [ht.2])).add
+      (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ : ℝ => (1 : ℝ))
+        (g := fun t : ℝ => t - p) continuousOn_const (continuousOn_id.sub continuousOn_const)
+        fun t ht => ne_of_gt (by linarith [ht.1]))
+  have hder : ∀ t ∈ uIcc (p / S₀) S₀,
+      HasDerivAt (fun x : ℝ => Real.log (x - p) - Real.log (1 - x))
+        (1 / (1 - t) + 1 / (t - p)) t := by
+    intro t ht
+    rw [uIcc_of_le hab.le] at ht
+    have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+    have htp : t - p ≠ 0 := ne_of_gt (by linarith [ht.1])
+    have d1 : HasDerivAt (fun x : ℝ => x - p) 1 t := by
+      have h : HasDerivAt (fun x : ℝ => x - p) _ t :=
+        (hasDerivAt_id t).sub (hasDerivAt_const t p)
+      convert h using 1; ring
+    have d2 : HasDerivAt (fun x : ℝ => 1 - x) (-1) t := by
+      have h : HasDerivAt (fun x : ℝ => 1 - x) _ t :=
+        (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
+      convert h using 1; ring
+    have h : HasDerivAt (fun x : ℝ => Real.log (x - p) - Real.log (1 - x)) _ t :=
+      (d1.log htp).sub (d2.log h1t)
+    convert h using 1; field_simp [h1t, htp]; ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
+  have h1S : 0 < 1 - S₀ := by linarith
+  have h1a : 0 < 1 - p / S₀ := by linarith
+  have hSp : S₀ - p = S₀ * (1 - p / S₀) := by field_simp [hS₀.ne']
+  have hap : p / S₀ - p = p * ((1 - S₀) / S₀) := by field_simp [hS₀.ne']
+  rw [hSp, hap, Real.log_mul hS₀.ne' h1a.ne', Real.log_mul hp0.ne' (div_pos h1S hS₀).ne',
+    Real.log_div h1S.ne' hS₀.ne', Real.log_div hS₀.ne' h1S.ne']
+  ring
+
+private theorem integral_Ioo_pole_sq_sum_val {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
+    ∫ t in Ioo (p / S₀) S₀, (1 / (1 - t) ^ 2 + p / (t - p) ^ 2) =
+      (1 + S₀) / (1 - S₀) - (1 + p / S₀) * (1 - p / S₀)⁻¹ := by
+  obtain ⟨hpa, hab, ha2, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le]
+  have hcont : ContinuousOn (fun t : ℝ => 1 / (1 - t) ^ 2 + p / (t - p) ^ 2)
+      (uIcc (p / S₀) S₀) := by
+    rw [uIcc_of_le hab.le]
+    exact (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ : ℝ => (1 : ℝ))
+      (g := fun t : ℝ => (1 - t) ^ 2) continuousOn_const
+      ((continuousOn_const.sub continuousOn_id).pow 2)
+      fun t ht => pow_ne_zero 2 (ne_of_gt (by linarith [ht.2]))).add
+      (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ : ℝ => p)
+        (g := fun t : ℝ => (t - p) ^ 2) continuousOn_const
+        ((continuousOn_id.sub continuousOn_const).pow 2)
+        fun t ht => pow_ne_zero 2 (ne_of_gt (by linarith [ht.1])))
+  have hder : ∀ t ∈ uIcc (p / S₀) S₀,
+      HasDerivAt (fun x : ℝ => 1 / (1 - x) - p / (x - p))
+        (1 / (1 - t) ^ 2 + p / (t - p) ^ 2) t := by
+    intro t ht
+    rw [uIcc_of_le hab.le] at ht
+    have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+    have htp : t - p ≠ 0 := ne_of_gt (by linarith [ht.1])
+    have d1 : HasDerivAt (fun x : ℝ => 1 - x) (-1) t := by
+      have h : HasDerivAt (fun x : ℝ => 1 - x) _ t :=
+        (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
+      convert h using 1; ring
+    have d2 : HasDerivAt (fun x : ℝ => x - p) 1 t := by
+      have h : HasDerivAt (fun x : ℝ => x - p) _ t :=
+        (hasDerivAt_id t).sub (hasDerivAt_const t p)
+      convert h using 1; ring
+    have h : HasDerivAt (fun x : ℝ => 1 / (1 - x) - p / (x - p)) _ t :=
+      ((hasDerivAt_const t (1 : ℝ)).div d1 h1t).sub ((hasDerivAt_const t p).div d2 htp)
+    convert h using 1; field_simp [h1t, htp]; ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hder hcont.intervalIntegrable]
+  have h1S : 1 - S₀ ≠ 0 := ne_of_gt (by linarith)
+  have h1a : 1 - p / S₀ ≠ 0 := ne_of_gt (by linarith)
+  have hSp : S₀ - p ≠ 0 := ne_of_gt (by linarith)
+  have hap : p / S₀ - p ≠ 0 := ne_of_gt (by linarith)
+  field_simp [hS₀.ne', h1S, h1a, hSp, hap, hp0.ne']
+  ring
+
+private theorem integrableOn_Ioo_of_cont {f : ℝ → ℝ} {a b : ℝ}
+    (hc : ContinuousOn f (Icc a b)) : IntegrableOn f (Ioo a b) :=
+  hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+
+private theorem integrableOn_Ioo_inv {a b : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun t : ℝ => 1 / t) (Ioo a b) :=
+  integrableOn_Ioo_of_cont <|
+    ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := id)
+      continuousOn_const continuousOn_id fun t ht => (ha.trans_le ht.1).ne'
+
+private theorem integrableOn_Ioo_inv_pow {a b : ℝ} (ha : 0 < a) (n : ℕ) :
+    IntegrableOn (fun t : ℝ => 1 / t ^ n) (Ioo a b) :=
+  integrableOn_Ioo_of_cont <|
+    ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t ^ n)
+      continuousOn_const (continuousOn_id.pow n)
+      fun t ht => pow_ne_zero n (ha.trans_le ht.1).ne'
+
+private theorem integrableOn_Ioo_pole_sum {a b p : ℝ} (hpa : p < a) (hb1 : b < 1) :
+    IntegrableOn (fun t : ℝ => 1 / (1 - t) + 1 / (t - p)) (Ioo a b) :=
+  integrableOn_Ioo_of_cont <|
+    (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => 1 - t)
+      continuousOn_const (continuousOn_const.sub continuousOn_id)
+      fun _ ht => ne_of_gt (by linarith [ht.2])).add
+    (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => t - p)
+      continuousOn_const (continuousOn_id.sub continuousOn_const)
+      fun _ ht => ne_of_gt (by linarith [ht.1]))
+
+private theorem integrableOn_Ioo_pole_sq_sum {a b p : ℝ} (hpa : p < a) (hb1 : b < 1) :
+    IntegrableOn (fun t : ℝ => 1 / (1 - t) ^ 2 + p / (t - p) ^ 2) (Ioo a b) :=
+  integrableOn_Ioo_of_cont <|
+    (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => (1 : ℝ)) (g := fun t : ℝ => (1 - t) ^ 2)
+      continuousOn_const ((continuousOn_const.sub continuousOn_id).pow 2)
+      fun _ ht => pow_ne_zero 2 (ne_of_gt (by linarith [ht.2]))).add
+    (ContinuousOn.div (s := Icc a b) (f := fun _ : ℝ => p) (g := fun t : ℝ => (t - p) ^ 2)
+      continuousOn_const ((continuousOn_id.sub continuousOn_const).pow 2)
+      fun _ ht => pow_ne_zero 2 (ne_of_gt (by linarith [ht.1])))
+
+theorem ds4SquareMonomial0_eq {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) :
+    ds4SquareMonomial0 S₀ p =
+      4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+        (S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p) := by
+  obtain ⟨_, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  have ha : 0 < p / S₀ := div_pos hp0 hS₀
+  have hsplit : EqOn (ds4RadialKernel p)
+      (fun t => t + (-(2 * p)) * (1 / t) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := by
+    intro t ht
+    have ht0 : t ≠ 0 := (ha.trans ht.1).ne'
+    dsimp only [ds4RadialKernel]; field_simp [ht0]; ring
+  have i1 : IntegrableOn (fun t : ℝ => t) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont continuousOn_id
+  have i2 : IntegrableOn (fun t : ℝ => -(2 * p) * (1 / t)) (Ioo (p / S₀) S₀) :=
+    (integrableOn_Ioo_inv ha).const_mul _
+  have i3 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+    (integrableOn_Ioo_inv_pow ha 3).const_mul _
+  have i12 : IntegrableOn (fun t : ℝ => t + -(2 * p) * (1 / t)) (Ioo (p / S₀) S₀) := i1.add i2
+  rw [ds4SquareMonomial0, setIntegral_congr_fun measurableSet_Ioo hsplit,
+    integral_add i12 i3, integral_add i1 i2, integral_const_mul, integral_const_mul,
+    integral_Ioo_t hab, integral_Ioo_inv_val ha hab, integral_Ioo_inv_cube_val ha hab,
+    Real.log_div hp0.ne' hS₀.ne']
+  congr 1
+  field_simp [hS₀.ne', hp0.ne']
+  ring
+
+theorem ds4SquareMonomial0_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
+    ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareMonomial0 S₀ p -
+          (4 * Real.pi * S₀ ^ 2 +
+            4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+            4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+            (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)| ≤
+        4 * Real.pi * (250 * (S₀ ^ 2 + 4 * |Real.log S₀| + 1 / S₀ ^ 2 + 2)) /
+          (1 - S₀ ^ 2 / 2) ^ 4 * (p ^ 2 * Real.sqrt p) := by
+  have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
+  have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have hm := mul_inv_one_sub_pow_four_approx
+    (f := fun p => S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p)
+    (p₀ := S₀ ^ 2 / 2) (u₀ := S₀ ^ 2) (u₁ := -(4 * Real.log S₀)) (u₂ := -(1 / S₀ ^ 2))
+    (v₁ := 2) (v₂ := 0) (C_f := 0) hp₀ hp₀1 (fun p _ => by
+      have : S₀ ^ 2 - 4 * Real.log S₀ * p - p ^ 2 / S₀ ^ 2 + 2 * p * Real.log p -
+          (S₀ ^ 2 + -(4 * Real.log S₀) * p + -(1 / S₀ ^ 2) * p ^ 2 +
+            (2 * p + 0 * p ^ 2) * Real.log p) = 0 := by ring
+      rw [this, abs_zero, zero_mul])
+  intro p hp
+  have h1 := hm p hp
+  rw [ds4SquareMonomial0_eq hS₀ hS₀1 hp.1 hp.2]
+  have heq : 4 * Real.pi * S₀ ^ 2 + 4 * Real.pi * (-(4 * Real.log S₀) + 4 * S₀ ^ 2) * p +
+      4 * Real.pi * (-(1 / S₀ ^ 2) + 4 * -(4 * Real.log S₀) + 10 * S₀ ^ 2) * p ^ 2 +
+      (4 * Real.pi * 2 * p + 4 * Real.pi * (0 + 4 * 2) * p ^ 2) * Real.log p =
+      4 * Real.pi * S₀ ^ 2 + 4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+      4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+      (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p := by ring
+  rw [← heq]
+  refine h1.trans (le_of_eq ?_)
+  rw [abs_of_pos (sq_pos_of_pos hS₀), abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4),
+    abs_neg, abs_of_pos (by positivity : 0 < 1 / S₀ ^ 2),
+    abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_zero]
+  ring
+
+theorem ds4SquareMonomial1_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareMonomial1 S₀ p - (A₀ + A₁ * p + A₂ * p ^ 2 + (8 * Real.pi * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
+  have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have h1S : 0 < 1 - S₀ := by linarith
+  have hc_lt : (1 / S₀) * (S₀ ^ 2 / 2) < 1 := by
+    rw [show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']]; linarith
+  let L0 : ℝ := 2 * Real.log S₀ - 2 * Real.log (S₀ / (1 - S₀))
+  let u₀ : ℝ := S₀ ^ 2 + 2 * S₀ + L0
+  let u₁ : ℝ := -2 * S₀ - 2 / S₀ - 2 * L0 + 2 / S₀
+  let u₂ : ℝ := -1 / S₀ ^ 2 + 2 / S₀ - 2 * Real.log S₀ - 2 * Real.log (S₀ / (1 - S₀)) -
+    4 / S₀ + 1 / S₀ ^ 2
+  let C_f : ℝ := 4 / S₀ ^ 3 + 2 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * 4
+  have hinner : ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |(∫ t in Ioo (p / S₀) S₀,
+          ds4RadialKernel p t * (-(p / t / (1 - p / t) + t / (1 - t)))) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + 2 * p ^ 2) * Real.log p)| ≤
+        C_f * (p ^ 2 * Real.sqrt p) := by
+    intro p hp
+    obtain ⟨hpa, hab, ha2, hp12⟩ := p_div_S₀_bounds hS₀ hS₀1 hp.1 hp.2
+    have ha : 0 < p / S₀ := div_pos hp.1 hS₀
+    have hp1 : p < 1 := by linarith
+    have hpf : EqOn (fun t => ds4RadialKernel p t * (-(p / t / (1 - p / t) + t / (1 - t))))
+        (fun t => t + (1 - p) * (1 : ℝ) + (1 - 2 * p - p ^ 2) * (1 / t) +
+          (p * (1 - p)) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3) +
+          (-(1 - p) ^ 2) * (1 / (1 - t) + 1 / (t - p))) (Ioo (p / S₀) S₀) := by
+      intro t ht
+      have ht0 : t ≠ 0 := (ha.trans ht.1).ne'
+      have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+      have htp : t - p ≠ 0 := ne_of_gt (by linarith [ht.1])
+      have h1pt : 1 - p / t ≠ 0 := by
+        rw [show 1 - p / t = (t - p) / t by field_simp [ht0]]
+        exact div_ne_zero htp ht0
+      dsimp only [ds4RadialKernel]
+      field_simp [ht0, h1t, htp, h1pt]
+      ring
+    have i1 : IntegrableOn (fun t : ℝ => t) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont continuousOn_id
+    have i2 : IntegrableOn (fun _ : ℝ => (1 - p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont continuousOn_const
+    have i3 : IntegrableOn (fun t : ℝ => (1 - 2 * p - p ^ 2) * (1 / t)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv ha).const_mul _
+    have i4 : IntegrableOn (fun t : ℝ => p * (1 - p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv_pow ha 2).const_mul _
+    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv_pow ha 3).const_mul _
+    have i6 : IntegrableOn (fun t : ℝ => -(1 - p) ^ 2 * (1 / (1 - t) + 1 / (t - p)))
+        (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
+    have i12 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1) (Ioo (p / S₀) S₀) := i1.add i2
+    have i123 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t))
+        (Ioo (p / S₀) S₀) := i12.add i3
+    have i1234 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t) +
+        p * (1 - p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i123.add i4
+    have i12345 : IntegrableOn (fun t : ℝ => t + (1 - p) * 1 + (1 - 2 * p - p ^ 2) * (1 / t) +
+        p * (1 - p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := i1234.add i5
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+      integral_add i12345 i6, integral_add i1234 i5, integral_add i123 i4,
+      integral_add i12 i3, integral_add i1 i2,
+      integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
+      integral_const_mul, integral_Ioo_t hab, integral_Ioo_one_val hab,
+      integral_Ioo_inv_val ha hab, integral_Ioo_inv_sq_val ha hab,
+      integral_Ioo_inv_cube_val ha hab, integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2,
+      Real.log_div hp.1.ne' hS₀.ne']
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    rw [show 1 / S₀ * p = p / S₀ by ring,
+      show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog
+    have hrem : (S₀ ^ 2 - (p / S₀) ^ 2) / 2 + (1 - p) * (S₀ - p / S₀) +
+        (1 - 2 * p - p ^ 2) * (Real.log S₀ - (Real.log p - Real.log S₀)) +
+        p * (1 - p) * (1 / (p / S₀) - 1 / S₀) +
+        p ^ 2 * ((1 / (p / S₀) ^ 2 - 1 / S₀ ^ 2) / 2) +
+        -(1 - p) ^ 2 * (-Real.log p + 2 * Real.log (S₀ / (1 - S₀)) + 2 * Real.log (1 - p / S₀)) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + 2 * p ^ 2) * Real.log p) =
+        -(2 * (1 - p) ^ 2) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+        (2 / S₀ - 2 / S₀ ^ 2) * p ^ 3 + (1 / S₀ ^ 2) * p ^ 4 := by
+      simp only [u₀, u₁, u₂, L0]
+      field_simp [hS₀.ne', hp.1.ne']
+      ring
+    rw [hrem]
+    have hq3 := p_cube_le_sq_sqrt hp.1 hp1
+    have hq4 : p ^ 4 ≤ p ^ 3 := by
+      calc p ^ 4 = p ^ 3 * p := by ring
+        _ ≤ p ^ 3 * 1 := mul_le_mul_of_nonneg_left hp1.le (pow_nonneg hp.1.le 3)
+        _ = p ^ 3 := mul_one _
+    have h1p2 : |-(2 * (1 - p) ^ 2)| ≤ 2 := by
+      rw [abs_neg, abs_of_nonneg (by positivity)]
+      have : (1 - p) ^ 2 ≤ 1 := by nlinarith [hp.1]
+      linarith
+    have ha1 : |-(2 * (1 - p) ^ 2) *
+        (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2))| ≤
+        2 * ((1 / S₀) ^ 3 / (3 * (1 - S₀ / 2) ^ 3) * p ^ 3) := by
+      rw [abs_mul]
+      exact mul_le_mul h1p2 hlog (abs_nonneg _) (by norm_num)
+    have hS1 : 1 / S₀ ≤ 1 / S₀ ^ 3 := by
+      rw [div_le_div_iff₀ hS₀ (pow_pos hS₀ 3)]; nlinarith [sq_nonneg S₀]
+    have hS2 : 1 / S₀ ^ 2 ≤ 1 / S₀ ^ 3 := by
+      rw [div_le_div_iff₀ (pow_pos hS₀ 2) (pow_pos hS₀ 3)]; nlinarith [sq_nonneg S₀]
+    have ha2' : |(2 / S₀ - 2 / S₀ ^ 2) * p ^ 3 + 1 / S₀ ^ 2 * p ^ 4| ≤ 4 / S₀ ^ 3 * p ^ 3 := by
+      have t := abs_add_le ((2 / S₀ - 2 / S₀ ^ 2) * p ^ 3) (1 / S₀ ^ 2 * p ^ 4)
+      rw [abs_mul, abs_of_pos (pow_pos hp.1 3),
+        abs_of_nonneg (by positivity : 0 ≤ 1 / S₀ ^ 2 * p ^ 4)] at t
+      have hc1 : |2 / S₀ - 2 / S₀ ^ 2| ≤ 3 / S₀ ^ 3 := by
+        have ts := abs_sub (2 / S₀) (2 / S₀ ^ 2)
+        have p1 : 0 < 1 / S₀ := div_pos one_pos hS₀
+        have p2 : 0 < 1 / S₀ ^ 2 := div_pos one_pos (pow_pos hS₀ 2)
+        rw [abs_of_pos (by positivity : 0 < 2 / S₀),
+          abs_of_pos (by positivity : 0 < 2 / S₀ ^ 2)] at ts
+        have hlt : 2 / S₀ ≤ 2 / S₀ ^ 2 := by
+          rw [div_le_div_iff₀ hS₀ (pow_pos hS₀ 2)]; nlinarith
+        have h2a : 2 / S₀ - 2 / S₀ ^ 2 ≤ 0 := by linarith
+        rw [abs_of_nonpos h2a]
+        linarith [show 2 / S₀ = 2 * (1 / S₀) by ring,
+          show 2 / S₀ ^ 2 = 2 * (1 / S₀ ^ 2) by ring,
+          show 3 / S₀ ^ 3 = 3 * (1 / S₀ ^ 3) by ring]
+      have m1 : |2 / S₀ - 2 / S₀ ^ 2| * p ^ 3 ≤ 3 / S₀ ^ 3 * p ^ 3 :=
+        mul_le_mul_of_nonneg_right hc1 (pow_nonneg hp.1.le 3)
+      have m2 : 1 / S₀ ^ 2 * p ^ 4 ≤ 1 / S₀ ^ 3 * p ^ 3 :=
+        mul_le_mul hS2 hq4 (pow_nonneg hp.1.le 4) (by positivity)
+      linarith [show 3 / S₀ ^ 3 * p ^ 3 + 1 / S₀ ^ 3 * p ^ 3 = 4 / S₀ ^ 3 * p ^ 3 by ring]
+    have htri := abs_add_le
+      (-(2 * (1 - p) ^ 2) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)))
+      ((2 / S₀ - 2 / S₀ ^ 2) * p ^ 3 + 1 / S₀ ^ 2 * p ^ 4)
+    have hregrp : -(2 * (1 - p) ^ 2) *
+        (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+        (2 / S₀ - 2 / S₀ ^ 2) * p ^ 3 + 1 / S₀ ^ 2 * p ^ 4 =
+      -(2 * (1 - p) ^ 2) *
+        (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+        ((2 / S₀ - 2 / S₀ ^ 2) * p ^ 3 + 1 / S₀ ^ 2 * p ^ 4) := by ring
+    rw [hregrp]
+    have hp0 : 0 < p := hp.1
+    have h12 : 0 < 1 - S₀ / 2 := by linarith
+    have hcomb : 2 * ((1 / S₀) ^ 3 / (3 * (1 - S₀ / 2) ^ 3) * p ^ 3) + 4 / S₀ ^ 3 * p ^ 3 ≤
+        C_f * p ^ 3 := by
+      simp only [C_f]
+      have h1' : (1 / S₀) ^ 3 / (3 * (1 - S₀ / 2) ^ 3) =
+          1 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) := by field_simp [hS₀.ne', h12.ne']
+      rw [h1']
+      have hp' : 0 ≤ 1 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 := by positivity
+      linarith [show 2 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * 4 * p ^ 3 =
+        8 * (1 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3) by ring,
+        show 2 * (1 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3) =
+        2 * (1 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3) by ring]
+    have hCf_nn : 0 ≤ C_f := by simp only [C_f]; positivity
+    exact (htri.trans (add_le_add ha1 ha2')).trans
+      (hcomb.trans (mul_le_mul_of_nonneg_left hq3 hCf_nn))
+  have h12 : 0 < 1 - S₀ / 2 := by linarith
+  have hCf : 0 ≤ C_f := by simp only [C_f]; positivity
+  have hm := mul_inv_one_sub_pow_four_approx hp₀ hp₀1 hinner
+  refine ⟨4 * Real.pi * u₀, 4 * Real.pi * (u₁ + 4 * u₀),
+    4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
+    4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(2 : ℝ)|)) /
+      (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
+  have h1 := hm p hp
+  have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((2 : ℝ) + 4 * 0) * p ^ 2 =
+      8 * Real.pi * p ^ 2 := by ring
+  simpa only [ds4SquareMonomial1, heq] using h1
+
+theorem ds4SquareMonomial2Diff_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareMonomial2Diff S₀ p -
+          (A₀ + A₁ * p + A₂ * p ^ 2 + (32 * Real.pi * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
+  have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have hc_lt : (1 / S₀) * (S₀ ^ 2 / 2) < 1 := by
+    rw [show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']]; linarith
+  let L0 : ℝ := 8 * Real.log (S₀ / (1 - S₀)) - 8 * Real.log S₀
+  let u₀ : ℝ := 0
+  let u₁ : ℝ := -8 * S₀ + L0
+  let u₂ : ℝ := 8 / S₀ - 8 * Real.log S₀ - 8 * Real.log (S₀ / (1 - S₀)) - 8 / S₀
+  let C_f : ℝ := 12 / S₀ ^ 2 + 8 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3)
+  have hinner : ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |(∫ t in Ioo (p / S₀) S₀,
+          ds4RadialKernel p t * (4 * (p / t / (1 - p / t)) * (t / (1 - t)))) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + 8 * p ^ 2) * Real.log p)| ≤
+        C_f * (p ^ 2 * Real.sqrt p) := by
+    intro p hp
+    obtain ⟨hpa, hab, ha2, hp12⟩ := p_div_S₀_bounds hS₀ hS₀1 hp.1 hp.2
+    have ha : 0 < p / S₀ := div_pos hp.1 hS₀
+    have hp1 : p < 1 := by linarith
+    have hpf : EqOn (fun t => ds4RadialKernel p t * (4 * (p / t / (1 - p / t)) * (t / (1 - t))))
+        (fun t => (-(4 * p)) * (1 : ℝ) + (-(4 * p * (1 + p))) * (1 / t) +
+          (-(4 * p ^ 2)) * (1 / t ^ 2) + (4 * p * (1 - p)) * (1 / (1 - t) + 1 / (t - p)))
+        (Ioo (p / S₀) S₀) := by
+      intro t ht
+      have ht0 : t ≠ 0 := (ha.trans ht.1).ne'
+      have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+      have htp : t - p ≠ 0 := ne_of_gt (by linarith [ht.1])
+      have h1pt : 1 - p / t ≠ 0 := by
+        rw [show 1 - p / t = (t - p) / t by field_simp [ht0]]
+        exact div_ne_zero htp ht0
+      dsimp only [ds4RadialKernel]
+      field_simp [ht0, h1t, htp, h1pt]
+      ring
+    have i1 : IntegrableOn (fun _ : ℝ => -(4 * p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont continuousOn_const
+    have i2 : IntegrableOn (fun t : ℝ => -(4 * p * (1 + p)) * (1 / t)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv ha).const_mul _
+    have i3 : IntegrableOn (fun t : ℝ => -(4 * p ^ 2) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv_pow ha 2).const_mul _
+    have i4 : IntegrableOn (fun t : ℝ => 4 * p * (1 - p) * (1 / (1 - t) + 1 / (t - p)))
+        (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
+    have i12 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * (1 / t))
+        (Ioo (p / S₀) S₀) := i1.add i2
+    have i123 : IntegrableOn (fun t : ℝ => -(4 * p) * 1 + -(4 * p * (1 + p)) * (1 / t) +
+        -(4 * p ^ 2) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i12.add i3
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+      integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
+      integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
+      integral_Ioo_one_val hab, integral_Ioo_inv_val ha hab,
+      integral_Ioo_inv_sq_val ha hab, integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2,
+      Real.log_div hp.1.ne' hS₀.ne']
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    rw [show 1 / S₀ * p = p / S₀ by ring,
+      show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog
+    have hrem : -(4 * p) * (S₀ - p / S₀) +
+        -(4 * p * (1 + p)) * (Real.log S₀ - (Real.log p - Real.log S₀)) +
+        -(4 * p ^ 2) * (1 / (p / S₀) - 1 / S₀) +
+        4 * p * (1 - p) * (-Real.log p + 2 * Real.log (S₀ / (1 - S₀)) + 2 * Real.log (1 - p / S₀)) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + 8 * p ^ 2) * Real.log p) =
+        8 * p * (1 - p) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+        (8 / S₀ - 4 / S₀ ^ 2) * p ^ 3 + (4 / S₀ ^ 2) * p ^ 4 := by
+      simp only [u₀, u₁, u₂, L0]
+      field_simp [hS₀.ne', hp.1.ne']
+      ring
+    rw [hrem]
+    have hq3 := p_cube_le_sq_sqrt hp.1 hp1
+    have hq4 : p ^ 4 ≤ p ^ 3 := by
+      calc p ^ 4 = p ^ 3 * p := by ring
+        _ ≤ p ^ 3 * 1 := mul_le_mul_of_nonneg_left hp1.le (pow_nonneg hp.1.le 3)
+        _ = p ^ 3 := mul_one _
+    have hp0 : 0 < p := hp.1
+    have h12 : 0 < 1 - S₀ / 2 := by linarith
+    have h8p : |8 * p * (1 - p)| ≤ 8 := by
+      have h1p0 : 0 < 1 - p := by linarith
+      rw [abs_of_nonneg (by positivity)]
+      have : p * (1 - p) ≤ 1 := by nlinarith [hp.1]
+      linarith
+    have ha1 : |8 * p * (1 - p) *
+        (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2))| ≤
+        8 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 := by
+      rw [abs_mul]
+      calc |8 * p * (1 - p)| * |Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)|
+          ≤ 8 * ((1 / S₀) ^ 3 / (3 * (1 - S₀ / 2) ^ 3) * p ^ 3) :=
+            mul_le_mul h8p hlog (abs_nonneg _) (by norm_num)
+        _ = 8 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 := by
+            field_simp [hS₀.ne', h12.ne']
+    have hS1 : 1 / S₀ ≤ 1 / S₀ ^ 2 := by
+      rw [div_le_div_iff₀ hS₀ (pow_pos hS₀ 2)]; nlinarith
+    have ha2' : |(8 / S₀ - 4 / S₀ ^ 2) * p ^ 3 + 4 / S₀ ^ 2 * p ^ 4| ≤ 12 / S₀ ^ 2 * p ^ 3 := by
+      have t1 := abs_add_le ((8 / S₀ - 4 / S₀ ^ 2) * p ^ 3) (4 / S₀ ^ 2 * p ^ 4)
+      have t2 := abs_sub (8 / S₀) (4 / S₀ ^ 2)
+      rw [abs_mul, abs_of_pos (pow_pos hp.1 3),
+        abs_of_nonneg (by positivity : 0 ≤ 4 / S₀ ^ 2 * p ^ 4)] at t1
+      rw [abs_of_pos (by positivity : 0 < 8 / S₀),
+        abs_of_pos (by positivity : 0 < 4 / S₀ ^ 2)] at t2
+      have h12 : 8 / S₀ + 4 / S₀ ^ 2 ≤ 12 / S₀ ^ 2 := by
+        linarith [show 8 / S₀ = 8 * (1 / S₀) by ring, show 4 / S₀ ^ 2 = 4 * (1 / S₀ ^ 2) by ring,
+          show 12 / S₀ ^ 2 = 12 * (1 / S₀ ^ 2) by ring]
+      have m1 : |8 / S₀ - 4 / S₀ ^ 2| * p ^ 3 ≤ 12 / S₀ ^ 2 * p ^ 3 :=
+        mul_le_mul_of_nonneg_right (t2.trans h12) (pow_nonneg hp.1.le 3)
+      have hpos_all : 8 / S₀ - 4 / S₀ ^ 2 ≤ 8 / S₀ := by linarith [div_pos (by norm_num : (0 : ℝ) < 4) (pow_pos hS₀ 2)]
+      have hbound : |8 / S₀ - 4 / S₀ ^ 2| ≤ 8 / S₀ ^ 2 := by
+        rw [abs_le]
+        constructor <;> linarith [show 8 / S₀ = 8 * (1 / S₀) by ring,
+          show 4 / S₀ ^ 2 = 4 * (1 / S₀ ^ 2) by ring,
+          show 8 / S₀ ^ 2 = 8 * (1 / S₀ ^ 2) by ring, div_pos one_pos hS₀]
+      have m1' : |8 / S₀ - 4 / S₀ ^ 2| * p ^ 3 ≤ 8 / S₀ ^ 2 * p ^ 3 :=
+        mul_le_mul_of_nonneg_right hbound (pow_nonneg hp.1.le 3)
+      have m2' : 4 / S₀ ^ 2 * p ^ 4 ≤ 4 / S₀ ^ 2 * p ^ 3 :=
+        mul_le_mul_of_nonneg_left hq4 (by positivity)
+      linarith [show 8 / S₀ ^ 2 * p ^ 3 + 4 / S₀ ^ 2 * p ^ 3 = 12 / S₀ ^ 2 * p ^ 3 by ring]
+    rw [show 8 * p * (1 - p) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+      (8 / S₀ - 4 / S₀ ^ 2) * p ^ 3 + 4 / S₀ ^ 2 * p ^ 4 =
+      8 * p * (1 - p) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+      ((8 / S₀ - 4 / S₀ ^ 2) * p ^ 3 + 4 / S₀ ^ 2 * p ^ 4) by ring]
+    have htri := abs_add_le
+      (8 * p * (1 - p) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)))
+      ((8 / S₀ - 4 / S₀ ^ 2) * p ^ 3 + 4 / S₀ ^ 2 * p ^ 4)
+    have hcomb : 8 / (3 * S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 + 12 / S₀ ^ 2 * p ^ 3 =
+        C_f * p ^ 3 := by simp only [C_f]; ring
+    have hCf_nn : 0 ≤ C_f := by simp only [C_f]; positivity
+    exact (htri.trans (add_le_add ha1 ha2')).trans
+      (by rw [hcomb]; exact mul_le_mul_of_nonneg_left hq3 hCf_nn)
+  have h12 : 0 < 1 - S₀ / 2 := by linarith
+  have hCf : 0 ≤ C_f := by simp only [C_f]; positivity
+  have hm := mul_inv_one_sub_pow_four_approx hp₀ hp₀1 hinner
+  refine ⟨4 * Real.pi * u₀, 4 * Real.pi * (u₁ + 4 * u₀),
+    4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
+    4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(8 : ℝ)|)) /
+      (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
+  have h1 := hm p hp
+  have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((8 : ℝ) + 4 * 0) * p ^ 2 =
+      32 * Real.pi * p ^ 2 := by ring
+  simpa only [ds4SquareMonomial2Diff, heq] using h1
+
+theorem ds4SquareMonomial3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareMonomial3 S₀ p -
+          (A₀ + A₁ * p + A₂ * p ^ 2 + (-(24 * Real.pi) * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
+  have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have hc_lt : (1 / S₀) * (S₀ ^ 2 / 2) < 1 := by
+    rw [show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']]; linarith
+  let L0 : ℝ := 6 * Real.log S₀ - 6 * Real.log (S₀ / (1 - S₀))
+  let R0 : ℝ := (1 + S₀) / (1 - S₀)
+  let u₀ : ℝ := S₀ ^ 2 + 4 * S₀ + L0 + R0 - 1
+  let u₁ : ℝ := 4 * S₀ - 4 / S₀ - 2 * R0 + 2 - 2 / S₀ + 6 / S₀
+  let u₂ : ℝ := -1 / S₀ ^ 2 - 4 / S₀ + 6 * Real.log S₀ + 6 * Real.log (S₀ / (1 - S₀)) +
+    R0 - 1 + 4 / S₀ - 2 / S₀ ^ 2 + 3 / S₀ ^ 2
+  let C_f : ℝ := 15 / S₀ ^ 3 + 2 / (S₀ ^ 3 * (1 - S₀ / 2)) +
+    2 / (S₀ ^ 3 * (1 - S₀ / 2) ^ 3)
+  have hinner : ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |(∫ t in Ioo (p / S₀) S₀,
+          ds4RadialKernel p t * (t / (1 - t) - p / t / (1 - p / t)) ^ 2) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + (-6) * p ^ 2) * Real.log p)| ≤
+        C_f * (p ^ 2 * Real.sqrt p) := by
+    intro p hp
+    obtain ⟨hpa, hab, ha2, hp12⟩ := p_div_S₀_bounds hS₀ hS₀1 hp.1 hp.2
+    have ha : 0 < p / S₀ := div_pos hp.1 hS₀
+    have hp1 : p < 1 := by linarith
+    have hpf : EqOn (fun t => ds4RadialKernel p t * (t / (1 - t) - p / t / (1 - p / t)) ^ 2)
+        (fun t => t + (2 * (1 + p)) * (1 : ℝ) + (3 * (1 + p ^ 2)) * (1 / t) +
+          (2 * p * (1 + p)) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3) +
+          (1 - p) ^ 2 * (1 / (1 - t) ^ 2 + p / (t - p) ^ 2) +
+          (-(3 * (1 - p ^ 2))) * (1 / (1 - t) + 1 / (t - p))) (Ioo (p / S₀) S₀) := by
+      intro t ht
+      have ht0 : t ≠ 0 := (ha.trans ht.1).ne'
+      have h1t : 1 - t ≠ 0 := ne_of_gt (by linarith [ht.2])
+      have htp : t - p ≠ 0 := ne_of_gt (by linarith [ht.1])
+      have h1pt : 1 - p / t ≠ 0 := by
+        rw [show 1 - p / t = (t - p) / t by field_simp [ht0]]
+        exact div_ne_zero htp ht0
+      dsimp only [ds4RadialKernel]
+      field_simp [ht0, h1t, htp, h1pt]
+      ring
+    have i1 : IntegrableOn (fun t : ℝ => t) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont continuousOn_id
+    have i2 : IntegrableOn (fun _ : ℝ => 2 * (1 + p) * (1 : ℝ)) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont continuousOn_const
+    have i3 : IntegrableOn (fun t : ℝ => 3 * (1 + p ^ 2) * (1 / t)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv ha).const_mul _
+    have i4 : IntegrableOn (fun t : ℝ => 2 * p * (1 + p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv_pow ha 2).const_mul _
+    have i5 : IntegrableOn (fun t : ℝ => p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_inv_pow ha 3).const_mul _
+    have i6 : IntegrableOn (fun t : ℝ => (1 - p) ^ 2 * (1 / (1 - t) ^ 2 + p / (t - p) ^ 2))
+        (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_pole_sq_sum hpa hS₀1).const_mul _
+    have i7 : IntegrableOn (fun t : ℝ => -(3 * (1 - p ^ 2)) * (1 / (1 - t) + 1 / (t - p)))
+        (Ioo (p / S₀) S₀) :=
+      (integrableOn_Ioo_pole_sum hpa hS₀1).const_mul _
+    have i12 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1) (Ioo (p / S₀) S₀) := i1.add i2
+    have i123 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t))
+        (Ioo (p / S₀) S₀) := i12.add i3
+    have i1234 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
+        2 * p * (1 + p) * (1 / t ^ 2)) (Ioo (p / S₀) S₀) := i123.add i4
+    have i12345 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
+        2 * p * (1 + p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3)) (Ioo (p / S₀) S₀) := i1234.add i5
+    have i123456 : IntegrableOn (fun t : ℝ => t + 2 * (1 + p) * 1 + 3 * (1 + p ^ 2) * (1 / t) +
+        2 * p * (1 + p) * (1 / t ^ 2) + p ^ 2 * (1 / t ^ 3) +
+        (1 - p) ^ 2 * (1 / (1 - t) ^ 2 + p / (t - p) ^ 2)) (Ioo (p / S₀) S₀) := i12345.add i6
+    rw [setIntegral_congr_fun measurableSet_Ioo hpf,
+      integral_add i123456 i7, integral_add i12345 i6, integral_add i1234 i5,
+      integral_add i123 i4, integral_add i12 i3, integral_add i1 i2,
+      integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
+      integral_const_mul, integral_const_mul, integral_Ioo_t hab, integral_Ioo_one_val hab,
+      integral_Ioo_inv_val ha hab, integral_Ioo_inv_sq_val ha hab,
+      integral_Ioo_inv_cube_val ha hab, integral_Ioo_pole_sq_sum_val hS₀ hS₀1 hp.1 hp.2,
+      integral_Ioo_pole_sum_val hS₀ hS₀1 hp.1 hp.2, Real.log_div hp.1.ne' hS₀.ne']
+    have hlog := log_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    have hinv := inv_one_sub_mul_approx (c := 1 / S₀) (by positivity) hp.1 hp.2.le hc_lt
+    rw [show 1 / S₀ * p = p / S₀ by ring,
+      show 1 / S₀ * (S₀ ^ 2 / 2) = S₀ / 2 by field_simp [hS₀.ne']] at hlog hinv
+    have hrem : (S₀ ^ 2 - (p / S₀) ^ 2) / 2 + 2 * (1 + p) * (S₀ - p / S₀) +
+        3 * (1 + p ^ 2) * (Real.log S₀ - (Real.log p - Real.log S₀)) +
+        2 * p * (1 + p) * (1 / (p / S₀) - 1 / S₀) +
+        p ^ 2 * ((1 / (p / S₀) ^ 2 - 1 / S₀ ^ 2) / 2) +
+        (1 - p) ^ 2 * ((1 + S₀) / (1 - S₀) - (1 + p / S₀) * (1 - p / S₀)⁻¹) +
+        -(3 * (1 - p ^ 2)) * (-Real.log p + 2 * Real.log (S₀ / (1 - S₀)) +
+          2 * Real.log (1 - p / S₀)) -
+        (u₀ + u₁ * p + u₂ * p ^ 2 + (0 * p + -6 * p ^ 2) * Real.log p) =
+        (-(1 - p) ^ 2 * (1 + p / S₀)) *
+          ((1 - p / S₀)⁻¹ - (1 + p / S₀ + (1 / S₀) ^ 2 * p ^ 2)) +
+        (-(6 * (1 - p ^ 2))) *
+          (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)) +
+        ((-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀) * p ^ 3 +
+          (2 / S₀ ^ 3 - 5 / S₀ ^ 2) * p ^ 4 - (1 / S₀ ^ 3) * p ^ 5) := by
+      simp only [u₀, u₁, u₂, L0, R0]
+      field_simp [hS₀.ne', hp.1.ne', ne_of_gt (by linarith : 0 < 1 - S₀)]
+      ring
+    rw [hrem]
+    have hq3 := p_cube_le_sq_sqrt hp.1 hp1
+    have hq4 : p ^ 4 ≤ p ^ 3 := by
+      calc p ^ 4 = p ^ 3 * p := by ring
+        _ ≤ p ^ 3 * 1 := mul_le_mul_of_nonneg_left hp1.le (pow_nonneg hp.1.le 3)
+        _ = p ^ 3 := mul_one _
+    have hq5 : p ^ 5 ≤ p ^ 3 := by
+      calc p ^ 5 = p ^ 4 * p := by ring
+        _ ≤ p ^ 3 * 1 := mul_le_mul hq4 hp1.le hp.1.le (pow_nonneg hp.1.le 3)
+        _ = p ^ 3 := mul_one _
+    have ha1 : |-(1 - p) ^ 2 * (1 + p / S₀) *
+        ((1 - p / S₀)⁻¹ - (1 + p / S₀ + (1 / S₀) ^ 2 * p ^ 2))| ≤
+        2 / (S₀ ^ 3 * (1 - S₀ / 2)) * p ^ 3 := by
+      rw [abs_mul]
+      have hf1 : |-(1 - p) ^ 2 * (1 + p / S₀)| ≤ 2 := by
+        rw [show -(1 - p) ^ 2 * (1 + p / S₀) = -((1 - p) ^ 2 * (1 + p / S₀)) by ring,
+          abs_neg, abs_of_nonneg (by positivity)]
+        have a1 : (1 - p) ^ 2 ≤ 1 := by nlinarith [hp.1]
+        have a2 : 1 + p / S₀ ≤ 2 := by linarith
+        nlinarith [sq_nonneg (1 - p)]
+      calc |-(1 - p) ^ 2 * (1 + p / S₀)| *
+            |(1 - p / S₀)⁻¹ - (1 + p / S₀ + (1 / S₀) ^ 2 * p ^ 2)|
+          ≤ 2 * ((1 / S₀) ^ 3 / (1 - S₀ / 2) * p ^ 3) :=
+            mul_le_mul hf1 hinv (abs_nonneg _) (by norm_num)
+        _ = 2 / (S₀ ^ 3 * (1 - S₀ / 2)) * p ^ 3 := by
+            field_simp [hS₀.ne', ne_of_gt (by linarith : 0 < 1 - S₀ / 2)]
+    have ha2 : |-(6 * (1 - p ^ 2)) *
+        (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2))| ≤
+        2 / (S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 := by
+      rw [abs_mul]
+      have hf2 : |-(6 * (1 - p ^ 2))| ≤ 6 := by
+        have : 0 < 1 - p ^ 2 := by nlinarith [hp.1]
+        rw [abs_neg, abs_of_nonneg (by positivity)]
+        nlinarith [sq_nonneg p]
+      calc |-(6 * (1 - p ^ 2))| *
+            |Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)|
+          ≤ 6 * ((1 / S₀) ^ 3 / (3 * (1 - S₀ / 2) ^ 3) * p ^ 3) :=
+            mul_le_mul hf2 hlog (abs_nonneg _) (by norm_num)
+        _ = 2 / (S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 := by
+            field_simp [hS₀.ne', ne_of_gt (by linarith : 0 < 1 - S₀ / 2)]; ring
+    have hS1 : 1 / S₀ ≤ 1 / S₀ ^ 3 := by
+      rw [div_le_div_iff₀ hS₀ (pow_pos hS₀ 3)]; nlinarith [sq_nonneg S₀]
+    have hS2 : 1 / S₀ ^ 2 ≤ 1 / S₀ ^ 3 := by
+      rw [div_le_div_iff₀ (pow_pos hS₀ 2) (pow_pos hS₀ 3)]; nlinarith [sq_nonneg S₀]
+    have hp0 : 0 < p := hp.1
+    have h12 : 0 < 1 - S₀ / 2 := by linarith
+    have ha3 : |(-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀) * p ^ 3 +
+        (2 / S₀ ^ 3 - 5 / S₀ ^ 2) * p ^ 4 - 1 / S₀ ^ 3 * p ^ 5| ≤ 15 / S₀ ^ 3 * p ^ 3 := by
+      have c1 : |-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀| ≤ 9 / S₀ ^ 3 := by
+        rw [abs_le]
+        have p1 : 0 < 1 / S₀ := by positivity
+        have p2 : 0 < 1 / S₀ ^ 2 := by positivity
+        have p3 : 0 < 1 / S₀ ^ 3 := by positivity
+        constructor <;> linarith [show 4 / S₀ ^ 2 = 4 * (1 / S₀ ^ 2) by ring,
+          show 8 / S₀ = 8 * (1 / S₀) by ring, show 9 / S₀ ^ 3 = 9 * (1 / S₀ ^ 3) by ring]
+      have c2' : |2 / S₀ ^ 3 - 5 / S₀ ^ 2| * p ^ 4 ≤ 5 / S₀ ^ 3 * p ^ 3 := by
+        have b2 : |2 / S₀ ^ 3 - 5 / S₀ ^ 2| ≤ 5 / S₀ ^ 3 := by
+          rw [abs_le]
+          have p2 : 0 < 1 / S₀ ^ 2 := by positivity
+          have p3 : 0 < 1 / S₀ ^ 3 := by positivity
+          constructor <;> linarith [show 2 / S₀ ^ 3 = 2 * (1 / S₀ ^ 3) by ring,
+            show 5 / S₀ ^ 2 = 5 * (1 / S₀ ^ 2) by ring, show 5 / S₀ ^ 3 = 5 * (1 / S₀ ^ 3) by ring]
+        exact mul_le_mul b2 hq4 (pow_nonneg hp.1.le 4) (by positivity)
+      have t1 := abs_sub ((-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀) * p ^ 3 +
+        (2 / S₀ ^ 3 - 5 / S₀ ^ 2) * p ^ 4) (1 / S₀ ^ 3 * p ^ 5)
+      have t2 := abs_add_le ((-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀) * p ^ 3)
+        ((2 / S₀ ^ 3 - 5 / S₀ ^ 2) * p ^ 4)
+      rw [abs_mul, abs_mul, abs_of_pos (pow_pos hp.1 3), abs_of_pos (pow_pos hp.1 4)] at t2
+      rw [abs_of_nonneg (by positivity : 0 ≤ 1 / S₀ ^ 3 * p ^ 5)] at t1
+      have m1 := mul_le_mul_of_nonneg_right c1 (pow_nonneg hp.1.le 3)
+      have m3 : 1 / S₀ ^ 3 * p ^ 5 ≤ 1 / S₀ ^ 3 * p ^ 3 :=
+        mul_le_mul_of_nonneg_left hq5 (by positivity)
+      linarith [show 9 / S₀ ^ 3 * p ^ 3 + 5 / S₀ ^ 3 * p ^ 3 + 1 / S₀ ^ 3 * p ^ 3 =
+        15 / S₀ ^ 3 * p ^ 3 by ring]
+    have t1 := abs_add_le
+      (-(1 - p) ^ 2 * (1 + p / S₀) * ((1 - p / S₀)⁻¹ - (1 + p / S₀ + (1 / S₀) ^ 2 * p ^ 2)) +
+        -(6 * (1 - p ^ 2)) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)))
+      ((-(1 / S₀ ^ 3) + 4 / S₀ ^ 2 - 8 / S₀) * p ^ 3 +
+        (2 / S₀ ^ 3 - 5 / S₀ ^ 2) * p ^ 4 - 1 / S₀ ^ 3 * p ^ 5)
+    have t2 := abs_add_le
+      (-(1 - p) ^ 2 * (1 + p / S₀) * ((1 - p / S₀)⁻¹ - (1 + p / S₀ + (1 / S₀) ^ 2 * p ^ 2)))
+      (-(6 * (1 - p ^ 2)) * (Real.log (1 - p / S₀) - (-(p / S₀) - (1 / S₀) ^ 2 / 2 * p ^ 2)))
+    have hcomb : 2 / (S₀ ^ 3 * (1 - S₀ / 2)) * p ^ 3 +
+        2 / (S₀ ^ 3 * (1 - S₀ / 2) ^ 3) * p ^ 3 + 15 / S₀ ^ 3 * p ^ 3 = C_f * p ^ 3 := by
+      simp only [C_f]; ring
+    have hCf_nn : 0 ≤ C_f := by simp only [C_f]; positivity
+    exact (t1.trans (add_le_add (t2.trans (add_le_add ha1 ha2)) ha3)).trans
+      (by rw [hcomb]; exact mul_le_mul_of_nonneg_left hq3 hCf_nn)
+  have h12 : 0 < 1 - S₀ / 2 := by linarith
+  have hCf : 0 ≤ C_f := by simp only [C_f]; positivity
+  have hm := mul_inv_one_sub_pow_four_approx hp₀ hp₀1 hinner
+  refine ⟨4 * Real.pi * u₀, 4 * Real.pi * (u₁ + 4 * u₀),
+    4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
+    4 * Real.pi * (C_f + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(-6 : ℝ)|)) /
+      (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
+  have h1 := hm p hp
+  have heq : 4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((-6 : ℝ) + 4 * 0) * p ^ 2 =
+      -(24 * Real.pi) * p ^ 2 := by ring
+  simpa only [ds4SquareMonomial3, heq] using h1
+
+theorem ds4SquareMonomial2_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1) :
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareMonomial2 S₀ p - (A₀ + A₁ * p + A₂ * p ^ 2 + (8 * Real.pi * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  obtain ⟨A₀, A₁, A₂, C₃, hC₃, h3⟩ := ds4SquareMonomial3_approx hS₀ hS₀1
+  obtain ⟨B₀, B₁, B₂, C₂, hC₂, h2⟩ := ds4SquareMonomial2Diff_approx hS₀ hS₀1
+  refine ⟨A₀ + B₀, A₁ + B₁, A₂ + B₂, C₃ + C₂, add_nonneg hC₃ hC₂, fun p hp => ?_⟩
+  obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp.1 hp.2
+  have ha : 0 < p / S₀ := div_pos hp.1 hS₀
+  have hsplit : ds4SquareMonomial2 S₀ p =
+      ds4SquareMonomial3 S₀ p + ds4SquareMonomial2Diff S₀ p := by
+    rw [ds4SquareMonomial2, ds4SquareMonomial3, ds4SquareMonomial2Diff, ← mul_add]
+    congr 1
+    have hcont1 : ContinuousOn (ds4RadialKernel p) (Icc (p / S₀) S₀) := by
+      unfold ds4RadialKernel
+      exact ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun t => (t - p / t) ^ 2) (g := id)
+        ((continuousOn_id.sub (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ => p)
+          (g := id) continuousOn_const continuousOn_id
+          fun t ht => (ha.trans_le ht.1).ne')).pow 2)
+        continuousOn_id fun t ht => (ha.trans_le ht.1).ne'
+    have hcont2 : ContinuousOn (fun t : ℝ => t / (1 - t)) (Icc (p / S₀) S₀) :=
+      ContinuousOn.div (s := Icc (p / S₀) S₀) (f := id) (g := fun t : ℝ => 1 - t)
+        continuousOn_id (continuousOn_const.sub continuousOn_id)
+        fun t ht => ne_of_gt (by linarith [ht.2])
+    have hcont3 : ContinuousOn (fun t : ℝ => p / t / (1 - p / t)) (Icc (p / S₀) S₀) :=
+      ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun t => p / t) (g := fun t => 1 - p / t)
+        (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ => p) (g := id)
+          continuousOn_const continuousOn_id fun t ht => (ha.trans_le ht.1).ne')
+        (continuousOn_const.sub (ContinuousOn.div (s := Icc (p / S₀) S₀) (f := fun _ => p)
+          (g := id) continuousOn_const continuousOn_id fun t ht => (ha.trans_le ht.1).ne'))
+        fun t ht => by
+          have ht0 : 0 < t := ha.trans_le ht.1
+          have htp : 0 < t - p := by linarith [ht.1]
+          rw [show 1 - p / t = (t - p) / t by field_simp [ht0.ne']]
+          exact (div_pos htp ht0).ne'
+    have iA : IntegrableOn (fun t : ℝ =>
+        ds4RadialKernel p t * (t / (1 - t) - p / t / (1 - p / t)) ^ 2) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont (hcont1.mul ((hcont2.sub hcont3).pow 2))
+    have iB : IntegrableOn (fun t : ℝ =>
+        ds4RadialKernel p t * (4 * (p / t / (1 - p / t)) * (t / (1 - t)))) (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont (hcont1.mul ((continuousOn_const.mul hcont3).mul hcont2))
+    rw [← integral_add iA iB]
+    refine setIntegral_congr_fun measurableSet_Ioo fun t _ => by ring
+  rw [hsplit, show ds4SquareMonomial3 S₀ p + ds4SquareMonomial2Diff S₀ p -
+      (A₀ + B₀ + (A₁ + B₁) * p + (A₂ + B₂) * p ^ 2 + 8 * Real.pi * p ^ 2 * Real.log p) =
+      (ds4SquareMonomial3 S₀ p - (A₀ + A₁ * p + A₂ * p ^ 2 + -(24 * Real.pi) * p ^ 2 * Real.log p)) +
+      (ds4SquareMonomial2Diff S₀ p - (B₀ + B₁ * p + B₂ * p ^ 2 + 32 * Real.pi * p ^ 2 * Real.log p))
+      by ring]
+  exact (abs_add_le _ _).trans (by
+    have := add_le_add (h3 p hp) (h2 p hp)
+    linarith [show C₃ * (p ^ 2 * Real.sqrt p) + C₂ * (p ^ 2 * Real.sqrt p) =
+      (C₃ + C₂) * (p ^ 2 * Real.sqrt p) by ring])
+
+end InnerSquareMonomials
+
+def ds4TaylorPoly2 (φ : Event4 → ℝ) (y : Event4) : ℝ :=
+  φ (-1, 0) + fderiv ℝ φ (-1, 0) (y - (-1, 0)) +
+    (1 / 2) * secondDerivative φ (-1, 0) (y - (-1, 0)) (y - (-1, 0))
+
+def ds4TaylorRem3 (φ : Event4 → ℝ) (y : Event4) : ℝ :=
+  φ y - ds4TaylorPoly2 φ y
+
+section InnerSquareSmooth
+
+private theorem continuousOn_div_real {X : Type*} [TopologicalSpace X] {s : Set X}
+    {f g : X → ℝ} (hf : ContinuousOn f s) (hg : ContinuousOn g s)
+    (h0 : ∀ x ∈ s, g x ≠ 0) : ContinuousOn (fun x => f x / g x) s :=
+  (hf.mul (hg.inv₀ h0)).congr fun x _ => (div_eq_mul_inv (f x) (g x)).symm
+
+private theorem continuousOn_prod_left {α β γ : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    [TopologicalSpace γ] {s : Set β} {F : α → β → γ}
+    (hF : ContinuousOn (fun q : α × β => F q.1 q.2) (univ ×ˢ s)) (a : α) :
+    ContinuousOn (F a) s :=
+  hF.comp (Continuous.continuousOn (continuous_const.prodMk continuous_id))
+    fun _ hb => ⟨mem_univ a, hb⟩
+
+private theorem continuousOn_prod_right {α β γ : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    [TopologicalSpace γ] {s : Set β} {F : α → β → γ}
+    (hF : ContinuousOn (fun q : α × β => F q.1 q.2) (univ ×ˢ s)) {b : β} (hb : b ∈ s) :
+    Continuous (fun a : α => F a b) :=
+  continuousOn_univ.mp <|
+    hF.comp (Continuous.continuousOn (continuous_id.prodMk continuous_const))
+      fun a _ => ⟨mem_univ a, hb⟩
+
+private def negSphere (dir : Sphere2) : Sphere2 :=
+  ⟨-(dir : Space3), by simp [norm_neg]⟩
+
+private def projSphere (x : Space3) : Sphere2 :=
+  if hx : x = 0 then
+    ⟨EuclideanSpace.single 0 1, by
+      rw [mem_sphere_zero_iff_norm]
+      simp⟩
+  else
+    ⟨‖x‖⁻¹ • x, by
+      rw [mem_sphere_zero_iff_norm, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg x)),
+        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]⟩
+
+private theorem projSphere_smul {r : ℝ} (hr : 0 < r) (dir : Sphere2) :
+    projSphere (r • (dir : Space3)) = dir := by
+  have hd : ‖(dir : Space3)‖ = 1 := mem_sphere_zero_iff_norm.mp dir.property
+  have hnorm : ‖r • (dir : Space3)‖ = r := by
+    rw [norm_smul, hd, mul_one, Real.norm_of_nonneg hr.le]
+  have hne : r • (dir : Space3) ≠ 0 := norm_ne_zero_iff.mp (by rw [hnorm]; exact hr.ne')
+  apply Subtype.ext
+  simp only [projSphere, dite_eq_right, hne, not_false_eq_true, hnorm, smul_smul,
+    inv_mul_cancel₀ hr.ne', one_smul]
+
+private theorem integral_sphere_neg {f : Sphere2 → ℝ} (hf : Continuous f) :
+    ∫ dir : Sphere2, f (negSphere dir) ∂sphereMeasure =
+      ∫ dir : Sphere2, f dir ∂sphereMeasure := by
+  let K : Set Space3 := {x : Space3 | 1 / 2 ≤ ‖x‖ ∧ ‖x‖ ≤ 1}
+  have hK_closed : IsClosed K :=
+    (isClosed_le continuous_const continuous_norm).inter
+      (isClosed_le continuous_norm continuous_const)
+  have hK_compact : IsCompact K :=
+    (isCompact_closedBall (0 : Space3) 1).of_isClosed_subset hK_closed
+      fun x hx => mem_closedBall_zero_iff.mpr hx.2
+  have hcont_proj : Continuous (fun x : K => projSphere x.val) := by
+    have hval : Continuous (fun x : K => (projSphere x.val : Space3)) := by
+      have heq : (fun x : K => (projSphere x.val : Space3)) =
+          fun x : K => ‖x.val‖⁻¹ • x.val := by
+        funext x
+        have hx0 : x.val ≠ 0 := norm_ne_zero_iff.mp (by linarith [x.property.1])
+        simp only [projSphere, dite_eq_right, hx0, not_false_eq_true]
+      rw [heq]
+      exact (continuous_subtypeVal.norm.inv₀ fun x =>
+        ne_of_gt (by linarith [x.property.1])).smul continuous_subtypeVal
+    exact hval.subtype_mk _
+  have hcont_K : ContinuousOn (fun x : Space3 => f (projSphere x)) K :=
+    continuousOn_iff_continuous_domRestrict.mpr (hf.comp hcont_proj)
+  let g : Space3 → ℝ := K.indicator (fun x => f (projSphere x))
+  have hg : Integrable g :=
+    (hcont_K.integrableOn_compact hK_compact).integrable_indicator hK_closed.measurableSet
+  have hgn : Integrable (fun x : Space3 => g (-x)) := hg.comp_neg
+  have hrad : ∀ h_dir : Sphere2 → Sphere2,
+      (∀ (r : ℝ) (dir : Sphere2), 0 < r →
+        g (r • (h_dir dir : Space3)) = (Icc (1 / 2 : ℝ) 1).indicator (fun _ => f (h_dir dir)) r) →
+      ∀ dir : Sphere2,
+        ∫ r in Ioi (0 : ℝ), r ^ 2 * g (r • (h_dir dir : Space3)) =
+          (7 / 24 : ℝ) * f (h_dir dir) := by
+    intro h_dir hEq dir
+    have hcongr : EqOn (fun r : ℝ => r ^ 2 * g (r • (h_dir dir : Space3)))
+        ((Icc (1 / 2 : ℝ) 1).indicator (fun r => r ^ 2 * f (h_dir dir))) (Ioi (0 : ℝ)) := by
+      intro r hr
+      dsimp only
+      rw [hEq r dir hr]
+      by_cases hmem : r ∈ Icc (1 / 2 : ℝ) 1
+      · simp only [indicator_of_mem hmem]
+      · simp only [indicator_of_notMem hmem, mul_zero]
+    rw [setIntegral_congr_fun measurableSet_Ioi hcongr,
+      setIntegral_indicator measurableSet_Icc]
+    have hinter : Ioi (0 : ℝ) ∩ Icc (1 / 2 : ℝ) 1 = Icc (1 / 2 : ℝ) 1 :=
+      inter_eq_right.mpr fun r hr => lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1 / 2) hr.1
+    rw [hinter, integral_Icc_eq_integral_Ioc,
+      ← intervalIntegral.integral_of_le (by norm_num : (1 / 2 : ℝ) ≤ 1),
+      intervalIntegral.integral_mul_const, integral_pow]
+    norm_num
+  have hEq_id : ∀ (r : ℝ) (dir : Sphere2), 0 < r →
+      g (r • (dir : Space3)) = (Icc (1 / 2 : ℝ) 1).indicator (fun _ => f dir) r := by
+    intro r dir hr
+    have hd : ‖(dir : Space3)‖ = 1 := mem_sphere_zero_iff_norm.mp dir.property
+    have hn : ‖r • (dir : Space3)‖ = r := by
+      rw [norm_smul, hd, mul_one, Real.norm_of_nonneg hr.le]
+    have hm : r • (dir : Space3) ∈ K ↔ r ∈ Icc (1 / 2 : ℝ) 1 := by
+      simp only [K, mem_ofPred_eq, mem_Icc, hn]
+    by_cases hmem : r ∈ Icc (1 / 2 : ℝ) 1
+    · rw [show g (r • (dir : Space3)) = f (projSphere (r • (dir : Space3))) from
+        indicator_of_mem (hm.mpr hmem) _, projSphere_smul hr dir, indicator_of_mem hmem]
+    · rw [show g (r • (dir : Space3)) = 0 from indicator_of_notMem (fun c => hmem (hm.mp c)) _,
+        indicator_of_notMem hmem]
+  have h1 : ∫ x : Space3, g x = (7 / 24 : ℝ) * ∫ dir : Sphere2, f dir ∂sphereMeasure := by
+    rw [integral_polar hg, ← integral_const_mul]
+    exact integral_congr_ae (Eventually.of_forall fun dir => hrad id hEq_id dir)
+  have h2 : ∫ x : Space3, g (-x) =
+      (7 / 24 : ℝ) * ∫ dir : Sphere2, f (negSphere dir) ∂sphereMeasure := by
+    rw [integral_polar hgn, ← integral_const_mul]
+    refine integral_congr_ae (Eventually.of_forall fun dir => ?_)
+    have hsm : ∀ r : ℝ, -(r • (dir : Space3)) = r • (negSphere dir : Space3) := fun r => by
+      simp only [negSphere, smul_neg]
+    simp only [hsm]
+    exact hrad negSphere (fun r d hr => hEq_id r (negSphere d) hr) dir
+  have h3 : ∫ x : Space3, g (-x) = ∫ x : Space3, g x := integral_neg_eq_self g volume
+  linarith
+
+private theorem integral_sphere_linear (L : Space3 →L[ℝ] ℝ) :
+    ∫ dir : Sphere2, L (dir : Space3) ∂sphereMeasure = 0 := by
+  have hc : Continuous (fun dir : Sphere2 => L (dir : Space3)) :=
+    L.continuous.comp continuous_subtypeVal
+  have h := integral_sphere_neg hc
+  have hneg : (fun dir : Sphere2 => L (negSphere dir : Space3)) =
+      fun dir : Sphere2 => -(L (dir : Space3)) := by
+    funext dir; simp only [negSphere, map_neg]
+  rw [hneg, integral_neg] at h
+  linarith
+
+private def thirdDeriv (ψ : Event4 → ℝ) (y : Event4) :
+    Event4 →L[ℝ] Event4 →L[ℝ] Event4 →L[ℝ] ℝ :=
+  fderiv ℝ (secondDerivative ψ) y
+
+private theorem continuous_thirdDeriv {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ) :
+    Continuous (thirdDeriv ψ) := by
+  have h1 := (contDiff_infty_iff_fderiv.mp hψ).2
+  have h2 := (contDiff_infty_iff_fderiv.mp h1).2
+  exact (contDiff_infty_iff_fderiv.mp h2).2.continuous
+
+private theorem contDiff_ds4TaylorPoly2 {φ : Event4 → ℝ} :
+    ContDiff ℝ ∞ (ds4TaylorPoly2 φ) := by
+  unfold ds4TaylorPoly2
+  have hsub : ContDiff ℝ ∞ (fun y : Event4 => y - (-1, 0)) := contDiff_id.sub contDiff_const
+  have h1 : ContDiff ℝ ∞ (fun y : Event4 => fderiv ℝ φ (-1, 0) (y - (-1, 0))) :=
+    (fderiv ℝ φ (-1, 0)).contDiff.comp hsub
+  have h2 : ContDiff ℝ ∞ (fun y : Event4 =>
+      secondDerivative φ (-1, 0) (y - (-1, 0)) (y - (-1, 0))) :=
+    ((secondDerivative φ (-1, 0)).contDiff.comp hsub).clm_apply hsub
+  exact (contDiff_const.add h1).add (contDiff_const.mul h2)
+
+private theorem contDiff_ds4TaylorRem3 {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    ContDiff ℝ ∞ (ds4TaylorRem3 φ) :=
+  hφ.sub contDiff_ds4TaylorPoly2
+
+private theorem ds4TaylorRem3_at_tip (φ : Event4 → ℝ) :
+    ds4TaylorRem3 φ (-1, 0) = 0 := by
+  simp [ds4TaylorRem3, ds4TaylorPoly2]
+
+private theorem hasFDerivAt_ds4TaylorPoly2 {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) (y : Event4) :
+    HasFDerivAt (ds4TaylorPoly2 φ)
+      (fderiv ℝ φ (-1, 0) + secondDerivative φ (-1, 0) (y - (-1, 0))) y := by
+  let x₀ : Event4 := (-1, 0)
+  let L : Event4 →L[ℝ] ℝ := fderiv ℝ φ x₀
+  let B : Event4 →L[ℝ] Event4 →L[ℝ] ℝ := secondDerivative φ x₀
+  have hsymm : ∀ u v : Event4, B u v = B v u :=
+    (hφ.contDiffAt (x := x₀)).isSymmSndFDerivAt (by simp)
+  have hsub : HasFDerivAt (fun z : Event4 => z - x₀) (ContinuousLinearMap.id ℝ Event4) y :=
+    (hasFDerivAt_id (𝕜 := ℝ) y).sub_const x₀
+  have h1 : HasFDerivAt (fun z : Event4 => L (z - x₀)) L y := by
+    have h := L.hasFDerivAt.comp y hsub
+    simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using h
+  have hB : HasFDerivAt (fun z : Event4 => B (z - x₀)) B y := by
+    have h := B.hasFDerivAt.comp y hsub
+    simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using h
+  have hquad : HasFDerivAt (fun z : Event4 => B (z - x₀) (z - x₀))
+      ((2 : ℝ) • B (y - x₀)) y := by
+    have hclm := hB.clm_apply hsub
+    have heq : (B (y - x₀)).comp (ContinuousLinearMap.id ℝ Event4) + B.flip (y - x₀) =
+        (2 : ℝ) • B (y - x₀) := by
+      refine ContinuousLinearMap.ext fun v => ?_
+      simp only [_root_.add_apply, ContinuousLinearMap.comp_id,
+        ContinuousLinearMap.flip_apply, _root_.smul_apply, smul_eq_mul, hsymm v]
+      ring
+    rwa [heq] at hclm
+  have htot := ((hasFDerivAt_const (𝕜 := ℝ) (φ x₀) y).add h1).add (hquad.const_mul (1 / 2 : ℝ))
+  have hder : (0 : Event4 →L[ℝ] ℝ) + L + (1 / 2 : ℝ) • ((2 : ℝ) • B (y - x₀)) =
+      L + B (y - x₀) := by
+    refine ContinuousLinearMap.ext fun v => ?_
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    change (0 : ℝ) + L v + 1 / 2 * (2 * B (y - x₀) v) = L v + B (y - x₀) v
+    ring
+  rw [hder] at htot
+  exact htot
+
+private theorem fderiv_ds4TaylorRem3_at_tip {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    fderiv ℝ (ds4TaylorRem3 φ) (-1, 0) = 0 := by
+  let x₀ : Event4 := (-1, 0)
+  have h1 : HasFDerivAt φ (fderiv ℝ φ x₀) x₀ :=
+    ((contDiff_infty_iff_fderiv.mp hφ).1 x₀).hasFDerivAt
+  have h2 := hasFDerivAt_ds4TaylorPoly2 hφ x₀
+  simp only [x₀, sub_self, map_zero, add_zero] at h2
+  change fderiv ℝ (φ - ds4TaylorPoly2 φ) x₀ = 0
+  rw [(h1.sub h2).fderiv, sub_self]
+
+private theorem secondDerivative_ds4TaylorRem3_at_tip {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    secondDerivative (ds4TaylorRem3 φ) (-1, 0) = 0 := by
+  let x₀ : Event4 := (-1, 0)
+  have hfd : fderiv ℝ (ds4TaylorRem3 φ) =
+      fun y : Event4 => fderiv ℝ φ y -
+        (fderiv ℝ φ x₀ + secondDerivative φ x₀ (y - x₀)) := by
+    funext y
+    have h1 : HasFDerivAt φ (fderiv ℝ φ y) y :=
+      ((contDiff_infty_iff_fderiv.mp hφ).1 y).hasFDerivAt
+    change fderiv ℝ (φ - ds4TaylorPoly2 φ) y = _
+    exact (h1.sub (hasFDerivAt_ds4TaylorPoly2 hφ y)).fderiv
+  have h1 : HasFDerivAt (fderiv ℝ φ) (secondDerivative φ x₀) x₀ :=
+    ((contDiff_infty_iff_fderiv.mp (contDiff_infty_iff_fderiv.mp hφ).2).1 x₀).hasFDerivAt
+  have hsub : HasFDerivAt (fun z : Event4 => z - x₀)
+      (ContinuousLinearMap.id ℝ Event4) x₀ :=
+    (hasFDerivAt_id (𝕜 := ℝ) x₀).sub_const x₀
+  have h2 : HasFDerivAt
+      (fun y : Event4 => fderiv ℝ φ x₀ + secondDerivative φ x₀ (y - x₀))
+      (secondDerivative φ x₀) x₀ := by
+    have hb : HasFDerivAt (fun y : Event4 => secondDerivative φ x₀ (y - x₀))
+        (secondDerivative φ x₀) x₀ := by
+      have h := (secondDerivative φ x₀).hasFDerivAt.comp x₀ hsub
+      simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using h
+    exact hb.const_add (fderiv ℝ φ x₀)
+  unfold secondDerivative
+  rw [hfd]
+  change fderiv ℝ (fderiv ℝ φ - fun y => fderiv ℝ φ x₀ + secondDerivative φ x₀ (y - x₀)) x₀ = 0
+  rw [(h1.sub h2).fderiv, sub_self]
+
+private theorem hasDerivAt_ray (y a : Event4) (u : ℝ) :
+    HasDerivAt (fun t : ℝ => y + t • a) a u := by
+  have h1 : HasDerivAt (fun t : ℝ => y.1 + t * a.1) a.1 u := by
+    have h : HasDerivAt (fun t : ℝ => y.1 + t * a.1) (0 + 1 * a.1) u :=
+      (hasDerivAt_const u y.1).add ((hasDerivAt_id u).mul_const a.1)
+    simpa only [zero_add, one_mul] using h
+  have h2 : HasDerivAt (fun t : ℝ => y.2 + t • a.2) a.2 u := by
+    have h := ((hasDerivAt_id u).smul_const a.2).const_add y.2
+    simpa only [id_eq, one_smul] using h
+  exact h1.prodMk h2
+
+private theorem hasDerivAt_ray_val {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ)
+    (y a : Event4) (u : ℝ) :
+    HasDerivAt (fun t : ℝ => ψ (y + t • a)) (fderiv ℝ ψ (y + u • a) a) u :=
+  (((contDiff_infty_iff_fderiv.mp hψ).1 (y + u • a)).hasFDerivAt).comp_hasDerivAt u
+    (hasDerivAt_ray y a u)
+
+private theorem hasDerivAt_ray_fderiv {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ)
+    (y a b : Event4) (u : ℝ) :
+    HasDerivAt (fun t : ℝ => fderiv ℝ ψ (y + t • a) b)
+      (secondDerivative ψ (y + u • a) a b) u := by
+  have hf : HasFDerivAt (fderiv ℝ ψ) (secondDerivative ψ (y + u • a)) (y + u • a) :=
+    ((contDiff_infty_iff_fderiv.mp (contDiff_infty_iff_fderiv.mp hψ).2).1 (y + u • a)).hasFDerivAt
+  have hclm := hf.clm_apply (hasFDerivAt_const (𝕜 := ℝ) b (y + u • a))
+  have hc := hclm.comp_hasDerivAt u (hasDerivAt_ray y a u)
+  simpa only [Function.comp_def, ContinuousLinearMap.comp_zero, zero_add,
+    ContinuousLinearMap.flip_apply] using hc
+
+private theorem hasDerivAt_ray_snd {ψ : Event4 → ℝ} (hψ : ContDiff ℝ ∞ ψ)
+    (y a b c : Event4) (u : ℝ) :
+    HasDerivAt (fun t : ℝ => secondDerivative ψ (y + t • a) b c)
+      (thirdDeriv ψ (y + u • a) a b c) u := by
+  have h2 := (contDiff_infty_iff_fderiv.mp (contDiff_infty_iff_fderiv.mp hψ).2).2
+  have hf : HasFDerivAt (secondDerivative ψ) (thirdDeriv ψ (y + u • a)) (y + u • a) :=
+    ((contDiff_infty_iff_fderiv.mp h2).1 (y + u • a)).hasFDerivAt
+  have hclm1 := hf.clm_apply (hasFDerivAt_const (𝕜 := ℝ) b (y + u • a))
+  have hclm2 := hclm1.clm_apply (hasFDerivAt_const (𝕜 := ℝ) c (y + u • a))
+  have hc := hclm2.comp_hasDerivAt u (hasDerivAt_ray y a u)
+  simpa only [Function.comp_def, ContinuousLinearMap.comp_zero, zero_add,
+    ContinuousLinearMap.flip_apply] using hc
+
+private def rayPoint (dir : Space3) (u v : ℝ) : Event4 :=
+  (-1, 0) + u • (-1, -dir) + v • (-1, dir)
+
+private theorem ds4PointST_eq_rayPoint (dir : Space3) (s t : ℝ) :
+    ds4PointST dir s t = rayPoint dir (s / (1 - s)) (t / (1 - t)) := by
+  refine Prod.ext ?_ ?_
+  · simp only [ds4PointST, rayPoint, Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
+  · simp only [ds4PointST, rayPoint, Prod.snd_add, Prod.smul_snd, zero_add, smul_neg, sub_smul]
+    abel
+
+private theorem ds4PointST_swap (dir : Sphere2) (s t : ℝ) :
+    ds4PointST (dir : Space3) s t = ds4PointST (negSphere dir : Space3) t s := by
+  refine Prod.ext ?_ ?_
+  · simp only [ds4PointST]; ring
+  · simp only [ds4PointST, negSphere, smul_neg, ← neg_smul]; congr 1; ring
+
+private theorem norm_null_vec (dir : Sphere2) :
+    ‖((-1 : ℝ), (dir : Space3))‖ = 1 ∧ ‖((-1 : ℝ), -(dir : Space3))‖ = 1 := by
+  have hd : ‖(dir : Space3)‖ = 1 := mem_sphere_zero_iff_norm.mp dir.property
+  constructor
+  · rw [Prod.norm_def, Real.norm_eq_abs, abs_neg, abs_one, hd, max_self]
+  · rw [Prod.norm_def, Real.norm_eq_abs, abs_neg, abs_one, norm_neg, hd, max_self]
+
+private theorem continuousOn_ds4PointST {a b p : ℝ} (hp0 : 0 < p) (hpa : p < a) (hb1 : b < 1) :
+    ContinuousOn (fun q : Sphere2 × ℝ => ds4PointST (q.1 : Space3) (p / q.2) q.2)
+      (univ ×ˢ Icc a b) := by
+  have ha : 0 < a := hp0.trans hpa
+  have hsnd : ContinuousOn (fun q : Sphere2 × ℝ => q.2) (univ ×ˢ Icc a b) :=
+    continuous_snd.continuousOn
+  have hpq : ContinuousOn (fun q : Sphere2 × ℝ => p / q.2) (univ ×ˢ Icc a b) :=
+    continuousOn_div_real continuousOn_const hsnd fun _ hq => (ha.trans_le hq.2.1).ne'
+  have hu : ContinuousOn (fun q : Sphere2 × ℝ => p / q.2 / (1 - p / q.2)) (univ ×ˢ Icc a b) :=
+    continuousOn_div_real hpq (continuousOn_const.sub hpq) fun q hq => by
+      have hq0 : 0 < q.2 := ha.trans_le hq.2.1
+      have hqp : 0 < q.2 - p := by linarith [hq.2.1]
+      rw [show 1 - p / q.2 = (q.2 - p) / q.2 by field_simp [hq0.ne']]
+      exact (div_pos hqp hq0).ne'
+  have hv : ContinuousOn (fun q : Sphere2 × ℝ => q.2 / (1 - q.2)) (univ ×ˢ Icc a b) :=
+    continuousOn_div_real hsnd (continuousOn_const.sub hsnd)
+      fun _ hq => ne_of_gt (by linarith [hq.2.2])
+  unfold ds4PointST
+  exact ((continuousOn_const.add hu).add hv).neg.prodMk
+    ((hv.sub hu).smul (continuous_subtypeVal.comp continuous_fst).continuousOn)
+
+private theorem continuous_sphere_setIntegral_Ioo {a b : ℝ}
+    {F : Sphere2 → ℝ → ℝ} (hF : ContinuousOn (fun q : Sphere2 × ℝ => F q.1 q.2) (univ ×ˢ Icc a b)) :
+    Continuous (fun dir : Sphere2 => ∫ t in Ioo a b, F dir t) := by
+  have hK : IsCompact ((univ : Set Sphere2) ×ˢ Icc a b) := isCompact_univ.prod isCompact_Icc
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hF
+  refine continuous_of_dominated (bound := fun _ : ℝ => max C 0) ?_ ?_ ?_ ?_
+  · intro dir
+    have hcont : ContinuousOn (F dir) (Icc a b) := continuousOn_prod_left hF dir
+    exact (hcont.integrableOn_Icc.mono_set Ioo_subset_Icc_self).aestronglyMeasurable
+  · intro dir
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+    exact (hC (dir, t) ⟨mem_univ dir, Ioo_subset_Icc_self ht⟩).trans (le_max_left _ _)
+  · exact integrableOn_const (hs := measure_Ioo_lt_top.ne)
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+    exact continuousOn_prod_right hF (Ioo_subset_Icc_self ht)
+
+theorem ds4SquareProfile_decomp {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    ds4SquareProfile S₀ φ p =
+      φ (-1, 0) * ds4SquareMonomial0 S₀ p +
+      fderiv ℝ φ (-1, 0) (1, 0) * ds4SquareMonomial1 S₀ p +
+      (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) * ds4SquareMonomial2 S₀ p +
+      (1 / 6) * (∑ i : Fin 3,
+        secondDerivative φ (-1, 0) (0, EuclideanSpace.single i 1)
+          (0, EuclideanSpace.single i 1)) * ds4SquareMonomial3 S₀ p +
+      ds4SquareProfile S₀ (ds4TaylorRem3 φ) p := by
+  obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  have ha : 0 < p / S₀ := div_pos hp0 hS₀
+  let K0 : ℝ → ℝ := ds4RadialKernel p
+  let f1 : ℝ → ℝ := fun t => -(p / t / (1 - p / t) + t / (1 - t))
+  let f2 : ℝ → ℝ := fun t => t / (1 - t) - p / t / (1 - p / t)
+  have hK0 : ContinuousOn K0 (Icc (p / S₀) S₀) := by
+    unfold K0 ds4RadialKernel
+    exact continuousOn_div_real
+      ((continuousOn_id.sub (continuousOn_div_real continuousOn_const continuousOn_id
+        fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne')).pow 2)
+      continuousOn_id fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne'
+  have hu_c : ContinuousOn (fun t : ℝ => p / t / (1 - p / t)) (Icc (p / S₀) S₀) :=
+    continuousOn_div_real
+      (continuousOn_div_real continuousOn_const continuousOn_id
+        fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne')
+      (continuousOn_const.sub (continuousOn_div_real continuousOn_const continuousOn_id
+        fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne'))
+      fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => by
+        have ht0 : 0 < t := ha.trans_le ht.1
+        have htp : 0 < t - p := by linarith [ht.1]
+        rw [show 1 - p / t = (t - p) / t by field_simp [ht0.ne']]
+        exact (div_pos htp ht0).ne'
+  have hv_c : ContinuousOn (fun t : ℝ => t / (1 - t)) (Icc (p / S₀) S₀) :=
+    continuousOn_div_real continuousOn_id (continuousOn_const.sub continuousOn_id)
+      fun (_ : ℝ) (ht : _ ∈ Icc (p / S₀) S₀) => ne_of_gt (by linarith [ht.2])
+  have hf1_c : ContinuousOn f1 (Icc (p / S₀) S₀) := (hu_c.add hv_c).neg
+  have hf2_c : ContinuousOn f2 (Icc (p / S₀) S₀) := hv_c.sub hu_c
+  have hsymm : ∀ u v : Event4,
+      secondDerivative φ (-1, 0) u v = secondDerivative φ (-1, 0) v u :=
+    (hφ.contDiffAt (x := (-1, 0))).isSymmSndFDerivAt (by simp)
+  have hpt : ∀ (dir : Sphere2) (t : ℝ),
+      ds4RadialKernel p t * φ (ds4PointST (dir : Space3) (p / t) t) =
+        (φ (-1, 0) * K0 t +
+          fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t) +
+          fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (K0 t * f2 t) +
+          (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) * (K0 t * f1 t ^ 2) +
+          secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) * (K0 t * (f1 t * f2 t)) +
+          (1 / 2) * secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)) *
+            (K0 t * f2 t ^ 2)) +
+        ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t) := by
+    intro dir t
+    have hz : ds4PointST (dir : Space3) (p / t) t - (-1, 0) =
+        f1 t • ((1, 0) : Event4) + f2 t • ((0, (dir : Space3)) : Event4) := by
+      refine Prod.ext ?_ ?_
+      · simp only [ds4PointST, f1, Prod.fst_sub, Prod.fst_add, Prod.smul_fst, smul_eq_mul,
+          mul_one, mul_zero, add_zero]; ring
+      · simp only [ds4PointST, f2, Prod.snd_sub, Prod.snd_add, Prod.smul_snd, sub_zero,
+          smul_zero, zero_add]
+    have hpoly : ds4TaylorPoly2 φ (ds4PointST (dir : Space3) (p / t) t) =
+        φ (-1, 0) +
+        f1 t * fderiv ℝ φ (-1, 0) (1, 0) +
+        f2 t * fderiv ℝ φ (-1, 0) (0, (dir : Space3)) +
+        (1 / 2) * f1 t ^ 2 * secondDerivative φ (-1, 0) (1, 0) (1, 0) +
+        f1 t * f2 t * secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) +
+        (1 / 2) * f2 t ^ 2 *
+          secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)) := by
+      unfold ds4TaylorPoly2
+      rw [hz]
+      simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply,
+        smul_eq_mul, hsymm (0, (dir : Space3)) (1, 0)]
+      ring
+    have hφeq : φ (ds4PointST (dir : Space3) (p / t) t) =
+        ds4TaylorPoly2 φ (ds4PointST (dir : Space3) (p / t) t) +
+          ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t) := by
+      simp only [ds4TaylorRem3]; ring
+    rw [hφeq, hpoly]; simp only [K0]; ring
+  have iK0 : IntegrableOn K0 (Ioo (p / S₀) S₀) := integrableOn_Ioo_of_cont hK0
+  have iK1 : IntegrableOn (fun t => K0 t * f1 t) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont (hK0.mul hf1_c)
+  have iK2 : IntegrableOn (fun t => K0 t * f2 t) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont (hK0.mul hf2_c)
+  have iK11 : IntegrableOn (fun t => K0 t * f1 t ^ 2) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont (hK0.mul (hf1_c.pow 2))
+  have iK12 : IntegrableOn (fun t => K0 t * (f1 t * f2 t)) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont (hK0.mul (hf1_c.mul hf2_c))
+  have iK22 : IntegrableOn (fun t => K0 t * f2 t ^ 2) (Ioo (p / S₀) S₀) :=
+    integrableOn_Ioo_of_cont (hK0.mul (hf2_c.pow 2))
+  have hcont_rem : ContinuousOn (fun q : Sphere2 × ℝ =>
+      ds4RadialKernel p q.2 * ds4TaylorRem3 φ (ds4PointST (q.1 : Space3) (p / q.2) q.2))
+      (univ ×ˢ Icc (p / S₀) S₀) :=
+    (hK0.comp continuous_snd.continuousOn
+      fun (q : Sphere2 × ℝ) (hq : q ∈ (univ : Set Sphere2) ×ˢ Icc (p / S₀) S₀) => hq.2).mul
+      ((contDiff_ds4TaylorRem3 hφ).continuous.comp_continuousOn
+        (continuousOn_ds4PointST hp0 hpa hS₀1))
+  have hdir_eq : ∀ dir : Sphere2,
+      (∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t * φ (ds4PointST (dir : Space3) (p / t) t)) =
+      (φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+        fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2) +
+        secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * (f1 t * f2 t)) +
+        (1 / 2) * secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t ^ 2)) +
+      (∫ t in Ioo (p / S₀) S₀,
+        ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t)) := by
+    intro dir
+    have iR : IntegrableOn (fun t =>
+        ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t))
+        (Ioo (p / S₀) S₀) :=
+      integrableOn_Ioo_of_cont <|
+        continuousOn_prod_left (F := fun (d : Sphere2) (t : ℝ) =>
+          ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (d : Space3) (p / t) t))
+          hcont_rem dir
+    have a0 := iK0.const_mul (φ (-1, 0))
+    have a1 := iK1.const_mul (fderiv ℝ φ (-1, 0) (1, 0))
+    have a2 := iK2.const_mul (fderiv ℝ φ (-1, 0) (0, (dir : Space3)))
+    have a3 := iK11.const_mul ((1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0))
+    have a4 := iK12.const_mul (secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)))
+    have a5 := iK22.const_mul
+      ((1 / 2) * secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)))
+    have a01 : IntegrableOn (fun t => φ (-1, 0) * K0 t +
+        fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t)) (Ioo (p / S₀) S₀) := a0.add a1
+    have a012 : IntegrableOn (fun t => φ (-1, 0) * K0 t +
+        fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t) +
+        fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (K0 t * f2 t)) (Ioo (p / S₀) S₀) := a01.add a2
+    have a0123 : IntegrableOn (fun t => φ (-1, 0) * K0 t +
+        fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t) +
+        fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) * (K0 t * f1 t ^ 2))
+        (Ioo (p / S₀) S₀) := a012.add a3
+    have a01234 : IntegrableOn (fun t => φ (-1, 0) * K0 t +
+        fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t) +
+        fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) * (K0 t * f1 t ^ 2) +
+        secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) * (K0 t * (f1 t * f2 t)))
+        (Ioo (p / S₀) S₀) := a0123.add a4
+    have a012345 : IntegrableOn (fun t => φ (-1, 0) * K0 t +
+        fderiv ℝ φ (-1, 0) (1, 0) * (K0 t * f1 t) +
+        fderiv ℝ φ (-1, 0) (0, (dir : Space3)) * (K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) * (K0 t * f1 t ^ 2) +
+        secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) * (K0 t * (f1 t * f2 t)) +
+        (1 / 2) * secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)) *
+          (K0 t * f2 t ^ 2)) (Ioo (p / S₀) S₀) := a01234.add a5
+    simp only [hpt dir]
+    rw [integral_add a012345 iR, integral_add a01234 a5, integral_add a0123 a4,
+      integral_add a012 a3, integral_add a01 a2, integral_add a0 a1,
+      integral_const_mul, integral_const_mul, integral_const_mul,
+      integral_const_mul, integral_const_mul, integral_const_mul]
+  let L1 : Space3 →L[ℝ] ℝ := (fderiv ℝ φ (-1, 0)).comp (ContinuousLinearMap.inr ℝ ℝ Space3)
+  let L2 : Space3 →L[ℝ] ℝ :=
+    (secondDerivative φ (-1, 0) (1, 0)).comp (ContinuousLinearMap.inr ℝ ℝ Space3)
+  let B3 : Space3 →L[ℝ] Space3 →L[ℝ] ℝ := (secondDerivative φ (-1, 0)).bilinearComp
+    (ContinuousLinearMap.inr ℝ ℝ Space3) (ContinuousLinearMap.inr ℝ ℝ Space3)
+  have hI0 : Integrable (fun _ : Sphere2 => φ (-1, 0) * ∫ t in Ioo (p / S₀) S₀, K0 t)
+      sphereMeasure := integrable_const _
+  have hI1 : Integrable (fun _ : Sphere2 =>
+      fderiv ℝ φ (-1, 0) (1, 0) * ∫ t in Ioo (p / S₀) S₀, K0 t * f1 t)
+      sphereMeasure := integrable_const _
+  have hI2 : Integrable (fun dir : Sphere2 =>
+      L1 (dir : Space3) * ∫ t in Ioo (p / S₀) S₀, K0 t * f2 t) sphereMeasure :=
+    integrable_sphere_of_continuous ((L1.continuous.comp continuous_subtypeVal).mul continuous_const)
+  have hI3 : Integrable (fun _ : Sphere2 =>
+      (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) *
+        ∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2) sphereMeasure := integrable_const _
+  have hI4 : Integrable (fun dir : Sphere2 =>
+      L2 (dir : Space3) * ∫ t in Ioo (p / S₀) S₀, K0 t * (f1 t * f2 t)) sphereMeasure :=
+    integrable_sphere_of_continuous ((L2.continuous.comp continuous_subtypeVal).mul continuous_const)
+  have hI5 : Integrable (fun dir : Sphere2 =>
+      (1 / 2) * B3 (dir : Space3) (dir : Space3) *
+        ∫ t in Ioo (p / S₀) S₀, K0 t * f2 t ^ 2) sphereMeasure :=
+    integrable_sphere_of_continuous
+      ((continuous_const.mul ((B3.continuous.comp continuous_subtypeVal).clm_apply
+        continuous_subtypeVal)).mul continuous_const)
+  have hIR : Integrable (fun dir : Sphere2 =>
+      ∫ t in Ioo (p / S₀) S₀,
+        ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t))
+      sphereMeasure :=
+    integrable_sphere_of_continuous (continuous_sphere_setIntegral_Ioo hcont_rem)
+  have hsphere : ∫ dir : Sphere2,
+      (∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t * φ (ds4PointST (dir : Space3) (p / t) t))
+      ∂sphereMeasure =
+      4 * Real.pi * φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+      4 * Real.pi * fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+      4 * Real.pi * ((1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0)) *
+        (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2) +
+      (4 * Real.pi / 6) * (∑ i : Fin 3,
+        secondDerivative φ (-1, 0) (0, EuclideanSpace.single i 1)
+          (0, EuclideanSpace.single i 1)) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t ^ 2) +
+      ∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
+        ds4RadialKernel p t * ds4TaylorRem3 φ (ds4PointST (dir : Space3) (p / t) t))
+        ∂sphereMeasure := by
+    simp only [hdir_eq]
+    have hl1 : ∀ dir : Sphere2, fderiv ℝ φ (-1, 0) (0, (dir : Space3)) = L1 (dir : Space3) :=
+      fun _ => rfl
+    have hl2 : ∀ dir : Sphere2,
+        secondDerivative φ (-1, 0) (1, 0) (0, (dir : Space3)) = L2 (dir : Space3) := fun _ => rfl
+    have hb3 : ∀ dir : Sphere2,
+        secondDerivative φ (-1, 0) (0, (dir : Space3)) (0, (dir : Space3)) =
+          B3 (dir : Space3) (dir : Space3) := fun _ => rfl
+    simp only [hl1, hl2, hb3]
+    have hI01 : Integrable (fun _ : Sphere2 =>
+        φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t))
+        sphereMeasure := hI0.add hI1
+    have hI012 : Integrable (fun dir : Sphere2 =>
+        φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+        L1 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t))
+        sphereMeasure := hI01.add hI2
+    have hI0123 : Integrable (fun dir : Sphere2 =>
+        φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+        L1 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2))
+        sphereMeasure := hI012.add hI3
+    have hI01234 : Integrable (fun dir : Sphere2 =>
+        φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+        L1 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2) +
+        L2 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * (f1 t * f2 t)))
+        sphereMeasure := hI0123.add hI4
+    have hI012345 : Integrable (fun dir : Sphere2 =>
+        φ (-1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t) +
+        fderiv ℝ φ (-1, 0) (1, 0) * (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t) +
+        L1 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t) +
+        (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f1 t ^ 2) +
+        L2 (dir : Space3) * (∫ t in Ioo (p / S₀) S₀, K0 t * (f1 t * f2 t)) +
+        (1 / 2) * B3 (dir : Space3) (dir : Space3) *
+          (∫ t in Ioo (p / S₀) S₀, K0 t * f2 t ^ 2))
+        sphereMeasure := hI01234.add hI5
+    rw [integral_add hI012345 hIR, integral_add hI01234 hI5, integral_add hI0123 hI4,
+      integral_add hI012 hI3, integral_add hI01 hI2, integral_add hI0 hI1,
+      integral_const, integral_const, integral_const, sphereMeasure_real_univ,
+      integral_mul_const, integral_sphere_linear L1, zero_mul,
+      integral_mul_const, integral_sphere_linear L2, zero_mul,
+      integral_mul_const, integral_const_mul, integral_sphere_quadratic B3]
+    simp only [smul_eq_mul, B3, ContinuousLinearMap.bilinearComp_apply,
+      ContinuousLinearMap.inr_apply]
+    ring
+  unfold ds4SquareProfile ds4SquareMonomial0 ds4SquareMonomial1 ds4SquareMonomial2
+    ds4SquareMonomial3
+  rw [hsphere]
+  simp only [K0, f1, f2]
+  ring
+
+private theorem ds4SquareProfile_fold {S₀ p : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    (hp0 : 0 < p) (hp : p < S₀ ^ 2 / 2) {ψ : Event4 → ℝ} (hψ : Continuous ψ) :
+    ∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
+      ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure =
+    2 * ∫ dir : Sphere2, (∫ t in Ioo (Real.sqrt p) S₀,
+      ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure := by
+  obtain ⟨hpa, hab, _, _⟩ := p_div_S₀_bounds hS₀ hS₀1 hp0 hp
+  have ha : 0 < p / S₀ := div_pos hp0 hS₀
+  have hsq_pos : 0 < Real.sqrt p := Real.sqrt_pos.mpr hp0
+  have hsq_lt_S₀ : Real.sqrt p < S₀ := by
+    rw [Real.sqrt_lt' hS₀]; linarith
+  have ha_lt_sq : p / S₀ < Real.sqrt p := by
+    rw [div_lt_iff₀ hS₀]
+    calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+      _ < Real.sqrt p * S₀ := mul_lt_mul_of_pos_left hsq_lt_S₀ hsq_pos
+  have hK_c : ContinuousOn (ds4RadialKernel p) (Icc (p / S₀) S₀) := by
+    unfold ds4RadialKernel
+    exact continuousOn_div_real
+      ((continuousOn_id.sub (continuousOn_div_real continuousOn_const continuousOn_id
+        fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne')).pow 2)
+      continuousOn_id fun (t : ℝ) (ht : t ∈ Icc (p / S₀) S₀) => (ha.trans_le ht.1).ne'
+  have hcont_full : ContinuousOn (fun q : Sphere2 × ℝ =>
+      ds4RadialKernel p q.2 * ψ (ds4PointST (q.1 : Space3) (p / q.2) q.2))
+      (univ ×ˢ Icc (p / S₀) S₀) :=
+    (hK_c.comp continuous_snd.continuousOn
+      fun (q : Sphere2 × ℝ) (hq : q ∈ (univ : Set Sphere2) ×ˢ Icc (p / S₀) S₀) => hq.2).mul
+      (hψ.comp_continuousOn (continuousOn_ds4PointST hp0 hpa hS₀1))
+  have hcont_hi : ContinuousOn (fun q : Sphere2 × ℝ =>
+      ds4RadialKernel p q.2 * ψ (ds4PointST (q.1 : Space3) (p / q.2) q.2))
+      (univ ×ˢ Icc (Real.sqrt p) S₀) :=
+    hcont_full.mono (Set.prod_mono Subset.rfl (Icc_subset_Icc_left ha_lt_sq.le))
+  have hsplit_dir : ∀ dir : Sphere2,
+      (∫ t in Ioo (p / S₀) S₀, ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) =
+      (∫ t in Ioo (Real.sqrt p) S₀,
+        ds4RadialKernel p t * ψ (ds4PointST (negSphere dir : Space3) (p / t) t)) +
+      (∫ t in Ioo (Real.sqrt p) S₀,
+        ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)) := by
+    intro dir
+    let g : ℝ → ℝ := fun t => ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)
+    have hg_c : ContinuousOn g (Icc (p / S₀) S₀) :=
+      continuousOn_prod_left (F := fun (d : Sphere2) (t : ℝ) =>
+        ds4RadialKernel p t * ψ (ds4PointST (d : Space3) (p / t) t))
+        hcont_full dir
+    have hi1 : IntervalIntegrable g volume (p / S₀) (Real.sqrt p) :=
+      (hg_c.mono (Icc_subset_Icc_right hsq_lt_S₀.le)).intervalIntegrable_of_Icc ha_lt_sq.le
+    have hi2 : IntervalIntegrable g volume (Real.sqrt p) S₀ :=
+      (hg_c.mono (Icc_subset_Icc_left ha_lt_sq.le)).intervalIntegrable_of_Icc hsq_lt_S₀.le
+    have hsplit_int : ∫ t in Ioo (p / S₀) S₀, g t =
+        (∫ t in (p / S₀)..Real.sqrt p, g t) + ∫ t in Real.sqrt p..S₀, g t := by
+      rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hab.le,
+        intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
+    have hsub : ∫ t in (p / S₀)..Real.sqrt p, g t =
+        ∫ u in Real.sqrt p..S₀,
+          ds4RadialKernel p u * ψ (ds4PointST (negSphere dir : Space3) (p / u) u) := by
+      have hf_c : ContinuousOn (fun u : ℝ => p / u) (uIcc (Real.sqrt p) S₀) := by
+        rw [uIcc_of_le hsq_lt_S₀.le]
+        exact continuousOn_div_real continuousOn_const continuousOn_id
+          fun u hu => (hsq_pos.trans_le hu.1).ne'
+      have hf_d : ∀ u ∈ Ioo (min (Real.sqrt p) S₀) (max (Real.sqrt p) S₀),
+          HasDerivAt (fun x : ℝ => p / x) (-p / u ^ 2) u := by
+        intro u hu
+        rw [min_eq_left hsq_lt_S₀.le] at hu
+        have hu0 : u ≠ 0 := (hsq_pos.trans hu.1).ne'
+        have h : HasDerivAt (fun x : ℝ => p / x) ((0 * u - p * 1) / u ^ 2) u :=
+          (hasDerivAt_const u p).div (hasDerivAt_id u) hu0
+        convert h using 1; ring
+      have hf_np : ∀ u ∈ Ioo (min (Real.sqrt p) S₀) (max (Real.sqrt p) S₀),
+          -p / u ^ 2 ≤ 0 := by
+        intro u hu
+        rw [min_eq_left hsq_lt_S₀.le] at hu
+        have hu0 : 0 < u := hsq_pos.trans hu.1
+        exact div_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg u)
+      have hcv := intervalIntegral.integral_comp_mul_deriv_of_deriv_nonpos
+        (g := g) hf_c hf_d hf_np
+      have hp_sq : p / Real.sqrt p = Real.sqrt p := by
+        field_simp [hsq_pos.ne']; exact (Real.sq_sqrt hp0.le).symm
+      rw [hp_sq] at hcv
+      have hneg_eq : ∫ u in Real.sqrt p..S₀, -(g (p / u) * (-p / u ^ 2)) =
+          ∫ t in (p / S₀)..Real.sqrt p, g t := by
+        rw [intervalIntegral.integral_neg]
+        change -(∫ u in Real.sqrt p..S₀, (g ∘ fun x => p / x) u * (-p / u ^ 2)) = _
+        rw [hcv, intervalIntegral.integral_symm, neg_neg]
+      rw [← hneg_eq]
+      refine intervalIntegral.integral_congr fun u hu => ?_
+      rw [uIcc_of_le hsq_lt_S₀.le] at hu
+      have hu0 : u ≠ 0 := (hsq_pos.trans_le hu.1).ne'
+      have hpu0 : p / u ≠ 0 := (div_pos hp0 (hsq_pos.trans_le hu.1)).ne'
+      have hk : -(ds4RadialKernel p (p / u) * (-p / u ^ 2)) = ds4RadialKernel p u := by
+        unfold ds4RadialKernel; field_simp [hu0, hpu0, hp0.ne']; ring
+      have hpp : p / (p / u) = u := by field_simp [hp0.ne', hu0]
+      have hppt : ds4PointST (dir : Space3) (p / (p / u)) (p / u) =
+          ds4PointST (negSphere dir : Space3) (p / u) u := by
+        rw [hpp, ds4PointST_swap]
+      dsimp only [g]
+      rw [hppt]
+      calc -(ds4RadialKernel p (p / u) *
+            ψ (ds4PointST (negSphere dir : Space3) (p / u) u) * (-p / u ^ 2))
+          = -(ds4RadialKernel p (p / u) * (-p / u ^ 2)) *
+              ψ (ds4PointST (negSphere dir : Space3) (p / u) u) := by ring
+        _ = ds4RadialKernel p u * ψ (ds4PointST (negSphere dir : Space3) (p / u) u) := by rw [hk]
+    rw [hsplit_int, hsub, intervalIntegral.integral_of_le hsq_lt_S₀.le,
+      intervalIntegral.integral_of_le hsq_lt_S₀.le,
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  let F : Sphere2 → ℝ := fun dir =>
+    ∫ t in Ioo (Real.sqrt p) S₀, ds4RadialKernel p t * ψ (ds4PointST (dir : Space3) (p / t) t)
+  have hF_c : Continuous F := continuous_sphere_setIntegral_Ioo hcont_hi
+  have hF_int : Integrable F sphereMeasure := integrable_sphere_of_continuous hF_c
+  have hFn_c : Continuous (fun dir : Sphere2 => F (negSphere dir)) :=
+    hF_c.comp (Continuous.subtype_mk continuous_subtypeVal.neg _)
+  have hFn_int : Integrable (fun dir : Sphere2 => F (negSphere dir)) sphereMeasure :=
+    integrable_sphere_of_continuous hFn_c
+  simp only [hsplit_dir]
+  change ∫ dir : Sphere2, (F (negSphere dir) + F dir) ∂sphereMeasure =
+    2 * ∫ dir : Sphere2, F dir ∂sphereMeasure
+  rw [integral_add hFn_int hF_int, integral_sphere_neg hF_c]
+  ring
+
+theorem ds4SquareProfile_taylorRem3_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareProfile S₀ (ds4TaylorRem3 φ) p - (A₀ + A₁ * p + A₂ * p ^ 2)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  have hp₀ : 0 < S₀ ^ 2 / 2 := by positivity
+  have hp₀1 : S₀ ^ 2 / 2 < 1 := by nlinarith
+  have h1S : 0 < 1 - S₀ := by linarith
+  let R₃ : Event4 → ℝ := ds4TaylorRem3 φ
+  have hR₃ : ContDiff ℝ ∞ R₃ := contDiff_ds4TaylorRem3 hφ
+  let U₀ : ℝ := S₀ / (1 - S₀)
+  let K : ℝ := (1 - S₀)⁻¹
+  have hU₀_nn : 0 ≤ U₀ := by positivity
+  have hK1 : 1 ≤ K := by
+    rw [show K = (1 - S₀)⁻¹ from rfl, one_le_inv₀ h1S]; linarith
+  have hK_pos : 0 < K := by linarith
+  have hK2 : K ≤ K ^ 2 := by nlinarith
+  have hK3 : K ^ 2 ≤ K ^ 3 := by nlinarith [sq_nonneg K]
+  have hcompact : IsCompact ((univ : Set Sphere2) ×ˢ (Icc (0 : ℝ) U₀ ×ˢ Icc (0 : ℝ) U₀)) :=
+    isCompact_univ.prod (isCompact_Icc.prod isCompact_Icc)
+  have hcont_d3 : Continuous (fun q : Sphere2 × ℝ × ℝ =>
+      ‖thirdDeriv R₃ (rayPoint (q.1 : Space3) q.2.1 q.2.2)‖) := by
+    have hray_c : Continuous (fun q : Sphere2 × ℝ × ℝ =>
+        rayPoint (q.1 : Space3) q.2.1 q.2.2) := by
+      unfold rayPoint
+      have h1 : Continuous (fun q : Sphere2 × ℝ × ℝ => ((-1 : ℝ), -(q.1 : Space3))) :=
+        continuous_const.prodMk (continuous_subtypeVal.comp continuous_fst).neg
+      have h2 : Continuous (fun q : Sphere2 × ℝ × ℝ => ((-1 : ℝ), (q.1 : Space3))) :=
+        continuous_const.prodMk (continuous_subtypeVal.comp continuous_fst)
+      exact (continuous_const.add ((continuous_fst.comp continuous_snd).smul h1)).add
+        ((continuous_snd.comp continuous_snd).smul h2)
+    exact ((continuous_thirdDeriv hR₃).comp hray_c).norm
+  obtain ⟨M0, hM0⟩ := hcompact.exists_bound_of_continuousOn hcont_d3.continuousOn
+  let M : ℝ := max M0 0
+  have hM_nn : 0 ≤ M := le_max_right _ _
+  have hT3 : ∀ (dir : Sphere2) (u v : ℝ), u ∈ Icc 0 U₀ → v ∈ Icc 0 U₀ →
+      ∀ (w₁ w₂ w₃ : Event4), ‖w₁‖ = 1 → ‖w₂‖ = 1 → ‖w₃‖ = 1 →
+        |thirdDeriv R₃ (rayPoint (dir : Space3) u v) w₁ w₂ w₃| ≤ M := by
+    intro dir u v hu hv w₁ w₂ w₃ hw₁ hw₂ hw₃
+    have hb : ‖thirdDeriv R₃ (rayPoint (dir : Space3) u v)‖ ≤ M := by
+      have h1 := hM0 (dir, u, v) ⟨mem_univ dir, hu, hv⟩
+      rw [Real.norm_of_nonneg (norm_nonneg _)] at h1
+      exact h1.trans (le_max_left _ _)
+    calc |thirdDeriv R₃ (rayPoint (dir : Space3) u v) w₁ w₂ w₃|
+        = ‖thirdDeriv R₃ (rayPoint (dir : Space3) u v) w₁ w₂ w₃‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ‖thirdDeriv R₃ (rayPoint (dir : Space3) u v) w₁ w₂‖ * ‖w₃‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+      _ ≤ (‖thirdDeriv R₃ (rayPoint (dir : Space3) u v) w₁‖ * ‖w₂‖) * ‖w₃‖ :=
+          mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+      _ ≤ ((‖thirdDeriv R₃ (rayPoint (dir : Space3) u v)‖ * ‖w₁‖) * ‖w₂‖) * ‖w₃‖ :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _))
+            (norm_nonneg _)
+      _ = ‖thirdDeriv R₃ (rayPoint (dir : Space3) u v)‖ := by rw [hw₁, hw₂, hw₃]; ring
+      _ ≤ M := hb
+  let g₀ : Sphere2 → ℝ → ℝ := fun dir t => R₃ (rayPoint (dir : Space3) 0 (t / (1 - t)))
+  let g₁ : Sphere2 → ℝ → ℝ := fun dir t =>
+    fderiv ℝ R₃ (rayPoint (dir : Space3) 0 (t / (1 - t))) (-1, -(dir : Space3))
+  let g₂ : Sphere2 → ℝ → ℝ := fun dir t =>
+    secondDerivative R₃ (rayPoint (dir : Space3) 0 (t / (1 - t)))
+      (-1, -(dir : Space3)) (-1, -(dir : Space3))
+  have hv_mem : ∀ {t : ℝ}, t ∈ Ioo 0 S₀ → t / (1 - t) ∈ Icc 0 U₀ := by
+    intro t ht
+    have h1t : 0 < 1 - t := by linarith [ht.2]
+    refine ⟨div_nonneg ht.1.le h1t.le, ?_⟩
+    rw [show U₀ = S₀ / (1 - S₀) from rfl, div_le_div_iff₀ h1t h1S]
+    nlinarith [ht.2]
+  have hv_le : ∀ {t : ℝ}, t ∈ Ioo 0 S₀ → t / (1 - t) ≤ K * t := by
+    intro t ht
+    have h1t : 0 < 1 - t := by linarith [ht.2]
+    rw [show K = (1 - S₀)⁻¹ from rfl, div_eq_mul_inv, mul_comm K t]
+    exact mul_le_mul_of_nonneg_left (inv_anti₀ h1S (by linarith [ht.2])) ht.1.le
+  have hg₀_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ →
+      |g₀ dir t| ≤ M / 6 * (K * t) ^ 3 := by
+    intro dir t ht
+    have hnv := norm_null_vec dir
+    let b : Event4 := (-1, (dir : Space3))
+    have h0 : ∀ v : ℝ, rayPoint (dir : Space3) 0 v = (-1, 0) + v • b := fun v => by
+      simp only [rayPoint, zero_smul, add_zero, b]
+    have ht3 := taylor3_bound hU₀_nn
+      (f := fun v => R₃ ((-1, 0) + v • b))
+      (f' := fun v => fderiv ℝ R₃ ((-1, 0) + v • b) b)
+      (f'' := fun v => secondDerivative R₃ ((-1, 0) + v • b) b b)
+      (f''' := fun v => thirdDeriv R₃ ((-1, 0) + v • b) b b b)
+      (M := M)
+      (fun v _ => hasDerivAt_ray_val hR₃ (-1, 0) b v)
+      (fun v _ => hasDerivAt_ray_fderiv hR₃ (-1, 0) b b v)
+      (fun v _ => hasDerivAt_ray_snd hR₃ (-1, 0) b b b v)
+      (fun v hv => by rw [← h0 v]; exact hT3 dir 0 v ⟨le_rfl, hU₀_nn⟩ hv b b b hnv.1 hnv.1 hnv.1)
+      (t / (1 - t)) (hv_mem ht)
+    have hzero3 : R₃ ((-1, 0) + (0 : ℝ) • b) +
+        fderiv ℝ R₃ ((-1, 0) + (0 : ℝ) • b) b * (t / (1 - t)) +
+        secondDerivative R₃ ((-1, 0) + (0 : ℝ) • b) b b / 2 * (t / (1 - t)) ^ 2 = 0 := by
+      simp [R₃, ds4TaylorRem3_at_tip φ, fderiv_ds4TaylorRem3_at_tip hφ,
+        secondDerivative_ds4TaylorRem3_at_tip hφ]
+    rw [hzero3, sub_zero] at ht3
+    rw [show g₀ dir t = R₃ ((-1, 0) + (t / (1 - t)) • b) by simp only [g₀, h0]]
+    exact ht3.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (hv_mem ht).1 (hv_le ht) 3) (by positivity))
+  have hg₁_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ →
+      |g₁ dir t| ≤ M / 2 * (K * t) ^ 2 := by
+    intro dir t ht
+    have hnv := norm_null_vec dir
+    let a : Event4 := (-1, -(dir : Space3))
+    let b : Event4 := (-1, (dir : Space3))
+    have h0 : ∀ v : ℝ, rayPoint (dir : Space3) 0 v = (-1, 0) + v • b := fun v => by
+      simp only [rayPoint, zero_smul, add_zero, b]
+    have ht2 := taylor2_bound hU₀_nn
+      (f := fun v => fderiv ℝ R₃ ((-1, 0) + v • b) a)
+      (f' := fun v => secondDerivative R₃ ((-1, 0) + v • b) b a)
+      (f'' := fun v => thirdDeriv R₃ ((-1, 0) + v • b) b b a)
+      (M := M)
+      (fun v _ => hasDerivAt_ray_fderiv hR₃ (-1, 0) b a v)
+      (fun v _ => hasDerivAt_ray_snd hR₃ (-1, 0) b b a v)
+      (fun v hv => by rw [← h0 v]; exact hT3 dir 0 v ⟨le_rfl, hU₀_nn⟩ hv b b a hnv.1 hnv.1 hnv.2)
+      (t / (1 - t)) (hv_mem ht)
+    have hzero2 : fderiv ℝ R₃ ((-1, 0) + (0 : ℝ) • b) a +
+        secondDerivative R₃ ((-1, 0) + (0 : ℝ) • b) b a * (t / (1 - t)) = 0 := by
+      simp [R₃, fderiv_ds4TaylorRem3_at_tip hφ, secondDerivative_ds4TaylorRem3_at_tip hφ]
+    rw [hzero2, sub_zero] at ht2
+    rw [show g₁ dir t = fderiv ℝ R₃ ((-1, 0) + (t / (1 - t)) • b) a by simp only [g₁, h0, a]]
+    exact ht2.trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (hv_mem ht).1 (hv_le ht) 2) (by positivity))
+  have hg₂_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ →
+      |g₂ dir t| ≤ M * (K * t) := by
+    intro dir t ht
+    have hnv := norm_null_vec dir
+    let a : Event4 := (-1, -(dir : Space3))
+    let b : Event4 := (-1, (dir : Space3))
+    have h0 : ∀ v : ℝ, rayPoint (dir : Space3) 0 v = (-1, 0) + v • b := fun v => by
+      simp only [rayPoint, zero_smul, add_zero, b]
+    have ht1 := taylor1_bound hU₀_nn
+      (f := fun v => secondDerivative R₃ ((-1, 0) + v • b) a a)
+      (f' := fun v => thirdDeriv R₃ ((-1, 0) + v • b) b a a)
+      (M := M)
+      (fun v _ => hasDerivAt_ray_snd hR₃ (-1, 0) b a a v)
+      (fun v hv => by rw [← h0 v]; exact hT3 dir 0 v ⟨le_rfl, hU₀_nn⟩ hv b a a hnv.1 hnv.2 hnv.2)
+      (t / (1 - t)) (hv_mem ht)
+    have hzero1 : secondDerivative R₃ ((-1, 0) + (0 : ℝ) • b) a a = 0 := by
+      simp [R₃, secondDerivative_ds4TaylorRem3_at_tip hφ]
+    rw [hzero1, sub_zero] at ht1
+    rw [show g₂ dir t = secondDerivative R₃ ((-1, 0) + (t / (1 - t)) • b) a a by
+      simp only [g₂, h0, a]]
+    exact ht1.trans (mul_le_mul_of_nonneg_left (hv_le ht) hM_nn)
+  let P₀ : Sphere2 → ℝ → ℝ := fun dir t => t * g₀ dir t
+  let P₁ : Sphere2 → ℝ → ℝ := fun dir t => -(2 / t) * g₀ dir t + g₁ dir t
+  let P₂ : Sphere2 → ℝ → ℝ := fun dir t =>
+    (1 / t ^ 3) * g₀ dir t + (1 / t - 2 / t ^ 2) * g₁ dir t + (1 / (2 * t)) * g₂ dir t
+  have hP₀_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ → |P₀ dir t| ≤ M * K ^ 3 * t ^ 4 := by
+    intro dir t ht
+    have ht0 : 0 < t := ht.1
+    rw [show P₀ dir t = t * g₀ dir t from rfl, abs_mul, abs_of_pos ht0]
+    calc t * |g₀ dir t| ≤ t * (M / 6 * (K * t) ^ 3) :=
+          mul_le_mul_of_nonneg_left (hg₀_bd dir ht) ht0.le
+      _ ≤ M * K ^ 3 * t ^ 4 := by
+          have : 0 ≤ M * K ^ 3 * t ^ 4 := by positivity
+          linarith [show t * (M / 6 * (K * t) ^ 3) = (1 / 6) * (M * K ^ 3 * t ^ 4) by ring]
+  have hP₁_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ → |P₁ dir t| ≤ M * K ^ 3 * t ^ 2 := by
+    intro dir t ht
+    have ht0 : 0 < t := ht.1
+    have htri := abs_add_le (-(2 / t) * g₀ dir t) (g₁ dir t)
+    have h1 : |-(2 / t) * g₀ dir t| ≤ M / 3 * K ^ 3 * t ^ 2 := by
+      rw [abs_mul, abs_neg, abs_of_pos (div_pos (by norm_num) ht0)]
+      calc 2 / t * |g₀ dir t| ≤ 2 / t * (M / 6 * (K * t) ^ 3) :=
+            mul_le_mul_of_nonneg_left (hg₀_bd dir ht) (by positivity)
+        _ = M / 3 * K ^ 3 * t ^ 2 := by field_simp [ht0.ne']; ring
+    have h2 : |g₁ dir t| ≤ M / 2 * K ^ 3 * t ^ 2 := by
+      calc |g₁ dir t| ≤ M / 2 * (K * t) ^ 2 := hg₁_bd dir ht
+        _ = M / 2 * K ^ 2 * t ^ 2 := by ring
+        _ ≤ M / 2 * K ^ 3 * t ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hK3 (by positivity)) (sq_nonneg t)
+    have hnn : 0 ≤ M * K ^ 3 * t ^ 2 := by positivity
+    linarith [show M / 3 * K ^ 3 * t ^ 2 + M / 2 * K ^ 3 * t ^ 2 =
+      (5 / 6) * (M * K ^ 3 * t ^ 2) by ring]
+  have hP₂_bd : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo 0 S₀ → |P₂ dir t| ≤ 3 * M * K ^ 3 := by
+    intro dir t ht
+    have ht0 : 0 < t := ht.1
+    have ht1 : t < 1 := ht.2.trans hS₀1
+    have htri1 := abs_add_le ((1 / t ^ 3) * g₀ dir t + (1 / t - 2 / t ^ 2) * g₁ dir t)
+      ((1 / (2 * t)) * g₂ dir t)
+    have htri2 := abs_add_le ((1 / t ^ 3) * g₀ dir t) ((1 / t - 2 / t ^ 2) * g₁ dir t)
+    have h1 : |(1 / t ^ 3) * g₀ dir t| ≤ M / 6 * K ^ 3 := by
+      rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / t ^ 3)]
+      calc 1 / t ^ 3 * |g₀ dir t| ≤ 1 / t ^ 3 * (M / 6 * (K * t) ^ 3) :=
+            mul_le_mul_of_nonneg_left (hg₀_bd dir ht) (by positivity)
+        _ = M / 6 * K ^ 3 := by field_simp [ht0.ne']
+    have h2 : |(1 / t - 2 / t ^ 2) * g₁ dir t| ≤ 3 / 2 * M * K ^ 3 := by
+      rw [abs_mul]
+      have hsub : |1 / t - 2 / t ^ 2| ≤ 3 / t ^ 2 := by
+        have ts := abs_sub (1 / t) (2 / t ^ 2)
+        rw [abs_of_pos (by positivity : 0 < 1 / t),
+          abs_of_pos (by positivity : 0 < 2 / t ^ 2)] at ts
+        have hlt : 1 / t ≤ 1 / t ^ 2 := by
+          rw [div_le_div_iff₀ ht0 (pow_pos ht0 2)]; nlinarith
+        linarith [show 1 / t ^ 2 + 2 / t ^ 2 = 3 / t ^ 2 by ring]
+      calc |1 / t - 2 / t ^ 2| * |g₁ dir t|
+          ≤ (3 / t ^ 2) * (M / 2 * (K * t) ^ 2) :=
+            mul_le_mul hsub (hg₁_bd dir ht) (abs_nonneg _) (by positivity)
+        _ = 3 / 2 * M * K ^ 2 := by field_simp [ht0.ne']
+        _ ≤ 3 / 2 * M * K ^ 3 := mul_le_mul_of_nonneg_left hK3 (by positivity)
+    have h3 : |(1 / (2 * t)) * g₂ dir t| ≤ M / 2 * K ^ 3 := by
+      rw [abs_mul, abs_of_pos (by positivity : 0 < 1 / (2 * t))]
+      calc 1 / (2 * t) * |g₂ dir t| ≤ 1 / (2 * t) * (M * (K * t)) :=
+            mul_le_mul_of_nonneg_left (hg₂_bd dir ht) (by positivity)
+        _ = M / 2 * K := by field_simp [ht0.ne']
+        _ ≤ M / 2 * K ^ 3 := mul_le_mul_of_nonneg_left (hK2.trans hK3) (by positivity)
+    have hnn : 0 ≤ M * K ^ 3 := by positivity
+    linarith [show M / 6 * K ^ 3 + 3 / 2 * M * K ^ 3 + M / 2 * K ^ 3 =
+      (13 / 6) * (M * K ^ 3) by ring]
+  have hcont_g : ContinuousOn (fun q : Sphere2 × ℝ => g₀ q.1 q.2) (univ ×ˢ Ioo 0 S₀) ∧
+      ContinuousOn (fun q : Sphere2 × ℝ => g₁ q.1 q.2) (univ ×ˢ Ioo 0 S₀) ∧
+      ContinuousOn (fun q : Sphere2 × ℝ => g₂ q.1 q.2) (univ ×ˢ Ioo 0 S₀) := by
+    have hv_c : ContinuousOn (fun q : Sphere2 × ℝ => q.2 / (1 - q.2)) (univ ×ˢ Ioo 0 S₀) :=
+      continuousOn_div_real continuous_snd.continuousOn
+        (continuousOn_const.sub continuous_snd.continuousOn)
+        fun _ hq => ne_of_gt (by linarith [hq.2.2])
+    have hpt_c : ContinuousOn (fun q : Sphere2 × ℝ =>
+        rayPoint (q.1 : Space3) 0 (q.2 / (1 - q.2))) (univ ×ˢ Ioo 0 S₀) := by
+      have hray0 : (fun q : Sphere2 × ℝ => rayPoint (q.1 : Space3) 0 (q.2 / (1 - q.2))) =
+          fun q : Sphere2 × ℝ => (-1 - q.2 / (1 - q.2), (q.2 / (1 - q.2)) • (q.1 : Space3)) := by
+        funext q
+        refine Prod.ext ?_ ?_
+        · simp only [rayPoint, Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
+        · simp only [rayPoint, Prod.snd_add, Prod.smul_snd, zero_smul, add_zero, zero_add]
+      rw [hray0]
+      exact (continuousOn_const.sub hv_c).prodMk
+        (hv_c.smul (continuous_subtypeVal.comp continuous_fst).continuousOn)
+    have ha_c : ContinuousOn (fun q : Sphere2 × ℝ => ((-1 : ℝ), -(q.1 : Space3)))
+        (univ ×ˢ Ioo 0 S₀) :=
+      continuousOn_const.prodMk (continuous_subtypeVal.comp continuous_fst).neg.continuousOn
+    refine ⟨hR₃.continuous.comp_continuousOn hpt_c, ?_, ?_⟩
+    · exact ((contDiff_infty_iff_fderiv.mp hR₃).2.continuous.comp_continuousOn hpt_c).clm_apply ha_c
+    · exact (((contDiff_infty_iff_fderiv.mp (contDiff_infty_iff_fderiv.mp hR₃).2).2.continuous
+        |>.comp_continuousOn hpt_c).clm_apply ha_c).clm_apply ha_c
+  have hP_int_all : ∀ dir : Sphere2,
+      IntegrableOn (P₀ dir) (Ioo 0 S₀) ∧
+      IntegrableOn (P₁ dir) (Ioo 0 S₀) ∧
+      IntegrableOn (P₂ dir) (Ioo 0 S₀) := by
+    intro dir
+    have hg0d : ContinuousOn (g₀ dir) (Ioo 0 S₀) := continuousOn_prod_left hcont_g.1 dir
+    have hg1d : ContinuousOn (g₁ dir) (Ioo 0 S₀) := continuousOn_prod_left hcont_g.2.1 dir
+    have hg2d : ContinuousOn (g₂ dir) (Ioo 0 S₀) := continuousOn_prod_left hcont_g.2.2 dir
+    have h0c : ContinuousOn (P₀ dir) (Ioo 0 S₀) := continuousOn_id.mul hg0d
+    have h1c : ContinuousOn (P₁ dir) (Ioo 0 S₀) :=
+      ((continuousOn_div_real continuousOn_const continuousOn_id
+        fun (t : ℝ) (ht : t ∈ Ioo 0 S₀) => ht.1.ne').neg.mul hg0d).add hg1d
+    have h2c : ContinuousOn (P₂ dir) (Ioo 0 S₀) :=
+      (((continuousOn_div_real continuousOn_const (continuousOn_id.pow 3)
+        fun (t : ℝ) (ht : t ∈ Ioo 0 S₀) => pow_ne_zero 3 ht.1.ne').mul hg0d).add
+      (((continuousOn_div_real continuousOn_const continuousOn_id
+          fun (t : ℝ) (ht : t ∈ Ioo 0 S₀) => ht.1.ne').sub
+        (continuousOn_div_real continuousOn_const (continuousOn_id.pow 2)
+          fun (t : ℝ) (ht : t ∈ Ioo 0 S₀) => pow_ne_zero 2 ht.1.ne')).mul hg1d)).add
+      ((continuousOn_div_real continuousOn_const (continuousOn_const.mul continuousOn_id)
+        fun (t : ℝ) (ht : t ∈ Ioo 0 S₀) => mul_ne_zero two_ne_zero ht.1.ne').mul hg2d)
+    have : IsFiniteMeasure (volume.restrict (Ioo (0 : ℝ) S₀)) :=
+      ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioo_lt_top⟩
+    refine ⟨Integrable.of_bound (h0c.aestronglyMeasurable measurableSet_Ioo) (M * K ^ 3) ?_,
+      Integrable.of_bound (h1c.aestronglyMeasurable measurableSet_Ioo) (M * K ^ 3) ?_,
+      Integrable.of_bound (h2c.aestronglyMeasurable measurableSet_Ioo) (3 * M * K ^ 3) ?_⟩
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]
+      have ht4 : t ^ 4 ≤ 1 := by
+        have ht1 : t ≤ 1 := (ht.2.trans hS₀1).le
+        have h2 : t ^ 2 ≤ 1 := by nlinarith [ht.1]
+        nlinarith [sq_nonneg t, show t ^ 4 = (t ^ 2) ^ 2 by ring]
+      exact (hP₀_bd dir ht).trans (by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left ht4 (by positivity : 0 ≤ M * K ^ 3))
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]
+      have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2.trans hS₀1]
+      exact (hP₁_bd dir ht).trans (by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left ht2 (by positivity : 0 ≤ M * K ^ 3))
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]; exact hP₂_bd dir ht
+  have hI_cont : Continuous (fun dir : Sphere2 => ∫ t in Ioo 0 S₀, P₀ dir t) ∧
+      Continuous (fun dir : Sphere2 => ∫ t in Ioo 0 S₀, P₁ dir t) ∧
+      Continuous (fun dir : Sphere2 => ∫ t in Ioo 0 S₀, P₂ dir t) := by
+    refine ⟨continuous_of_dominated (bound := fun _ : ℝ => M * K ^ 3)
+        (fun dir => (hP_int_all dir).1.aestronglyMeasurable) (fun dir => ?_)
+        (integrableOn_const (hs := measure_Ioo_lt_top.ne)) ?_,
+      continuous_of_dominated (bound := fun _ : ℝ => M * K ^ 3)
+        (fun dir => (hP_int_all dir).2.1.aestronglyMeasurable) (fun dir => ?_)
+        (integrableOn_const (hs := measure_Ioo_lt_top.ne)) ?_,
+      continuous_of_dominated (bound := fun _ : ℝ => 3 * M * K ^ 3)
+        (fun dir => (hP_int_all dir).2.2.aestronglyMeasurable) (fun dir => ?_)
+        (integrableOn_const (hs := measure_Ioo_lt_top.ne)) ?_⟩
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]
+      have ht4 : t ^ 4 ≤ 1 := by
+        have h2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2.trans hS₀1]
+        nlinarith [sq_nonneg t, show t ^ 4 = (t ^ 2) ^ 2 by ring]
+      exact (hP₀_bd dir ht).trans (by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left ht4 (by positivity : 0 ≤ M * K ^ 3))
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      exact continuous_const.mul (continuousOn_prod_right hcont_g.1 ht)
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]
+      have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2.trans hS₀1]
+      exact (hP₁_bd dir ht).trans (by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left ht2 (by positivity : 0 ≤ M * K ^ 3))
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      exact (continuous_const.mul (continuousOn_prod_right hcont_g.1 ht)).add
+        (continuousOn_prod_right hcont_g.2.1 ht)
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      rw [Real.norm_eq_abs]; exact hP₂_bd dir ht
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+      exact ((continuous_const.mul (continuousOn_prod_right hcont_g.1 ht)).add
+        (continuous_const.mul (continuousOn_prod_right hcont_g.2.1 ht))).add
+        (continuous_const.mul (continuousOn_prod_right hcont_g.2.2 ht))
+  let c₀ : ℝ := 2 * ∫ dir : Sphere2, (∫ t in Ioo 0 S₀, P₀ dir t) ∂sphereMeasure
+  let c₁ : ℝ := 2 * ∫ dir : Sphere2, (∫ t in Ioo 0 S₀, P₁ dir t) ∂sphereMeasure
+  let c₂ : ℝ := 2 * ∫ dir : Sphere2, (∫ t in Ioo 0 S₀, P₂ dir t) ∂sphereMeasure
+  let u₀ : ℝ := c₀ / (4 * Real.pi)
+  let u₁ : ℝ := c₁ / (4 * Real.pi)
+  let u₂ : ℝ := c₂ / (4 * Real.pi)
+  have hinner : ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |(∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
+          ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure) /
+        (4 * Real.pi) - (u₀ + u₁ * p + u₂ * p ^ 2 + ((0 : ℝ) * p + 0 * p ^ 2) * Real.log p)| ≤
+        (30 * M * K ^ 3) * (p ^ 2 * Real.sqrt p) := by
+    intro p hp
+    have hp0 : 0 < p := hp.1
+    have hsq_pos : 0 < Real.sqrt p := Real.sqrt_pos.mpr hp0
+    have hsq_lt_S₀ : Real.sqrt p < S₀ := by rw [Real.sqrt_lt' hS₀]; linarith [hp.2]
+    have hpt_err : ∀ (dir : Sphere2) {t : ℝ}, t ∈ Ioo (Real.sqrt p) S₀ →
+        |ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+          (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)| ≤
+          10 * M * K ^ 3 * (p ^ 3 / t ^ 2) := by
+      intro dir t ht
+      have ht0 : 0 < t := hsq_pos.trans ht.1
+      have ht1 : t < 1 := ht.2.trans hS₀1
+      have ht_mem : t ∈ Ioo 0 S₀ := ⟨ht0, ht.2⟩
+      have hpt_lt_t : p / t < t := by
+        rw [div_lt_iff₀ ht0]
+        calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+          _ < t * t := mul_lt_mul ht.1 ht.1.le hsq_pos ht0.le
+      have hpt_lt_S₀ : p / t < S₀ := hpt_lt_t.trans ht.2
+      have hpt_pos : 0 < p / t := div_pos hp0 ht0
+      have hpt_sq : p / t ^ 2 < 1 := by
+        rw [div_lt_one (pow_pos ht0 2)]
+        calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+          _ < t * t := mul_lt_mul ht.1 ht.1.le hsq_pos ht0.le
+          _ = t ^ 2 := by ring
+      have hpt_lt1 : p / t < 1 := hpt_lt_S₀.trans hS₀1
+      have h1pt : 1 - S₀ < 1 - p / t := by linarith
+      have h1pt0 : 0 < 1 - p / t := h1S.trans h1pt
+      let u : ℝ := p / t / (1 - p / t)
+      let v : ℝ := t / (1 - t)
+      have hu_mem : u ∈ Icc 0 U₀ := hv_mem ⟨hpt_pos, hpt_lt_S₀⟩
+      have hv_m : v ∈ Icc 0 U₀ := hv_mem ht_mem
+      have hu_le : u ≤ K * (p / t) := hv_le ⟨hpt_pos, hpt_lt_S₀⟩
+      have hinv1pt : (1 - p / t)⁻¹ ≤ K := inv_anti₀ h1S h1pt.le
+      have hKpt_nn : 0 ≤ ds4RadialKernel p t := by
+        unfold ds4RadialKernel; positivity
+      have hKpt_le : ds4RadialKernel p t ≤ t := by
+        unfold ds4RadialKernel
+        rw [div_le_iff₀ ht0]
+        have h1 : t - p / t ≤ t := by linarith
+        have h2 : 0 ≤ t - p / t := by linarith
+        nlinarith
+      have hnv := norm_null_vec dir
+      let a : Event4 := (-1, -(dir : Space3))
+      let yv : Event4 := rayPoint (dir : Space3) 0 v
+      have hray_u : ∀ x : ℝ, rayPoint (dir : Space3) x v = yv + x • a := fun x => by
+        simp only [rayPoint, yv, a, zero_smul, add_zero]; abel
+      have ht3_u := taylor3_bound hU₀_nn
+        (f := fun x => R₃ (yv + x • a))
+        (f' := fun x => fderiv ℝ R₃ (yv + x • a) a)
+        (f'' := fun x => secondDerivative R₃ (yv + x • a) a a)
+        (f''' := fun x => thirdDeriv R₃ (yv + x • a) a a a)
+        (M := M)
+        (fun x _ => hasDerivAt_ray_val hR₃ yv a x)
+        (fun x _ => hasDerivAt_ray_fderiv hR₃ yv a a x)
+        (fun x _ => hasDerivAt_ray_snd hR₃ yv a a a x)
+        (fun x hx => by rw [← hray_u x]; exact hT3 dir x v hx hv_m a a a hnv.2 hnv.2 hnv.2)
+        u hu_mem
+      have hR3_eq : R₃ (ds4PointST (dir : Space3) (p / t) t) = R₃ (yv + u • a) := by
+        rw [ds4PointST_eq_rayPoint, hray_u u]
+      have h0_u : R₃ (yv + (0 : ℝ) • a) = g₀ dir t := by simp only [zero_smul, add_zero, yv, g₀, v]
+      have h1_u : fderiv ℝ R₃ (yv + (0 : ℝ) • a) a = g₁ dir t := by
+        simp only [zero_smul, add_zero, yv, g₁, v, a]
+      have h2_u : secondDerivative R₃ (yv + (0 : ℝ) • a) a a = g₂ dir t := by
+        simp only [zero_smul, add_zero, yv, g₂, v, a]
+      rw [← hR3_eq, h0_u, h1_u, h2_u] at ht3_u
+      have hdecomp : ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+          (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t) =
+          ds4RadialKernel p t * (R₃ (ds4PointST (dir : Space3) (p / t) t) -
+            (g₀ dir t + g₁ dir t * u + g₂ dir t / 2 * u ^ 2)) +
+          g₁ dir t * ((-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+            ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹) +
+          (g₂ dir t / 2) * ((-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5) +
+            ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2) := by
+        have htp : t - p ≠ 0 := ne_of_gt (by
+          have : p < t * t := by
+            calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+              _ < t * t := mul_lt_mul ht.1 ht.1.le hsq_pos ht0.le
+          nlinarith [ht1])
+        have h1pt_eq : 1 - p / t = (t - p) / t := by field_simp [ht0.ne']
+        simp only [P₀, P₁, P₂, ds4RadialKernel, u, h1pt_eq]
+        field_simp [ht0.ne', htp]
+        ring
+      rw [hdecomp]
+      have he1 : |ds4RadialKernel p t * (R₃ (ds4PointST (dir : Space3) (p / t) t) -
+          (g₀ dir t + g₁ dir t * u + g₂ dir t / 2 * u ^ 2))| ≤
+          M / 6 * K ^ 3 * (p ^ 3 / t ^ 2) := by
+        rw [abs_mul, abs_of_nonneg hKpt_nn]
+        calc ds4RadialKernel p t * |R₃ (ds4PointST (dir : Space3) (p / t) t) -
+              (g₀ dir t + g₁ dir t * u + g₂ dir t / 2 * u ^ 2)|
+            ≤ t * (M / 6 * u ^ 3) := mul_le_mul hKpt_le ht3_u (abs_nonneg _) ht0.le
+          _ ≤ t * (M / 6 * (K * (p / t)) ^ 3) :=
+              mul_le_mul_of_nonneg_left
+                (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu_mem.1 hu_le 3) (by positivity))
+                ht0.le
+          _ = M / 6 * K ^ 3 * (p ^ 3 / t ^ 2) := by field_simp [ht0.ne']
+      have he2 : |g₁ dir t * ((-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+          ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹)| ≤
+          (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) := by
+        rw [abs_mul]
+        have hf : |(-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+            ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹| ≤
+            (4 + K) * (p ^ 3 / t ^ 4) := by
+          have s1 := abs_add_le (-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5)
+            (ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹)
+          have s2 := abs_add_le (-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4) (p ^ 4 / t ^ 5)
+          have s3 := abs_add_le (-(2 * p ^ 3 / t ^ 3)) (p ^ 3 / t ^ 4)
+          rw [abs_neg, abs_of_pos (by positivity : 0 < 2 * p ^ 3 / t ^ 3),
+            abs_of_pos (by positivity : 0 < p ^ 3 / t ^ 4)] at s3
+          rw [abs_of_pos (by positivity : 0 < p ^ 4 / t ^ 5)] at s2
+          rw [abs_of_nonneg (by positivity :
+            0 ≤ ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹)] at s1
+          have b1 : 2 * p ^ 3 / t ^ 3 ≤ 2 * (p ^ 3 / t ^ 4) := by
+            have : t ≤ 1 := ht1.le
+            have : 2 * p ^ 3 / t ^ 3 = t * (2 * (p ^ 3 / t ^ 4)) := by field_simp [ht0.ne']
+            rw [this]; simpa only [one_mul] using
+              mul_le_mul_of_nonneg_right ht1.le (by positivity : 0 ≤ 2 * (p ^ 3 / t ^ 4))
+          have b2 : p ^ 4 / t ^ 5 ≤ p ^ 3 / t ^ 4 := by
+            have : p ^ 4 / t ^ 5 = (p / t) * (p ^ 3 / t ^ 4) := by field_simp [ht0.ne']
+            rw [this]; simpa only [one_mul] using
+              mul_le_mul_of_nonneg_right hpt_lt1.le (by positivity : 0 ≤ p ^ 3 / t ^ 4)
+          have b3 : ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹ ≤ K * (p ^ 3 / t ^ 4) := by
+            calc ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹
+                ≤ (t * (p / t) ^ 3) * K :=
+                  mul_le_mul (mul_le_mul_of_nonneg_right hKpt_le (by positivity))
+                    hinv1pt (by positivity) (by positivity)
+              _ = t ^ 2 * (K * (p ^ 3 / t ^ 4)) := by field_simp [ht0.ne']
+              _ ≤ 1 * (K * (p ^ 3 / t ^ 4)) :=
+                  mul_le_mul_of_nonneg_right (by nlinarith : t ^ 2 ≤ 1) (by positivity)
+              _ = K * (p ^ 3 / t ^ 4) := one_mul _
+          linarith
+        calc |g₁ dir t| * |(-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+              ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹|
+            ≤ (M / 2 * (K * t) ^ 2) * ((4 + K) * (p ^ 3 / t ^ 4)) :=
+              mul_le_mul (hg₁_bd dir ht_mem) hf (abs_nonneg _) (by positivity)
+          _ = M / 2 * (4 * K ^ 2 + K ^ 3) * (p ^ 3 / t ^ 2) := by field_simp [ht0.ne']
+          _ ≤ (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) := by
+              have h45 : 4 * K ^ 2 + K ^ 3 ≤ 5 * K ^ 3 := by linarith
+              have := mul_le_mul_of_nonneg_left h45 (by positivity : 0 ≤ M / 2)
+              have := mul_le_mul_of_nonneg_right this (by positivity : 0 ≤ p ^ 3 / t ^ 2)
+              linarith [show M / 2 * (5 * K ^ 3) * (p ^ 3 / t ^ 2) =
+                (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) by ring]
+      have he3 : |(g₂ dir t / 2) * ((-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5) +
+          ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2)| ≤
+          (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) := by
+        rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        have hf : |(-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5) +
+            ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2| ≤
+            (3 + 2 * K ^ 2) * (p ^ 3 / t ^ 3) := by
+          have s1 := abs_add_le (-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5)
+            (ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2)
+          have s2 := abs_add_le (-(2 * p ^ 3 / t ^ 3)) (p ^ 4 / t ^ 5)
+          rw [abs_neg, abs_of_pos (by positivity : 0 < 2 * p ^ 3 / t ^ 3),
+            abs_of_pos (by positivity : 0 < p ^ 4 / t ^ 5)] at s2
+          have h2pt : 0 ≤ 2 - p / t := by linarith
+          rw [abs_of_nonneg (by positivity :
+            0 ≤ ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2)] at s1
+          have b1 : p ^ 4 / t ^ 5 ≤ p ^ 3 / t ^ 3 := by
+            have : p ^ 4 / t ^ 5 = (p / t ^ 2) * (p ^ 3 / t ^ 3) := by field_simp [ht0.ne']
+            rw [this]; simpa only [one_mul] using
+              mul_le_mul_of_nonneg_right hpt_sq.le (by positivity : 0 ≤ p ^ 3 / t ^ 3)
+          have b2 : ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2 ≤
+              2 * K ^ 2 * (p ^ 3 / t ^ 3) := by
+            have h2le : 2 - p / t ≤ 2 := by linarith
+            have hk2 : (1 - p / t)⁻¹ ^ 2 ≤ K ^ 2 := pow_le_pow_left₀ (by positivity) hinv1pt 2
+            calc ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2
+                ≤ (t * (p / t) ^ 3 * 2) * K ^ 2 :=
+                  mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_right hKpt_le (by positivity))
+                    h2le h2pt (by positivity)) hk2 (by positivity) (by positivity)
+              _ = t * (2 * K ^ 2 * (p ^ 3 / t ^ 3)) := by field_simp [ht0.ne']
+              _ ≤ 1 * (2 * K ^ 2 * (p ^ 3 / t ^ 3)) :=
+                  mul_le_mul_of_nonneg_right ht1.le (by positivity)
+              _ = 2 * K ^ 2 * (p ^ 3 / t ^ 3) := one_mul _
+          linarith [show 2 * p ^ 3 / t ^ 3 + p ^ 3 / t ^ 3 + 2 * K ^ 2 * (p ^ 3 / t ^ 3) =
+            (3 + 2 * K ^ 2) * (p ^ 3 / t ^ 3) by ring]
+        calc |g₂ dir t| / 2 * |(-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5) +
+              ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2|
+            ≤ (M * (K * t) / 2) * ((3 + 2 * K ^ 2) * (p ^ 3 / t ^ 3)) :=
+              mul_le_mul (div_le_div_of_nonneg_right (hg₂_bd dir ht_mem) (by norm_num))
+                hf (abs_nonneg _) (by positivity)
+          _ = M / 2 * (3 * K + 2 * K ^ 3) * (p ^ 3 / t ^ 2) := by field_simp [ht0.ne']
+          _ ≤ (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) := by
+              have h35 : 3 * K + 2 * K ^ 3 ≤ 5 * K ^ 3 := by linarith [hK2.trans hK3]
+              have := mul_le_mul_of_nonneg_left h35 (by positivity : 0 ≤ M / 2)
+              have := mul_le_mul_of_nonneg_right this (by positivity : 0 ≤ p ^ 3 / t ^ 2)
+              linarith [show M / 2 * (5 * K ^ 3) * (p ^ 3 / t ^ 2) =
+                (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) by ring]
+      have s1 := abs_add_le
+        (ds4RadialKernel p t * (R₃ (ds4PointST (dir : Space3) (p / t) t) -
+          (g₀ dir t + g₁ dir t * u + g₂ dir t / 2 * u ^ 2)) +
+          g₁ dir t * ((-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+            ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹))
+        ((g₂ dir t / 2) * ((-(2 * p ^ 3 / t ^ 3) + p ^ 4 / t ^ 5) +
+          ds4RadialKernel p t * (p / t) ^ 3 * (2 - p / t) * (1 - p / t)⁻¹ ^ 2))
+      have s2 := abs_add_le
+        (ds4RadialKernel p t * (R₃ (ds4PointST (dir : Space3) (p / t) t) -
+          (g₀ dir t + g₁ dir t * u + g₂ dir t / 2 * u ^ 2)))
+        (g₁ dir t * ((-(2 * p ^ 3 / t ^ 3) + p ^ 3 / t ^ 4 + p ^ 4 / t ^ 5) +
+          ds4RadialKernel p t * (p / t) ^ 3 * (1 - p / t)⁻¹))
+      have hnn : 0 ≤ M * K ^ 3 * (p ^ 3 / t ^ 2) := by positivity
+      linarith [show M / 6 * K ^ 3 * (p ^ 3 / t ^ 2) + (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) +
+        (5 / 2) * M * K ^ 3 * (p ^ 3 / t ^ 2) = (31 / 6) * (M * K ^ 3 * (p ^ 3 / t ^ 2)) by ring]
+    have hdir_bd : ∀ dir : Sphere2,
+        |(∫ t in Ioo (Real.sqrt p) S₀,
+            ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) -
+          ((∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+            p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t))| ≤
+          15 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+      intro dir
+      have hsplit_P : ∀ (P : ℝ → ℝ), IntegrableOn P (Ioo 0 S₀) →
+          ∫ t in Ioo (Real.sqrt p) S₀, P t =
+            (∫ t in Ioo 0 S₀, P t) - ∫ t in Ioo 0 (Real.sqrt p), P t := by
+        intro P hP
+        have hun : Ioo (0 : ℝ) S₀ = Ioo 0 (Real.sqrt p) ∪ Ico (Real.sqrt p) S₀ := by
+          ext t; simp only [mem_Ioo, mem_union, mem_Ico]
+          constructor
+          · intro ⟨h1, h2⟩
+            by_cases hlt : t < Real.sqrt p
+            · exact Or.inl ⟨h1, hlt⟩
+            · exact Or.inr ⟨not_lt.mp hlt, h2⟩
+          · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+            · exact ⟨h1, h2.trans hsq_lt_S₀⟩
+            · exact ⟨hsq_pos.trans_le h1, h2⟩
+        have hdisj : Disjoint (Ioo (0 : ℝ) (Real.sqrt p)) (Ico (Real.sqrt p) S₀) :=
+          Set.disjoint_left.mpr fun _ h1 h2 => not_lt.mpr h2.1 h1.2
+        have h1 : IntegrableOn P (Ioo 0 (Real.sqrt p)) :=
+          hP.mono_set (Ioo_subset_Ioo_right hsq_lt_S₀.le)
+        have h2 : IntegrableOn P (Ico (Real.sqrt p) S₀) :=
+          hP.mono_set fun _ hx => ⟨hsq_pos.trans_le hx.1, hx.2⟩
+        have hu := setIntegral_union hdisj measurableSet_Ico h1 h2
+        rw [← hun, setIntegral_congr_set Ioo_ae_eq_Ico.symm] at hu
+        linarith
+      have hP0_hi : IntegrableOn (P₀ dir) (Ioo (Real.sqrt p) S₀) :=
+        (hP_int_all dir).1.mono_set (Ioo_subset_Ioo_left hsq_pos.le)
+      have hP1_hi : IntegrableOn (fun t => p * P₁ dir t) (Ioo (Real.sqrt p) S₀) :=
+        ((hP_int_all dir).2.1.mono_set (Ioo_subset_Ioo_left hsq_pos.le)).const_mul p
+      have hP2_hi : IntegrableOn (fun t => p ^ 2 * P₂ dir t) (Ioo (Real.sqrt p) S₀) :=
+        ((hP_int_all dir).2.2.mono_set (Ioo_subset_Ioo_left hsq_pos.le)).const_mul (p ^ 2)
+      have hL_hi : IntegrableOn (fun t =>
+          ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) (Ioo (Real.sqrt p) S₀) := by
+        have hK_c : ContinuousOn (ds4RadialKernel p) (Icc (Real.sqrt p) S₀) := by
+          unfold ds4RadialKernel
+          exact continuousOn_div_real
+            ((continuousOn_id.sub (continuousOn_div_real continuousOn_const continuousOn_id
+              fun (t : ℝ) (ht : t ∈ Icc (Real.sqrt p) S₀) => (hsq_pos.trans_le ht.1).ne')).pow 2)
+            continuousOn_id fun (t : ℝ) (ht : t ∈ Icc (Real.sqrt p) S₀) =>
+              (hsq_pos.trans_le ht.1).ne'
+        have hpsq : p < Real.sqrt p := by
+          calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+            _ < Real.sqrt p * 1 := mul_lt_mul_of_pos_left (hsq_lt_S₀.trans hS₀1) hsq_pos
+            _ = Real.sqrt p := mul_one _
+        exact integrableOn_Ioo_of_cont <| hK_c.mul <|
+          hR₃.continuous.comp_continuousOn <|
+            continuousOn_prod_left (F := fun (d : Sphere2) (t : ℝ) =>
+              ds4PointST (d : Space3) (p / t) t) (continuousOn_ds4PointST hp0 hpsq hS₀1) dir
+      have hP01_hi : IntegrableOn (fun t => P₀ dir t + p * P₁ dir t) (Ioo (Real.sqrt p) S₀) :=
+        hP0_hi.add hP1_hi
+      have hP012_hi : IntegrableOn (fun t => P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)
+          (Ioo (Real.sqrt p) S₀) := hP01_hi.add hP2_hi
+      have hdiff_eq :
+          (∫ t in Ioo (Real.sqrt p) S₀,
+              ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) -
+            ((∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+              p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t)) =
+          (∫ t in Ioo (Real.sqrt p) S₀,
+            (ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+              (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t))) -
+          ((∫ t in Ioo 0 (Real.sqrt p), P₀ dir t) +
+            p * (∫ t in Ioo 0 (Real.sqrt p), P₁ dir t) +
+            p ^ 2 * (∫ t in Ioo 0 (Real.sqrt p), P₂ dir t)) := by
+        rw [integral_sub hL_hi hP012_hi, integral_add hP01_hi hP2_hi, integral_add hP0_hi hP1_hi,
+          integral_const_mul, integral_const_mul,
+          hsplit_P (P₀ dir) (hP_int_all dir).1,
+          hsplit_P (P₁ dir) (hP_int_all dir).2.1,
+          hsplit_P (P₂ dir) (hP_int_all dir).2.2]
+        ring
+      rw [hdiff_eq]
+      have hvol_sq : volume.real (Ioo (0 : ℝ) (Real.sqrt p)) = Real.sqrt p := by
+        rw [Measure.real, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal hsq_pos.le]
+      have ht0 : |∫ t in Ioo 0 (Real.sqrt p), P₀ dir t| ≤ M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+        rw [← Real.norm_eq_abs]
+        have hb := norm_setIntegral_le_of_norm_le_const (μ := volume)
+          (s := Ioo (0 : ℝ) (Real.sqrt p)) (hs := measure_Ioo_lt_top)
+          (C := M * K ^ 3 * p ^ 2) (f := P₀ dir) fun t ht => by
+            rw [Real.norm_eq_abs]
+            have ht4 : t ^ 4 ≤ p ^ 2 := by
+              have h2 : t ^ 2 ≤ p := by
+                calc t ^ 2 ≤ (Real.sqrt p) ^ 2 := pow_le_pow_left₀ ht.1.le ht.2.le 2
+                  _ = p := Real.sq_sqrt hp0.le
+              nlinarith [sq_nonneg t, show t ^ 4 = (t ^ 2) ^ 2 by ring]
+            exact (hP₀_bd dir ⟨ht.1, ht.2.trans hsq_lt_S₀⟩).trans
+              (mul_le_mul_of_nonneg_left ht4 (by positivity))
+        rw [hvol_sq] at hb
+        linarith
+      have ht1 : |p * ∫ t in Ioo 0 (Real.sqrt p), P₁ dir t| ≤
+          M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+        rw [abs_mul, abs_of_pos hp0, ← Real.norm_eq_abs]
+        have hb := norm_setIntegral_le_of_norm_le_const (μ := volume)
+          (s := Ioo (0 : ℝ) (Real.sqrt p)) (hs := measure_Ioo_lt_top)
+          (C := M * K ^ 3 * p) (f := P₁ dir) fun t ht => by
+            rw [Real.norm_eq_abs]
+            have ht2 : t ^ 2 ≤ p := by
+              calc t ^ 2 ≤ (Real.sqrt p) ^ 2 := pow_le_pow_left₀ ht.1.le ht.2.le 2
+                _ = p := Real.sq_sqrt hp0.le
+            exact (hP₁_bd dir ⟨ht.1, ht.2.trans hsq_lt_S₀⟩).trans
+              (mul_le_mul_of_nonneg_left ht2 (by positivity))
+        rw [hvol_sq] at hb
+        have hm := mul_le_mul_of_nonneg_left hb hp0.le
+        linarith [show p * (M * K ^ 3 * p * Real.sqrt p) =
+          M * K ^ 3 * (p ^ 2 * Real.sqrt p) by ring]
+      have ht2 : |p ^ 2 * ∫ t in Ioo 0 (Real.sqrt p), P₂ dir t| ≤
+          3 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+        rw [abs_mul, abs_of_pos (sq_pos_of_pos hp0), ← Real.norm_eq_abs]
+        have hb := norm_setIntegral_le_of_norm_le_const (μ := volume)
+          (s := Ioo (0 : ℝ) (Real.sqrt p)) (hs := measure_Ioo_lt_top)
+          (C := 3 * M * K ^ 3) (f := P₂ dir) fun t ht => by
+            rw [Real.norm_eq_abs]; exact hP₂_bd dir ⟨ht.1, ht.2.trans hsq_lt_S₀⟩
+        rw [hvol_sq] at hb
+        have hm := mul_le_mul_of_nonneg_left hb (sq_nonneg p)
+        linarith [show p ^ 2 * (3 * M * K ^ 3 * Real.sqrt p) =
+          3 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) by ring]
+      have hdom : |∫ t in Ioo (Real.sqrt p) S₀,
+          (ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+            (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t))| ≤
+          10 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+        have hint_dom : IntegrableOn (fun t : ℝ => 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2))
+            (Ioo (Real.sqrt p) S₀) :=
+          (integrableOn_Ioo_inv_pow hsq_pos 2).const_mul _
+        have hint_lhs : IntegrableOn (fun t =>
+            |ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+              (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)|) (Ioo (Real.sqrt p) S₀) :=
+          (hL_hi.sub hP012_hi).norm
+        calc |∫ t in Ioo (Real.sqrt p) S₀,
+              (ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+                (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t))|
+            ≤ ∫ t in Ioo (Real.sqrt p) S₀,
+              |ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+                (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)| :=
+              abs_integral_le_integral_abs
+          _ ≤ ∫ t in Ioo (Real.sqrt p) S₀, 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2) := by
+              refine setIntegral_mono_on hint_lhs hint_dom measurableSet_Ioo fun t ht => ?_
+              rw [show 10 * M * K ^ 3 * p ^ 3 * (1 / t ^ 2) =
+                10 * M * K ^ 3 * (p ^ 3 / t ^ 2) by ring]
+              exact hpt_err dir ht
+          _ = 10 * M * K ^ 3 * p ^ 3 * (1 / Real.sqrt p - 1 / S₀) := by
+              rw [integral_const_mul, integral_Ioo_inv_sq_val hsq_pos hsq_lt_S₀]
+          _ ≤ 10 * M * K ^ 3 * p ^ 3 * (1 / Real.sqrt p) := by
+              refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+              linarith [div_pos one_pos hS₀]
+          _ = 10 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by
+              have hsq_eq : p ^ 3 * (1 / Real.sqrt p) = p ^ 2 * Real.sqrt p := by
+                rw [one_div, mul_inv_eq_iff_eq_mul₀ hsq_pos.ne']
+                calc p ^ 3 = p ^ 2 * p := by ring
+                  _ = p ^ 2 * (Real.sqrt p * Real.sqrt p) := by rw [Real.mul_self_sqrt hp0.le]
+                  _ = p ^ 2 * Real.sqrt p * Real.sqrt p := by ring
+              rw [mul_assoc, hsq_eq]
+      have s1 := abs_sub
+        (∫ t in Ioo (Real.sqrt p) S₀,
+          (ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t) -
+            (P₀ dir t + p * P₁ dir t + p ^ 2 * P₂ dir t)))
+        ((∫ t in Ioo 0 (Real.sqrt p), P₀ dir t) +
+          p * (∫ t in Ioo 0 (Real.sqrt p), P₁ dir t) +
+          p ^ 2 * (∫ t in Ioo 0 (Real.sqrt p), P₂ dir t))
+      have s2 := abs_add_le
+        ((∫ t in Ioo 0 (Real.sqrt p), P₀ dir t) + p * (∫ t in Ioo 0 (Real.sqrt p), P₁ dir t))
+        (p ^ 2 * (∫ t in Ioo 0 (Real.sqrt p), P₂ dir t))
+      have s3 := abs_add_le (∫ t in Ioo 0 (Real.sqrt p), P₀ dir t)
+        (p * (∫ t in Ioo 0 (Real.sqrt p), P₁ dir t))
+      linarith
+    rw [ds4SquareProfile_fold hS₀ hS₀1 hp0 hp.2 hR₃.continuous]
+    have h4pi : 0 < 4 * Real.pi := by positivity
+    have hsub_sp :
+        (2 * ∫ dir : Sphere2, (∫ t in Ioo (Real.sqrt p) S₀,
+          ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure) /
+          (4 * Real.pi) - (u₀ + u₁ * p + u₂ * p ^ 2 + ((0 : ℝ) * p + 0 * p ^ 2) * Real.log p) =
+        2 / (4 * Real.pi) * ∫ dir : Sphere2,
+          ((∫ t in Ioo (Real.sqrt p) S₀,
+              ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) -
+            ((∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+              p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t))) ∂sphereMeasure := by
+      have hiL : Integrable (fun dir : Sphere2 =>
+          ∫ t in Ioo (Real.sqrt p) S₀,
+            ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) sphereMeasure := by
+        have hK_c : ContinuousOn (ds4RadialKernel p) (Icc (Real.sqrt p) S₀) := by
+          unfold ds4RadialKernel
+          exact continuousOn_div_real
+            ((continuousOn_id.sub (continuousOn_div_real continuousOn_const continuousOn_id
+              fun (t : ℝ) (ht : t ∈ Icc (Real.sqrt p) S₀) => (hsq_pos.trans_le ht.1).ne')).pow 2)
+            continuousOn_id fun (t : ℝ) (ht : t ∈ Icc (Real.sqrt p) S₀) =>
+              (hsq_pos.trans_le ht.1).ne'
+        have hpsq : p < Real.sqrt p := by
+          calc p = Real.sqrt p * Real.sqrt p := (Real.mul_self_sqrt hp0.le).symm
+            _ < Real.sqrt p * 1 := mul_lt_mul_of_pos_left (hsq_lt_S₀.trans hS₀1) hsq_pos
+            _ = Real.sqrt p := mul_one _
+        exact integrable_sphere_of_continuous <|
+          continuous_sphere_setIntegral_Ioo <|
+            (hK_c.comp continuous_snd.continuousOn
+              fun (q : Sphere2 × ℝ) (hq : q ∈ (univ : Set Sphere2) ×ˢ Icc (Real.sqrt p) S₀) =>
+                hq.2).mul
+              (hR₃.continuous.comp_continuousOn (continuousOn_ds4PointST hp0 hpsq hS₀1))
+      have hi0 : Integrable (fun dir : Sphere2 => ∫ t in Ioo 0 S₀, P₀ dir t) sphereMeasure :=
+        integrable_sphere_of_continuous hI_cont.1
+      have hi1 : Integrable (fun dir : Sphere2 => p * ∫ t in Ioo 0 S₀, P₁ dir t) sphereMeasure :=
+        (integrable_sphere_of_continuous hI_cont.2.1).const_mul p
+      have hi2 : Integrable (fun dir : Sphere2 => p ^ 2 * ∫ t in Ioo 0 S₀, P₂ dir t)
+          sphereMeasure :=
+        (integrable_sphere_of_continuous hI_cont.2.2).const_mul (p ^ 2)
+      have hi01 : Integrable (fun dir : Sphere2 =>
+          (∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t)) sphereMeasure :=
+        hi0.add hi1
+      have hi012 : Integrable (fun dir : Sphere2 =>
+          (∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+          p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t)) sphereMeasure := hi01.add hi2
+      rw [integral_sub hiL hi012, integral_add hi01 hi2, integral_add hi0 hi1,
+        integral_const_mul, integral_const_mul]
+      simp only [u₀, u₁, u₂, c₀, c₁, c₂]
+      ring
+    rw [hsub_sp, abs_mul, abs_of_pos (by positivity : 0 < 2 / (4 * Real.pi))]
+    have hsp_bd : |∫ dir : Sphere2,
+        ((∫ t in Ioo (Real.sqrt p) S₀,
+            ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) -
+          ((∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+            p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t))) ∂sphereMeasure| ≤
+        4 * Real.pi * (15 * M * K ^ 3 * (p ^ 2 * Real.sqrt p)) := by
+      rw [← Real.norm_eq_abs]
+      have hb := norm_integral_le_of_norm_le_const (μ := sphereMeasure)
+        (C := 15 * M * K ^ 3 * (p ^ 2 * Real.sqrt p))
+        (Eventually.of_forall fun dir => by rw [Real.norm_eq_abs]; exact hdir_bd dir)
+      rw [sphereMeasure_real_univ] at hb
+      linarith
+    calc 2 / (4 * Real.pi) * |∫ dir : Sphere2,
+          ((∫ t in Ioo (Real.sqrt p) S₀,
+              ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) -
+            ((∫ t in Ioo 0 S₀, P₀ dir t) + p * (∫ t in Ioo 0 S₀, P₁ dir t) +
+              p ^ 2 * (∫ t in Ioo 0 S₀, P₂ dir t))) ∂sphereMeasure|
+        ≤ 2 / (4 * Real.pi) * (4 * Real.pi * (15 * M * K ^ 3 * (p ^ 2 * Real.sqrt p))) :=
+          mul_le_mul_of_nonneg_left hsp_bd (by positivity)
+      _ = 30 * M * K ^ 3 * (p ^ 2 * Real.sqrt p) := by field_simp [Real.pi_ne_zero]; ring
+  have hm := mul_inv_one_sub_pow_four_approx hp₀ hp₀1 hinner
+  refine ⟨4 * Real.pi * u₀, 4 * Real.pi * (u₁ + 4 * u₀),
+    4 * Real.pi * (u₂ + 4 * u₁ + 10 * u₀),
+    4 * Real.pi * (30 * M * K ^ 3 + 250 * (|u₀| + |u₁| + |u₂| + |(0 : ℝ)| + |(0 : ℝ)|)) /
+      (1 - S₀ ^ 2 / 2) ^ 4, by positivity, fun p hp => ?_⟩
+  have h1 := hm p hp
+  have heq_lhs : 4 * Real.pi * (1 - p)⁻¹ ^ 4 *
+      ((∫ dir : Sphere2, (∫ t in Ioo (p / S₀) S₀,
+        ds4RadialKernel p t * R₃ (ds4PointST (dir : Space3) (p / t) t)) ∂sphereMeasure) /
+        (4 * Real.pi)) = ds4SquareProfile S₀ (ds4TaylorRem3 φ) p := by
+    unfold ds4SquareProfile; simp only [R₃]; field_simp [Real.pi_ne_zero]
+  have heq_log : (4 * Real.pi * (0 : ℝ) * p + 4 * Real.pi * ((0 : ℝ) + 4 * 0) * p ^ 2) *
+      Real.log p = 0 := by ring
+  rw [heq_lhs, heq_log, add_zero] at h1
+  exact h1
+
+theorem ds4SquareProfile_smooth_approx {S₀ : ℝ} (hS₀ : 0 < S₀) (hS₀1 : S₀ < 1)
+    {φ : Event4 → ℝ} (hφ : ContDiff ℝ ∞ φ) :
+    let box_val := waveOperator φ (-1, 0) - 2 * fderiv ℝ φ (-1, 0) (1, 0)
+    ∃ A₀ A₁ A₂ C : ℝ, 0 ≤ C ∧ ∀ p ∈ Ioo (0 : ℝ) (S₀ ^ 2 / 2),
+      |ds4SquareProfile S₀ φ p -
+        (A₀ + A₁ * p + A₂ * p ^ 2 +
+          (8 * Real.pi * φ (-1, 0) * p +
+            (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * p ^ 2) * Real.log p)| ≤
+        C * (p ^ 2 * Real.sqrt p) := by
+  intro box_val
+  have h0 := ds4SquareMonomial0_approx hS₀ hS₀1
+  obtain ⟨b₁0, b₁1, b₁2, C₁, hC₁, h1⟩ := ds4SquareMonomial1_approx hS₀ hS₀1
+  obtain ⟨b₂0, b₂1, b₂2, C₂, hC₂, h2⟩ := ds4SquareMonomial2_approx hS₀ hS₀1
+  obtain ⟨b₃0, b₃1, b₃2, C₃, hC₃, h3⟩ := ds4SquareMonomial3_approx hS₀ hS₀1
+  obtain ⟨bᵣ0, bᵣ1, bᵣ2, Cᵣ, hCᵣ, hᵣ⟩ := ds4SquareProfile_taylorRem3_approx hS₀ hS₀1 hφ
+  let c0 : ℝ := φ (-1, 0)
+  let c1 : ℝ := fderiv ℝ φ (-1, 0) (1, 0)
+  let c2 : ℝ := (1 / 2) * secondDerivative φ (-1, 0) (1, 0) (1, 0)
+  let c3 : ℝ := (1 / 6) * ∑ i : Fin 3,
+    secondDerivative φ (-1, 0) (0, EuclideanSpace.single i 1) (0, EuclideanSpace.single i 1)
+  let C₀ : ℝ := 4 * Real.pi * (250 * (S₀ ^ 2 + 4 * |Real.log S₀| + 1 / S₀ ^ 2 + 2)) /
+    (1 - S₀ ^ 2 / 2) ^ 4
+  have hC₀ : 0 ≤ C₀ := by
+    have : 0 < 1 - S₀ ^ 2 / 2 := by nlinarith
+    simp only [C₀]; positivity
+  refine ⟨c0 * (4 * Real.pi * S₀ ^ 2) + c1 * b₁0 + c2 * b₂0 + c3 * b₃0 + bᵣ0,
+    c0 * (4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀)) + c1 * b₁1 + c2 * b₂1 + c3 * b₃1 + bᵣ1,
+    c0 * (4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2)) +
+      c1 * b₁2 + c2 * b₂2 + c3 * b₃2 + bᵣ2,
+    |c0| * C₀ + |c1| * C₁ + |c2| * C₂ + |c3| * C₃ + Cᵣ, by positivity, fun p hp => ?_⟩
+  rw [ds4SquareProfile_decomp hS₀ hS₀1 hp.1 hp.2 hφ]
+  have hsplit : c0 * ds4SquareMonomial0 S₀ p + c1 * ds4SquareMonomial1 S₀ p +
+      c2 * ds4SquareMonomial2 S₀ p + c3 * ds4SquareMonomial3 S₀ p +
+      ds4SquareProfile S₀ (ds4TaylorRem3 φ) p -
+      (c0 * (4 * Real.pi * S₀ ^ 2) + c1 * b₁0 + c2 * b₂0 + c3 * b₃0 + bᵣ0 +
+        (c0 * (4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀)) +
+          c1 * b₁1 + c2 * b₂1 + c3 * b₃1 + bᵣ1) * p +
+        (c0 * (4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2)) +
+          c1 * b₁2 + c2 * b₂2 + c3 * b₃2 + bᵣ2) * p ^ 2 +
+        (8 * Real.pi * φ (-1, 0) * p +
+          (32 * Real.pi * φ (-1, 0) - 4 * Real.pi * box_val) * p ^ 2) * Real.log p) =
+      c0 * (ds4SquareMonomial0 S₀ p - (4 * Real.pi * S₀ ^ 2 +
+          4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+          4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+          (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)) +
+      c1 * (ds4SquareMonomial1 S₀ p - (b₁0 + b₁1 * p + b₁2 * p ^ 2 +
+          (8 * Real.pi * p ^ 2) * Real.log p)) +
+      c2 * (ds4SquareMonomial2 S₀ p - (b₂0 + b₂1 * p + b₂2 * p ^ 2 +
+          (8 * Real.pi * p ^ 2) * Real.log p)) +
+      c3 * (ds4SquareMonomial3 S₀ p - (b₃0 + b₃1 * p + b₃2 * p ^ 2 +
+          (-(24 * Real.pi) * p ^ 2) * Real.log p)) +
+      (ds4SquareProfile S₀ (ds4TaylorRem3 φ) p - (bᵣ0 + bᵣ1 * p + bᵣ2 * p ^ 2)) := by
+    simp only [c0, c1, c2, c3, box_val, waveOperator]
+    ring
+  change |c0 * ds4SquareMonomial0 S₀ p + c1 * ds4SquareMonomial1 S₀ p +
+      c2 * ds4SquareMonomial2 S₀ p + c3 * ds4SquareMonomial3 S₀ p +
+      ds4SquareProfile S₀ (ds4TaylorRem3 φ) p - _| ≤ _
+  rw [hsplit]
+  have e0 := mul_le_mul_of_nonneg_left (h0 p hp) (abs_nonneg c0)
+  have e1 := mul_le_mul_of_nonneg_left (h1 p hp) (abs_nonneg c1)
+  have e2 := mul_le_mul_of_nonneg_left (h2 p hp) (abs_nonneg c2)
+  have e3 := mul_le_mul_of_nonneg_left (h3 p hp) (abs_nonneg c3)
+  have er := hᵣ p hp
+  rw [← abs_mul] at e0 e1 e2 e3
+  have t1 := abs_add_le
+    (c0 * (ds4SquareMonomial0 S₀ p - (4 * Real.pi * S₀ ^ 2 +
+        4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+        4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+        (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)) +
+      c1 * (ds4SquareMonomial1 S₀ p - (b₁0 + b₁1 * p + b₁2 * p ^ 2 +
+        (8 * Real.pi * p ^ 2) * Real.log p)) +
+      c2 * (ds4SquareMonomial2 S₀ p - (b₂0 + b₂1 * p + b₂2 * p ^ 2 +
+        (8 * Real.pi * p ^ 2) * Real.log p)) +
+      c3 * (ds4SquareMonomial3 S₀ p - (b₃0 + b₃1 * p + b₃2 * p ^ 2 +
+        (-(24 * Real.pi) * p ^ 2) * Real.log p)))
+    (ds4SquareProfile S₀ (ds4TaylorRem3 φ) p - (bᵣ0 + bᵣ1 * p + bᵣ2 * p ^ 2))
+  have t2 := abs_add_le
+    (c0 * (ds4SquareMonomial0 S₀ p - (4 * Real.pi * S₀ ^ 2 +
+        4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+        4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+        (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)) +
+      c1 * (ds4SquareMonomial1 S₀ p - (b₁0 + b₁1 * p + b₁2 * p ^ 2 +
+        (8 * Real.pi * p ^ 2) * Real.log p)) +
+      c2 * (ds4SquareMonomial2 S₀ p - (b₂0 + b₂1 * p + b₂2 * p ^ 2 +
+        (8 * Real.pi * p ^ 2) * Real.log p)))
+    (c3 * (ds4SquareMonomial3 S₀ p - (b₃0 + b₃1 * p + b₃2 * p ^ 2 +
+      (-(24 * Real.pi) * p ^ 2) * Real.log p)))
+  have t3 := abs_add_le
+    (c0 * (ds4SquareMonomial0 S₀ p - (4 * Real.pi * S₀ ^ 2 +
+        4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+        4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+        (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)) +
+      c1 * (ds4SquareMonomial1 S₀ p - (b₁0 + b₁1 * p + b₁2 * p ^ 2 +
+        (8 * Real.pi * p ^ 2) * Real.log p)))
+    (c2 * (ds4SquareMonomial2 S₀ p - (b₂0 + b₂1 * p + b₂2 * p ^ 2 +
+      (8 * Real.pi * p ^ 2) * Real.log p)))
+  have t4 := abs_add_le
+    (c0 * (ds4SquareMonomial0 S₀ p - (4 * Real.pi * S₀ ^ 2 +
+        4 * Real.pi * (4 * S₀ ^ 2 - 4 * Real.log S₀) * p +
+        4 * Real.pi * (10 * S₀ ^ 2 - 16 * Real.log S₀ - 1 / S₀ ^ 2) * p ^ 2 +
+        (8 * Real.pi * p + 32 * Real.pi * p ^ 2) * Real.log p)))
+    (c1 * (ds4SquareMonomial1 S₀ p - (b₁0 + b₁1 * p + b₁2 * p ^ 2 +
+      (8 * Real.pi * p ^ 2) * Real.log p)))
+  linarith [show (|c0| * C₀ + |c1| * C₁ + |c2| * C₂ + |c3| * C₃ + Cᵣ) * (p ^ 2 * Real.sqrt p) =
+    |c0| * (C₀ * (p ^ 2 * Real.sqrt p)) + |c1| * (C₁ * (p ^ 2 * Real.sqrt p)) +
+    |c2| * (C₂ * (p ^ 2 * Real.sqrt p)) + |c3| * (C₃ * (p ^ 2 * Real.sqrt p)) +
+    Cᵣ * (p ^ 2 * Real.sqrt p) by ring]
+
+end InnerSquareSmooth
+
+assert_no_sorry ds4SquareProfile_decomp
+assert_pure_kernel ds4SquareProfile_decomp
+assert_no_sorry ds4SquareProfile_taylorRem3_approx
+assert_pure_kernel ds4SquareProfile_taylorRem3_approx
+assert_no_sorry ds4SquareProfile_smooth_approx
+assert_pure_kernel ds4SquareProfile_smooth_approx
+
 assert_no_sorry integral_layerKernel_mul_log
 assert_pure_kernel integral_layerKernel_mul_log
 assert_no_sorry integral_layerKernel_mul_sqrt_mul_log
@@ -3070,5 +5924,15 @@ assert_no_sorry ds4_master_bound
 assert_pure_kernel ds4_master_bound
 assert_no_sorry ds4_master_tendsto
 assert_pure_kernel ds4_master_tendsto
+assert_no_sorry ds4SquareMonomial0_approx
+assert_pure_kernel ds4SquareMonomial0_approx
+assert_no_sorry ds4SquareMonomial1_approx
+assert_pure_kernel ds4SquareMonomial1_approx
+assert_no_sorry ds4SquareMonomial2Diff_approx
+assert_pure_kernel ds4SquareMonomial2Diff_approx
+assert_no_sorry ds4SquareMonomial3_approx
+assert_pure_kernel ds4SquareMonomial3_approx
+assert_no_sorry ds4SquareMonomial2_approx
+assert_pure_kernel ds4SquareMonomial2_approx
 
 end PhysProof.Pregeometry.DeSitterFourDimensional
