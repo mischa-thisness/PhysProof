@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - *What is assumed:* the rules are not derived from anything simpler. The definition of a theory also contains finite dimension, that a pair is fixed by questions on its parts, that more levels need more independent questions, and that every question allowed mathematically can be asked. Infinitely many levels are not covered. The idea goes back to Hardy (2001), Masanes and Müller (2011) and Chiribella, D'Ariano and Perinotti (2011).
   - *Examples:* quantum theory keeps all six rules. Classical theory keeps all but the turning and the interaction, and fails both.
 
+### Changed (30 December 2026)
+- `GaugeTransformation.lean`: two private lemmas state the same equations as a sum and as a product, without subtraction and inverse. The check for functions outside their domain has one work limit for the whole library, and these two lemmas used about 148 of its 500 thousand units. It now uses 352 instead of 500. No public statement, no limit and no accepted warning changes.
+
 ### Added (information to gravity, round six, first landing, 30 December 2026)
 - **2 Modules, 2 Headlines `PP-0513`–`PP-0514` (no axioms of the project, no `sorry`):**
   - *Gleason's theorem for infinitely many levels (`InfiniteGleasonTheorem.lean`):* on a separable complex Hilbert space with infinitely many levels, chances that depend on the projection alone and add up over countably many outcomes come from exactly one density operator, as tr(ρP). If they add up over finitely many outcomes only, this is false; the file builds an example. Both rules are assumed, not derived. This is not the first formalization: Mark J. Soares published one in July 2026 (`gleason-theorem-lean`, Apache-2.0) that is more general, for real and complex spaces and every separable dimension from three on. No code was taken from it.
