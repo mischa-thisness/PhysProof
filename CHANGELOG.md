@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
 - **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
 
+### Added (permanent archive, 31 December 2026)
+- **Metadata for the Permanent Archive (`.zenodo.json`):** what Zenodo shows for a GitHub release of this repository: title, author, licence, and in plain words what is proved, what is not claimed and what AI models did. The licence there is the Apache License 2.0, because most Lean files are vendored under it and one licence has to hold for the whole archive. PhysProof's own files stay CC0 1.0.
+- **Rule for Releases (`AGENTS.md`):** every published GitHub release becomes a permanent public record, so files alone never get a release of their own.
+
 ### Added (information to gravity, round six, third landing, 30 December 2026)
 - **2 Modules, 2 Headlines `PP-0516` and `PP-0517` (no axioms of the project, no `sorry`):**
   - *Relative entropy in bounded regions (`BoundedRegionRelativeEntropy.lean`):* the free scalar field with mass above 0 in flat 4D spacetime. The vacuum is cyclic and separating for every nonempty, open, bounded region (Reeh and Schlieder). For a smooth wave, that is a coherent state, the relative entropy to the vacuum is finite in such a region, does not shrink when the region grows, and is 0 if the source of the wave lies where no signal can link it to the region. If bounded regions, each inside the next, together fill a wedge, it rises to the value of the wedge.
