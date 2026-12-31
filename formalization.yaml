@@ -2706,4 +2706,14 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
       status: special_case
       note: "PP-0520; gravity-holography; fixed number of layers, action that counts links only"
+    - source: "After Buck, Dowker, Jubb and Surya (2015), own proof: for random points in a flat 4D double cone the mean of the layer action, divided by the square root of the density, tends to the area of the sphere at the waist"
+      lean: PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+      module: PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
+      status: special_case
+      note: "PP-0521; gravity-holography; flat 4D double cone, mean over many sets, scaled"
+    - source: "After Jacobson (1995), own proof for coherent waves of one free massive field: the wave sets the coherence of a finite record model and, if the second derivatives of entropy and area balance, sources the linearised Einstein equation"
+      lean: PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+      module: PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
+      status: special_case
+      note: "PP-0522; gravity-holography; entropy-area balance assumed, record model, linearised gravity"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

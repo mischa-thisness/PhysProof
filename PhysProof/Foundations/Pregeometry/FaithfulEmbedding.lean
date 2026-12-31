@@ -4,7 +4,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.Set.Card
 import Mathlib.Util.AssertNoSorry
 
-/-! Faithful Embedding of Causal Sets — Defines what it means for a causal set to faithfully embed in a spacetime: 1. Order-preserving: x ≤ y iff f(x) ∈ J⁻(f(y)) 2. -/
+/-! Faithful Embedding of Causal Sets — Injective map f with x ≤ y iff f(x) ≤ f(y). `VolumeFaithfulEmbedding` is flawed: it measures only the image points, so where points have volume 0 no nonempty set has such an embedding. -/
 
 namespace PhysProof.Pregeometry
 

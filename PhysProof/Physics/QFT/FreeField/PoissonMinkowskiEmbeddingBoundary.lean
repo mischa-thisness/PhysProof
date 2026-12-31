@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiInfiniteTotal
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 
-/-! The exact volume-embedding interface excludes atomless geometry — `VolumeFaithfulEmbedding.interval_volume` measures the image of a finite causal interval. -/
+/-! Volume Embedding Excludes Atomless Geometry — `VolumeFaithfulEmbedding.interval_volume` measures the finitely many image points, not the spacetime interval between them. This definition is flawed: atomless volumes give 0. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal

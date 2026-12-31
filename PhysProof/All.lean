@@ -683,6 +683,7 @@ import PhysProof.Foundations.Pregeometry.EinsteinHilbertVariation
 import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
+import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
@@ -791,6 +792,7 @@ import PhysProof.Foundations.QuantumDarwinism.Einselection
 import PhysProof.Foundations.QuantumDarwinism.EmergenceChain
 import PhysProof.Foundations.QuantumDarwinism.Envariance
 import PhysProof.Foundations.QuantumDarwinism.EnvironmentRecordDecoherence
+import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMDecoding

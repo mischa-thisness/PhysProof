@@ -241,6 +241,8 @@ import PhysProof.Foundations.ItFromBit.InfiniteGleasonTheorem
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 import PhysProof.Foundations.ItFromBit.ArbitraryLevelDensityMatrices
 import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
+import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
+import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5495,6 +5497,18 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.Canonica
 add_to_lit_ref BIB "LoomisCarlip2018" "two layers" PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
 add_to_lit_ref BIB "CarlipCarlipSurya2023" "layered orders" PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
 assert_premises_not_refutable PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLinkActionSum4D_div_minkowskiTwoOrderCount_tendsto_zero
+
+add_to_phys_tag "PP-0521" "Flat 4D action and waist" PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+add_to_lit_ref BIB "BuckDowkerJubbSurya2015" "waist area in the action" PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+add_to_lit_ref BIB "BenincasaDowker2010" "4D layer action" PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+assert_premises_not_refutable PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+
+add_to_phys_tag "PP-0522" "One wave, two effects" PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+add_to_lit_ref BIB "Jacobson1995" "heat and area" PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+add_to_lit_ref BIB "Longo2019Coherent" "entropy of a wave" PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+assert_premises_not_refutable PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

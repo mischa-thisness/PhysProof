@@ -322,8 +322,10 @@ import PhysProof.Physics.QFT.FreeField.BoundedRegionRelativeEntropy
 import PhysProof.Foundations.Pregeometry.OperatorAlgebraAreaOperator
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
 import PhysProof.Foundations.Pregeometry.CanonicalKQuasiLayerLinkSum
+import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
+import PhysProof.Foundations.QuantumDarwinism.FieldCoupledClassicalityGravity
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 398 root headlines (437 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 400 root headlines (439 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3214,6 +3216,20 @@ headline_scope PhysProof.Pregeometry.CanonicalKQuasiLayerLinkSum.canonicalKQLLin
   (axioms := [])
   (not_verified := "The full 4D action with its other terms, orders with links that skip a layer, a growing number of layers, and orders that fit into 4D spacetime.")
 
+headline_scope PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.scaledMeanAction4D_tendsto_jointArea
+  (pillar := "gravity-holography")
+  (source := "After Buck, Dowker, Jubb, Surya (2015), own proof: points thrown at random into a flat 4D double cone. Divided by √ρ, the mean of the layer action tends to the area of the sphere at the waist")
+  (grade := special_case "flat 4D double cone, mean over sets, divided by √ρ")
+  (axioms := [])
+  (not_verified := "That one single set of points is enough, curved spacetime, other shapes, and why this area should be an entropy.")
+
+headline_scope PhysProof.QuantumDarwinism.FieldCoupledClassicalityGravity.field_coupled_classicality_and_linearized_gravity
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995), own proof for one free massive field: one wave lowers a coherence in a record model and, if entropy and area balance, sources the linearised Einstein equation")
+  (grade := special_case "one free field, weak gravity, records are a model")
+  (axioms := [])
+  (not_verified := "That entropy and area balance (assumed), that the field itself makes the records, interactions, strong gravity, and a classical world as a consequence.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3283,7 +3299,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 398
+assert_headline_scope_count 400
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
