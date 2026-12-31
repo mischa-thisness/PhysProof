@@ -298,7 +298,11 @@ theorem boosted_diamond_witness :
 theorem causalSetAction4d_singleton_and_chain_witness :
     causalSetAction4d ({((0 : ℝ), (0 : Space3))} : Finset Event4) = bdElementCoefficient 4 ∧
     causalSetAction4d ({((0 : ℝ), (0 : Space3))} : Finset Event4) * Real.sqrt 6 = 4 ∧
-    causalSetAction4d ({((0 : ℝ), (0 : Space3)), ((1 : ℝ), (0 : Space3))} : Finset Event4) = 0 := by
+    causalSetAction4d ({((0 : ℝ), (0 : Space3)), ((1 : ℝ), (0 : Space3))} : Finset Event4) =
+      bdElementCoefficient 4 ∧
+    causalSetAction4d
+      ({((0 : ℝ), (0 : Space3)), ((1 : ℝ), (0 : Space3)), ((2 : ℝ), (0 : Space3))} : Finset Event4) =
+      10 * bdElementCoefficient 4 := by
   sorry
 
 end Witnesses
