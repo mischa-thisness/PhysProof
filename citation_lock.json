@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-01T02:03:59Z",
+  "generated_at_utc": "2027-01-01T02:05:53Z",
   "sources": {
-    "references_bib_sha256": "f2ca0cee7c9a8e654a7bde21c9a4f02b32803038bd60060657498109afa4d3ea",
+    "references_bib_sha256": "844bb5554667116b8a974c77ae9980918aa5710013cb955987db58501eb07a19",
     "tag_registry_sha256": "9bdcdd26bdbb812611d6b624cb4877a1efa37c02a9b7723c1949487a55f7b070",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
     "references_bib_count": 557,
-    "total_canonical_entries": 807
+    "total_canonical_entries": 806
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -1727,35 +1727,6 @@
           "Stephanie Wehner"
         ],
         "year": 2015,
-        "container": "arXiv"
-      },
-      "semantic_match": true,
-      "notes": ""
-    },
-    "arxiv:1604.04183": {
-      "canonical_key": "arxiv:1604.04183",
-      "kind": "arxiv",
-      "identifier": "1604.04183",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "JossetPerezSudarsky2017"
-      ],
-      "files": [],
-      "source_sha256": "8fdedec42e6b15ab6fdf2d8932af36b6c5c8ca5c7c7a522f1f384030c89bf3df",
-      "status": "verified",
-      "retracted": false,
-      "provider": "arxiv_atom",
-      "checked_at_utc": "2027-01-01T02:03:59Z",
-      "resolved": {
-        "title": "Dark energy as the weight of violating energy conservation",
-        "authors": [
-          "Thibaut Josset",
-          "Alejandro Perez",
-          "Daniel Sudarsky"
-        ],
-        "year": 2016,
         "container": "arXiv"
       },
       "semantic_match": true,
