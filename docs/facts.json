@@ -3,7 +3,7 @@
   "measured_on_top_of": "bbf51db8b8449d44aaac8fa6f14e3003e67a1504",
   "facts": {
     "project_lean_files": {
-      "value": "2311",
+      "value": "2313",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "17852",
+      "value": "17854",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -39,7 +39,7 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "503",
+      "value": "508",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
@@ -47,7 +47,7 @@
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "570",
+      "value": "571",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "503",
+      "value": "508",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
@@ -95,7 +95,7 @@
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
-      "value": "503",
+      "value": "508",
       "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
     },
     "predictions": {

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-01T20:05:32Z",
+  "generated_at_utc": "2027-01-01T20:33:55Z",
   "sources": {
-    "references_bib_sha256": "567e7bc8ce561857073721d70a24a6a4f26b64b88d758b87d7e64bad64c93123",
-    "tag_registry_sha256": "3e54939adf6b771007495e647b267e407fb59bf714cd363fc1f9845b75e9028f",
+    "references_bib_sha256": "98e71c22b40bab1a69ddc3bfd7ffcc836b30064a61914c38459862a3b0546a15",
+    "tag_registry_sha256": "bf11f328512e2685c269de78e0685f82912dc714f2b6e48630081b81585363c6",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 570,
-    "total_canonical_entries": 820
+    "references_bib_count": 571,
+    "total_canonical_entries": 821
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -492,6 +492,7 @@
     "Sorkin2007Nonlocality": "arxiv:gr-qc/0703099",
     "SotoFranco2026EllipticPDE": "arxiv:2609.32561",
     "StacksProject": "manual:StacksProject",
+    "Stelle1978": "doi:10.1007/bf00760427",
     "Stoneham1973": "doi:10.4064/aa-22-3-277-286",
     "Storz2023": "doi:10.1038/s41586-023-05885-0",
     "StreaterWightman1964": "doi:10.1515/9781400884230",
@@ -6421,6 +6422,34 @@
         ],
         "year": 1980,
         "container": "Letters in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf00760427": {
+      "canonical_key": "doi:10.1007/bf00760427",
+      "kind": "doi",
+      "identifier": "10.1007/bf00760427",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Stelle1978"
+      ],
+      "files": [],
+      "source_sha256": "a13d2aed64df1356f5928edd2df724143d7d612f88faba67eab0cf257a039f2b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2027-01-01T20:33:55Z",
+      "resolved": {
+        "title": "Classical gravity with higher derivatives",
+        "authors": [
+          "Stelle, K. S."
+        ],
+        "year": 1978,
+        "container": "General Relativity and Gravitation"
       },
       "semantic_match": true,
       "notes": ""

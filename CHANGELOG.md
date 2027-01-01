@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round seven, sixth part, 1 January 2027)
+- **2 Modules, 5 Headlines `PP-0593` to `PP-0597` (no axioms of the project, no `sorry`):**
+  - *How much one random set must be smeared (`SingleSetSmearingThreshold.lean`, `PP-0593` to `PP-0595`):* in four-dimensional de Sitter spacetime, a single random set of points gives the curvature at a point if it is smeared over enough points, and the border is sharp. Written as a power of the density, above 3/5 the scatter goes to zero, at 3/5 and below it doesn't, although the mean is right. In lengths, a set with grain `d` in a space of radius `R` needs a smearing length of order `d^(2/5) R^(3/5)`. After Sorkin (2007) and Belenchia, Benincasa and Dowker (2016), with proofs of its own.
+  - *What is not shown:* other curved spacetimes, more than one point, and the action. The lower border is proved for the constant field only.
+  - *An extra pull at short range (`HigherCurvatureWeakFieldYukawa.lean`, `PP-0596` and `PP-0597`):* if the entropy of horizons has a term in the curvature, the heat rule gives Einstein's linear equations plus extra terms for weak fields, and the curvature obeys a wave equation with a mass. A static round ball of dust then has an extra pull of at least a third of Newton's in strength, close to a third for small balls. Known for gravity with a squared curvature (Stelle 1978).
+  - *What is not shown:* that nature's entropy has such a term, or its size. The form of the field outside the ball is assumed, and no ball that meets all conditions is built.
+
 ### Added (OpenAI on gravity, 1 January 2027)
 - **Point Masses under Newton's Attraction (`Wave4NewtonianGates.lean`, `PP-0551` to `PP-0556`):** six headlines over 1,431 Lean files that OpenAI published on 31 December 2026. Up to five point masses move forever from almost all starts; from six on, a set of starts of positive volume escapes to infinity in finite time. With quantum mechanics, six equal masses can start without entanglement and have unbounded entanglement at every other time as Planck's constant goes to zero. For six or more equal masses with normally distributed starts, the chance to survive until time one is the halting probability of a universal machine. For three masses with negative energy, a return map applied several times comes as close as one likes to any finite list of smooth symplectic maps on separate convex patches. The sixth headline says when a triangulated surface must be finite. The theorems and proofs are OpenAI's; ours are the port to Lean 4.37.0 and the bridges.
   - *What is not shown:* Newton's attraction is put in, not derived. Point masses, no relativity.
