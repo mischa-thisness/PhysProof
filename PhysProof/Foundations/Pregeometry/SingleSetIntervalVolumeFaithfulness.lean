@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 
-/-! Single-Set Interval Volume Faithfulness — If Ω > 0 is continuous on a 4D Ω·η diamond and finite pairs have positive strict Alexandrov volume, Poisson faithfulness probability → 1 as ρ → ∞; all-pairs and general metrics open. -/
+/-! Single-Set Interval Volume Faithfulness — If Ω > 0 is continuous on ℝ⁴, finite pairs in a 4D Ω·η diamond have positive strict Alexandrov volume, and ε > 0, Poisson faithfulness prob → 1 as ρ → ∞; all-pairs & general metrics open. -/
 
 noncomputable section
 
