@@ -4,7 +4,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.Set.Card
 import Mathlib.Util.AssertNoSorry
 
-/-! Faithful Embedding of Causal Sets — Injective map f with x ≤ y iff f(x) ≤ f(y). `VolumeFaithfulEmbedding` is flawed: it measures only the image points, so where points have volume 0 no nonempty set has such an embedding. -/
+/-! Faithful Embedding of Causal Sets — Injective map with x ≤ y iff f(x) ≤ f(y). `VolumeFaithfulEmbedding` is a counterexample: a definition that measures only the points themselves, failing wherever singletons have volume 0. -/
 
 namespace PhysProof.Pregeometry
 
