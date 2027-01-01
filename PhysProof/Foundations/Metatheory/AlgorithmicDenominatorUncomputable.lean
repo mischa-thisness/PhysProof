@@ -5,7 +5,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Plain Kolmogorov Complexity Barriers — Under Mathlib's fixed program numbering, K_plain has no computable constant-factor lower estimate and finite halting probes leave fixed-length table K_plain unbounded; KT is computable. -/
+/-! Plain Kolmogorov Complexity Barriers — In Mathlib's fixed numbering, no computable rational rule satisfies α(K_plain+1) ≤ est ≤ K_plain+1 (α > 0); if c₀ halts on finite S, fixed-length table K_plain is unbounded; KT is computable. -/
 
 namespace PhysProof.Metatheory.AlgorithmicDenominatorUncomputable
 
