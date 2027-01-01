@@ -265,7 +265,6 @@ theorem conformallyFlatRegion_toOpenMetricField_poisson_and_chronology
     {C₁ C₂ : ConformallyFlatRegion4D}
     (hdom₁ : C₁.domain = Set.univ) (hdom₂ : C₂.domain = Set.univ)
     (hfin₁ : CurvedVolumeMetricRecovery.lorentzianVolume C₁.toOpenMetricField.metric Set.univ < ⊤)
-    (hfin₂ : CurvedVolumeMetricRecovery.lorentzianVolume C₂.toOpenMetricField.metric Set.univ < ⊤)
     {ρ : ℝ} (hρ : 0 < ρ) :
     (∀ x : Coordinates, -(C₁.toOpenMetricField.metric x 0 0) = C₁.factor x) ∧
     (∀ x : Coordinates,
@@ -311,7 +310,7 @@ theorem openMetricField_nullCone_equiv_and_conformal_factor
 theorem openMetricField_toJacobsonData_einstein_and_lossiness
     {M : OpenMetricField} {T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ}
     {x : Coordinates} (hx : x ∈ M.domain)
-    {P : Matrix (Fin 4) (Fin 4) ℝ} (hP : P.det ≠ 0) (hPg : Pᵀ * M.metric x * P = eta)
+    {P : Matrix (Fin 4) (Fin 4) ℝ} (hPg : Pᵀ * M.metric x * P = eta)
     (hTsym : (T x)ᵀ = T x) {G : ℝ} (hG : 0 < G) :
     (Jacobson.ClausiusOnAllHorizons (M.toJacobsonData T x hx P hTsym G hG) ↔
       ∀ k : Coordinates, quad (M.metric x) k k = 0 →
@@ -320,6 +319,7 @@ theorem openMetricField_toJacobsonData_einstein_and_lossiness
       ∃ f : ℝ, ricciMatrix M.metric x = (8 * Real.pi * G) • T x + f • M.metric x) ∧
     (∃ (M₁ M₂ : OpenMetricField) (h₁ : (0 : Coordinates) ∈ M₁.domain)
         (h₂ : (0 : Coordinates) ∈ M₂.domain),
+      M₁.domain = Set.univ ∧ M₂.domain = Set.univ ∧
       M₁.metric 0 = eta ∧ M₂.metric 0 = eta ∧
       M₁.toJacobsonData (fun _ => 0) 0 h₁ 1 (by simp) G hG =
         M₂.toJacobsonData (fun _ => 0) 0 h₂ 1 (by simp) G hG ∧
