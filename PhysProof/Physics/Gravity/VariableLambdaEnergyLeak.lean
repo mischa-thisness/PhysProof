@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Variable-Λ Energy Leak in Flat FLRW — Smooth spatially flat FLRW with a classical fluid: ClausiusOnEveryLocalHorizon plus Λ-flux gives ΔΛ = 8πG ∫ ξρ dt, bounds, sign reversal, and dust witnesses. -/
+/-! Variable-Λ Energy Leak in Flat FLRW — On smooth flat FLRW with a homogeneous perfect fluid, if Clausius (η=1/(4Għ)) and Λ-flux hold, ΔΛ = 8πG ∫ ξρ dt, with bounds and sign reversal for ρ ≥ 0; two dust witnesses. -/
 
 noncomputable section
 
