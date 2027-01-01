@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
 import PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
@@ -368,7 +369,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 451 root headlines (490 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 454 root headlines (493 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3630,6 +3631,27 @@ headline_scope PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.do
   (axioms := [])
   (not_verified := "That the entropy of the region itself is infinite: it isn't defined here. Fields without mass or that act on each other, and curved spacetime.")
 
+headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) asks for the heat rule in every light direction. Martínez, Rodríguez-Ruiz, Rodríguez (2026, app. B) fix a tensor with nine. Joined here, for any nine with independent squares")
+  (grade := clauses "connected patch, conserved T, nine independent squares")
+  (axioms := [])
+  (not_verified := "Entropy = area / 4G, the temperature, heat = T dS and conserved energy are put in. For a conserved source the rule in nine directions is as strong as in all.")
+
+headline_scope PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+  (pillar := "gravity-holography")
+  (source := "Nine points in general position fix a quadric, eight don't (classical). Here for the heat rule in flat space: fixed light directions suffice for every conserved T iff nine have independent squares")
+  (grade := special_case "flat space, the same directions at every point")
+  (axioms := [])
+  (not_verified := "Curved space and directions that change from place to place, where fewer per point can do. The source that slips through is constant and may not be realistic.")
+
+headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) asks for the heat rule at every point in all light directions. Here a countable list of points with one beam each, chosen from the metric alone, is enough by continuity")
+  (grade := clauses "connected patch, conserved T, a chosen countable list")
+  (axioms := [])
+  (not_verified := "Entropy = area / 4G, the temperature, heat = T dS and conserved energy are put in. The list exists, no recipe is given. Its directions jump from point to point.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3699,7 +3721,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 451
+assert_headline_scope_count 454
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

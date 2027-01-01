@@ -1040,6 +1040,7 @@ import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
 import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.MatterUniverseExample
 import PhysProof.Physics.Gravity.NewtonianEntanglement
+import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.Gravity.NonBoxSurfaceFactor
 import PhysProof.Physics.Gravity.NullConeConformal
 import PhysProof.Physics.Gravity.NullConeConformalCausal

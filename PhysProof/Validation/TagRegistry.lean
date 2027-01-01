@@ -248,6 +248,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
 import PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
@@ -5820,6 +5821,22 @@ assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.DoubleConeNoDensit
 add_to_phys_tag "PP-0583" "Double cone mode S" PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
 add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
 assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+
+add_to_phys_tag "PP-0584" "Nine light directions" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+add_to_lit_ref BIB "Jacobson1995" "rule in all directions" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+add_to_lit_ref BIB "MartinezRodriguezRuizRodriguez2026" "nine null vectors" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+
+add_to_phys_tag "PP-0585" "Eight are not enough" PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+add_to_lit_ref BIB "Jacobson1995" "the heat rule" PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+
+add_to_phys_tag "PP-0586" "A countable list does it" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+add_to_lit_ref BIB "Jacobson1995" "rule at every point" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

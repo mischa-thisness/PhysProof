@@ -1778,11 +1778,14 @@ assert_pure_kernel PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desit
 assert_pure_kernel PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
 assert_pure_kernel PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+assert_pure_kernel PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 451 headlines probed: 0 refutable, 0 bumped-universe, 439/439 project premise heads witnessed
+info: 454 headlines probed: 0 refutable, 0 bumped-universe, 439/439 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

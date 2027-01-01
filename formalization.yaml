@@ -2971,4 +2971,19 @@ alignment:
       module: PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy
       status: special_case
       note: "PP-0583; qft-gauge-geometry; the entropy of the whole region is not defined here"
+    - source: "After Jacobson (1995), with nine light directions as in Martinez, Rodriguez-Ruiz and Rodriguez (2026): on a connected patch with conserved energy, the field equation with some cosmological constant holds exactly if heat is T dS to second order along nine light directions with independent squares at each point"
+      lean: PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
+      module: PhysProof.Physics.Gravity.NineLightDirections
+      status: clauses
+      note: "PP-0584; gravity-holography; the heat rule, the temperature and the entropy of area/4G are put in; this removes repetition, not physics"
+    - source: "Classical fact on quadrics, here for the heat rule: in flat space, light directions that are the same at every point suffice for every conserved source exactly if nine of them have independent squares"
+      lean: PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
+      module: PhysProof.Physics.Gravity.NineLightDirections
+      status: special_case
+      note: "PP-0585; gravity-holography; flat space and fixed directions only; fewer can do if the directions change from place to place"
+    - source: "After Jacobson (1995): a countable list of points with one light beam each, chosen from the metric alone, is enough; for every conserved source the field equation with some cosmological constant holds exactly if heat is T dS to second order along the beams of the list"
+      lean: PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+      module: PhysProof.Physics.Gravity.NineLightDirections
+      status: clauses
+      note: "PP-0586; gravity-holography; the heat rule, the temperature and the entropy of area/4G are put in; the list exists, no recipe is given"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
