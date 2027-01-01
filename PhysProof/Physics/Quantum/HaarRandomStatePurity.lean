@@ -5,7 +5,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Haar Average Subsystem Purity — Exact unitary-invariant mean purity `(m + n) / (m * n + 1)` and measure existence for finite-dimensional bipartite pure states; no gravity or black-hole dynamics proved. -/
+/-! Haar Average Subsystem Purity — Exact unitary-invariant probability-measure mean purity (m + n) / (m * n + 1) and measure existence for nonempty finite-dimensional bipartite pure states; no gravity or black-hole dynamics proved. -/
 
 noncomputable section
 
@@ -967,11 +967,24 @@ theorem haar_purity_exists_measure_and_witnesses :
       exact h
     exact ⟨μ, hprob, hinv, hval⟩
 
+theorem haar_average_purity_eq_same_univ.{u} {a b : Type u}
+    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
+    (μ : Measure (Ket (a × b))) [IsProbabilityMeasure μ]
+    (hμ : IsUnitaryInvariant μ) :
+    ∫ ψ, (MState.pure ψ).traceRight.purity ∂μ =
+      ((Fintype.card a : ℝ) + (Fintype.card b : ℝ)) /
+        ((Fintype.card a : ℝ) * (Fintype.card b : ℝ) + 1) :=
+  haar_average_purity_eq μ hμ
+
 assert_no_sorry haar_average_purity_eq
+assert_no_sorry haar_average_purity_eq_same_univ
 assert_no_sorry haar_purity_exists_measure_and_witnesses
 assert_pure_kernel haar_average_purity_eq
+assert_pure_kernel haar_average_purity_eq_same_univ
 assert_pure_kernel haar_purity_exists_measure_and_witnesses
 assert_statement_coupled haar_average_purity_eq
+  [IsUnitaryInvariant, applyUnitary, MState.pure, MState.traceRight, MState.purity]
+assert_statement_coupled haar_average_purity_eq_same_univ
   [IsUnitaryInvariant, applyUnitary, MState.pure, MState.traceRight, MState.purity]
 assert_statement_coupled haar_purity_exists_measure_and_witnesses
   [IsUnitaryInvariant, applyUnitary, MState.pure, MState.traceRight, MState.purity]
