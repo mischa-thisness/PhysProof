@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (permanent archive, 1 January 2027)
+- **DOI (`CITATION.cff`, `README.md`, `.zenodo.json`):** all four repositories are in the permanent archive on Zenodo. This one has the DOI [`10.5281/zenodo.25855823`](https://doi.org/10.5281/zenodo.25855823), which stands for all its archived versions. From the next release on, its entry there names the other three by their DOI.
+
 ## [0.6.0] - 2027-01-01
 
 **In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.

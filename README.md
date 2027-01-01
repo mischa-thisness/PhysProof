@@ -11,6 +11,7 @@
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean_4-v4.37.0_%2B_Mathlib_%2B_TauCeti-38BDF8?style=flat-square&labelColor=111116" alt="Lean 4 v4.37.0" /></a>
   <a href="TRUST.md"><img src="https://img.shields.io/badge/Escape_Hatches-0_Forbidden_%C2%B7_0_native__decide-00FF94?style=flat-square&labelColor=111116" alt="Zero Forbidden Escape Hatches and Zero native_decide" /></a>
   <a href="https://physproof.thisness.us/ai.txt"><img src="https://img.shields.io/badge/AI_%26_LLM_Training-Welcome_%C2%B7_CC0_1.0-00FF94?style=flat-square&labelColor=111116" alt="We Love AI — Maximal LLM Ingestion and Training Welcome" /></a>
+  <a href="https://doi.org/10.5281/zenodo.25855823"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25855823-A855F7?style=flat-square&labelColor=111116" alt="DOI 10.5281/zenodo.25855823: permanent archive on Zenodo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-A1A1AA?style=flat-square&labelColor=111116" alt="CC0 1.0 Universal" /></a>
 </p>
 
@@ -105,13 +106,14 @@ No statement counts as proved because an AI wrote it. A theorem counts only when
 
 Original files are in the public domain under [CC0 1.0](LICENSE). Adapted and vendored files keep their Apache-2.0 licence and are listed in [NOTICE.md](NOTICE.md) and the [third-party manifest](LICENSES/third-party-manifest.json). Papers that the proofs build on are in [references.bib](references.bib) and [formalization.yaml](formalization.yaml).
 
-To cite PhysProof, use [CITATION.cff](CITATION.cff) or the entry below, and name the commit that you checked.
+To cite PhysProof, use [CITATION.cff](CITATION.cff) or the entry below, and name the version or commit that you checked. Releases since 0.6.0 are [archived on Zenodo](https://doi.org/10.5281/zenodo.25855823). The DOI below stands for all of them, and the page there gives the DOI of each one.
 
 ```bibtex
 @software{physproof2026,
   author  = {Mischa},
-  title   = {PhysProof: Machine-Checked Mathematical Physics, Quantum Information, and Computational Metatheory in Lean 4},
-  year    = {2026},
+  title   = {PhysProof: Machine-Checked Mathematical Physics, Quantum Information, Operator Theory, and Computational Metatheory in Lean 4},
+  year    = {2027},
+  doi     = {10.5281/zenodo.25855823},
   url     = {https://github.com/mischa-thisness/PhysProof},
   note    = {Live Observatory: https://physproof.thisness.us/}
 }
