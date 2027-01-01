@@ -268,7 +268,7 @@ To verify individual epistemic ledgers and gates directly:
 ```bash
 lake build PhysProof.Validation.HeadlineScopeLedger     # 456 root graded headlines (495 total with shards) + 4 negative #guard_msgs controls
 lake build PhysProof.Validation.TagRegistry             # 456 root PP-XXXX tags (495 total with shards), lit_refs, 0F5X witnesses
-lake build PhysProof.Validation.PermanentSorryRegistry  # 11 protected permanent-sorry frontier modules
+lake build PhysProof.Validation.PermanentSorryRegistry  # 10 protected permanent-sorry frontier modules
 lake build PhysProof.Validation.Omnibus                 # 156 predictions, 72 refutations, 43 bands, pi_lab_pillar_omnibus
 lake build PhysProof.Validation.RootGates               # 11 #lint root linters (9 zero-error + 2 pinned baselines: unusedPhysicsHyp=4, unusedPhysicsDataBinder=25) + 2 #ratchet_* gates, 0 native_decide, pure-kernel & 106 retired-axiom gates
 lake build PhysProof.Validation.Shards.Wave1Gates PhysProof.Validation.Shards.Wave2AGates PhysProof.Validation.Shards.Wave2A2Gates PhysProof.Validation.Shards.Wave2BGates PhysProof.Validation.Shards.Wave2B2Gates PhysProof.Validation.Shards.Wave2CGates PhysProof.Validation.Shards.Wave2EmpiricalGates PhysProof.Validation.Shards.Wave3Gates PhysProof.Validation.Shards.DeepMindGates PhysProof.Validation.Shards.DeepMindCoreGates

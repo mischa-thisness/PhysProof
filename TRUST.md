@@ -44,7 +44,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `root_linters` | `11` | `PhysProof/Validation/RootGates.lean` (`9` zero-error + `2` pinned baseline + `2` `#ratchet_*`) |
 | `live_project_axioms` | `17` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
 | `retired_axioms` | `106` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
-| `permanent_sorry_modules` | `11` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
+| `permanent_sorry_modules` | `10` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `19` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
 | `physproof_closures` | `97` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
@@ -85,7 +85,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | **`#ratchet_simp_and_mathlib_instances`** | Simp & Mathlib-instance ceiling ratchet | Locks global `@[simp]` and Mathlib-typeclass instance counts (`simpAll = 6,007`, `userSimpAll = 3,912`, `mathlibInstAll = 602`) against silent tactic-surface drift | `PhysProof/Validation/RootGates.lean` |
 | **`verify_all_phys_tier_zero_axiom`** | Tier-0 `CIC_0` compile-time gate | Verifies zero `propext`, `Classical.choice`, `Quot.sound`, `Quot.lift`, `opaque`, or `sorry` across all Tier-0 declarations identically across Lean, Python, and Rust Wasm | `PhysProof/Validation/RootGates.lean` |
 | **`PriorRegimeRootGate`** | Prior-regime validity gate | Runs `assert_validation_prior_regimes_clean` confirming validation regime boundaries remain consistent and non-degenerate | `PhysProof/Validation/RootGates.lean` |
-| **Anti-Goodhart Confinement & Premise Probes** | Unsuppressable environment assertions | `assert_nolint_and_underscore_hyps_confined`, `assert_native_axioms_confined`, `#probe_headline_premises` (`345` root headlines probed: `0` refutable, `0` bumped, `279/279` root premise heads witnessed via `202` root + `22` sharded = `224` `0F5X` witnesses), and `#probe_unconditional` | `PhysProof/Validation/RootGates.lean` · `PhysProof/Validation/TagRegistry.lean` |
+| **Anti-Goodhart Confinement & Premise Probes** | Unsuppressable environment assertions | `assert_nolint_and_underscore_hyps_confined`, `assert_native_axioms_confined`, `#probe_headline_premises` (`456` root headlines probed: `0` refutable, `0` bumped, `447/447` root premise heads witnessed; `273` root + `22` sharded = `295` `0F5X` witnesses), and `#probe_unconditional` | `PhysProof/Validation/RootGates.lean` · `PhysProof/Validation/TagRegistry.lean` |
 
 ---
 
