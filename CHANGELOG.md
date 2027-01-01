@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added (light beams in every spacetime, and waves that look like heat, 1 January 2027)
-- **3 Modules (no axioms of the project, no `sorry`):**
+- **3 Modules, 3 Headlines `PP-0543` to `PP-0545` (no axioms of the project, no `sorry`):**
   - *Light beams exist (`LightBeamExistence.lean`, `exists_lightBeam`):* take a smooth 4D metric on an open patch, a point in it and a null vector there. Then a field of null geodesics runs near the point that has this vector at the point and a covariant derivative of zero there, so the beam neither spreads, shears nor twists at the point. Until now this library had proved it only for flat space.
   - *The heat rule both ways (same file, `einstein_equation_iff_clausius_on_light_beams`):* on a connected patch with a Lorentzian metric and a smooth, symmetric, conserved source, Einstein's equation with some Λ holds exactly if, at every point and in every null direction, heat = T dS on one light beam, with entropy = area/4G and an error that vanishes faster than the square of the stretch. The direction from the equation to the rule is new for beams, because it needs the beams to exist.
   - *What is not shown:* the heat rule itself, its temperature, entropy = area/4G and conserved energy stay assumptions. A beam is a field of directions near a point, not a surface with an area measured on it.
