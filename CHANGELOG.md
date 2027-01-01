@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round seven, second part, 1 January 2027)
+- **9 Modules, 11 Headlines `PP-0537` to `PP-0542` and `PP-0546` to `PP-0550` (no axioms of the project, no `sorry`):**
+  - *How much an entropy can spread (`EntropyFluctuationBound.lean`, `PP-0537`):* take states of ever larger finite dimension whose entropy falls short of the maximum by at most some fixed amount less than one nat. Then the variance of the information content `-log ρ` ends up below the entropy itself. One nat is the exact limit: for every larger shortfall there are states whose variance exceeds their entropy.
+  - *What is not shown:* infinite dimensions, and which case a horizon is in. In a small dimension the limit can fail, as a state with three levels shows.
+  - *Eighteen questions (`Cabello18KochenSpecker.lean`, `PP-0538` and `PP-0539`):* 18 yes-or-no questions about a system with four levels form nine groups of four, and in each group exactly one answer is yes. No table of fixed answers can do that for all nine groups. For eight of them a table exists. So does one in which a single answer depends on the group. In every state the quantum probabilities of each group add up to one. The 18 questions are from Cabello, Estebaranz and García-Alcaine (1996).
+  - *What is not shown:* anything against tables whose answers depend on the group, and any experiment.
+  - *From is to ought (`DeonticNonEntailment.lean`, `PP-0540`):* in standard deontic logic (KD), premises that only describe facts, and can all be true together, never entail that a fact ought to be so, or ought not to be so, unless that fact is true or false for logical reasons alone.
+  - *What is not shown:* premises that contain an ought, mixed conclusions, and ethics outside this logic.
+  - *No predictor is good for every source (`SequentialCompressorBarrier.lean`, `PP-0541`):* for every computable rule that gives each string of bits a rational probability above zero there is a computable source without any randomness on which the rule loses at least one bit per symbol.
+  - *What is not shown:* rules with irrational or missing probabilities, larger alphabets, and the step from a predictor to a compressor as software.
+  - *Two limits for programs about programs (`AlgorithmicDenominatorUncomputable.lean`, `PP-0542` and `PP-0546`):* no program gives, for every input, an estimate between a fixed share of the plain Kolmogorov complexity plus one and that number itself. And finitely many tests don't bound how complex a program's whole table of answers is: programs that agree on every tested input can have tables of any complexity.
+  - *What is not shown:* estimates from above, which programs can improve step by step, and what a real neural network knows.
+  - *Work and free energy (`JarzynskiTasakiEquality.lean`, `PP-0547`):* a quantum system with finitely many levels starts in a thermal state, evolves on its own, and its energy is read before and after. Then the mean of `exp(-βW)` is `exp(-βΔF)`. So the mean work is at least `ΔF`, and the chance of getting by with `x` less is at most `exp(-βx)`. After Jarzynski (1997) and Tasaki (2000).
+  - *What is not shown:* infinitely many levels, and a bath that stays connected while the work is done.
+  - *Volumes from one random set (`SingleSetIntervalVolumeFaithfulness.lean`, `PP-0548`):* in a 4D spacetime that is flat up to a factor, take finitely many regions between two events each. One single random set of points gives all their volumes within any chosen relative error, with a probability that tends to one as the points get denser.
+  - *One order tells worlds apart (`SingleOrderSpacetimeIdentification.lean`, `PP-0549`):* take finitely many 4D spacetimes of finite volume that are flat up to a factor, no two of them with the same geometry. A rule that sees only which points of one random set come before which names the right spacetime with a probability that tends to one.
+  - *What is not shown:* a spacetime that isn't on the list, an unknown density, other curved spacetimes, how many points are needed, and the main conjecture of causal set theory (Hauptvermutung).
+  - *Energy loss and the cosmological term (`VariableLambdaEnergyLeak.lean`, `PP-0550`):* suppose matter in a spatially flat, expanding universe loses energy at the rate `ξρ`. Then Einstein's equation with a changing `Λ` holds exactly if the local heat rule holds and `Λ` changes at the rate `8πG ξρ`. The change between two times is the integral, with an upper bound. After Josset, Perez and Sudarsky (2017).
+  - *What is not shown:* why energy should be lost, how large the rate is, and whether dark energy comes from it. It relates two rates and explains neither.
+
+### Changed (empty gap statements, 1 January 2027)
+- **Three protected gap statements are gone, because each had a proof with a trivial witness and so didn't state its gap:** `is_implies_ought_gap`, `optimal_compressor_unrealizable` and `extractable_denominator_unmeasurable`. In their place stand `PP-0540`, `PP-0541` and `PP-0546`, which say something and are proved. 28 direct `sorry`s are left, in the same 11 modules. The linter `unusedPhysicsDataBinder` has 27 findings instead of 28.
+
 ### Added (light beams in every spacetime, and waves that look like heat, 1 January 2027)
 - **3 Modules, 3 Headlines `PP-0543` to `PP-0545` (no axioms of the project, no `sorry`):**
   - *Light beams exist (`LightBeamExistence.lean`, `exists_lightBeam`):* take a smooth 4D metric on an open patch, a point in it and a null vector there. Then a field of null geodesics runs near the point that has this vector at the point and a covariant derivative of zero there, so the beam neither spreads, shears nor twists at the point. Until now this library had proved it only for flat space.

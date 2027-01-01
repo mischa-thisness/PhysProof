@@ -2190,7 +2190,7 @@ alignment:
       lean: PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
       module: PhysProof.Physics.Gravity.LightBeamHorizon
       status: clauses
-      note: "PP-0405; gravity-holography; existence of light beams assumed"
+      note: "PP-0405; gravity-holography; one beam per null direction, conserved source; the beams exist by PP-0543"
     - source: "Blanco, Casini, Hung and Myers (2013): along any curve of states through a thermal state, the first-order change of entropy is beta times that of the mean…"
       lean: PhysProof.EntanglementFirstLaw.first_law_of_entanglement
       module: PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
