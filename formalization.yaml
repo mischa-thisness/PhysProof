@@ -2841,12 +2841,12 @@ alignment:
       module: PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
       status: special_case
       note: "PP-0550; gravity-holography; with upper bounds and signs for the change of Λ between two times"
-    - source: "OpenAI (December 2026): six equal point masses under Newton's attraction in three dimensions, treated by quantum mechanics, can start without any entanglement and have unbounded entanglement at every later time as Planck's constant goes to zero"
+    - source: "OpenAI (December 2026): six equal point masses under Newton's attraction in three dimensions, treated by quantum mechanics, can start without any entanglement and have unbounded entanglement at every other time as Planck's constant goes to zero"
       lean: PhysProof.Gravity.SixBodyGravitationalEntanglement.six_body_gravitational_entanglement_divergence
       module: PhysProof.Physics.Gravity.SixBodyGravitationalEntanglementBridge
       status: whole
       note: "PP-0551; gravity-holography; Newton's attraction is put in; pure states, no rate"
-    - source: "OpenAI (December 2026): for n point masses under Newton's attraction in two or three dimensions, the quantum chance to find them in a bounded region tends to the classical chance as Planck's constant goes to zero, and the classical chance of survival is below one for some starts exactly if n is at least six"
+    - source: "OpenAI (December 2026): for n point masses under Newton's attraction in two or three dimensions, the quantum chance to find them in a bounded region tends to the classical chance as Planck's constant goes to zero, and for starts spread over all positions and velocities the classical chance to survive until a later time is below one exactly if n is at least six"
       lean: PhysProof.Gravity.SixBodyGravitationalEntanglement.semiclassical_newtonian_escape_limit
       module: PhysProof.Physics.Gravity.SixBodyGravitationalEntanglementBridge
       status: whole
@@ -2861,12 +2861,12 @@ alignment:
       module: PhysProof.Physics.Gravity.NewtonianEscapeThresholdsBridge
       status: whole
       note: "PP-0554; classical-pde; Newton's attraction is put in; point masses, no relativity"
-    - source: "OpenAI (December 2026): the return map of three point masses under Newton's attraction comes as close as one likes to any given finite list of smooth area-preserving pieces"
+    - source: "OpenAI (December 2026): for three point masses under Newton's attraction with negative energy, a return map applied several times comes as close as one likes, with any number of derivatives, to any given finite list of smooth symplectic maps on separate convex patches with separate images"
       lean: PhysProof.Symplectic.ThreeBodyApproximation.three_body_symplectic_return_approximation
       module: PhysProof.Physics.Classical.Symplectic.ThreeBodySymplecticApproximationBridge
       status: whole
       note: "PP-0555; classical-pde; negative energy; collisions of two bodies are allowed and regularized; not the first return"
-    - source: "OpenAI (December 2026): a triangulation in which every vertex has a number of triangles that divides five at one end of each edge is finite"
+    - source: "OpenAI (December 2026): a connected triangulated surface is finite if the number of triangles at each vertex divides ten and every edge has an end where this number divides five"
       lean: PhysProof.Pregeometry.DiscreteCurvature.positive_curvature_triangulation_finite_orbit
       module: PhysProof.Foundations.Pregeometry.DiscreteCurvatureOrbitBridge
       status: whole
