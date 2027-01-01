@@ -3,7 +3,7 @@ import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 import PhysProof.Physics.QFT.FreeField.NormalOrderedStressTensor
 
-/-! Point-Split Clausius-Einstein Bridge — Smooth symmetric on-shell biscalar differences join L19 & match flat coherent T; reference-state energy, Hadamard smoothness & semiclassical backreaction stay open (L19 special case). -/
+/-! Point-Split Clausius-Einstein Bridge — Smooth symmetric on-shell biscalar differences join the local Clausius step & match flat coherent T; reference-state energy, Hadamard smoothness & semiclassical backreaction stay open. -/
 
 noncomputable section
 

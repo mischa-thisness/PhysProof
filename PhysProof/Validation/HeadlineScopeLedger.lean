@@ -329,6 +329,14 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
+import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
+import PhysProof.Physics.Gravity.NullCurvatureTensorRigidity
+import PhysProof.Physics.Gravity.ClausiusLocalCurvatureInvariance
+import PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff
+import PhysProof.Physics.Quantum.GaussianOscillatorDecay
+import PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D
+import PhysProof.Foundations.InformationThermodynamics.NoisyComputeAndSelfModelBounds
 import PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
 import PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
 import PhysProof.Physics.Quantum.PageCurveTentBounds
@@ -354,7 +362,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 435 root headlines (474 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 445 root headlines (484 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3504,6 +3512,76 @@ headline_scope PhysProof.Pregeometry.RandomCausalOrderProcesses.three_party_stoc
   (axioms := [])
   (not_verified := "Four or more events, quantum processes, and whether nature uses any such rule.")
 
+headline_scope PhysProof.PointSplitStressEnergyConservation.pointSplit_stressEnergy_divergence_and_conservation
+  (pillar := "gravity-holography")
+  (source := "Christensen (1976): energy and momentum read off a smooth function of two nearby points. Here with its divergence, and conserved if the function is symmetric and solves the wave equation")
+  (grade := special_case "smooth function of two points near the diagonal")
+  (axioms := [])
+  (not_verified := "How a quantum state gives such a smooth function, the energy of the state it is compared with, and fields that act on each other.")
+
+headline_scope PhysProof.PointSplitClausiusEinsteinBridge.pointSplit_clausius_iff_einstein_on_curved_patch
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995): his heat rule to leading order on every light ray, with energy read off a function of two points, holds exactly if Einstein's equation holds")
+  (grade := special_case "connected 4D patch; heat rule and 1/(4Għ) put in")
+  (axioms := [])
+  (not_verified := "The heat rule and its density 1/(4Għ), which are put in. No curved example with both sides true is shown. Quantum states acting back on space.")
+
+headline_scope PhysProof.NullCurvatureTensorRigidity.lorentzInvariant_null_curvature_scalar_eq_const_ricci
+  (pillar := "gravity-holography")
+  (source := "Own statement in the spirit of Lovelock (1971): a number made from curvature and a light direction, additive, of degree two and the same for all observers, is a constant times Ricci")
+  (grade := special_case "curvature at one point, four dimensions")
+  (axioms := [])
+  (not_verified := "Terms with derivatives or higher powers of curvature, further fields, a preferred frame, and rules with memory or noise.")
+
+headline_scope PhysProof.ClausiusLocalCurvatureInvariance.pointwise_curvature_clausius_solutions_eq_gr_rescaled_G
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995) and Eling, Guedens, Jacobson (2006): such a curvature term in the heat rule changes the strength of gravity and nothing else, if 1 + 4Għc > 0")
+  (grade := special_case "conserved T, 1 + 4Għc > 0, heat rule put in")
+  (axioms := [])
+  (not_verified := "The heat rule itself, which is put in, and terms with derivatives or higher powers of curvature, further fields, energy that leaks, and noise.")
+
+headline_scope PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_ccp_iff_block_psd_and_tradeoffs
+  (pillar := "gravity-holography")
+  (source := "After Oppenheim et al. (2023): a classical quantity coupled to a quantum one passes the positivity test on null vectors exactly if one block matrix of its noise constants is positive")
+  (grade := special_case "constant coefficients, finitely many levels")
+  (axioms := [])
+  (not_verified := "That the whole evolution is positive, coefficients that vary, relativistic gravity, and any experiment.")
+
+headline_scope PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.twoMass_newtonian_jitter_decoherence_bound
+  (pillar := "gravity-holography")
+  (source := "After Oppenheim et al. (2023): if a classical pull acts on a mass at two places at once, noise of the force times rate of decoherence is at least (m2 Δa)^2/8. Own factor")
+  (grade := special_case "two places, Newton's pull put in")
+  (axioms := [])
+  (not_verified := "That gravity is classical. Newton's pull in both places is put in. Relativistic gravity and a comparison with experiments.")
+
+headline_scope PhysProof.Physics.Quantum.GaussianOscillatorDecay.gaussian_oscillator_sqrt_invSqrt_exp_decay
+  (pillar := "quantum-info")
+  (source := "Plenio, Eisert, Dreißig, Cramer (2005): with a gap and springs of finite reach, the ground state's correlations of position and momentum fall off exponentially")
+  (grade := special_case "finitely many springs of finite reach, with a gap")
+  (axioms := [])
+  (not_verified := "Couplings between position and momentum, infinitely many sites, and fields in the continuum.")
+
+headline_scope PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D.harmonic_lattice_1d_area_law
+  (pillar := "quantum-info")
+  (source := "Cramer, Eisert, Plenio, Dreißig (2006): with a gap and springs of finite reach, the ground state's entropy of any stretch of a chain stays below one bound for all lengths")
+  (grade := special_case "finite chain of springs, entropy from the matrices")
+  (axioms := [])
+  (not_verified := "That the entropy computed from the matrices is that of the quantum state, two or more dimensions, and fields in the continuum. The constant is generous.")
+
+headline_scope PhysProof.InformationThermodynamics.noisy_compute_horizon_bound
+  (pillar := "compute-info-silicon")
+  (source := "Dobrushin (1956): noise shrinks the distance of two states at every step, so a yes/no question stays answerable only for a limited number of steps. Replaces an empty gap statement")
+  (grade := special_case "finite states, the same noisy step each time")
+  (axioms := [])
+  (not_verified := "Error correction, which changes the steps, and any real machine. Nothing is said about the Sun or about awareness.")
+
+headline_scope PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
+  (pillar := "compute-info-silicon")
+  (source := "Counting (pigeonhole): whoever stores one of W things in S places and reads it back errs for at least W - S of them. Replaces the empty gap statement on self-models")
+  (grade := special_case "finite sets, exact recovery, elementary")
+  (axioms := [])
+  (not_verified := "Models that are allowed to be rough, and anything about minds or about programs that model themselves.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3573,7 +3651,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 435
+assert_headline_scope_count 445
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

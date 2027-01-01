@@ -43,7 +43,7 @@ noncomputable def bscKernel (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Bool →
   fun x =>
     { prob := fun y => if y = x then 1 - p else p
       nonneg := fun y => by split_ifs <;> linarith
-      sum_one := by cases x <;> simp [Fintype.sum_bool] <;> ring }
+      sum_one := by cases x <;> simp }
 
 noncomputable def identityKernel {S : Type*} [Fintype S] [DecidableEq S] : S → FinDist S :=
   fun x => dirac x

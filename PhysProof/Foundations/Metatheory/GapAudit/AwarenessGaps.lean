@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.HonestGaps
 import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.ChiangTest
 
-/-! Awareness permanent-gap audit — Thirteen awareness gap statements are elementary and proved here, twelve of them with trivial witnesses, so as formalized they do not capture their gaps. -/
+/-! Awareness permanent-gap audit — Twelve awareness gap statements are elementary and proved here, eleven of them with trivial witnesses, so as formalized they do not capture their gaps. -/
 
 set_option linter.style.longLine false
 
@@ -65,11 +65,6 @@ def boolAlph (P : PhysicalSystem) : Alphabetizer P boolAlphabet where
   interp := fun c _ => c
   enc := fun _ => []
   f := fun _ => []
-
-theorem sun_alphabetization_closure_open_holds :
-    type_of% @PhysProof.Awareness.sun_alphabetization_closure_open := by
-  exact ⟨[], otherBench sunAwareSystem.benchmark, fun _ => rfl,
-    otherBench_ne sunAwareSystem.benchmark⟩
 
 theorem sun_honest_classifier_absent_holds :
     type_of% @PhysProof.Awareness.sun_honest_classifier_absent := by

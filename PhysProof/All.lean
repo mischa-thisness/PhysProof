@@ -503,6 +503,7 @@ import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasureCert
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
+import PhysProof.Foundations.InformationThermodynamics.NoisyComputeAndSelfModelBounds
 import PhysProof.Foundations.InformationThermodynamics.PhysicalDescriptionLength
 import PhysProof.Foundations.InformationThermodynamics.PhysicalMDLSiliconBridge
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerErasure
@@ -999,6 +1000,7 @@ import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.ClausiusHorizon
+import PhysProof.Physics.Gravity.ClausiusLocalCurvatureInvariance
 import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
 import PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
@@ -1042,6 +1044,7 @@ import PhysProof.Physics.Gravity.NullConeConformalDeSitter
 import PhysProof.Physics.Gravity.NullConeConformalField
 import PhysProof.Physics.Gravity.NullConeConformalIff
 import PhysProof.Physics.Gravity.NullConeConformalSignature
+import PhysProof.Physics.Gravity.NullCurvatureTensorRigidity
 import PhysProof.Physics.Gravity.OneNumberOnCurvedHorizons
 import PhysProof.Physics.Gravity.OneSurfaceFactor
 import PhysProof.Physics.Gravity.PhotonSphere
@@ -1050,6 +1053,8 @@ import PhysProof.Physics.Gravity.PlaneWaveExample
 import PhysProof.Physics.Gravity.PlanesToLinearizedEinstein
 import PhysProof.Physics.Gravity.PlateEntropy
 import PhysProof.Physics.Gravity.PlateEntropyExample
+import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
+import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.PositiveSurfaceFactor
 import PhysProof.Physics.Gravity.QuarterInThreeDimensions
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
@@ -1520,6 +1525,7 @@ import PhysProof.Physics.Quantum.FreeKineticResolvent
 import PhysProof.Physics.Quantum.GHZBipartitionMap
 import PhysProof.Physics.Quantum.GHZFidelityWitness
 import PhysProof.Physics.Quantum.GOERMTUniversality
+import PhysProof.Physics.Quantum.GaussianOscillatorDecay
 import PhysProof.Physics.Quantum.GridArbitraryCut
 import PhysProof.Physics.Quantum.GridBellControl
 import PhysProof.Physics.Quantum.GridBellGapObstruction
@@ -1561,6 +1567,7 @@ import PhysProof.Physics.Quantum.GroverThreeQubit
 import PhysProof.Physics.Quantum.HOMDetectionResponse
 import PhysProof.Physics.Quantum.HOMMeasurementBridge
 import PhysProof.Physics.Quantum.HaarRandomStatePurity
+import PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Physics.Quantum.HermiteCompleteness
 import PhysProof.Physics.Quantum.HermiteFunctionSchwartz
@@ -1612,6 +1619,7 @@ import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
+import PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff
 import PhysProof.Physics.QuantumGravity.EntropyFluctuationBound
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell

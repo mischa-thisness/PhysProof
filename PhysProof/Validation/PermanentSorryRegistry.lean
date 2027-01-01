@@ -12,7 +12,6 @@ namespace PhysProof.Validation
 meta def permanentSorryModules : List Lean.Name := [
   `PhysProof.Foundations.Awareness.Sun,
   `PhysProof.Foundations.Cognition.AwarenessBridge,
-  `PhysProof.Foundations.InformationThermodynamics.GaiaSimulation,
   `PhysProof.Foundations.Metatheory.ChiangTest,
   `PhysProof.Foundations.Metatheory.CompressionIntelligence,
   `PhysProof.Foundations.Metatheory.GlobalWorkspace,

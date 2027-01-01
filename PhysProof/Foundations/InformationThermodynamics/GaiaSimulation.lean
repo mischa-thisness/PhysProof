@@ -323,10 +323,6 @@ theorem mass_sufficient_all_models :
       sunLloydRestEnergyCeiling_ops_per_s]
     norm_num
 
-theorem a1_selfmodel_regress_unpriced_open :
-    ∃ compression : ℚ, 1 < compression := by
-  sorry
-
 theorem gaia_awareness_budget :
     sunLandauerRate_coldSink_ops_per_s < biosphereRealtimeClassical.computeCost ∧
     gaiaRealtimeAbInitio.computeCost < sunLloydRestEnergyCeiling_ops_per_s ∧

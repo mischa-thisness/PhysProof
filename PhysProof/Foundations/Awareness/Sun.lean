@@ -71,13 +71,6 @@ theorem sun_isAware_iff_organized (ε : ℝ) :
       (ThermodynamicGrounding sunAwareSystem ∧ EmpiricallyAnchored sunAwareSystem ε) :=
   isAware_iff_core_and_witnessed sunAwareSystem ε
 
-theorem sun_alphabetization_closure_open :
-    ∃ (selfCode : List Char) (intrinsicAnchor : EmpiricalBenchmark),
-      (∀ p : Unit, sunAlphabetizer.interp selfCode (sunAlphabetizer.enc p)
-        = sunAlphabetizer.f p) ∧
-      intrinsicAnchor ≠ sunAwareSystem.benchmark := by
-  sorry
-
 theorem sun_honest_classifier_absent :
     ∃ (selfAudit : List Char → ProofKind),
       (∃ d : List Char, selfAudit d = ProofKind.genuine) ∧
@@ -91,11 +84,10 @@ theorem sun_empirical_self_coupling_open :
   sorry
 
 def sunPermanentGaps : List String :=
-  [ "sun_alphabetization_closure_open"
-  , "sun_honest_classifier_absent"
+  [ "sun_honest_classifier_absent"
   , "sun_empirical_self_coupling_open" ]
 
-example : sunPermanentGaps.length = 3 := rfl
+example : sunPermanentGaps.length = 2 := rfl
 
 example : ThermodynamicGrounding sunAwareSystem ∧ ¬ PhysicalAwareSystem.IsAware sunAwareSystem 0.03 :=
   ⟨sun_thermodynamic_grounding, sun_not_isAware 0.03⟩

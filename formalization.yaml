@@ -2891,4 +2891,54 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
       status: special_case
       note: "PP-0563; gravity-holography; both gaps are shown by explicit rules on bits"
+    - source: "Christensen (1976): a smooth symmetric function of two nearby points that solves the free wave equation on curved space gives an energy and momentum that are conserved"
+      lean: PhysProof.PointSplitStressEnergyConservation.pointSplit_stressEnergy_divergence_and_conservation
+      module: PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
+      status: special_case
+      note: "PP-0564; gravity-holography; the function is given; removing the infinite part of a quantum state is not covered"
+    - source: "After Jacobson (1995): on a connected patch, the heat rule to leading order on every light ray holds exactly if Einstein's equation with some cosmological constant holds for the energy read off a function of two points"
+      lean: PhysProof.PointSplitClausiusEinsteinBridge.pointSplit_clausius_iff_einstein_on_curved_patch
+      module: PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
+      status: special_case
+      note: "PP-0565; gravity-holography; the heat rule and the density 1/(4G hbar) are put in; no curved example with both sides true is shown"
+    - source: "In the spirit of Lovelock (1971): a number that depends additively on the curvature at a point and with degree two on a future light direction, and is the same for all observers, is a constant times the Ricci curvature along that direction"
+      lean: PhysProof.NullCurvatureTensorRigidity.lorentzInvariant_null_curvature_scalar_eq_const_ricci
+      module: PhysProof.Physics.Gravity.NullCurvatureTensorRigidity
+      status: special_case
+      note: "PP-0566; gravity-holography; four dimensions; degree two means positive rescaling of the light direction"
+    - source: "After Jacobson (1995) and Eling, Guedens and Jacobson (2006): if one adds to the heat rule any term from the curvature at the point that is additive, of degree two and the same for all observers, the solutions are those of general relativity with another value of G"
+      lean: PhysProof.ClausiusLocalCurvatureInvariance.pointwise_curvature_clausius_solutions_eq_gr_rescaled_G
+      module: PhysProof.Physics.Gravity.ClausiusLocalCurvatureInvariance
+      status: special_case
+      note: "PP-0567; gravity-holography; needs conserved energy and 1 + 4 G hbar c > 0; the heat rule is put in"
+    - source: "After Oppenheim and others (2023): for constant coefficients and finitely many levels, the positivity condition on null vectors holds exactly if the block matrix of the noise constants is positive semidefinite"
+      lean: PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_ccp_iff_block_psd_and_tradeoffs
+      module: PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff
+      status: special_case
+      note: "PP-0568; gravity-holography; own normalization; the coupling operators are independent of the identity"
+    - source: "After Oppenheim and others (2023): in a model with a classical force on a mass at two places, the noise of the force times the rate of decoherence is at least one eighth of the squared difference of the two forces"
+      lean: PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.twoMass_newtonian_jitter_decoherence_bound
+      module: PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff
+      status: special_case
+      note: "PP-0569; gravity-holography; Newton's force in both places is put in; the factor belongs to our normalization and one example reaches it"
+    - source: "Plenio, Eisert, Dreissig and Cramer (2005): for finitely many oscillators joined by springs of finite reach, with a gap, the correlations in the ground state fall off exponentially with distance"
+      lean: PhysProof.Physics.Quantum.GaussianOscillatorDecay.gaussian_oscillator_sqrt_invSqrt_exp_decay
+      module: PhysProof.Physics.Quantum.GaussianOscillatorDecay
+      status: special_case
+      note: "PP-0570; quantum-info; positions are coupled to positions only"
+    - source: "Cramer, Eisert, Plenio and Dreissig (2006): in a chain of oscillators with a gap and springs of finite reach, the entropy of any stretch stays below a bound that depends neither on the length of the chain nor on that of the stretch"
+      lean: PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D.harmonic_lattice_1d_area_law
+      module: PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D
+      status: special_case
+      note: "PP-0571; quantum-info; the entropy is computed from the covariance matrices; the constant is far above the true value"
+    - source: "Dobrushin (1956): if every step of a finite random process shrinks differences by a factor 1 - g, a yes/no question about the start can be answered with a given edge d for at most log(1/d) / log(1/(1 - g)) steps"
+      lean: PhysProof.InformationThermodynamics.noisy_compute_horizon_bound
+      module: PhysProof.Foundations.InformationThermodynamics.NoisyComputeAndSelfModelBounds
+      status: special_case
+      note: "PP-0572; compute-info-silicon; the same step each time; replaces the empty gap statement sun_alphabetization_closure_open"
+    - source: "Own statement by counting: if one of W equally likely things is stored in S places and read back, the share of errors is at least 1 - S/W"
+      lean: PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
+      module: PhysProof.Foundations.InformationThermodynamics.NoisyComputeAndSelfModelBounds
+      status: special_case
+      note: "PP-0573; compute-info-silicon; elementary; replaces the empty gap statement a1_selfmodel_regress_unpriced_open"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
