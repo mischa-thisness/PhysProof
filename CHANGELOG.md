@@ -36,6 +36,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Checksums for Compiled Files Also Watch the New Folder (`.github/scripts/vendored_build.py`):** if a file in `vendor/openai-cosmic-censorship/` changes, downloaded compiled files no longer count and are compiled again. Mischa allowed this on 1 January 2027; it makes the check stricter.
 - **Named Exceptions for 65 Vendored Files:** 63 of these files define proof commands of their own, which our check on vendored files forbids. Mischa allowed exactly these files on 1 January 2027, after Lean's kernel had checked all files of both folders again. `physproof-live/scripts/vendor_exceptions/` holds their names and checksums; one changed byte stops the check. In two more files the letters GPL stand by chance in encoded tables.
 
+### Fixed (1 January 2027)
+- **Source of a Headline (`HeadlineScopeLedger.lean`, `formalization.yaml`, `PP-0175`):** the criterion that a number is normal if no string of digits is far too frequent was credited to Bailey and Crandall (2002). It isn't in that paper. It goes back to Pyateckii-Shapiro (1951), and Kuipers and Niederreiter (1974) give the textbook form. The theorem doesn't change.
+- **Wording in `CITATION.cff`:** the preprint on two programs proves noninterference and progress for the Verilog text, not liveness.
+
 ### Added (Zenodo community & preprint references, 1 January 2027)
 - **Zenodo Community & Preprint References (`CITATION.cff`, `.zenodo.json`, `README.md`):** routed future Zenodo releases to the [PhysProof Zenodo Community](https://zenodo.org/communities/physproof/), added both unreviewed CC BY 4.0 Zenodo preprints (`10.5281/zenodo.25858954`, `10.5281/zenodo.25858984`) under `CITATION.cff` `references:`, and synced the shared papers block.
 

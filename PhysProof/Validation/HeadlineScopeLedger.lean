@@ -816,8 +816,8 @@ headline_scope PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_
 
 headline_scope PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
   (pillar := "number-theory-zeta")
-  (source := "Pyateckii-Shapiro (1951) and Bailey-Crandall (2002) Hot-Spot Lemma: base-b \
-    Borel normality holds iff cylinder densities are uniformly bounded by C / b^k.")
+  (source := "Pyateckii-Shapiro (1951) hot-spot lemma, textbook form in Kuipers and Niederreiter \
+    (1974): base-b Borel normality holds iff cylinder densities are uniformly bounded by C / b^k.")
   (grade := whole)
   (axioms := [])
 
