@@ -2,7 +2,7 @@ import PhysProof.Foundations.AlgorithmicInfo.CanonicalKPlain
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Basic
 
-/-! Plain Kolmogorov Complexity Barriers — Unbounded `K_plain` admits no computable positive-factor rational lower approximation and finite input-output probes leave table `K_plain` unbounded; logarithmic-fuel `KT` is computable. -/
+/-! Plain Kolmogorov Complexity Barriers — Under Mathlib's fixed program numbering, K_plain has no computable constant-factor lower estimate and finite halting probes leave fixed-length table K_plain unbounded; KT is computable. -/
 
 namespace PhysProof.Metatheory.AlgorithmicDenominatorUncomputable
 
@@ -27,11 +27,15 @@ theorem kPlain_no_computable_factor_approx
   sorry
 
 theorem finite_probe_kPlain_table_unbounded
-    (S : Finset ℕ) (c₀ : Code) (h₀ : ∀ n ∈ S, (c₀.eval n).Dom) (B : ℕ) :
-    ∃ (M : ℕ) (c₁ : Code),
-      (∀ n ∈ S, n < M ∧ c₁.eval n = c₀.eval n) ∧
-      (∀ n < M, (c₁.eval n).Dom) ∧
-      ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ B < K_plain tbl := by
+    (S : Finset ℕ) (c₀ : Code) (h₀ : ∀ n ∈ S, (c₀.eval n).Dom) :
+    ∃ M : ℕ,
+      (∀ n ∈ S, n < M) ∧
+      ∀ B : ℕ,
+        ∃ (c₁ : Code) (tbl : ℕ),
+          (∀ n ∈ S, c₁.eval n = c₀.eval n) ∧
+          (∀ n < M, (c₁.eval n).Dom) ∧
+          encodesTable c₁ M tbl ∧
+          B < K_plain tbl := by
   sorry
 
 theorem kPlain_examples_and_controls :
@@ -58,10 +62,12 @@ theorem kPlain_examples_and_controls :
     (let S : Finset ℕ := {0, 1, 2};
       (∀ n ∈ S, (Code.succ.eval n).Dom) ∧
       encodesTable Code.succ 3 (Encodable.encode ([1, 2, 3] : List ℕ)) ∧
-      ∃ (M : ℕ) (c₁ : Code),
-        (∀ n ∈ S, n < M ∧ c₁.eval n = Code.succ.eval n) ∧
-        (∀ n < M, (c₁.eval n).Dom) ∧
-        ∃ tbl : ℕ, encodesTable c₁ M tbl ∧ 10 < K_plain tbl) ∧
+      (∀ n ∈ S, n < 4) ∧
+      ∃ (c₁ : Code) (tbl : ℕ),
+        (∀ n ∈ S, c₁.eval n = Code.succ.eval n) ∧
+        (∀ n < 4, (c₁.eval n).Dom) ∧
+        encodesTable c₁ 4 tbl ∧
+        10 < K_plain tbl) ∧
     (∃ c_div : Code,
       ¬ (c_div.eval 0).Dom ∧
       ¬ ∃ (M : ℕ) (c₁ : Code),
