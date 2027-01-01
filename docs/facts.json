@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "bbf51db8b8449d44aaac8fa6f14e3003e67a1504",
+  "measured_on_top_of": "1bee20c342eb69068a37453075cde7726ccc22a1",
   "facts": {
     "project_lean_files": {
       "value": "2313",
@@ -23,7 +23,7 @@
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "173",
+      "value": "178",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -43,7 +43,7 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "820",
+      "value": "821",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
@@ -91,7 +91,7 @@
       "command": "grep -vcE '^(#|$)' PhysProof/Validation/pins/partial_domain_junk.txt"
     },
     "root_headlines": {
-      "value": "456",
+      "value": "461",
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
