@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (OpenAI on gravity, 1 January 2027)
+- **Point Masses under Newton's Attraction (`Wave4NewtonianGates.lean`, `PP-0551` to `PP-0556`):** six headlines over 1,431 Lean files that OpenAI published on 31 December 2026. Up to five point masses move forever from almost all starts; from six on, a set of starts of positive volume escapes to infinity in finite time. With quantum mechanics, six equal masses can start without entanglement and have unbounded entanglement at every later time as Planck's constant goes to zero. The chance of survival of six random masses is the halting probability of a universal machine. The return map of three masses imitates any finite list of smooth area-preserving pieces. The sixth headline is on triangulations. The theorems and proofs are OpenAI's; ours are the port to Lean 4.37.0 and the bridges.
+  - *What is not shown:* Newton's attraction is put in, not derived. Point masses, no relativity.
+- **Cosmic Censorship Fails in Empty Space (`CosmicCensorshipGates.lean`, `PP-0591` and `PP-0592`):** OpenAI's Lean proof (family 390 of openai/math, 4,298 files) in a folder and a gate of its own. New here: every chart of an empty spacetime obeys the heat rule on light beams, also where censorship fails (`VacuumCollapseBridge.lean`, `CosmicCensorshipHeatRule.lean`), and a metric is Ricci-flat in one chart exactly if it is in another (`CoordinateChange.lean`).
+  - *What is not shown:* that such a collapse is typical or happens in our universe. In empty space the heat rule says the same as Einstein's equation with some cosmological constant, so it could not have forbidden it.
+
+### Changed
+- **Named Exceptions for 65 Vendored Files:** 63 of these files define proof commands of their own, which our check on vendored files forbids. Mischa allowed exactly these files on 1 January 2027, after Lean's kernel had checked all files of both folders again. `physproof-live/scripts/vendor_exceptions/` holds their names and checksums; one changed byte stops the check. In two more files the letters GPL stand by chance in encoded tables.
+
 ### Added (round seven, fifth part, 1 January 2027)
 - **7 Modules, 10 Headlines `PP-0579` to `PP-0588` (no axioms of the project, no `sorry`):**
   - *Two nested algebras, one flat world (`TwoHalfSidedModularPoincare2D.lean`, `PP-0579`):* take two algebras of measurements that lie in a third one in the way two shifted wedges do, and let the two light-like shifts they define commute. Then the whole carries exactly one representation of the symmetries of two-dimensional spacetime, with energy at least as large as momentum. After Wiesbrock (1993) and Kähler and Wiesbrock (2001).

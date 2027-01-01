@@ -30,8 +30,8 @@
       "name": "vendored_lean_files",
       "command": "git ls-files 'vendor/*.lean' | wc -l",
       "patterns": [
-        "\\b(9,\\d{3}) vendored",
-        "`(9,\\d{3})` vendored"
+        "\\b(1\\d,\\d{3}) vendored",
+        "`(1\\d,\\d{3})` vendored"
       ]
     },
     {

@@ -1,25 +1,25 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "3f2d0caba473201326853a6eff55aaeb8ab0a4ba",
+  "measured_on_top_of": "08658b4ea1c6bd203d91654d90f6465b3375db06",
   "facts": {
     "project_lean_files": {
-      "value": "2300",
+      "value": "2311",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
-      "value": "9812",
+      "value": "15541",
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "12112",
+      "value": "17852",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
-      "value": "137",
+      "value": "143",
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "147",
+      "value": "149",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
@@ -39,7 +39,7 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "495",
+      "value": "503",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
@@ -47,7 +47,7 @@
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "570",
+      "value": "571",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "495",
+      "value": "503",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
@@ -95,7 +95,7 @@
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
-      "value": "495",
+      "value": "503",
       "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
     },
     "predictions": {

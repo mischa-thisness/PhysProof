@@ -111,7 +111,7 @@ related_formalizations:
     note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
   - id: "https://github.com/openai/math"
     relationship: adapts
-    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules plus vendored vendor/openai-pi-exponent/ (869 files) and vendor/openai-math/ (8,185 module-sealed files across all 41 unification cones, commit d8a83e95; Apache-2.0, see NOTICE.md)."
+    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules plus vendored vendor/openai-pi-exponent/ (869 files), vendor/openai-math/ (9,616 module-sealed files: all 41 unification cones, commit d8a83e95, and three works of 31 December 2026, commit a2bbc6fd) and vendor/openai-cosmic-censorship/ (4,298 files, commit a2bbc6fd; Apache-2.0, see NOTICE.md)."
   - id: "https://github.com/mrdouglasny/bochner"
     relationship: adapts
     note: "Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md)."
@@ -2841,6 +2841,36 @@ alignment:
       module: PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
       status: special_case
       note: "PP-0550; gravity-holography; with upper bounds and signs for the change of Λ between two times"
+    - source: "OpenAI (December 2026): six equal point masses under Newton's attraction in three dimensions, treated by quantum mechanics, can start without any entanglement and have unbounded entanglement at every later time as Planck's constant goes to zero"
+      lean: PhysProof.Gravity.SixBodyGravitationalEntanglement.six_body_gravitational_entanglement_divergence
+      module: PhysProof.Physics.Gravity.SixBodyGravitationalEntanglementBridge
+      status: whole
+      note: "PP-0551; gravity-holography; Newton's attraction is put in; pure states, no rate"
+    - source: "OpenAI (December 2026): for n point masses under Newton's attraction in two or three dimensions, the quantum chance to find them in a bounded region tends to the classical chance as Planck's constant goes to zero, and the classical chance of survival is below one for some starts exactly if n is at least six"
+      lean: PhysProof.Gravity.SixBodyGravitationalEntanglement.semiclassical_newtonian_escape_limit
+      module: PhysProof.Physics.Gravity.SixBodyGravitationalEntanglementBridge
+      status: whole
+      note: "PP-0552; gravity-holography; Newton's attraction is put in; weak limits of Husimi measures"
+    - source: "OpenAI (December 2026): with at least six equal point masses that start at random (normal distribution), the chance to survive without blow-up until time one is the halting probability of a universal prefix machine"
+      lean: PhysProof.AlgorithmicInfo.NewtonianGravityHalting.newtonian_gravity_gaussian_halting_probability
+      module: PhysProof.Foundations.AlgorithmicInfo.NewtonianGravityHaltingBridge
+      status: whole
+      note: "PP-0553; compute-info-silicon; one machine per coordinate and one fixed way to read a whole number from it"
+    - source: "OpenAI (December 2026): point masses under Newton's attraction in two or three dimensions: up to five move forever from almost all starts; from six on, a set of starts of positive volume escapes to infinity in finite time"
+      lean: PhysProof.Gravity.NewtonianEscapeThresholds.newtonian_sharp_escape_thresholds
+      module: PhysProof.Physics.Gravity.NewtonianEscapeThresholdsBridge
+      status: whole
+      note: "PP-0554; classical-pde; Newton's attraction is put in; point masses, no relativity"
+    - source: "OpenAI (December 2026): the return map of three point masses under Newton's attraction comes as close as one likes to any given finite list of smooth area-preserving pieces"
+      lean: PhysProof.Symplectic.ThreeBodyApproximation.three_body_symplectic_return_approximation
+      module: PhysProof.Physics.Classical.Symplectic.ThreeBodySymplecticApproximationBridge
+      status: whole
+      note: "PP-0555; classical-pde; negative energy; collisions of two bodies are allowed and regularized; not the first return"
+    - source: "OpenAI (December 2026): a triangulation in which every vertex has a number of triangles that divides five at one end of each edge is finite"
+      lean: PhysProof.Pregeometry.DiscreteCurvature.positive_curvature_triangulation_finite_orbit
+      module: PhysProof.Foundations.Pregeometry.DiscreteCurvatureOrbitBridge
+      status: whole
+      note: "PP-0556; gravity-holography; in terms of permutations of half-edges"
     - source: "Jacobson (1995) starts from light rays that do not spread, shear or twist at a point: in every smooth 4D metric on an open patch a field of null geodesics with covariant derivative zero at the point runs through each point in each null direction"
       lean: PhysProof.EinsteinFromClausius.exists_lightBeam
       module: PhysProof.Physics.Gravity.LightBeamExistence
@@ -2996,4 +3026,14 @@ alignment:
       module: PhysProof.Physics.Gravity.MetricFieldAtlas
       status: special_case
       note: "PP-0588; gravity-holography; one point only; the heat rule, the temperature and the entropy of area/4G are put in"
-acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
+    - source: "Easy converse of Jacobson (1995): in every chart of an empty spacetime, heat equals T dS to second order on one light beam per point and light direction, with heat zero"
+      lean: PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+      module: PhysProof.Physics.Gravity.VacuumCollapseBridge
+      status: clauses
+      note: "PP-0591; gravity-holography; vacuum only, chart by chart"
+    - source: "OpenAI (30 December 2026), theorem A in part: for a nonempty open set of smooth asymptotically flat starting conditions in empty space, curvature grows without limit in sight of light rays that never end, and spacetime continues smoothly beyond what they settle. Added here: these spacetimes obey the heat rule in every chart"
+      lean: PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+      module: PhysProof.Physics.Gravity.CosmicCensorshipHeatRule
+      status: clauses
+      note: "PP-0592; gravity-holography; the theorem and its proof are OpenAI's; open does not mean typical; no statement on black or trapped regions"
+acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
