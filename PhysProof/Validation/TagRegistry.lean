@@ -6488,4 +6488,73 @@ register_nontrivial_witness
   PhysProof.TagRegistry.parity_distinguishes
   "whether a word has an odd number of ones; the answer depends on the word"
 
+register_nontrivial_witness
+  PhysProof.Complexity.DecisionProblem
+  PhysProof.Complexity.parityDecision
+  PhysProof.TagRegistry.parity_distinguishes
+  "whether a word has an odd number of ones; the answer depends on the word"
+
+theorem chainDist_four_ends :
+    (PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.chainDist 4).dist 0 3 = 3 := by
+  simp [PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.chainDist]
+
+register_nontrivial_witness
+  PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.SiteMetric
+  PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw.chainDist
+  PhysProof.TagRegistry.chainDist_four_ends
+  "the distance along a chain of n places; the ends of four places are three apart"
+
+noncomputable def expandingMetric : PhysProof.ChainObservationalEquivalence.MetricField :=
+  PhysProof.ChainObservationalEquivalence.expFLRW4 1
+
+theorem expandingMetric_changes :
+    expandingMetric (fun _ => 0) ≠ expandingMetric (fun _ => 1) := by
+  intro h
+  have h1 := congrFun₂ h 1 1
+  simp only [expandingMetric, PhysProof.ChainObservationalEquivalence.expFLRW4,
+    PhysProof.CurvedNullToTensor.expFLRW, Matrix.smul_apply, smul_eq_mul, mul_zero, mul_one,
+    Real.exp_zero, one_mul] at h1
+  have h2 : PhysProof.CurvedNullToTensor.minkowskiMat (1 : Fin 4) 1 = (1 : ℝ) := by
+    simp [PhysProof.CurvedNullToTensor.minkowskiMat, PhysProof.CurvedNullToTensor.minkowskiDiag]
+  rw [h2, mul_one, eq_comm, Real.exp_eq_one_iff] at h1
+  norm_num at h1
+
+register_nontrivial_witness
+  PhysProof.ChainObservationalEquivalence.MetricField
+  PhysProof.TagRegistry.expandingMetric
+  PhysProof.TagRegistry.expandingMetric_changes
+  "the metric of a space that grows exponentially with time"
+
+noncomputable def oneEighthGenerator :
+    PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.ContinuousCQGenerator
+      (Fin 2) (Fin 1) (Fin 1) :=
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.saturatingTwoMassGenerator 1
+    (1 * PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.newtonianAccelDiff 1 1 1 1)
+
+theorem oneEighthGenerator_ccp : oneEighthGenerator.IsConditionallyCompletelyPositive :=
+  (PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
+    1 1 1 1 1 1 one_pos one_pos one_pos one_pos one_pos one_pos).1.1
+
+theorem oneEighthGenerator_indep : oneEighthGenerator.CouplingIndepOfIdentity :=
+  (PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
+    1 1 1 1 1 1 one_pos one_pos one_pos one_pos one_pos one_pos).1.2.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.ContinuousCQGenerator
+  PhysProof.TagRegistry.oneEighthGenerator
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
+  "a mass at two places that reaches the one eighth exactly"
+
+register_nontrivial_witness
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.ContinuousCQGenerator.CouplingIndepOfIdentity
+  PhysProof.TagRegistry.oneEighthGenerator_indep
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
+  "the coupling acts on one of two places only, so it is no multiple of the identity"
+
+register_nontrivial_witness
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.ContinuousCQGenerator.IsConditionallyCompletelyPositive
+  PhysProof.TagRegistry.oneEighthGenerator_ccp
+  PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
+  "a mass at two places; with half the decoherence the condition fails"
+
 end PhysProof.TagRegistry
