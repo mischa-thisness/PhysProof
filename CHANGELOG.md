@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (light beams in every spacetime, and waves that look like heat, 1 January 2027)
+- **3 Modules (no axioms of the project, no `sorry`):**
+  - *Light beams exist (`LightBeamExistence.lean`, `exists_lightBeam`):* take a smooth 4D metric on an open patch, a point in it and a null vector there. Then a field of null geodesics runs near the point that has this vector at the point and a covariant derivative of zero there, so the beam neither spreads, shears nor twists at the point. Until now this was proved only for flat space.
+  - *The heat rule both ways (same file, `einstein_equation_iff_clausius_on_light_beams`):* on a connected patch with a Lorentzian metric and a smooth, symmetric, conserved source, Einstein's equation with some Λ holds exactly if heat = T dS on one such beam in each null direction, with entropy = area/4G. The direction from the equation to the rule is new for beams, because it needs the beams to exist.
+  - *What is not shown:* the heat rule itself, its temperature, entropy = area/4G and conserved energy stay assumptions. A beam is a field of directions near a point, not a surface with an area measured on it.
+  - *Waves that look like heat (`WavesThatLookLikeHeat.lean`, `vacuum_waves_cost_area_like_matter`):* a family of plane waves in empty space with wave number N = 2, 3, and so on. A light beam that runs against them loses the same area over a stretch of up to 1 as in null dust with `Ric(K,K) = 1`, with an error of at most `3/N²`. At the starting point each wave takes nothing to order `ε²`. The metrics converge uniformly to the metric of the dust, while the curvature of the waves grows at least like N.
+  - *What is not shown:* other waves or beams, longer stretches, and any entropy of gravitational waves. That fast waves act like light-like matter (Burnett 1989) and that shear counts as extra entropy (Eling, Guedens and Jacobson 2006) was known.
+  - *Smooth local flow (`SmoothLocalFlow.lean`):* the solution of a smooth differential equation in finite dimensions depends smoothly on time and starting point together, near every point. Merged from ten files of `openai/math` under Apache 2.0, with their sources in `LICENSES/third-party-manifest.json`.
+
+### Fixed (texts on cosmic censorship, 1 January 2027)
+- **`roadmaps/P6_GravityHolography/README.md` and `PROGRESS.md`:** they called `PP-0227` a theorem about strong cosmic censorship. It shows how the blue-shift factor grows at the inner horizon of a spinning black hole, and decides no form of that conjecture.
+- **`LightBeamHorizon.lean`:** the line at the top no longer says that light beams are assumed to exist.
+
 ### Changed (permanent archive, 31 December 2026)
 - **Author ORCID iD (`CITATION.cff`, `.zenodo.json`):** added ORCID iD `0009-0007-6862-8864` (`https://orcid.org/0009-0007-6862-8864`) for the permanent Zenodo archive metadata.
 

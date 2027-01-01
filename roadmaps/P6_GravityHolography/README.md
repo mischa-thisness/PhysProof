@@ -1,6 +1,6 @@
 # P6 · Gravity, Cosmology, Holography & Emergent Spacetime (`gravity-holography`)
 
-**Scope:** Kerr Cauchy-horizon blue-shift & Strong Cosmic Censorship instability, Lorentzian Cauchy splitting, exact quantum cyclic-universe periodicity & Boltzmann-brain bounds, HaPPY perfect-tensor holographic quantum error correction, holographic entropy cones (Ryu–Takayanagi submodularity & MMI), causal-set Benincasa–Dowker action, and pregeometry frontiers.
+**Scope:** Growth of the blue-shift factor at the Cauchy horizon of a Kerr black hole (which decides no form of strong cosmic censorship), Lorentzian Cauchy splitting, exact quantum cyclic-universe periodicity & Boltzmann-brain bounds, HaPPY perfect-tensor holographic quantum error correction, holographic entropy cones (Ryu–Takayanagi submodularity & MMI), causal-set Benincasa–Dowker action, and pregeometry frontiers.
 
 - **Project #3 Pillar:** `P6 · gravity-holography`
 - **Status Snapshot:** [`STATUS.md`](STATUS.md) · **Milestone Log:** [`PROGRESS.md`](PROGRESS.md)

@@ -2,7 +2,7 @@ import PhysProof.Physics.Gravity.EinsteinFromClausius
 import PhysProof.Physics.Gravity.RaychaudhuriEquation
 import Mathlib.Analysis.ODE.ExistUnique
 
-/-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric. That such beams exist is assumed except in flat space; twist is left open. -/
+/-! Einstein's Equation from Light Beams — The Clausius relation on beams of null geodesics gives the field equation in 4D; focusing follows from the metric. Such beams exist for every metric (LightBeamExistence). Twist stays open. -/
 
 noncomputable section
 

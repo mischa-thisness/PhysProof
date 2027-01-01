@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "repository_license": "CC0-1.0",
-  "protected_file_count": 337,
+  "protected_file_count": 338,
   "vendored_trees": [
     {
       "path": "vendor/elliptic-pde/",
@@ -893,6 +893,48 @@
       ],
       "copyright": "OpenAI (openai/math)",
       "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ODE/SmoothLocalFlow.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Comparison.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Cutoff.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/FixedPoint.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Flow.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Implicit.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Integral.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Local.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/ODE/SmoothFlow/Superposition.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/PDE/Schauder/Calculus/ImplicitFamily.lean"
+        },
+        {
+          "path": "lean/OAI/Analysis/PDE/Schauder/Calculus/ImplicitFamilyOpen.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Ten openai/math files merged into one; explicitly retained under Apache-2.0 (not relicensed as CC0)."
     },
     {
       "path": "PhysProof/Analysis/SpectralGap/MeasureLogSobolev.lean",
