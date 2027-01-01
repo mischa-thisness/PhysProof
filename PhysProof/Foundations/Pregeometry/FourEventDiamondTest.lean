@@ -6,7 +6,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 
-/-! Four-event diamond test in two dimensions — Characterizes the flat diamond law via a four-event statistic that uses left and right light-ray coordinates, with rank, conformal-curvature, and Hoeffding bounds. -/
+/-! Four-event diamond test in two dimensions — Characterizes independent 2D null coordinates via a four-event expectation assuming atomless marginals, with C² mixed log-derivative and fixed 4m i.i.d. Hoeffding bounds (left/right rays). -/
 
 noncomputable section
 
