@@ -2976,6 +2976,26 @@ alignment:
       module: PhysProof.Foundations.Complexity.NPNotSubsetBQP
       status: special_case
       note: "PP-0574; compute-info-silicon; easy in this form, because the program may look at the input; whether NP lies in BQP stays open"
+    - source: "After OpenAI (December 2026) and Regge (1961): a closed surface made of triangles with five or ten at every corner, and no two corners with ten next to each other, has Euler characteristic at least one, and for all lengths that fit the triangles its angle deficits add up to at least a full turn"
+      lean: PhysProof.Pregeometry.DiscreteCurvature.simplicial_positive_curvature_orbit_regge_deficit_pos
+      module: PhysProof.Foundations.Pregeometry.DiscreteCurvatureReggeBridge
+      status: special_case
+      note: "PP-0575; gravity-holography; that the surface is finite is OpenAI's theorem; no loops and no double edges; surfaces only"
+    - source: "Chaitin (1975): the halting probability of a universal prefix-free machine on binary programs lies strictly between zero and one and is not computable"
+      lean: PhysProof.AlgorithmicInfo.universal_prefix_halting_prob_uncomputable
+      module: PhysProof.Foundations.AlgorithmicInfo.UniversalHaltingUncomputability
+      status: clauses
+      note: "PP-0576; compute-info-silicon; single-valued machines, universal by a fixed prefix; no statement on randomness"
+    - source: "Elementary: under an attraction softened at short distance (Plummer's form), every start of any number of positive masses in any dimension has exactly one motion for all times, and it conserves softened energy and momentum"
+      lean: PhysProof.Physics.Gravity.SoftenedNewtonianCompleteness.softened_newtonian_global_flow_and_conservation
+      module: PhysProof.Physics.Gravity.SoftenedNewtonianCompleteness
+      status: special_case
+      note: "PP-0577; gravity-holography; the softened attraction is put in; no statement on how the motion depends on the start"
+    - source: "After OpenAI (December 2026) and Chaitin (1975): for equal point masses with random starts, the chance to last one unit of time is 1 for every softening; Newton's own chance is 1 as well for up to five bodies, and below 1 and not computable from six on"
+      lean: PhysProof.AlgorithmicInfo.NewtonianSurvivalUncomputability.newtonian_cutoff_cliff_sharp_threshold
+      module: PhysProof.Foundations.AlgorithmicInfo.NewtonianSurvivalUncomputabilityBridge
+      status: special_case
+      note: "PP-0578; gravity-holography; G = 1, total mass one, normally distributed starts, two or three dimensions; the attraction is put in"
     - source: "After Wiesbrock (1993) and Kaehler and Wiesbrock (2001): two nested algebras, one kept inside by the modular flow forward and one backward, generate one representation of the symmetries of two-dimensional spacetime with energy at least the size of the momentum, if their two shifts commute"
       lean: PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
       module: PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-01T20:33:55Z",
+  "generated_at_utc": "2027-01-01T21:51:08Z",
   "sources": {
-    "references_bib_sha256": "98e71c22b40bab1a69ddc3bfd7ffcc836b30064a61914c38459862a3b0546a15",
-    "tag_registry_sha256": "bf11f328512e2685c269de78e0685f82912dc714f2b6e48630081b81585363c6",
+    "references_bib_sha256": "b590bf64630f22631d564bb6d84c2a13a106412a04afe79c9590749a653f600c",
+    "tag_registry_sha256": "35bcab6115ccb68cb3be35d51f011bccadf56298f2dc8adf385fea403373e82d",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 571,
-    "total_canonical_entries": 821
+    "references_bib_count": 572,
+    "total_canonical_entries": 822
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -119,6 +119,7 @@
     "Casini2008": "doi:10.1088/0264-9381/25/20/205021",
     "CasiniHuerta2009": "doi:10.1088/1751-8113/42/50/504007",
     "Chaitin1974": "doi:10.1145/321832.321839",
+    "Chaitin1975": "doi:10.1145/321892.321894",
     "Chalmers1995": "manual:Chalmers1995",
     "Champernowne1933": "doi:10.1112/jlms/s1-8.4.254",
     "Chandra2024StochYM3D": "doi:10.1007/s00222-024-01264-2",
@@ -7376,6 +7377,7 @@
       "identifier": "10.1007/bf02733251",
       "stores": [
         "TagRegistry.lean",
+        "Wave4CurvatureKraftGates.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -20999,6 +21001,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1145/321892.321894": {
+      "canonical_key": "doi:10.1145/321892.321894",
+      "kind": "doi",
+      "identifier": "10.1145/321892.321894",
+      "stores": [
+        "Wave4CurvatureKraftGates.lean",
+        "Wave4SurvivalGates.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chaitin1975"
+      ],
+      "files": [],
+      "source_sha256": "0dbf0d10be0cde32d50754898d412c6ada67d65dc5d8742b2fa2707a4eb5108e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2027-01-01T21:51:08Z",
+      "resolved": {
+        "title": "A Theory of Program Size Formally Identical to Information Theory",
+        "authors": [
+          "Chaitin, Gregory J."
+        ],
+        "year": 1975,
+        "container": "Journal of the ACM"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1145/3313276.3316403": {
       "canonical_key": "doi:10.1145/3313276.3316403",
       "kind": "doi",
@@ -24177,7 +24208,9 @@
         "Wave2BGates.lean",
         "Wave2CGates.lean",
         "Wave3Gates.lean",
+        "Wave4CurvatureKraftGates.lean",
         "Wave4NewtonianGates.lean",
+        "Wave4SurvivalGates.lean",
         "references.bib"
       ],
       "bib_keys": [

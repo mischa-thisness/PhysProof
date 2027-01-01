@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (next to OpenAI's gravity proofs, 1 January 2027)
+- **4 Modules, 4 Headlines `PP-0575` to `PP-0578`, 2 Gates (no axioms of the project, no `sorry`):**
+  - *Softened gravity has a future (`SoftenedNewtonianCompleteness.lean`, `PP-0577`):* under Newton's attraction, six point masses can fly to infinity in finite time. If the attraction is softened below any fixed short distance, every start of any number of masses has exactly one motion for all times.
+  - *What is not shown:* where a softening would come from. It is put in, like the attraction.
+  - *A number no program can calculate (`UniversalHaltingUncomputability.lean`, `PP-0576`):* the chance that a universal machine stops when coin tosses write its program lies strictly between zero and one and is not computable. After Chaitin (1975), with a proof by the halting problem.
+  - *What is not shown:* how random its digits are.
+  - *A limit that misses Newton (`NewtonianSurvivalUncomputabilityBridge.lean`, `PP-0578`):* let equal masses start at random and let the softening go to zero. Every orbit that lasts is reached. The chance to last one unit of time stays 1. For up to five bodies that is Newton's value; from six on Newton's value is lower and not computable. The last part rests on OpenAI's theorem.
+  - *What is not shown:* other masses or laws for the starts, the size of the jump, real bodies and general relativity.
+  - *Surfaces made of triangles (`DiscreteCurvatureReggeBridge.lean`, `PP-0575`):* if five or ten triangles meet at every corner and no two corners with ten are neighbours, the surface closes up (OpenAI), and its missing angles add up to at least a full turn (new here).
+    Worked examples: the icosahedron, and two caps of ten triangles joined by a band of twenty.
+  - *What is not shown:* three and four dimensions.
+- **Draft Note (`docs/research/2027-01-01_softened_core_tames_uncomputable_gravity.md`):** the four results in one text, with their limits. Written by AI sessions and not reviewed by outside experts.
+
 ### Added (round seven, sixth part, 1 January 2027)
 - **2 Modules, 5 Headlines `PP-0593` to `PP-0597` (no axioms of the project, no `sorry`):**
   - *How much one random set must be smeared (`SingleSetSmearingThreshold.lean`, `PP-0593` to `PP-0595`):* in four-dimensional de Sitter spacetime, a single random set of points gives the curvature at a point if it is smeared over enough points, and the border is sharp. Written as a power of the density, above 3/5 the scatter goes to zero, at 3/5 and below it doesn't, although the mean is right. In lengths, a set with grain `d` in a space of radius `R` needs a smearing length of order `d^(2/5) R^(3/5)`. After Sorkin (2007) and Belenchia, Benincasa and Dowker (2016), with proofs of its own.

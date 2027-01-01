@@ -1,9 +1,9 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "1bee20c342eb69068a37453075cde7726ccc22a1",
+  "measured_on_top_of": "af2ce6ff1ba46218e2a78d6be315d73dda67d7ab",
   "facts": {
     "project_lean_files": {
-      "value": "2313",
+      "value": "2319",
       "command": "git ls-files '*.lean' | grep -vc '^vendor/'"
     },
     "vendored_lean_files": {
@@ -11,7 +11,7 @@
       "command": "git ls-files 'vendor/*.lean' | wc -l"
     },
     "lean_files": {
-      "value": "17854",
+      "value": "17860",
       "command": "git ls-files '*.lean' | wc -l"
     },
     "headlines_whole": {
@@ -19,11 +19,11 @@
       "command": "grep -cE '^ +status: whole$' formalization.yaml"
     },
     "headlines_clauses": {
-      "value": "149",
+      "value": "150",
       "command": "grep -cE '^ +status: clauses$' formalization.yaml"
     },
     "headlines_special_case": {
-      "value": "178",
+      "value": "181",
       "command": "grep -cE '^ +status: special_case$' formalization.yaml"
     },
     "headlines_conditional_on": {
@@ -39,15 +39,15 @@
       "command": "grep -cE '^ +status: refutes$' formalization.yaml"
     },
     "headlines": {
-      "value": "508",
+      "value": "512",
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "821",
+      "value": "822",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "571",
+      "value": "572",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {
@@ -55,7 +55,7 @@
       "command": "grep -c '^@\\[env_linter\\]' PhysProof/Linter.lean"
     },
     "permanent_tags": {
-      "value": "508",
+      "value": "512",
       "command": "git grep -hoE 'PP-[0-9]{4}' -- PhysProof/Validation/TagRegistry.lean PhysProof/Validation/Shards | sort -u | wc -l"
     },
     "refutations": {
@@ -67,7 +67,7 @@
       "command": "git ls-files 'docs/council/*.md' | wc -l"
     },
     "research_dossiers": {
-      "value": "33",
+      "value": "34",
       "command": "git ls-files 'docs/research/*.md' | wc -l"
     },
     "blueprints": {
@@ -95,7 +95,7 @@
       "command": "sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' PhysProof/Validation/HeadlineScopeLedger.lean"
     },
     "all_headlines": {
-      "value": "508",
+      "value": "512",
       "command": "cat PhysProof/Validation/HeadlineScopeLedger.lean PhysProof/Validation/Shards/*.lean | sed -nE 's/^assert_headline_scope_count ([0-9]+)$/\\1/p' | awk '{n+=$1} END {print n}'"
     },
     "predictions": {
