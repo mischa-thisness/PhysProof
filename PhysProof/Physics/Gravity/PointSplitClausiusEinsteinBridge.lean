@@ -128,8 +128,8 @@ theorem pointSplit_coherent_match_and_controls :
        pointSplitStressEnergy g 0 w x 0 0 ≠ 0) ∧
      AdmissibleSpacetime univ g (pointSplitStressEnergy g 0 w) ∧
      (∀ (ħ G : ℝ), 0 < ħ → 0 < G →
-       ClausiusOnEveryLocalHorizon g (pointSplitStressEnergy g 0 w) univ ħ (1 / (4 * G * ħ)) ↔
-         (g, pointSplitStressEnergy g 0 w) ∈ NonlinearGRSolutions univ G) ∧
+       (ClausiusOnEveryLocalHorizon g (pointSplitStressEnergy g 0 w) univ ħ (1 / (4 * G * ħ)) ↔
+         (g, pointSplitStressEnergy g 0 w) ∈ NonlinearGRSolutions univ G)) ∧
      (∀ x : Coordinates,
        kleinGordonX g 1 w x x ≠ 0 ∧
        divergence g (pointSplitStressEnergy g 1 w) 0 x ≠ 0) ∧
