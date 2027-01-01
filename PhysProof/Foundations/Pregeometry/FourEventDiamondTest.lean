@@ -165,7 +165,9 @@ theorem fourEventStat_conformal_rect_zero_iff_product_and_flat
   sorry
 
 theorem fourEventEmpirical_hoeffding
-    (μ : Measure (I × I)) [IsProbabilityMeasure μ]
+    {α : Type*} [Preorder α] [TopologicalSpace α] [SecondCountableTopology α]
+    [OrderClosedTopology α] [MeasurableSpace α] [OpensMeasurableSpace α]
+    (μ : Measure (α × α)) [IsProbabilityMeasure μ]
     (m : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 ≤ ε) :
     (∫ s, fourEventEmpirical m s ∂(Measure.pi fun _ : Fin (4 * m) => μ)) =
       fourEventStat μ ∧
@@ -174,25 +176,17 @@ theorem fourEventEmpirical_hoeffding
       2 * Real.exp (-2 * (m : ℝ) * ε ^ 2 / 25) := by
   sorry
 
-theorem fourEventEmpirical_hoeffding_real
-    (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
-    (m : ℕ) (hm : 0 < m) (ε : ℝ) (hε : 0 ≤ ε) :
-    (∫ s, fourEventEmpirical m s ∂(Measure.pi fun _ : Fin (4 * m) => ν)) =
-      fourEventStat ν ∧
-    (Measure.pi fun _ : Fin (4 * m) => ν).real
-      {s | ε ≤ |fourEventEmpirical m s - fourEventStat ν|} ≤
-      2 * Real.exp (-2 * (m : ℝ) * ε ^ 2 / 25) := by
-  sorry
-
 theorem fourEventStat_single_sprinkling_hoeffding_test
     (ε δ : ℝ) (hε : 0 < ε) (hδ : 0 < δ) :
     (∃ m₀ : ℕ, 0 < m₀ ∧
       ∀ m : ℕ, m₀ ≤ m → 2 * Real.exp (-2 * (m : ℝ) * ε ^ 2 / 25) ≤ δ) ∧
-    (∀ m : ℕ, 2 * Real.exp (-2 * (m : ℝ) * ε ^ 2 / 25) ≤ δ →
+    (∀ m : ℕ, 0 < m → 2 * Real.exp (-2 * (m : ℝ) * ε ^ 2 / 25) ≤ δ →
       (Measure.pi fun _ : Fin (4 * m) => (volume : Measure (I × I))).real
         {s | ε ≤ fourEventEmpirical m s} ≤ δ ∧
       (∀ (μ : Measure (I × I)) [IsProbabilityMeasure μ],
         2 * ε ≤ fourEventStat μ →
+        (∫ s, fourEventEmpirical m s ∂(Measure.pi fun _ : Fin (4 * m) => μ)) =
+          fourEventStat μ ∧
         (Measure.pi fun _ : Fin (4 * m) => μ).real
           {s | fourEventEmpirical m s < ε} ≤ δ) ∧
       (∀ (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
