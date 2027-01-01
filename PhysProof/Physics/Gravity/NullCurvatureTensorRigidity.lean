@@ -1,7 +1,7 @@
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausalRigidity
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Null Curvature Tensor Rigidity — Additive, degree-2 future-null, SO+(1,3)-invariant pointwise 4D algebraic curvature scalars equal c·Ric(k,k); excludes curvature derivatives, higher powers, extra fields, and nonlocal terms. -/
+/-! Null Curvature Tensor Rigidity — Additive, positive degree-2 future-null, SO+(1,3)-invariant pointwise 4D curvature scalars equal c·Ric(k,k); excludes derivatives, higher powers, extra fields, and nonlocal terms. -/
 
 noncomputable section
 
