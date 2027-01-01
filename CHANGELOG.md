@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+**In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
+- **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
+- **Special cases: 6 steps.** Among them are the Born rule for finite systems, the relative entropy of coherent waves of a free field in flat spacetime, the Unruh temperature of a free field in flat spacetime, and conserved energy for classical matter.
+- **Assumed: 2 steps, and the road depends on both.** One is that there is a spacetime at all. The other is that the entropy of a horizon goes with its area, and that every small horizon has a temperature. So this is not a derivation of gravity from information, and `S = A/4G` is not derived.
+- **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
+- **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
+
+### Changed (permanent archive, 31 December 2026)
+- **Author ORCID iD (`CITATION.cff`, `.zenodo.json`):** added ORCID iD `0009-0007-6862-8864` (`https://orcid.org/0009-0007-6862-8864`) for the permanent Zenodo archive metadata.
+
 ### Added (round seven, first part, 31 December 2026)
 - **1 Module, 1 Headline `PP-0536` (no axioms of the project, no `sorry`):**
   - *Three players and the order of events (`CausalOrderGame.lean`, `PP-0536`):* each of three players gets a fair bit and has to name a bit that depends on the other two. Deterministic players who act in an order fixed beforehand win at most 5 of 8 rounds on average, and at most 6 of 8 if the first one may decide who comes next. Shared dice with finitely many outcomes change neither bound, and both are reached. The rule `circleRule`, which leads to exactly one outcome whatever the players do, wins all 8. Two players can't do this: a consistent rule for two always leaves an order.
@@ -51,15 +63,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed (31 December 2026)
 - The headers of `FaithfulEmbedding.lean` and `PoissonMinkowskiEmbeddingBoundary.lean` say that the rule `VolumeFaithfulEmbedding` is flawed: it asks that a single point has a volume above zero, so in flat and in conformally flat 4D spacetime no set with at least one point meets it.
-
-## [0.6.0] - 2026-12-31
-
-**In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
-- **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
-- **Special cases: 6 steps.** Among them are the Born rule for finite systems, the relative entropy of coherent waves of a free field in flat spacetime, the Unruh temperature of a free field in flat spacetime, and conserved energy for classical matter.
-- **Assumed: 2 steps, and the road depends on both.** One is that there is a spacetime at all. The other is that the entropy of a horizon goes with its area, and that every small horizon has a temperature. So this is not a derivation of gravity from information, and `S = A/4G` is not derived.
-- **Missing: 1 step.** A prediction that differs from general relativity plus quantum field theory.
-- **How far to trust it:** `HeadlineScopeLedger.lean` states the grade and the limits of every headline. The library still has 17 axioms of its own and 11 modules with a `sorry` that stays on purpose; `TRUST.md` names them. Lean's kernel checks every proof, but not whether a statement says what its text claims. AI models wrote much of the work, and no human peer review is claimed.
 
 ### Added (information to gravity, round six, fourth landing, 31 December 2026)
 - **4 Modules, 3 Headlines `PP-0518` to `PP-0520` (no axioms of the project, no `sorry`):**

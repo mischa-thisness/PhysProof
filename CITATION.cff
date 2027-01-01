@@ -5,6 +5,7 @@ type: software
 authors:
   - name: Mischa
     website: "https://github.com/mischa-thisness"
+    orcid: "https://orcid.org/0009-0007-6862-8864"
 contact:
   - name: Mischa
     alias: mischa-thisness
@@ -15,7 +16,7 @@ url: "https://physproof.thisness.us/"
 license: CC0-1.0
 license-url: "https://github.com/mischa-thisness/PhysProof/blob/main/LICENSE"
 version: 0.6.0
-date-released: 2026-12-31
+date-released: 2027-01-01
 identifiers:
   - type: url
     value: "https://github.com/mischa-thisness/PhysProof"
@@ -113,6 +114,7 @@ references:
     authors:
       - name: Mischa
         website: "https://github.com/mischa-thisness"
+        orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-system"
     url: "https://physproof.thisness.us/#soc"
     license: MIT
@@ -122,6 +124,7 @@ references:
     authors:
       - name: Mischa
         website: "https://github.com/mischa-thisness"
+        orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-forge"
     url: "https://physproof.thisness.us/#engine"
     license: MIT
@@ -131,6 +134,7 @@ references:
     authors:
       - name: Mischa
         website: "https://github.com/mischa-thisness"
+        orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-live"
     url: "https://physproof.thisness.us/"
     license: MIT
