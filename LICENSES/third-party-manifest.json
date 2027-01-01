@@ -34,6 +34,16 @@
       "notes": "Vendored 8,185-file pure Apache-2.0 module-sealed OAIMath slice covering all 41/41 verified openai/math unification cones (16 Wave 1 + 18 Wave 2A + 6 Wave 2B + Wave 3 StrongKadisonKastler) plus OAI.Compat.{MathlibBase,UniformPMF}; 327 files patched for Lean/Mathlib v4.37.0 compatibility (incl. explicit `hp : p != 0` on WeakDirectionalDerivative.complex_schwartz_shift_memLp forced by Mathlib v4.37.0 MemLp 0 redefinition); verified across RootGates.lean + Colab-safe sharded verification roots PhysProof/Validation/Shards/{Wave1,Wave2A,Wave2B,Wave2C,Wave3,DeepMind}Gates.lean (Wave3Gates in native v4.37.0 module mode) for Linux vm.max_map_count=65530 headroom; 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 weakened statements, 0 sorries, 0 custom axioms."
     },
     {
+      "path": "vendor/openai-cosmic-censorship/",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+      "license": "Apache-2.0",
+      "license_file": "vendor/openai-cosmic-censorship/LICENSE",
+      "copyright": "Copyright 2026 OpenAI",
+      "file_count": 4298,
+      "notes": "Vendored OAI.MathematicalPhysics.VacuumCollapse, OpenAI's proof that weak and strong cosmic censorship fail in vacuum (family 390): 4,295 upstream files ported from Lean v4.34.1 to v4.37.0, plus the PhysProof-authored compatibility files Compat.lean, CompatNormable.lean and CompatSets.lean. The one `import Mathlib` is replaced by single imports. 0 statement changes of cosmicCensorship, 0 sorries, 0 custom axioms. 42 files define proof commands of their own; each is named with its checksum in physproof-live scripts/vendor_exceptions/openai-cosmic-censorship.json."
+    },
+    {
       "path": "vendor/os-reconstruction/",
       "upstream_repo": "https://github.com/xiyin137/OSreconstruction",
       "upstream_commit": "cf0904e34a7c146a9f312f601e3707dca4a87697",
