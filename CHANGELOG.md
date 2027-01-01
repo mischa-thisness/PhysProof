@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (permanent archive, 31 December 2026)
+- **Author ORCID iD (`CITATION.cff`, `.zenodo.json`):** added ORCID iD `0009-0007-6862-8864` (`https://orcid.org/0009-0007-6862-8864`) for the permanent Zenodo archive metadata.
+
 ### Added (round seven, first part, 31 December 2026)
 - **1 Module, 1 Headline `PP-0536` (no axioms of the project, no `sorry`):**
   - *Three players and the order of events (`CausalOrderGame.lean`, `PP-0536`):* each of three players gets a fair bit and has to name a bit that depends on the other two. Deterministic players who act in an order fixed beforehand win at most 5 of 8 rounds on average, and at most 6 of 8 if the first one may decide who comes next. Shared dice with finitely many outcomes change neither bound, and both are reached. The rule `circleRule`, which leads to exactly one outcome whatever the players do, wins all 8. Two players can't do this: a consistent rule for two always leaves an order.
