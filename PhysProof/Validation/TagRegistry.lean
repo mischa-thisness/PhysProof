@@ -6297,4 +6297,42 @@ register_nontrivial_witness
   PhysProof.TagRegistry.masslessScalarFamily_nontrivial
   "free scalar field without mass in four dimensions"
 
+def rainImpliesUmbrella : PhysProof.Metatheory.DeonticNonEntailment.DeonticForm Bool :=
+  .imp (.atom true) (.atom false)
+
+theorem rainImpliesUmbrella_isDescriptive :
+    PhysProof.Metatheory.DeonticNonEntailment.IsDescriptive rainImpliesUmbrella :=
+  ⟨trivial, trivial⟩
+
+theorem rainImpliesUmbrella_contingent :
+    PhysProof.Metatheory.DeonticNonEntailment.evalClassical (fun _ => True) rainImpliesUmbrella ∧
+      ¬ PhysProof.Metatheory.DeonticNonEntailment.evalClassical (fun a => a = true)
+        rainImpliesUmbrella :=
+  ⟨fun _ => trivial, fun h => Bool.noConfusion (h rfl)⟩
+
+register_nontrivial_witness
+  PhysProof.Metatheory.DeonticNonEntailment.DeonticForm
+  PhysProof.TagRegistry.rainImpliesUmbrella
+  PhysProof.TagRegistry.rainImpliesUmbrella_contingent
+  "if it rains I take an umbrella: true in one case and false in another"
+
+register_nontrivial_witness
+  PhysProof.Metatheory.DeonticNonEntailment.IsDescriptive
+  PhysProof.TagRegistry.rainImpliesUmbrella_isDescriptive
+  PhysProof.TagRegistry.rainImpliesUmbrella_contingent
+  "the same sentence, which contains no ought"
+
+theorem exists_fairCoinRule :
+    ∃ q : PhysProof.Metatheory.SequentialCompressorBarrier.CompRatSeqMeasure,
+      ∀ w : List Bool, q.num w = 1 ∧ q.den w = 2 ^ w.length :=
+  let ⟨q, h, _⟩ :=
+    PhysProof.Metatheory.SequentialCompressorBarrier.sequential_compressor_example_and_controls.1
+  ⟨q, h⟩
+
+register_nontrivial_witness
+  PhysProof.Metatheory.SequentialCompressorBarrier.CompRatSeqMeasure
+  PhysProof.TagRegistry.exists_fairCoinRule
+  PhysProof.Metatheory.SequentialCompressorBarrier.sequential_compressor_example_and_controls
+  "the rule that gives each of the 2^n strings of length n the same chance"
+
 end PhysProof.TagRegistry
