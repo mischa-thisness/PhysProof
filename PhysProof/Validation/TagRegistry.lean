@@ -6360,14 +6360,19 @@ register_nontrivial_witness
   PhysProof.Metatheory.SequentialCompressorBarrier.sequential_compressor_example_and_controls
   "the rule that gives each of the 2^n strings of length n the same chance"
 
-theorem exists_invariantLaw_twoQubits :
-    ∃ μ : MeasureTheory.Measure (Ket (Fin 2 × Fin 2)),
-      MeasureTheory.IsProbabilityMeasure μ ∧ PhysProof.HaarRandomStatePurity.IsUnitaryInvariant μ :=
-  PhysProof.HaarRandomStatePurity.haar_purity_exists_measure_and_witnesses.1 (Fin 2) (Fin 2)
+open scoped PhysProof.HaarRandomStatePurity in
+noncomputable def evenLaw_twoQubits : MeasureTheory.Measure (Ket (Fin 2 × Fin 2)) :=
+  (PhysProof.HaarRandomStatePurity.haar_purity_exists_measure_and_witnesses.1
+    (Fin 2) (Fin 2)).choose
+
+theorem evenLaw_twoQubits_isUnitaryInvariant :
+    PhysProof.HaarRandomStatePurity.IsUnitaryInvariant evenLaw_twoQubits :=
+  (PhysProof.HaarRandomStatePurity.haar_purity_exists_measure_and_witnesses.1
+    (Fin 2) (Fin 2)).choose_spec.2
 
 register_nontrivial_witness
   PhysProof.HaarRandomStatePurity.IsUnitaryInvariant
-  PhysProof.TagRegistry.exists_invariantLaw_twoQubits
+  PhysProof.TagRegistry.evenLaw_twoQubits_isUnitaryInvariant
   PhysProof.PageCurveTentBounds.page_tent_witnesses_and_controls
   "the even random choice of a state of two qubits; a fixed state is not of this kind"
 
