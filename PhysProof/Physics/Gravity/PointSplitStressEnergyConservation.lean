@@ -5,7 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Point-Split Stress-Energy Conservation — Divergence and conservation for smooth biscalar differences on curved patches; reference-state renormalization, Hadamard smoothness, and semiclassical backreaction stay open. -/
+/-! Point-Split Stress-Energy Conservation — Divergence for smooth biscalars on curved patches, conserved if locally symmetric and solving first-slot free Klein-Gordon; Hadamard subtraction and backreaction stay open. -/
 
 noncomputable section
 
