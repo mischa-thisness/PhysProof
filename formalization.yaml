@@ -2881,4 +2881,14 @@ alignment:
       module: PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
       status: special_case
       note: "PP-0561; compute-info-silicon; for N = 280 naming an entry takes more bits than the Bekenstein bound allows the Sun; the 2^N basis states need only N bits"
+    - source: "Oreshkov, Costa and Brukner (2012): a random rule for two events with finite classical signals is free of contradictions for every choice exactly if it is a mixture of first-before-second and second-before-first"
+      lean: PhysProof.Pregeometry.RandomCausalOrderProcesses.two_party_stochastic_process_classification
+      module: PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
+      status: special_case
+      note: "PP-0562; gravity-holography; every event needs at least one possible outcome"
+    - source: "After Baumeler and Wolf (2016): for three events with finite classical signals, mixtures of orders lie strictly inside mixtures of fixed consistent rules, and these lie strictly inside all consistent random rules"
+      lean: PhysProof.Pregeometry.RandomCausalOrderProcesses.three_party_stochastic_process_strict_hierarchy
+      module: PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
+      status: special_case
+      note: "PP-0563; gravity-holography; both gaps are shown by explicit rules on bits"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

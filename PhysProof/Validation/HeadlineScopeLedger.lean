@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
 import PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
 import PhysProof.Physics.Quantum.PageCurveTentBounds
 import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
@@ -353,7 +354,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 433 root headlines (472 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 435 root headlines (474 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3489,6 +3490,20 @@ headline_scope PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBoun
   (axioms := [])
   (not_verified := "Whether nature uses all these states, the cost of computing one of them, and quantum computers. Special families need far fewer bits.")
 
+headline_scope PhysProof.Pregeometry.RandomCausalOrderProcesses.two_party_stochastic_process_classification
+  (pillar := "gravity-holography")
+  (source := "Oreshkov, Costa and Brukner (2012): with classical signals, two parties never do better than a mixture of the two fixed orders. Written out for finite random rules")
+  (grade := special_case "finite classical signals, two events")
+  (axioms := [])
+  (not_verified := "Quantum processes, where this can fail, continuous signals, and whether nature has events without a fixed order.")
+
+headline_scope PhysProof.Pregeometry.RandomCausalOrderProcesses.three_party_stochastic_process_strict_hierarchy
+  (pillar := "gravity-holography")
+  (source := "After Baumeler and Wolf (2016): with three events there are consistent rules without any order, and consistent random rules that no mixture of fixed consistent rules gives")
+  (grade := special_case "finite classical signals, three events; gaps shown on bits")
+  (axioms := [])
+  (not_verified := "Four or more events, quantum processes, and whether nature uses any such rule.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3558,7 +3573,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 433
+assert_headline_scope_count 435
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

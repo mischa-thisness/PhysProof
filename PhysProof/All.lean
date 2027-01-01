@@ -732,6 +732,7 @@ import PhysProof.Foundations.Pregeometry.PoissonSpatialRestriction
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 import PhysProof.Foundations.Pregeometry.QuantumCausalOrder
 import PhysProof.Foundations.Pregeometry.QuantumDimensionRegularization
+import PhysProof.Foundations.Pregeometry.RandomCausalOrderProcesses
 import PhysProof.Foundations.Pregeometry.RandomOrderGeometryRecovery
 import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
