@@ -67,9 +67,10 @@ theorem deSitter4UprightPast_mem_chronologicalPast {H τ : ℝ} (hH : 0 < H) (h�
 end Definitions
 
 private theorem ds4_abs_log_le_two_div_sqrt {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
-    |Real.log x| ≤ 2 / Real.sqrt x := by
+    |Real.log x| ≤ 2 / Real.sqrt x ∧ 0 < Real.sqrt x := by
   have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx0
   have hlog_np : Real.log x ≤ 0 := Real.log_nonpos hx0.le hx1
+  refine ⟨?_, hsx⟩
   rw [abs_of_nonpos hlog_np]
   have h1 : Real.log (1 / Real.sqrt x) ≤ 1 / Real.sqrt x - 1 :=
     Real.log_le_sub_one_of_pos (one_div_pos.mpr hsx)
@@ -79,11 +80,12 @@ private theorem ds4_abs_log_le_two_div_sqrt {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤
   linarith [show 2 * (1 / Real.sqrt x) = 2 / Real.sqrt x by ring]
 
 private theorem ds4_abs_log_le_four_div_fourth_root {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
-    |Real.log x| ≤ 4 / Real.sqrt (Real.sqrt x) := by
+    |Real.log x| ≤ 4 / Real.sqrt (Real.sqrt x) ∧ 0 < Real.sqrt (Real.sqrt x) := by
   let y : ℝ := Real.sqrt (Real.sqrt x)
   have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx0
   have hy : 0 < y := Real.sqrt_pos.mpr hsx
   have hlog_np : Real.log x ≤ 0 := Real.log_nonpos hx0.le hx1
+  refine ⟨?_, hy⟩
   rw [abs_of_nonpos hlog_np]
   have h1 : Real.log (1 / y) ≤ 1 / y - 1 := Real.log_le_sub_one_of_pos (one_div_pos.mpr hy)
   have h2 : -Real.log x = 4 * Real.log (1 / y) := by
@@ -96,7 +98,7 @@ private theorem ds4_sqrt_mul_log_sq_le {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
     Real.sqrt x * (Real.log x) ^ 2 ≤ 16 := by
   have hsx : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx0
   have hy : 0 < Real.sqrt (Real.sqrt x) := Real.sqrt_pos.mpr hsx
-  have hlog := ds4_abs_log_le_four_div_fourth_root hx0 hx1
+  have hlog := (ds4_abs_log_le_four_div_fourth_root hx0 hx1).1
   have hsq : (Real.log x) ^ 2 ≤ (4 / Real.sqrt (Real.sqrt x)) ^ 2 := by
     have h := pow_le_pow_left₀ (abs_nonneg (Real.log x)) hlog 2
     simpa only [sq_abs] using h
@@ -132,7 +134,11 @@ private theorem ds4_tendsto_integral_Ioo_left {f : ℝ → ℝ} {a : ℝ} (ha : 
   rw [heq, integral_Ioc_eq_integral_Ioo]
 
 private theorem ds4_integrableOn_inv_sqrt {a : ℝ} (ha : 0 < a) :
-    IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) a) := by
+    IntegrableOn (fun r : ℝ => if 0 < r ∧ 0 < Real.sqrt r then (Real.sqrt r)⁻¹ else 0)
+      (Ioo (0 : ℝ) a) := by
+  refine (?_ : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) a)).congr_fun
+    (fun r hr => (ite_eq_left (⟨hr.1, Real.sqrt_pos.mpr hr.1⟩ : 0 < r ∧ 0 < Real.sqrt r)).symm)
+    measurableSet_Ioo
   have h1 : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioc (0 : ℝ) a) := by
     refine integrableOn_Ioc_of_intervalIntegral_norm_bounded_left
       (I := 2 * Real.sqrt a) (a := fun n : ℕ => a / ((n : ℝ) + 2)) (l := atTop) ?_ ?_ ?_
@@ -171,8 +177,13 @@ private theorem ds4_integrableOn_inv_sqrt {a : ℝ} (ha : 0 < a) :
   exact h1.mono_set Ioo_subset_Ioc_self
 
 private theorem ds4_integral_Ioo_inv_sqrt {a : ℝ} (ha : 0 < a) :
-    ∫ r in Ioo (0 : ℝ) a, (Real.sqrt r)⁻¹ = 2 * Real.sqrt a := by
-  have hint := ds4_integrableOn_inv_sqrt ha
+    ∫ r in Ioo (0 : ℝ) a, (if 0 < r ∧ 0 < Real.sqrt r then (Real.sqrt r)⁻¹ else 0) =
+      2 * Real.sqrt a := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr =>
+    ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩]
+  have hint : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) a) :=
+    (ds4_integrableOn_inv_sqrt ha).congr_fun
+      (fun r hr => ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩) measurableSet_Ioo
   have hlim1 := ds4_tendsto_integral_Ioo_left ha hint
   have hlim2 : Tendsto (fun ε : ℝ => 2 * Real.sqrt a - 2 * Real.sqrt ε) (𝓝[>] 0)
       (𝓝 (2 * Real.sqrt a)) := by
@@ -199,7 +210,8 @@ private theorem ds4_integral_Ioo_inv_sqrt {a : ℝ} (ha : 0 < a) :
   exact tendsto_nhds_unique (hlim1.congr' heq) hlim2
 
 private theorem ds4_integral_Ioo_sqrt {a : ℝ} (ha : 0 < a) :
-    ∫ r in Ioo (0 : ℝ) a, Real.sqrt r = 2 / 3 * (a * Real.sqrt a) := by
+    ∫ r in Ioo (0 : ℝ) a, (if 0 ≤ r then Real.sqrt r else 0) = 2 / 3 * (a * Real.sqrt a) := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1.le]
   have hint : IntegrableOn Real.sqrt (Ioo (0 : ℝ) a) :=
     (Real.continuous_sqrt.continuousOn.integrableOn_Icc).mono_set Ioo_subset_Icc_self
   have hlim1 := ds4_tendsto_integral_Ioo_left ha hint
@@ -229,18 +241,24 @@ private theorem ds4_integral_Ioo_sqrt {a : ℝ} (ha : 0 < a) :
   exact tendsto_nhds_unique (hlim1.congr' heq) hlim2
 
 private theorem ds4_integrableOn_log {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
-    IntegrableOn Real.log (Ioo (0 : ℝ) a) := by
-  refine ((ds4_integrableOn_inv_sqrt ha).const_mul 2).mono'
-    Real.measurable_log.aestronglyMeasurable ?_
+    IntegrableOn (fun r : ℝ => if 0 < r then Real.log r else 0) (Ioo (0 : ℝ) a) := by
+  refine (?_ : IntegrableOn Real.log (Ioo (0 : ℝ) a)).congr_fun
+    (fun r hr => (ite_eq_left hr.1).symm) measurableSet_Ioo
+  have hinv : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) a) :=
+    (ds4_integrableOn_inv_sqrt ha).congr_fun
+      (fun r hr => ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩) measurableSet_Ioo
+  refine (hinv.const_mul 2).mono' Real.measurable_log.aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
   rw [Real.norm_eq_abs]
-  have h := ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans ha1)
+  have h := (ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans ha1)).1
   rw [div_eq_mul_inv] at h
   exact h
 
 private theorem ds4_integral_Ioo_log {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) :
-    ∫ r in Ioo (0 : ℝ) a, Real.log r = a * Real.log a - a := by
-  have hint := ds4_integrableOn_log ha ha1
+    ∫ r in Ioo (0 : ℝ) a, (if 0 < r then Real.log r else 0) = a * Real.log a - a := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1]
+  have hint : IntegrableOn Real.log (Ioo (0 : ℝ) a) :=
+    (ds4_integrableOn_log ha ha1).congr_fun (fun r hr => ite_eq_left hr.1) measurableSet_Ioo
   have hlim1 := ds4_tendsto_integral_Ioo_left ha hint
   have hlim2 : Tendsto (fun ε : ℝ => (a * Real.log a - a) - (ε * Real.log ε - ε))
       (𝓝[>] 0) (𝓝 (a * Real.log a - a)) := by
@@ -305,9 +323,9 @@ private theorem ds4_g_core_nonneg {p q : ℝ} (hp0 : 0 < p) (hpq : p ≤ q) :
   exact mul_nonneg hp0.le hnonneg_x
 
 private theorem ds4_g_tilde_bounds {p q : ℝ} (hp0 : 0 < p) (hpq : p < q) (hq1 : q < 1) :
-    0 ≤ 4 * Real.pi / (1 - p) ^ 4 * (q - p ^ 2 / q + 2 * p * Real.log (p / q)) ∧
+    (0 ≤ 4 * Real.pi / (1 - p) ^ 4 * (q - p ^ 2 / q + 2 * p * Real.log (p / q)) ∧
     4 * Real.pi / (1 - p) ^ 4 * (q - p ^ 2 / q + 2 * p * Real.log (p / q)) ≤
-      4 * Real.pi * q / (1 - q) ^ 4 := by
+      4 * Real.pi * q / (1 - q) ^ 4) ∧ p < 1 := by
   have hq0 : 0 < q := hp0.trans hpq
   have h1p : 0 < 1 - p := by linarith
   have h1q : 0 < 1 - q := by linarith
@@ -320,7 +338,7 @@ private theorem ds4_g_tilde_bounds {p q : ℝ} (hp0 : 0 < p) (hpq : p < q) (hq1 
   have hpow_le : (1 - q) ^ 4 ≤ (1 - p) ^ 4 := pow_le_pow_left₀ h1q.le (by linarith) 4
   have hfac_le : 4 * Real.pi / (1 - p) ^ 4 ≤ 4 * Real.pi / (1 - q) ^ 4 :=
     div_le_div_of_nonneg_left (by positivity) (pow_pos h1q 4) hpow_le
-  refine ⟨mul_nonneg (by positivity) hcore_nn, ?_⟩
+  refine ⟨⟨mul_nonneg (by positivity) hcore_nn, ?_⟩, hpq.trans hq1⟩
   calc 4 * Real.pi / (1 - p) ^ 4 * (q - p ^ 2 / q + 2 * p * Real.log (p / q))
       ≤ 4 * Real.pi / (1 - q) ^ 4 * q :=
         mul_le_mul hfac_le hcore_le hcore_nn (by positivity)
@@ -328,21 +346,31 @@ private theorem ds4_g_tilde_bounds {p q : ℝ} (hp0 : 0 < p) (hpq : p < q) (hq1 
 
 private theorem ds4_g_tilde_integrable {q : ℝ} (hq1 : q < 1) :
     IntegrableOn (fun r : ℝ =>
-      4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) (Ioo (0 : ℝ) q) := by
+      if 0 < r ∧ r < 1 ∧ 0 < q then
+        4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      else 0) (Ioo (0 : ℝ) q) := by
+  refine (?_ : IntegrableOn (fun r : ℝ =>
+    4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q)))
+    (Ioo (0 : ℝ) q)).congr_fun
+    (fun r hr => (ite_eq_left
+      (⟨hr.1, hr.2.trans hq1, hr.1.trans hr.2⟩ : 0 < r ∧ r < 1 ∧ 0 < q)).symm)
+    measurableSet_Ioo
   have hm : Measurable (fun r : ℝ =>
       4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) := by
     fun_prop
   refine (integrableOn_const (hs := measure_Ioo_lt_top.ne)
     (C := 4 * Real.pi * q / (1 - q) ^ 4)).mono' hm.aestronglyMeasurable ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-  obtain ⟨hnn, hle⟩ := ds4_g_tilde_bounds hr.1 hr.2 hq1
+  obtain ⟨⟨hnn, hle⟩, _⟩ := ds4_g_tilde_bounds hr.1 hr.2 hq1
   rw [Real.norm_eq_abs, abs_of_nonneg hnn]
   exact hle
 
 private theorem ds4_g_tilde_integral {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     ∫ r in Ioo (0 : ℝ) q,
-      4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q)) =
-      ds4VolP q := by
+      (if 0 < r ∧ r < 1 ∧ 0 < q then
+        4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      else 0) = ds4VolP q := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left ⟨hr.1, hr.2.trans hq1, hq0⟩]
   let g : ℝ → ℝ := fun r =>
     4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
   let G : ℝ → ℝ := fun r =>
@@ -352,7 +380,9 @@ private theorem ds4_g_tilde_integral {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
         (3 * q⁻¹ - 1) / (1 - r) ^ 2 +
         (1 - 3 * q⁻¹) / (1 - r) -
         Real.log (1 - r))
-  have hint : IntegrableOn g (Ioo (0 : ℝ) q) := ds4_g_tilde_integrable hq1
+  have hint : IntegrableOn g (Ioo (0 : ℝ) q) :=
+    (ds4_g_tilde_integrable hq1).congr_fun
+      (fun r hr => ite_eq_left ⟨hr.1, hr.2.trans hq1, hq0⟩) measurableSet_Ioo
   have hlim1 := ds4_tendsto_integral_Ioo_left hq0 hint
   have h10 : (1 : ℝ) - 0 ≠ 0 := by norm_num
   have hG0_lim : Tendsto G (𝓝[>] 0) (𝓝 (4 * Real.pi / 3 * (q - q⁻¹))) := by
@@ -485,9 +515,10 @@ private theorem ds4_g_tilde_integral {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
   exact tendsto_nhds_unique (hlim1.congr' heq) hlim2
 
 private theorem ds4_inv_one_sub_pow_four_approx {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2) :
-    |((1 - p) ^ 4)⁻¹ - (1 + 4 * p + 10 * p ^ 2)| ≤ 1024 * p ^ 3 := by
+    |((1 - p) ^ 4)⁻¹ - (1 + 4 * p + 10 * p ^ 2)| ≤ 1024 * p ^ 3 ∧ p < 1 := by
   have h1p : (1 / 2 : ℝ) ≤ 1 - p := by linarith
   have h1p_pos : 0 < 1 - p := by linarith
+  refine ⟨?_, by linarith⟩
   have hpow_ge : (1 / 16 : ℝ) ≤ (1 - p) ^ 4 := by
     calc (1 / 16 : ℝ) = (1 / 2) ^ 4 := by norm_num
       _ ≤ (1 - p) ^ 4 := pow_le_pow_left₀ (by norm_num) h1p 4
@@ -513,9 +544,33 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
     IntegrableOn
       (fun p : ℝ =>
         ∫ r in Ioo p q,
-          (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
-            (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))))
+          (if 0 < r ∧ r < 1 ∧ 0 < q then
+            4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+          else 0) *
+            (if 0 < p ∧ p < 1 ∧ 0 < r then
+              4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+            else 0))
       (Ioo (0 : ℝ) q) := by
+  have hcon_p : ∀ p ∈ Ioo (0 : ℝ) q,
+      (∫ r in Ioo p q,
+        (if 0 < r ∧ r < 1 ∧ 0 < q then
+          4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+        else 0) *
+          (if 0 < p ∧ p < 1 ∧ 0 < r then
+            4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+          else 0)) =
+      ∫ r in Ioo p q,
+        (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+          (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) :=
+    fun p hp => setIntegral_congr_fun measurableSet_Ioo fun r hr => by
+      rw [ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1, hq0⟩,
+        ite_eq_left ⟨hp.1, hp.2.trans hq1, hp.1.trans hr.1⟩]
+  refine (?_ : IntegrableOn
+    (fun p : ℝ =>
+      ∫ r in Ioo p q,
+        (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+          (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))))
+    (Ioo (0 : ℝ) q)).congr_fun (fun p hp => (hcon_p p hp).symm) measurableSet_Ioo
   let Mq : ℝ := 4 * Real.pi * q / (1 - q) ^ 4
   have h1q : 0 < 1 - q := by linarith
   have hMq : 0 < Mq := by positivity
@@ -523,7 +578,7 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
       0 ≤ 4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r)) ∧
       4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r)) ≤ Mq := by
     intro r hr p hp
-    obtain ⟨hnn, hle⟩ := ds4_g_tilde_bounds hp.1 hp.2 (hr.2.trans hq1)
+    obtain ⟨⟨hnn, hle⟩, _⟩ := ds4_g_tilde_bounds hp.1 hp.2 (hr.2.trans hq1)
     have hpow : (1 - q) ^ 4 ≤ (1 - r) ^ 4 := pow_le_pow_left₀ h1q.le (by linarith [hr.2]) 4
     have hle2 : 4 * Real.pi * r / (1 - r) ^ 4 ≤ 4 * Real.pi * q / (1 - q) ^ 4 :=
       div_le_div₀ (by positivity) (by nlinarith [Real.pi_pos, hr.2]) (pow_pos h1q 4) hpow
@@ -569,7 +624,7 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
       (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
         (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) :=
     setIntegral_nonneg measurableSet_Ioo fun r hr =>
-      mul_nonneg (ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1).1
+      mul_nonneg (ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1).1.1
         (hgt_bd r ⟨hp.1.trans hr.1, hr.2⟩ p ⟨hp.1, hr.1⟩).1
   rw [Real.norm_eq_abs, abs_of_nonneg hnn]
   have hint_pr : IntegrableOn (fun r : ℝ =>
@@ -580,7 +635,7 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
         (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
           (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r)))).aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    have h1 := ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1
+    have h1 := (ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1).1
     have h2 := hgt_bd r ⟨hp.1.trans hr.1, hr.2⟩ p ⟨hp.1, hr.1⟩
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h1.1 h2.1), sq Mq]
     exact mul_le_mul h1.2 h2.2 h2.1 hMq.le
@@ -590,7 +645,7 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
       ∫ _r in Ioo p q, Mq ^ 2 := by
     refine setIntegral_mono_on hint_pr (integrableOn_const (hs := measure_Ioo_lt_top.ne))
       measurableSet_Ioo fun r hr => ?_
-    have h1 := ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1
+    have h1 := (ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1).1
     have h2 := hgt_bd r ⟨hp.1.trans hr.1, hr.2⟩ p ⟨hp.1, hr.1⟩
     rw [sq Mq]
     exact mul_le_mul h1.2 h2.2 h2.1 hMq.le
@@ -602,15 +657,62 @@ private theorem ds4_action_profile_integrable {q : ℝ} (hq0 : 0 < q) (hq1 : q <
 
 private theorem ds4_double_1d_fubini {q ρ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hρ : 0 < ρ) :
     (∫ r in Ioo (0 : ℝ) q,
-      (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+      (if 0 < r ∧ r < 1 ∧ 0 < q then
+        4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      else 0) *
         ∫ p in Ioo (0 : ℝ) r,
-          (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) *
+          (if 0 < p ∧ p < 1 ∧ 0 < r then
+            4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+          else 0) *
             layerKernel (ρ * ds4VolP p)) =
     ∫ p in Ioo (0 : ℝ) q,
       layerKernel (ρ * ds4VolP p) *
         ∫ r in Ioo p q,
-          (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
-            (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) := by
+          (if 0 < r ∧ r < 1 ∧ 0 < q then
+            4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+          else 0) *
+            (if 0 < p ∧ p < 1 ∧ 0 < r then
+              4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+            else 0) := by
+  have hL_ite : (∫ r in Ioo (0 : ℝ) q,
+      (if 0 < r ∧ r < 1 ∧ 0 < q then
+        4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      else 0) *
+        ∫ p in Ioo (0 : ℝ) r,
+          (if 0 < p ∧ p < 1 ∧ 0 < r then
+            4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+          else 0) *
+            layerKernel (ρ * ds4VolP p)) =
+      ∫ r in Ioo (0 : ℝ) q,
+        (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+          ∫ p in Ioo (0 : ℝ) r,
+            (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) *
+              layerKernel (ρ * ds4VolP p) :=
+    setIntegral_congr_fun measurableSet_Ioo fun r hr => by
+      rw [ite_eq_left ⟨hr.1, hr.2.trans hq1, hq0⟩]
+      congr 1
+      exact setIntegral_congr_fun measurableSet_Ioo fun p hp => by
+        rw [ite_eq_left ⟨hp.1, (hp.2.trans hr.2).trans hq1, hr.1⟩]
+  have hR_ite : (∫ p in Ioo (0 : ℝ) q,
+      layerKernel (ρ * ds4VolP p) *
+        ∫ r in Ioo p q,
+          (if 0 < r ∧ r < 1 ∧ 0 < q then
+            4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+          else 0) *
+            (if 0 < p ∧ p < 1 ∧ 0 < r then
+              4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+            else 0)) =
+      ∫ p in Ioo (0 : ℝ) q,
+        layerKernel (ρ * ds4VolP p) *
+          ∫ r in Ioo p q,
+            (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+              (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) :=
+    setIntegral_congr_fun measurableSet_Ioo fun p hp => by
+      congr 1
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr => by
+        rw [ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1, hq0⟩,
+          ite_eq_left ⟨hp.1, hp.2.trans hq1, hp.1.trans hr.1⟩]
+  rw [hL_ite, hR_ite]
   let Mq : ℝ := 4 * Real.pi * q / (1 - q) ^ 4
   have h1q : 0 < 1 - q := by linarith
   have hMq : 0 < Mq := by positivity
@@ -633,8 +735,8 @@ private theorem ds4_double_1d_fubini {q ρ : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (h
     filter_upwards [ae_restrict_mem (measurableSet_Ioo.prod measurableSet_Ioo)] with pr hpr
     dsimp only [K]
     split_ifs with hlt
-    · have h1 := ds4_g_tilde_bounds hpr.2.1 hpr.2.2 hq1
-      obtain ⟨h2_nn, h2_le0⟩ := ds4_g_tilde_bounds hpr.1.1 hlt (hpr.2.2.trans hq1)
+    · have h1 := (ds4_g_tilde_bounds hpr.2.1 hpr.2.2 hq1).1
+      obtain ⟨⟨h2_nn, h2_le0⟩, _⟩ := ds4_g_tilde_bounds hpr.1.1 hlt (hpr.2.2.trans hq1)
       have hpow : (1 - q) ^ 4 ≤ (1 - pr.2) ^ 4 :=
         pow_le_pow_left₀ h1q.le (by linarith [hpr.2.2]) 4
       have h2_le : 4 * Real.pi / (1 - pr.1) ^ 4 *
@@ -721,16 +823,18 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
     (hp0 : 0 < p) (hp1 : p ≤ 1) (hC_poly_nn : 0 ≤ C_poly) (hC_log_nn : 0 ≤ C_log)
     (hR : ∀ r ∈ Ioo (0 : ℝ) p, |R r / r| ≤ C_poly + C_log * |Real.log r|) :
     |-(∫ r in Ioo (0 : ℝ) p, r * R r) +
-      p ^ 2 * (∫ r in Ioo (0 : ℝ) p, R r / r) -
+      p ^ 2 * (∫ r in Ioo (0 : ℝ) p, if 0 < r then R r / r else 0) -
       (2 * p * Real.log p) * (∫ r in Ioo (0 : ℝ) p, R r) +
-      (2 * p) * (∫ r in Ioo (0 : ℝ) p, R r * Real.log r)| ≤
+      (2 * p) * (∫ r in Ioo (0 : ℝ) p, if 0 < r then R r * Real.log r else 0)| ≤
     ((2 / 5 : ℝ) * (C_poly + 2 * C_log) + 2 * (C_poly + 2 * C_log) +
       (16 / 3 : ℝ) * (C_poly + 4 * C_log) + (4 / 3 : ℝ) * (2 * C_poly + 16 * C_log)) *
       (p ^ 2 * Real.sqrt p) := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1,
+    setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1]
   have hR_sqrt : ∀ r ∈ Ioo (0 : ℝ) p, |R r / r| ≤ (C_poly + 2 * C_log) * (Real.sqrt r)⁻¹ := by
     intro r hr
     have h1 := hR r hr
-    have hlog := ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans hp1)
+    have hlog := (ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans hp1)).1
     have hs1 : 1 ≤ (Real.sqrt r)⁻¹ := by
       have hsr : Real.sqrt r ≤ 1 := by
         rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (hr.2.le.trans hp1)
@@ -801,14 +905,20 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
   have hE2 : |p ^ 2 * ∫ r in Ioo (0 : ℝ) p, R r / r| ≤
       2 * (C_poly + 2 * C_log) * (p ^ 2 * Real.sqrt p) := by
     rw [abs_mul, abs_of_nonneg (sq_nonneg p), ← Real.norm_eq_abs]
+    have hinv_int : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) p) :=
+      (ds4_integrableOn_inv_sqrt hp0).congr_fun
+        (fun r hr => ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩) measurableSet_Ioo
+    have hinv_val : ∫ r in Ioo (0 : ℝ) p, (Real.sqrt r)⁻¹ = 2 * Real.sqrt p := by
+      rw [← ds4_integral_Ioo_inv_sqrt hp0]
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr =>
+        (ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩).symm
     have hle : ‖∫ r in Ioo (0 : ℝ) p, R r / r‖ ≤
         ∫ r in Ioo (0 : ℝ) p, (C_poly + 2 * C_log) * (Real.sqrt r)⁻¹ := by
-      refine norm_integral_le_of_norm_le
-        ((ds4_integrableOn_inv_sqrt hp0).const_mul (C_poly + 2 * C_log)) ?_
+      refine norm_integral_le_of_norm_le (hinv_int.const_mul (C_poly + 2 * C_log)) ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
       rw [Real.norm_eq_abs]
       exact hR_sqrt r hr
-    rw [integral_const_mul, ds4_integral_Ioo_inv_sqrt hp0] at hle
+    rw [integral_const_mul, hinv_val] at hle
     have hm := mul_le_mul_of_nonneg_left hle (sq_nonneg p)
     linarith
   have hE3 : |(2 * p * Real.log p) * ∫ r in Ioo (0 : ℝ) p, R r| ≤
@@ -818,7 +928,7 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
     have hY_le1 : Y ≤ 1 := by
       have hs : Real.sqrt p ≤ 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hp1
       rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hs
-    have hlogp : |Real.log p| ≤ 4 / Y := ds4_abs_log_le_four_div_fourth_root hp0 hp1
+    have hlogp : |Real.log p| ≤ 4 / Y := (ds4_abs_log_le_four_div_fourth_root hp0 hp1).1
     have hR_Y : ∀ r ∈ Ioo (0 : ℝ) p, |R r| ≤ (C_poly + 4 * C_log) * Y * Real.sqrt r := by
       intro r hr
       let y : ℝ := Real.sqrt (Real.sqrt r)
@@ -830,7 +940,7 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
           _ = (Real.sqrt r) ^ 2 := by rw [hy2]
           _ = r := Real.sq_sqrt hr.1.le
       have h1 := hR r hr
-      have hlogr := ds4_abs_log_le_four_div_fourth_root hr.1 (hr.2.le.trans hp1)
+      have hlogr := (ds4_abs_log_le_four_div_fourth_root hr.1 (hr.2.le.trans hp1)).1
       have hmul : |R r| ≤ r * (C_poly + C_log * (4 / y)) := by
         have habs : |R r| = r * |R r / r| := by
           rw [abs_div, abs_of_pos hr.1, mul_div_cancel₀ _ hr.1.ne']
@@ -849,13 +959,16 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
         rw [heq]
         nlinarith [Real.sqrt_nonneg r]
       nlinarith
+    have hsqrt_val : ∫ r in Ioo (0 : ℝ) p, Real.sqrt r = 2 / 3 * (p * Real.sqrt p) := by
+      rw [← ds4_integral_Ioo_sqrt hp0]
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr => (ite_eq_left hr.1.le).symm
     have hint_dom : IntegrableOn (fun r => (C_poly + 4 * C_log) * Y * Real.sqrt r)
         (Ioo (0 : ℝ) p) :=
       ((Real.continuous_sqrt.continuousOn.integrableOn_Icc).mono_set
         Ioo_subset_Icc_self).const_mul ((C_poly + 4 * C_log) * Y)
     have hle : |∫ r in Ioo (0 : ℝ) p, R r| ≤
         (C_poly + 4 * C_log) * Y * (2 / 3 * (p * Real.sqrt p)) := by
-      rw [← Real.norm_eq_abs, ← ds4_integral_Ioo_sqrt hp0, ← integral_const_mul]
+      rw [← Real.norm_eq_abs, ← hsqrt_val, ← integral_const_mul]
       refine norm_integral_le_of_norm_le hint_dom ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
       rw [Real.norm_eq_abs]
@@ -872,13 +985,16 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
     linarith
   have hE4 : |(2 * p) * ∫ r in Ioo (0 : ℝ) p, R r * Real.log r| ≤
       (4 / 3 : ℝ) * (2 * C_poly + 16 * C_log) * (p ^ 2 * Real.sqrt p) := by
+    have hsqrt_val : ∫ r in Ioo (0 : ℝ) p, Real.sqrt r = 2 / 3 * (p * Real.sqrt p) := by
+      rw [← ds4_integral_Ioo_sqrt hp0]
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr => (ite_eq_left hr.1.le).symm
     have hdom : IntegrableOn (fun r => (2 * C_poly + 16 * C_log) * Real.sqrt r)
         (Ioo (0 : ℝ) p) :=
       ((Real.continuous_sqrt.continuousOn.integrableOn_Icc).mono_set
         Ioo_subset_Icc_self).const_mul (2 * C_poly + 16 * C_log)
     have hle : |∫ r in Ioo (0 : ℝ) p, R r * Real.log r| ≤
         (2 * C_poly + 16 * C_log) * (2 / 3 * (p * Real.sqrt p)) := by
-      rw [← Real.norm_eq_abs, ← ds4_integral_Ioo_sqrt hp0, ← integral_const_mul]
+      rw [← Real.norm_eq_abs, ← hsqrt_val, ← integral_const_mul]
       refine norm_integral_le_of_norm_le hdom ?_
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
       rw [Real.norm_eq_abs, abs_mul]
@@ -891,7 +1007,7 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
         rw [← habs] at hm
         linarith
       have hb1 : r * |Real.log r| ≤ 2 * Real.sqrt r := by
-        have hl := ds4_abs_log_le_two_div_sqrt hr.1 hr1
+        have hl := (ds4_abs_log_le_two_div_sqrt hr.1 hr1).1
         have hm := mul_le_mul_of_nonneg_left hl hr.1.le
         have hsr : Real.sqrt r ≠ 0 := (Real.sqrt_pos.mpr hr.1).ne'
         have hsimp : r * (2 / Real.sqrt r) = 2 * Real.sqrt r := by
@@ -928,12 +1044,14 @@ private theorem ds4_action_core_err_bound {R : ℝ → ℝ} {p C_poly C_log : �
 
 private theorem ds4_g_tilde_residual_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     let gq : ℝ → ℝ := fun r =>
-      4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      if 0 < r ∧ r < 1 then
+        4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+      else 0
     let Aq : ℝ := 4 * Real.pi * q
     let C_poly : ℝ := 4 * Real.pi / (1 - q) ^ 4 * (15 * q + 1 + 2 * |Real.log q|)
     let C_log : ℝ := 8 * Real.pi / (1 - q) ^ 4
     (∀ r ∈ Ioo (0 : ℝ) q, |(gq r - Aq) / r| ≤ C_poly + C_log * |Real.log r|) ∧
-    (∀ r ∈ Ioo (0 : ℝ) q, |(gq r - Aq) / r| ≤ (C_poly + 2 * C_log) * (Real.sqrt r)⁻¹) := by
+    (∀ r ∈ Ioo (0 : ℝ) q, Real.sqrt r * |(gq r - Aq) / r| ≤ C_poly + 2 * C_log) := by
   intro gq Aq C_poly C_log
   have h1q : 0 < 1 - q := by linarith
   have hC_poly_nn : 0 ≤ C_poly := by positivity
@@ -945,7 +1063,7 @@ private theorem ds4_g_tilde_residual_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     have hRq_div : (gq r - Aq) / r = 4 * Real.pi / (1 - r) ^ 4 *
         (q * (4 - 6 * r + 4 * r ^ 2 - r ^ 3) - r / q + 2 * Real.log r - 2 * Real.log q) := by
       dsimp only [gq, Aq]
-      rw [Real.log_div hr.1.ne' hq0.ne']
+      rw [ite_eq_left ⟨hr.1, hr.2.trans hq1⟩, Real.log_div hr.1.ne' hq0.ne']
       field_simp [hr.1.ne', hq0.ne', h1r.ne']
       ring
     rw [hRq_div, abs_mul, abs_of_pos (by positivity : 0 < 4 * Real.pi / (1 - r) ^ 4)]
@@ -980,19 +1098,23 @@ private theorem ds4_g_tilde_residual_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
         8 * Real.pi / (1 - q) ^ 4 * |Real.log r| by ring]
   refine ⟨hdiv, fun r hr => ?_⟩
   have h1 := hdiv r hr
-  have hlog := ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans hq1.le)
-  have hs1 : 1 ≤ (Real.sqrt r)⁻¹ := by
-    have hsr : Real.sqrt r ≤ 1 := by
-      rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (hr.2.le.trans hq1.le)
-    exact (one_le_inv₀ (Real.sqrt_pos.mpr hr.1)).mpr hsr
-  rw [div_eq_mul_inv] at hlog
+  have hlog := (ds4_abs_log_le_two_div_sqrt hr.1 (hr.2.le.trans hq1.le)).1
+  have hsr_pos : 0 < Real.sqrt r := Real.sqrt_pos.mpr hr.1
+  have hsr_le1 : Real.sqrt r ≤ 1 := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (hr.2.le.trans hq1.le)
+  have hlog_mul : Real.sqrt r * |Real.log r| ≤ 2 := by
+    have hm := mul_le_mul_of_nonneg_left hlog hsr_pos.le
+    rwa [mul_div_cancel₀ _ hsr_pos.ne'] at hm
+  have hm := mul_le_mul_of_nonneg_left h1 hsr_pos.le
   nlinarith
 
 private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     ∃ (d₀ d₁ d₂ C_in : ℝ), 0 ≤ C_in ∧ ∀ p ∈ Ioo (0 : ℝ) (min (q / 2) (1 / 2)),
       |(∫ r in Ioo p q,
-          (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
-            (r - p ^ 2 / r + 2 * p * Real.log (p / r))) -
+          if 0 < r ∧ r < 1 then
+            (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+              (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+          else 0) -
         (d₀ + d₁ * p + d₂ * p ^ 2 +
           (2 * ds4VolP q * p + 4 * Real.pi * q * p ^ 2) * Real.log p)| ≤
         C_in * (p ^ 2 * Real.sqrt p) := by
@@ -1012,24 +1134,42 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
   let C_log : ℝ := 8 * Real.pi / (1 - q) ^ 4
   have hC_poly_nn : 0 ≤ C_poly := by positivity
   have hC_log_nn : 0 ≤ C_log := by positivity
-  obtain ⟨hRq_div_bd, hRq_div_sqrt⟩ := ds4_g_tilde_residual_bound hq0 hq1
-  have hgq_int : IntegrableOn gq (Ioo (0 : ℝ) q) := ds4_g_tilde_integrable hq1
+  obtain ⟨hRq_div_bd0, hRq_div_sqrt0⟩ := ds4_g_tilde_residual_bound hq0 hq1
+  have hRq_div_bd : ∀ r ∈ Ioo (0 : ℝ) q, |Rq r / r| ≤ C_poly + C_log * |Real.log r| := fun r hr => by
+    have h := hRq_div_bd0 r hr
+    dsimp only at h
+    rwa [ite_eq_left ⟨hr.1, hr.2.trans hq1⟩] at h
+  have hRq_div_sqrt : ∀ r ∈ Ioo (0 : ℝ) q,
+      |Rq r / r| ≤ (C_poly + 2 * C_log) * (Real.sqrt r)⁻¹ := fun r hr => by
+    have h := hRq_div_sqrt0 r hr
+    dsimp only at h
+    rw [ite_eq_left ⟨hr.1, hr.2.trans hq1⟩] at h
+    rw [← div_eq_mul_inv, le_div_iff₀ (Real.sqrt_pos.mpr hr.1), mul_comm]
+    exact h
+  have hgq_int : IntegrableOn gq (Ioo (0 : ℝ) q) :=
+    (ds4_g_tilde_integrable hq1).congr_fun
+      (fun r hr => ite_eq_left ⟨hr.1, hr.2.trans hq1, hq0⟩) measurableSet_Ioo
   have hr_gq_int : IntegrableOn (fun r => r * gq r) (Ioo (0 : ℝ) q) := by
     refine (integrableOn_const (hs := measure_Ioo_lt_top.ne) (C := q * Mq)).mono'
       (measurable_id.aestronglyMeasurable.mul hgq_int.aestronglyMeasurable) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    have h1 := ds4_g_tilde_bounds hr.1 hr.2 hq1
+    have h1 := (ds4_g_tilde_bounds hr.1 hr.2 hq1).1
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos hr.1, abs_of_nonneg h1.1]
     exact mul_le_mul hr.2.le h1.2 h1.1 hq0.le
+  have hlog_int_q : IntegrableOn Real.log (Ioo (0 : ℝ) q) :=
+    (ds4_integrableOn_log hq0 hq1.le).congr_fun (fun r hr => ite_eq_left hr.1) measurableSet_Ioo
   have hgq_log_int : IntegrableOn (fun r => gq r * Real.log r) (Ioo (0 : ℝ) q) := by
-    refine ((ds4_integrableOn_log hq0 hq1.le).norm.const_mul Mq).mono'
+    refine (hlog_int_q.norm.const_mul Mq).mono'
       (hgq_int.aestronglyMeasurable.mul Real.measurable_log.aestronglyMeasurable) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    have h1 := ds4_g_tilde_bounds hr.1 hr.2 hq1
+    have h1 := (ds4_g_tilde_bounds hr.1 hr.2 hq1).1
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h1.1, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right h1.2 (abs_nonneg _)
+  have hinv_int_q : IntegrableOn (fun r : ℝ => (Real.sqrt r)⁻¹) (Ioo (0 : ℝ) q) :=
+    (ds4_integrableOn_inv_sqrt hq0).congr_fun
+      (fun r hr => ite_eq_left ⟨hr.1, Real.sqrt_pos.mpr hr.1⟩) measurableSet_Ioo
   have hRq_div_int : IntegrableOn (fun r => Rq r / r) (Ioo (0 : ℝ) q) := by
-    refine ((ds4_integrableOn_inv_sqrt hq0).const_mul (C_poly + 2 * C_log)).mono'
+    refine (hinv_int_q.const_mul (C_poly + 2 * C_log)).mono'
       (by dsimp only [Rq, gq]; fun_prop : Measurable fun r : ℝ => Rq r / r).aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
     rw [Real.norm_eq_abs]
@@ -1040,7 +1180,7 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     have heq : (fun r => Rq r * Real.log r) = fun r => gq r * Real.log r - Aq * Real.log r := by
       funext r; dsimp only [Rq]; ring
     rw [heq]
-    exact hgq_log_int.sub ((ds4_integrableOn_log hq0 hq1.le).const_mul Aq)
+    exact hgq_log_int.sub (hlog_int_q.const_mul Aq)
   let c₁ : ℝ := ∫ r in Ioo (0 : ℝ) q, r * gq r
   let c_ln : ℝ := ∫ r in Ioo (0 : ℝ) q, gq r * Real.log r
   let c_inv : ℝ := ∫ r in Ioo (0 : ℝ) q, Rq r / r
@@ -1070,7 +1210,7 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     refine (integrableOn_const (hs := measure_Ioo_lt_top.ne) (C := Mq / p)).mono'
       (by dsimp only [gq]; fun_prop : Measurable fun r : ℝ => gq r / r).aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
-    have h1 := ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1
+    have h1 := (ds4_g_tilde_bounds (hp.1.trans hr.1) hr.2 hq1).1
     rw [Real.norm_eq_abs, abs_div, abs_of_nonneg h1.1, abs_of_pos (hp.1.trans hr.1)]
     exact div_le_div₀ hMq.le h1.2 hp.1 hr.1.le
   have hexpand : ∫ r in Ioo p q, gq r * (r - p ^ 2 / r + 2 * p * Real.log (p / r)) =
@@ -1124,7 +1264,12 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     rw [hsplit_r, hlin]; ring
   have hI0 : (∫ r in Ioo p q, gq r) =
       Vq - Aq * p - ∫ r in Ioo (0 : ℝ) p, Rq r := by
-    rw [hsplit_int hp.1 hp_lt_q hgq_int, ds4_g_tilde_integral hq0 hq1]
+    have hgt_val : ∫ r in Ioo (0 : ℝ) q, gq r = Vq := by
+      dsimp only [Vq]
+      rw [← ds4_g_tilde_integral hq0 hq1]
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr =>
+        (ite_eq_left (⟨hr.1, hr.2.trans hq1, hq0⟩ : 0 < r ∧ r < 1 ∧ 0 < q)).symm
+    rw [hsplit_int hp.1 hp_lt_q hgq_int, hgt_val]
     have hsplit_0 : ∫ r in Ioo (0 : ℝ) p, gq r =
         (∫ _r in Ioo (0 : ℝ) p, Aq) + ∫ r in Ioo (0 : ℝ) p, Rq r := by
       have hcon : gq = fun r => Aq + Rq r := by funext r; dsimp only [Rq]; ring
@@ -1139,15 +1284,19 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
   have hIln : (∫ r in Ioo p q, gq r * Real.log r) =
       c_ln - Aq * (p * Real.log p - p) - ∫ r in Ioo (0 : ℝ) p, Rq r * Real.log r := by
     rw [hsplit_int hp.1 hp_lt_q hgq_log_int]
+    have hlog_int_p : IntegrableOn Real.log (Ioo (0 : ℝ) p) :=
+      (ds4_integrableOn_log hp.1 hp_le_1).congr_fun (fun r hr => ite_eq_left hr.1) measurableSet_Ioo
+    have hlog_val_p : ∫ r in Ioo (0 : ℝ) p, Real.log r = p * Real.log p - p := by
+      rw [← ds4_integral_Ioo_log hp.1 hp_le_1]
+      exact setIntegral_congr_fun measurableSet_Ioo fun r hr => (ite_eq_left hr.1).symm
     have hsplit_ln : ∫ r in Ioo (0 : ℝ) p, gq r * Real.log r =
         (∫ r in Ioo (0 : ℝ) p, Aq * Real.log r) +
           ∫ r in Ioo (0 : ℝ) p, Rq r * Real.log r := by
       have hcon : (fun r => gq r * Real.log r) = fun r => Aq * Real.log r + Rq r * Real.log r := by
         funext r; dsimp only [Rq]; ring
       rw [hcon]
-      exact integral_add ((ds4_integrableOn_log hp.1 hp_le_1).const_mul Aq)
-        (hRq_log_int.mono_set hsub_0p)
-    rw [hsplit_ln, integral_const_mul, ds4_integral_Ioo_log hp.1 hp_le_1]
+      exact integral_add (hlog_int_p.const_mul Aq) (hRq_log_int.mono_set hsub_0p)
+    rw [hsplit_ln, integral_const_mul, hlog_val_p]
     ring
   have hIinv : (∫ r in Ioo p q, gq r / r) =
       Aq * (Real.log q - Real.log p) + c_inv - ∫ r in Ioo (0 : ℝ) p, Rq r / r := by
@@ -1178,22 +1327,32 @@ private theorem ds4_action_core_approx {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     rw [hexpand, hI1, hI0, hIln, hIinv]
     dsimp only [d₀, d₁, d₂]
     ring
+  rw [setIntegral_congr_fun measurableSet_Ioo fun r hr =>
+    ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1⟩]
   change |(∫ r in Ioo p q, gq r * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) -
     (d₀ + d₁ * p + d₂ * p ^ 2 + (2 * Vq * p + Aq * p ^ 2) * Real.log p)| ≤ _
   rw [hdiff_eq]
-  exact ds4_action_core_err_bound hp0 hp_le_1 hC_poly_nn hC_log_nn fun r hr =>
+  have herr := ds4_action_core_err_bound hp0 hp_le_1 hC_poly_nn hC_log_nn fun r hr =>
     hRq_div_bd r (hsub_0p hr)
+  rwa [setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1,
+    setIntegral_congr_fun measurableSet_Ioo fun r hr => ite_eq_left hr.1] at herr
 
 private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
     Tendsto
       (fun ρ : ℝ =>
-        4 * Real.sqrt ρ / Real.sqrt 6 *
-          (ds4VolP q -
-            ρ * ∫ r in Ioo (0 : ℝ) q,
-              (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
-                ∫ p in Ioo (0 : ℝ) r,
-                  (4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))) *
-                    layerKernel (ρ * ds4VolP p)))
+        if 0 ≤ ρ then
+          bdElementCoefficient 4 * Real.sqrt ρ *
+            (ds4VolP q -
+              ρ * ∫ r in Ioo (0 : ℝ) q,
+                (if 0 < r ∧ r < 1 ∧ 0 < q then
+                  4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+                else 0) *
+                  ∫ p in Ioo (0 : ℝ) r,
+                    (if 0 < p ∧ p < 1 ∧ 0 < r then
+                      4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+                    else 0) *
+                      layerKernel (ρ * ds4VolP p))
+        else 0)
       atTop
       (𝓝 (6 * ds4VolP q + 4 * Real.pi * q)) := by
   let Fq : ℝ → ℝ := fun p =>
@@ -1206,8 +1365,23 @@ private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
   have hp₀ : 0 < p₀ := lt_min (by positivity) (by norm_num)
   have hp₀_le_q : p₀ ≤ q := (min_le_left _ _).trans (by linarith)
   have hp₀_half : p₀ ≤ 1 / 2 := min_le_right _ _
-  have hFq_int : IntegrableOn Fq (Ioo (0 : ℝ) q) := ds4_action_profile_integrable hq0 hq1
-  obtain ⟨d₀, d₁, d₂, C_in, hC_in_nn, hC_in⟩ := ds4_action_core_approx hq0 hq1
+  have hFq_int : IntegrableOn Fq (Ioo (0 : ℝ) q) :=
+    (ds4_action_profile_integrable hq0 hq1).congr_fun
+      (fun p hp => setIntegral_congr_fun measurableSet_Ioo fun r hr => by
+        rw [ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1, hq0⟩,
+          ite_eq_left ⟨hp.1, hp.2.trans hq1, hp.1.trans hr.1⟩])
+      measurableSet_Ioo
+  obtain ⟨d₀, d₁, d₂, C_in, hC_in_nn, hC_in0⟩ := ds4_action_core_approx hq0 hq1
+  have hC_in : ∀ p ∈ Ioo (0 : ℝ) (min (q / 2) (1 / 2)),
+      |(∫ r in Ioo p q,
+          (4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))) *
+            (r - p ^ 2 / r + 2 * p * Real.log (p / r))) -
+        (d₀ + d₁ * p + d₂ * p ^ 2 +
+          (2 * ds4VolP q * p + 4 * Real.pi * q * p ^ 2) * Real.log p)| ≤
+        C_in * (p ^ 2 * Real.sqrt p) := fun p hp => by
+    have h := hC_in0 p hp
+    rwa [setIntegral_congr_fun measurableSet_Ioo fun r hr =>
+      ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1⟩] at h
   let A₀ : ℝ := 4 * Real.pi * d₀
   let A₁ : ℝ := 4 * Real.pi * (4 * d₀ + d₁)
   let A₂ : ℝ := 4 * Real.pi * (10 * d₀ + 4 * d₁ + d₂)
@@ -1246,7 +1420,7 @@ private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
     have hSP : |S - P| ≤ C_in * (p ^ 2 * Real.sqrt p) := hC_in p hp
     have hP_bd : |P| ≤ P0 := by
       have hplog : |p * Real.log p| ≤ 2 := by
-        have hl := ds4_abs_log_le_two_div_sqrt hp.1 hp1
+        have hl := (ds4_abs_log_le_two_div_sqrt hp.1 hp1).1
         have hsr : Real.sqrt p ≤ 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hp1
         rw [abs_mul, abs_of_pos hp.1]
         have hm := mul_le_mul_of_nonneg_left hl hp.1.le
@@ -1293,7 +1467,7 @@ private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
       have hp4 : p ^ 4 ≤ p ^ 2 * Real.sqrt p := by
         have h43 : p ^ 4 ≤ p ^ 3 := by nlinarith [pow_nonneg hp0.le 3]
         linarith
-      have hlogp : |Real.log p| ≤ 2 / Real.sqrt p := ds4_abs_log_le_two_div_sqrt hp.1 hp1
+      have hlogp : |Real.log p| ≤ 2 / Real.sqrt p := (ds4_abs_log_le_two_div_sqrt hp.1 hp1).1
       have hp3log : |p ^ 3 * Real.log p| ≤ 2 * (p ^ 2 * Real.sqrt p) := by
         rw [abs_mul, abs_of_nonneg (pow_nonneg hp.1.le 3)]
         have hm := mul_le_mul_of_nonneg_left hlogp (pow_nonneg hp.1.le 3)
@@ -1362,7 +1536,7 @@ private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
     have hb2 : |(((1 - p) ^ 4)⁻¹ - (1 + 4 * p + 10 * p ^ 2)) * P| ≤
         1024 * P0 * (p ^ 2 * Real.sqrt p) := by
       rw [abs_mul]
-      have hinv := ds4_inv_one_sub_pow_four_approx hp.1.le hp_half
+      have hinv := (ds4_inv_one_sub_pow_four_approx hp.1.le hp_half).1
       have hp3 : p ^ 3 ≤ p ^ 2 * Real.sqrt p := by
         have hsr : Real.sqrt p ≤ 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hp1
         have hsq : Real.sqrt p * Real.sqrt p = p := Real.mul_self_sqrt hp.1.le
@@ -1393,11 +1567,34 @@ private theorem ds4_double_1d_master_tendsto {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
   refine hneg.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with ρ hρ
   unfold ds4MasterOp
-  rw [ds4_double_1d_fubini hq0 hq1 hρ]
+  rw [ite_eq_left hρ.le, bdElementCoefficient_four, ds4_double_1d_fubini hq0 hq1 hρ]
   have hB1_div : B₁ / (8 * Real.pi) = Vq := by
     dsimp only [B₁]
     field_simp [Real.pi_pos.ne']
   rw [hB1_div]
+  have hFq_eq : ∀ p ∈ Ioo (0 : ℝ) q,
+      ∫ r in Ioo p q,
+        (if 0 < r ∧ r < 1 ∧ 0 < q then
+          4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+        else 0) *
+          (if 0 < p ∧ p < 1 ∧ 0 < r then
+            4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+          else 0) = Fq p := fun p hp =>
+    setIntegral_congr_fun measurableSet_Ioo fun r hr => by
+      rw [ite_eq_left ⟨hp.1.trans hr.1, hr.2.trans hq1, hq0⟩,
+        ite_eq_left ⟨hp.1, hp.2.trans hq1, hp.1.trans hr.1⟩]
+  have hR_eq : (∫ p in Ioo (0 : ℝ) q,
+      layerKernel (ρ * ds4VolP p) *
+        ∫ r in Ioo p q,
+          (if 0 < r ∧ r < 1 ∧ 0 < q then
+            4 * Real.pi / (1 - r) ^ 4 * (q - r ^ 2 / q + 2 * r * Real.log (r / q))
+          else 0) *
+            (if 0 < p ∧ p < 1 ∧ 0 < r then
+              4 * Real.pi / (1 - p) ^ 4 * (r - p ^ 2 / r + 2 * p * Real.log (p / r))
+            else 0)) =
+      ∫ p in Ioo (0 : ℝ) q, layerKernel (ρ * ds4VolP p) * Fq p :=
+    setIntegral_congr_fun measurableSet_Ioo fun p hp => by rw [hFq_eq p hp]
+  rw [hR_eq]
   ring
 
 private theorem ds4_invariant_pos {p q : Event4} (hq : q.1 < 0) (hpq : p ∈ chronologicalPast q) :
@@ -1419,8 +1616,10 @@ private theorem ds4_invariant_symm (u v : Event4) :
 private theorem ds4_diamondVolume_one_eq_ds4VolP {p q : Event4} (hq : q.1 < 0)
     (hpq : p ∈ chronologicalPast q) :
     deSitter4DiamondVolume 1 p q =
-      ds4VolP (deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q)) := by
+      ds4VolP (deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q)) ∧
+    0 < deSitter4DiamondInvariant p q := by
   have hσ := (ds4_invariant_pos hq hpq).2.1
+  refine ⟨?_, hσ⟩
   have h1σ : 0 < 1 + deSitter4DiamondInvariant p q := by linarith
   have hsub : 1 - deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) =
       (1 + deSitter4DiamondInvariant p q)⁻¹ := by
@@ -1564,15 +1763,15 @@ private theorem ds4_inv_basic {z : Event4} (hz : z ∈ pastCone) :
 
 private theorem ds4_inv_invariant {u v : Event4} (hu : u ∈ pastCone) (hv : v ∈ pastCone) :
     deSitter4DiamondInvariant ((u.1 ^ 2 - ‖u.2‖ ^ 2)⁻¹ • u) ((v.1 ^ 2 - ‖v.2‖ ^ 2)⁻¹ • v) =
-      deSitter4DiamondInvariant u v := by
+      deSitter4DiamondInvariant u v ∧
+    0 < u.1 ^ 2 - ‖u.2‖ ^ 2 ∧ 0 < v.1 ^ 2 - ‖v.2‖ ^ 2 := by
   have hqu := (ds4_inv_basic hu).1
   have hqv := (ds4_inv_basic hv).1
+  refine ⟨?_, hqu, hqv⟩
   have hu1 : u.1 ≠ 0 := by have : ‖u.2‖ < -u.1 := hu; linarith [norm_nonneg u.2]
   have hv1 : v.1 ≠ 0 := by have : ‖v.2‖ < -v.1 := hv; linarith [norm_nonneg v.2]
   let qu := u.1 ^ 2 - ‖u.2‖ ^ 2
   let qv := v.1 ^ 2 - ‖v.2‖ ^ 2
-  have hsub : ((qu⁻¹ • v).1 - (qv⁻¹ • u).1) ^ 2 - ‖(qu⁻¹ • v).2 - (qv⁻¹ • u).2‖ ^ 2 =
-      ((qu⁻¹ • v).1 - (qv⁻¹ • u).1) ^ 2 - ‖(qu⁻¹ • v).2 - (qv⁻¹ • u).2‖ ^ 2 := rfl
   have hnum : (((v.1 ^ 2 - ‖v.2‖ ^ 2)⁻¹ • v).1 - ((u.1 ^ 2 - ‖u.2‖ ^ 2)⁻¹ • u).1) ^ 2 -
       ‖((v.1 ^ 2 - ‖v.2‖ ^ 2)⁻¹ • v).2 - ((u.1 ^ 2 - ‖u.2‖ ^ 2)⁻¹ • u).2‖ ^ 2 =
       ((v.1 - u.1) ^ 2 - ‖v.2 - u.2‖ ^ 2) / (qu * qv) := by
@@ -1590,11 +1789,13 @@ private theorem ds4_inv_invariant {u v : Event4} (hu : u ∈ pastCone) (hv : v �
 
 private theorem ds4_inv_chronologicalPast {u v : Event4} (hu : u ∈ pastCone) (hv : v ∈ pastCone)
     (huv : u ∈ chronologicalPast v) :
-    (v.1 ^ 2 - ‖v.2‖ ^ 2)⁻¹ • v ∈ chronologicalPast ((u.1 ^ 2 - ‖u.2‖ ^ 2)⁻¹ • u) := by
+    (v.1 ^ 2 - ‖v.2‖ ^ 2)⁻¹ • v ∈ chronologicalPast ((u.1 ^ 2 - ‖u.2‖ ^ 2)⁻¹ • u) ∧
+    0 < u.1 ^ 2 - ‖u.2‖ ^ 2 ∧ 0 < v.1 ^ 2 - ‖v.2‖ ^ 2 := by
   let qu := u.1 ^ 2 - ‖u.2‖ ^ 2
   let qv := v.1 ^ 2 - ‖v.2‖ ^ 2
   have hqu : 0 < qu := (ds4_inv_basic hu).1
   have hqv : 0 < qv := (ds4_inv_basic hv).1
+  refine ⟨?_, hqu, hqv⟩
   have hlt : ‖v.2 - u.2‖ < v.1 - u.1 := huv
   have hqvu : 0 < (v.1 - u.1) ^ 2 - ‖v.2 - u.2‖ ^ 2 := by nlinarith [norm_nonneg (v.2 - u.2)]
   have hqinv : 0 < ((qu⁻¹ • u).1 - (qv⁻¹ • v).1) ^ 2 - ‖(qu⁻¹ • u).2 - (qv⁻¹ • v).2‖ ^ 2 := by
@@ -1644,8 +1845,11 @@ private theorem ds4_inv_chronologicalPast {u v : Event4} (hu : u ∈ pastCone) (
 
 private theorem ds4_inv_image_openInterval {y x : Event4} (hx : x ∈ pastCone)
     (hyx : y ∈ chronologicalPast x) :
-    (fun z : Event4 => (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z) '' openInterval y x =
-      openInterval ((x.1 ^ 2 - ‖x.2‖ ^ 2)⁻¹ • x) ((y.1 ^ 2 - ‖y.2‖ ^ 2)⁻¹ • y) := by
+    (fun z : Event4 =>
+      if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) ''
+      openInterval y x =
+      openInterval ((x.1 ^ 2 - ‖x.2‖ ^ 2)⁻¹ • x) ((y.1 ^ 2 - ‖y.2‖ ^ 2)⁻¹ • y) ∧
+    0 < x.1 ^ 2 - ‖x.2‖ ^ 2 ∧ 0 < y.1 ^ 2 - ‖y.2‖ ^ 2 := by
   let inv : Event4 → Event4 := fun z => (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z
   have hmem_cone : ∀ {a b : Event4}, b ∈ pastCone → a ∈ chronologicalPast b → a ∈ pastCone := by
     intro a b hb hab
@@ -1655,24 +1859,37 @@ private theorem ds4_inv_image_openInterval {y x : Event4} (hx : x ∈ pastCone)
     have hab' : ‖b.2 - a.2‖ < b.1 - a.1 := hab
     change ‖a.2‖ < -a.1; linarith
   have hy : y ∈ pastCone := hmem_cone hx hyx
+  refine ⟨?_, (ds4_inv_basic hx).1, (ds4_inv_basic hy).1⟩
+  have himg_ite : (fun z : Event4 =>
+      if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) '' openInterval y x =
+      inv '' openInterval y x :=
+    Set.image_congr fun z hz => ite_eq_left (ds4_inv_basic (hmem_cone hx hz.2)).1
+  rw [himg_ite]
   ext w
   constructor
   · rintro ⟨z, hz, rfl⟩
     have hzp := hmem_cone hx hz.2
-    exact ⟨ds4_inv_chronologicalPast hzp hx hz.2, ds4_inv_chronologicalPast hy hzp hz.1⟩
+    exact ⟨(ds4_inv_chronologicalPast hzp hx hz.2).1, (ds4_inv_chronologicalPast hy hzp hz.1).1⟩
   · intro hw
     have hwp := hmem_cone (ds4_inv_basic hy).2.1 hw.2
     refine ⟨inv w, ⟨?_, ?_⟩, (ds4_inv_basic hwp).2.2.2⟩
-    · have h := ds4_inv_chronologicalPast hwp (ds4_inv_basic hy).2.1 hw.2
+    · have h := (ds4_inv_chronologicalPast hwp (ds4_inv_basic hy).2.1 hw.2).1
       rwa [(ds4_inv_basic hy).2.2.2] at h
-    · have h := ds4_inv_chronologicalPast (ds4_inv_basic hx).2.1 hwp hw.1
+    · have h := (ds4_inv_chronologicalPast (ds4_inv_basic hx).2.1 hwp hw.1).1
       rwa [(ds4_inv_basic hx).2.2.2] at h
 
 private theorem ds4_inv_setIntegral {S : Set Event4} (hS : MeasurableSet S) (hSp : S ⊆ pastCone)
     {F : Event4 → ℝ} (hF : Measurable F) :
-    ∫ w in (fun z : Event4 => (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z) '' S, F w ∂deSitter4Measure 1 =
-      ∫ z in S, F ((z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z) ∂deSitter4Measure 1 := by
+    ∫ w in (fun z : Event4 =>
+        if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) '' S,
+        F w ∂deSitter4Measure 1 =
+      ∫ z in S, F (if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0)
+        ∂deSitter4Measure 1 := by
   let inv : Event4 → Event4 := fun z => (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z
+  have himg_ite : (fun z : Event4 =>
+      if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) '' S = inv '' S :=
+    Set.image_congr fun z hz => ite_eq_left (ds4_inv_basic (hSp hz)).1
+  rw [himg_ite, setIntegral_congr_fun hS fun z hz => by rw [ite_eq_left (ds4_inv_basic (hSp hz)).1]]
   have hinv_meas : Measurable inv := by dsimp only [inv]; fun_prop
   have hmeas_img : ∀ {U : Set Event4}, MeasurableSet U → U ⊆ pastCone →
       deSitter4Measure 1 (inv '' U) = deSitter4Measure 1 U := by
@@ -1798,7 +2015,9 @@ private theorem ds4_inv_setIntegral {S : Set Event4} (hS : MeasurableSet S) (hSp
 
 private theorem ds4_integral_Ioi_eq_Ioo_frac (g : ℝ → ℝ) :
     ∫ u in Ioi (0 : ℝ), g u =
-      ∫ s in Ioo (0 : ℝ) 1, (Real.sqrt 2 / (1 - s) ^ 2) * g (Real.sqrt 2 * (s / (1 - s))) := by
+      ∫ s in Ioo (0 : ℝ) 1,
+        if s < 1 then (Real.sqrt 2 / (1 - s) ^ 2) * g (Real.sqrt 2 * (s / (1 - s))) else 0 := by
+  rw [setIntegral_congr_fun measurableSet_Ioo fun s hs => ite_eq_left hs.2]
   let h : ℝ → ℝ := fun s => Real.sqrt 2 * (s / (1 - s))
   let h' : ℝ → ℝ := fun s => Real.sqrt 2 / (1 - s) ^ 2
   have himg : h '' Ioo (0 : ℝ) 1 = Ioi (0 : ℝ) := by
@@ -1832,10 +2051,31 @@ private theorem ds4_integral_Ioi_eq_Ioo_frac (g : ℝ → ℝ) :
 private theorem ds4_upright_unit_st_integral {T : ℝ} (hT : 0 < T)
     {f : ℝ → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ s ∈ Ioo (0 : ℝ) 1, |f s| ≤ M) :
     ∫ y in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
-        f (deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
-          (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))) ∂deSitter4Measure 1 =
+        f (if 0 < deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) then
+          deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
+            (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))
+          else 0) ∂deSitter4Measure 1 =
       4 * Real.pi * ∫ s in Ioo (0 : ℝ) (T / (2 + T)), ∫ t in Ioo (0 : ℝ) (T / (2 + T)),
-        (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) := by
+        if 0 < 1 - s * t then (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) else 0 := by
+  have hα1_top : T / (2 + T) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
+  have hL_ite : (∫ y in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
+      f (if 0 < deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) then
+        deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
+          (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))
+        else 0) ∂deSitter4Measure 1) =
+      ∫ y in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
+        f (deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
+          (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))) ∂deSitter4Measure 1 :=
+    setIntegral_congr_fun (isOpen_openInterval _ _).measurableSet fun y hy => by
+      rw [ite_eq_left (ds4_invariant_pos (by norm_num : (-1 : ℝ) < 0) hy.2).2.1]
+  have hR_ite : (∫ s in Ioo (0 : ℝ) (T / (2 + T)), ∫ t in Ioo (0 : ℝ) (T / (2 + T)),
+      if 0 < 1 - s * t then (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) else 0) =
+      ∫ s in Ioo (0 : ℝ) (T / (2 + T)), ∫ t in Ioo (0 : ℝ) (T / (2 + T)),
+        (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) :=
+    setIntegral_congr_fun measurableSet_Ioo fun s hs =>
+      setIntegral_congr_fun measurableSet_Ioo fun t ht =>
+        ite_eq_left (by nlinarith [hs.1, hs.2, ht.1, ht.2, hα1_top] : 0 < 1 - s * t)
+  rw [hL_ite, hR_ite]
   let p0 : Event4 := ((-1 - T : ℝ), (0 : Space3))
   let x0 : Event4 := ((-1 : ℝ), (0 : Space3))
   let D : Set Event4 := openInterval p0 x0
@@ -2039,7 +2279,8 @@ private theorem ds4_upright_unit_st_integral {T : ℝ} (hT : 0 < T)
         (v - u) ^ 2 / 2 * H ((nullMap (u, v)).1, (nullMap (u, v)).2 • (e0 : Space3)) =
         2 * ∫ s in Ioo (0 : ℝ) α, ∫ t in Ioo (0 : ℝ) α,
           (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) := by
-      rw [ds4_integral_Ioi_eq_Ioo_frac]
+      rw [ds4_integral_Ioi_eq_Ioo_frac,
+        setIntegral_congr_fun measurableSet_Ioo fun s hs => ite_eq_left hs.2]
       have hinner : ∀ s ∈ Ioo (0 : ℝ) 1,
           Real.sqrt 2 / (1 - s) ^ 2 *
             ∫ v in Ioi (0 : ℝ), (v - Real.sqrt 2 * (s / (1 - s))) ^ 2 / 2 *
@@ -2048,7 +2289,9 @@ private theorem ds4_upright_unit_st_integral {T : ℝ} (hT : 0 < T)
           (Ioo (0 : ℝ) α).indicator (fun s =>
             2 * ∫ t in Ioo (0 : ℝ) α, (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t)) s := by
         intro s hs
-        rw [ds4_integral_Ioi_eq_Ioo_frac, ← integral_const_mul]
+        rw [ds4_integral_Ioi_eq_Ioo_frac,
+          setIntegral_congr_fun measurableSet_Ioo fun t ht => ite_eq_left ht.2,
+          ← integral_const_mul]
         have hs1 : 0 < 1 - s := sub_pos.mpr hs.2
         have hcon : ∀ t ∈ Ioo (0 : ℝ) 1,
             Real.sqrt 2 / (1 - s) ^ 2 *
@@ -2164,11 +2407,28 @@ private theorem ds4_upright_unit_st_integral {T : ℝ} (hT : 0 < T)
 private theorem ds4_st_square_to_1d_p {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     {f : ℝ → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ s ∈ Ioo (0 : ℝ) 1, |f s| ≤ M) :
     4 * Real.pi * ∫ s in Ioo (0 : ℝ) α, ∫ t in Ioo (0 : ℝ) α,
-        (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) =
+        (if 0 < 1 - s * t then (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) else 0) =
       ∫ p in Ioo (0 : ℝ) (α ^ 2),
-        (4 * Real.pi / (1 - p) ^ 4 *
-          (α ^ 2 - p ^ 2 / α ^ 2 + 2 * p * Real.log (p / α ^ 2))) * f p := by
+        (if 0 < p ∧ p < 1 ∧ 0 < α ^ 2 then
+          4 * Real.pi / (1 - p) ^ 4 *
+            (α ^ 2 - p ^ 2 / α ^ 2 + 2 * p * Real.log (p / α ^ 2))
+        else 0) * f p := by
   have h1α2 : 0 < 1 - α ^ 2 := by nlinarith
+  have hL_ite : (∫ s in Ioo (0 : ℝ) α, ∫ t in Ioo (0 : ℝ) α,
+      if 0 < 1 - s * t then (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) else 0) =
+      ∫ s in Ioo (0 : ℝ) α, ∫ t in Ioo (0 : ℝ) α, (t - s) ^ 2 / (1 - s * t) ^ 4 * f (s * t) :=
+    setIntegral_congr_fun measurableSet_Ioo fun s hs =>
+      setIntegral_congr_fun measurableSet_Ioo fun t ht =>
+        ite_eq_left (by nlinarith [hs.1, hs.2, ht.1, ht.2, hα1] : 0 < 1 - s * t)
+  have hR_ite : (∫ p in Ioo (0 : ℝ) (α ^ 2),
+      (if 0 < p ∧ p < 1 ∧ 0 < α ^ 2 then
+        4 * Real.pi / (1 - p) ^ 4 * (α ^ 2 - p ^ 2 / α ^ 2 + 2 * p * Real.log (p / α ^ 2))
+      else 0) * f p) =
+      ∫ p in Ioo (0 : ℝ) (α ^ 2),
+        (4 * Real.pi / (1 - p) ^ 4 * (α ^ 2 - p ^ 2 / α ^ 2 + 2 * p * Real.log (p / α ^ 2))) * f p :=
+    setIntegral_congr_fun measurableSet_Ioo fun p hp => by
+      rw [ite_eq_left ⟨hp.1, by nlinarith [hp.2, hα0, hα1], sq_pos_of_pos hα0⟩]
+  rw [hL_ite, hR_ite]
   let M0 : ℝ := max M 0
   have hsq_int : IntegrableOn (fun w : ℝ × ℝ => (w.2 - w.1) ^ 2 / (1 - w.1 * w.2) ^ 4 * f (w.1 * w.2))
       (Ioo (0 : ℝ) α ×ˢ Ioo (0 : ℝ) α) := by
@@ -2357,23 +2617,35 @@ private theorem ds4_upright_unit_pushforward {T : ℝ} (hT : 0 < T)
     {f : ℝ → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ s ∈ Ioo (0 : ℝ) 1, |f s| ≤ M) :
     let qT := (T / (2 + T)) ^ 2
     (∫ y in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
-        f (deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
-          (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))) ∂deSitter4Measure 1 =
+        f (if 0 < deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) then
+          deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
+            (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))
+          else 0) ∂deSitter4Measure 1 =
       ∫ p in Ioo (0 : ℝ) qT,
-        (4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))) * f p) ∧
+        (if 0 < p ∧ p < 1 ∧ 0 < qT then
+          4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))
+        else 0) * f p) ∧
     (∫ x in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
-        f (deSitter4DiamondInvariant ((-1 - T : ℝ), (0 : Space3)) x /
-          (1 + deSitter4DiamondInvariant ((-1 - T : ℝ), (0 : Space3)) x)) ∂deSitter4Measure 1 =
+        f (if 0 < deSitter4DiamondInvariant ((-1 - T : ℝ), (0 : Space3)) x then
+          deSitter4DiamondInvariant ((-1 - T : ℝ), (0 : Space3)) x /
+            (1 + deSitter4DiamondInvariant ((-1 - T : ℝ), (0 : Space3)) x)
+          else 0) ∂deSitter4Measure 1 =
       ∫ p in Ioo (0 : ℝ) qT,
-        (4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))) * f p) := by
+        (if 0 < p ∧ p < 1 ∧ 0 < qT then
+          4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))
+        else 0) * f p) := by
   intro qT
   have hα0 : 0 < T / (2 + T) := div_pos hT (by linarith)
   have hα1 : T / (2 + T) < 1 := (div_lt_one (by linarith)).mpr (by linarith)
   have hright : ∫ y in openInterval ((-1 - T : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
-      f (deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
-        (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))) ∂deSitter4Measure 1 =
+      f (if 0 < deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) then
+        deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)) /
+          (1 + deSitter4DiamondInvariant y ((-1 : ℝ), (0 : Space3)))
+        else 0) ∂deSitter4Measure 1 =
       ∫ p in Ioo (0 : ℝ) qT,
-        (4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))) * f p := by
+        (if 0 < p ∧ p < 1 ∧ 0 < qT then
+          4 * Real.pi / (1 - p) ^ 4 * (qT - p ^ 2 / qT + 2 * p * Real.log (p / qT))
+        else 0) * f p := by
     rw [ds4_upright_unit_st_integral hT hf hM, ds4_st_square_to_1d_p hα0 hα1 hf hM]
   refine ⟨hright, ?_⟩
   let p0 : Event4 := ((-1 - T : ℝ), (0 : Space3))
@@ -2411,8 +2683,10 @@ private theorem ds4_upright_unit_pushforward {T : ℝ} (hT : 0 < T)
   have himg1 : (fun z : Event4 => ((1 + T) * z.1, (0 : Space3) + (1 + T) • z.2)) ''
       openInterval (inv x0) (inv p0) = openInterval p0 x0 := by
     rw [ds4_scaleTranslate_image_openInterval h1T 0, hsc_x0, hsc_p0]
-  have himg2 : inv '' openInterval p0 x0 = openInterval (inv x0) (inv p0) :=
-    ds4_inv_image_openInterval hx0_cone hp0x0
+  have himg2 : (fun z : Event4 =>
+      if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) ''
+      openInterval p0 x0 = openInterval (inv x0) (inv p0) :=
+    (ds4_inv_image_openInterval hx0_cone hp0x0).1
   have hstep : ∫ x in openInterval p0 x0,
       f (deSitter4DiamondInvariant p0 x / (1 + deSitter4DiamondInvariant p0 x)) ∂deSitter4Measure 1 =
       ∫ y in openInterval p0 x0,
@@ -2427,29 +2701,78 @@ private theorem ds4_upright_unit_pushforward {T : ℝ} (hT : 0 < T)
     rw [himg2] at h2
     rw [h1, h2]
     refine setIntegral_congr_fun (isOpen_openInterval p0 x0).measurableSet fun y hy => ?_
+    rw [ite_eq_left (ds4_inv_basic (hsub hy)).1]
     have hinv_eq : deSitter4DiamondInvariant p0
         ((1 + T) * (inv y).1, (0 : Space3) + (1 + T) • (inv y).2) =
         deSitter4DiamondInvariant y x0 := by
-      rw [← hsc_x0, ds4_invariant_scaleTranslate h1T 0, ds4_inv_invariant hx0_cone (hsub hy),
+      rw [← hsc_x0, ds4_invariant_scaleTranslate h1T 0, (ds4_inv_invariant hx0_cone (hsub hy)).1,
         ds4_invariant_symm]
     rw [hinv_eq]
-  rw [hstep, hright]
+  have hx_ite : (∫ x in openInterval p0 x0,
+      f (if 0 < deSitter4DiamondInvariant p0 x then
+        deSitter4DiamondInvariant p0 x / (1 + deSitter4DiamondInvariant p0 x) else 0)
+      ∂deSitter4Measure 1) =
+      ∫ x in openInterval p0 x0,
+        f (deSitter4DiamondInvariant p0 x / (1 + deSitter4DiamondInvariant p0 x))
+        ∂deSitter4Measure 1 :=
+    setIntegral_congr_fun (isOpen_openInterval p0 x0).measurableSet fun x hx => by
+      have hx1 : x.1 < 0 := (ds4_invariant_pos (by norm_num : x0.1 < 0) hx.2).1
+      rw [ite_eq_left (ds4_invariant_pos hx1 hx.1).2.1]
+  have hy_ite : (∫ y in openInterval p0 x0,
+      f (if 0 < deSitter4DiamondInvariant y x0 then
+        deSitter4DiamondInvariant y x0 / (1 + deSitter4DiamondInvariant y x0) else 0)
+      ∂deSitter4Measure 1) =
+      ∫ y in openInterval p0 x0,
+        f (deSitter4DiamondInvariant y x0 / (1 + deSitter4DiamondInvariant y x0))
+        ∂deSitter4Measure 1 :=
+    setIntegral_congr_fun (isOpen_openInterval p0 x0).measurableSet fun y hy => by
+      rw [ite_eq_left (ds4_invariant_pos (by norm_num : x0.1 < 0) hy.2).2.1]
+  rw [hx_ite, hstep, ← hy_ite, hright]
 
 private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
     (hpq : p ∈ chronologicalPast q) {f : ℝ → ℝ} (hf : Measurable f)
     {M : ℝ} (hM : ∀ s ∈ Ioo (0 : ℝ) 1, |f s| ≤ M) :
-    let qD := deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q)
+    let qD := if 0 < deSitter4DiamondInvariant p q then
+      deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) else 0
     (∫ y in openInterval p q,
-        f (deSitter4DiamondInvariant y q / (1 + deSitter4DiamondInvariant y q))
+        f (if 0 < deSitter4DiamondInvariant y q then
+          deSitter4DiamondInvariant y q / (1 + deSitter4DiamondInvariant y q) else 0)
         ∂deSitter4Measure 1 =
       ∫ s in Ioo (0 : ℝ) qD,
-        (4 * Real.pi / (1 - s) ^ 4 * (qD - s ^ 2 / qD + 2 * s * Real.log (s / qD))) * f s) ∧
+        (if 0 < s ∧ s < 1 ∧ 0 < qD then
+          4 * Real.pi / (1 - s) ^ 4 * (qD - s ^ 2 / qD + 2 * s * Real.log (s / qD))
+        else 0) * f s) ∧
     (∫ x in openInterval p q,
-        f (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x))
+        f (if 0 < deSitter4DiamondInvariant p x then
+          deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) else 0)
         ∂deSitter4Measure 1 =
       ∫ s in Ioo (0 : ℝ) qD,
-        (4 * Real.pi / (1 - s) ^ 4 * (qD - s ^ 2 / qD + 2 * s * Real.log (s / qD))) * f s) := by
+        (if 0 < s ∧ s < 1 ∧ 0 < qD then
+          4 * Real.pi / (1 - s) ^ 4 * (qD - s ^ 2 / qD + 2 * s * Real.log (s / qD))
+        else 0) * f s) := by
   intro qD
+  have hqD_def : qD = deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) :=
+    ite_eq_left (ds4_invariant_pos hq hpq).2.1
+  have hL1_ite : (∫ y in openInterval p q,
+      f (if 0 < deSitter4DiamondInvariant y q then
+        deSitter4DiamondInvariant y q / (1 + deSitter4DiamondInvariant y q) else 0)
+      ∂deSitter4Measure 1) =
+      ∫ y in openInterval p q,
+        f (deSitter4DiamondInvariant y q / (1 + deSitter4DiamondInvariant y q))
+        ∂deSitter4Measure 1 :=
+    setIntegral_congr_fun (isOpen_openInterval p q).measurableSet fun y hy => by
+      rw [ite_eq_left (ds4_invariant_pos hq hy.2).2.1]
+  have hL2_ite : (∫ x in openInterval p q,
+      f (if 0 < deSitter4DiamondInvariant p x then
+        deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) else 0)
+      ∂deSitter4Measure 1) =
+      ∫ x in openInterval p q,
+        f (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x))
+        ∂deSitter4Measure 1 :=
+    setIntegral_congr_fun (isOpen_openInterval p q).measurableSet fun x hx => by
+      have hx1 : x.1 < 0 := (ds4_invariant_pos hq hx.2).1
+      rw [ite_eq_left (ds4_invariant_pos hx1 hx.1).2.1]
+  rw [hL1_ite, hL2_ite]
   let lam : ℝ := -q.1
   have hlam : 0 < lam := neg_pos.mpr hq
   let T : ℝ := (q.1 - p.1) / lam
@@ -2511,8 +2834,7 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
         have h1T : 1 + T ≠ 0 := by linarith
         have h1Tn : -1 - T ≠ 0 := by linarith
         field_simp [h1T, h1Tn]; ring
-      dsimp only [qD]
-      rw [hsig]
+      rw [hqD_def, hsig]
       have h1T : 1 + T ≠ 0 := by linarith
       have h2T : 2 + T ≠ 0 := by linarith
       have hden : 1 + T ^ 2 / (4 * (1 + T)) = (2 + T) ^ 2 / (4 * (1 + T)) := by
@@ -2520,7 +2842,18 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
       rw [hden]
       field_simp [h1T, h2T]
     rw [hqD_eq]
-    simpa only [p1, q1, hd0] using ds4_upright_unit_pushforward hT_pos hf hM
+    obtain ⟨hupR, hupL⟩ := ds4_upright_unit_pushforward hT_pos hf hM
+    refine ⟨?_, ?_⟩
+    · rw [← hupR]
+      simp only [p1, q1, hd0]
+      exact setIntegral_congr_fun (isOpen_openInterval _ _).measurableSet fun y hy => by
+        rw [ite_eq_left (ds4_invariant_pos (by norm_num : (-1 : ℝ) < 0) hy.2).2.1]
+    · rw [← hupL]
+      simp only [p1, q1, hd0]
+      exact setIntegral_congr_fun (isOpen_openInterval _ _).measurableSet fun x hx => by
+        have hx1 : x.1 < 0 :=
+          (ds4_invariant_pos (q := ((-1 : ℝ), (0 : Space3))) (by norm_num) hx.2).1
+        rw [ite_eq_left (ds4_invariant_pos (p := ((-1 - T : ℝ), (0 : Space3))) hx1 hx.1).2.1]
   · let d : ℝ := ‖dvec‖
     have hd_pos : 0 < d := norm_pos_iff.mpr hd0
     have hdisc_pos : 0 < ((T - d) * (T + d + 2)) * ((T + d) * (T - d + 2)) := by
@@ -2606,7 +2939,7 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
       rw [smul_smul (1 - α ^ 2)⁻¹ (α / d) dvec,
         smul_smul ((1 + T) ^ 2 - (d + α) ^ 2)⁻¹ ((d + α) / d) dvec, hcoeff]
     have hq3_cone : q3 ∈ pastCone := (ds4_inv_basic hp2_cone).2.1
-    have hp3q3 : p3 ∈ chronologicalPast q3 := ds4_inv_chronologicalPast hp2_cone hq2_cone hp2q2
+    have hp3q3 : p3 ∈ chronologicalPast q3 := (ds4_inv_chronologicalPast hp2_cone hq2_cone hp2q2).1
     have hq3_neg : q3.1 < 0 := by have : ‖q3.2‖ < -q3.1 := hq3_cone; linarith [norm_nonneg q3.2]
     let lam3 : ℝ := -q3.1
     have hlam3 : 0 < lam3 := neg_pos.mpr hq3_neg
@@ -2626,7 +2959,7 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
           deSitter4DiamondInvariant ((-1 - T3 : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)) := by
         rw [← hinv_1, ← ds4_invariant_scaleTranslate one_pos avec p1 q1]
         change deSitter4DiamondInvariant p2 q2 = _
-        rw [← ds4_inv_invariant hp2_cone hq2_cone, ds4_invariant_symm]
+        rw [← (ds4_inv_invariant hp2_cone hq2_cone).1, ds4_invariant_symm]
         change deSitter4DiamondInvariant p3 q3 = _
         have hi := ds4_invariant_scaleTranslate hlam3 q3.2
           ((-1 - T3 : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3))
@@ -2639,8 +2972,7 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
         have h1T3 : 1 + T3 ≠ 0 := by linarith
         have h1T3n : -1 - T3 ≠ 0 := by linarith
         field_simp [h1T3, h1T3n]; ring
-      dsimp only [qD]
-      rw [hsig3]
+      rw [hqD_def, hsig3]
       have h1T3 : 1 + T3 ≠ 0 := by linarith
       have h2T3 : 2 + T3 ≠ 0 := by linarith
       have hden3 : 1 + T3 ^ 2 / (4 * (1 + T3)) = (2 + T3) ^ 2 / (4 * (1 + T3)) := by
@@ -2649,8 +2981,10 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
       field_simp [h1T3, h2T3]
     have himg2 : (fun z : Event4 => ((1 : ℝ) * z.1, avec + (1 : ℝ) • z.2)) '' openInterval p1 q1 =
         openInterval p2 q2 := ds4_scaleTranslate_image_openInterval one_pos avec p1 q1
-    have himg3 : inv '' openInterval p2 q2 = openInterval p3 q3 :=
-      ds4_inv_image_openInterval hq2_cone hp2q2
+    have himg3 : (fun z : Event4 =>
+        if 0 < z.1 ^ 2 - ‖z.2‖ ^ 2 then (z.1 ^ 2 - ‖z.2‖ ^ 2)⁻¹ • z else 0) ''
+        openInterval p2 q2 = openInterval p3 q3 :=
+      (ds4_inv_image_openInterval hq2_cone hp2q2).1
     have himg4 : (fun z : Event4 => (lam3 * z.1, q3.2 + lam3 • z.2)) ''
         openInterval ((-1 - T3 : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)) = openInterval p3 q3 := by
       rw [ds4_scaleTranslate_image_openInterval hlam3 q3.2, hmap3_p, hmap3_q]
@@ -2670,7 +3004,8 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
             f (deSitter4DiamondInvariant p3 x / (1 + deSitter4DiamondInvariant p3 x)) ∂deSitter4Measure 1 := by
         rw [← himg3, ds4_inv_setIntegral (isOpen_openInterval p2 q2).measurableSet hsub2 (hFL_meas p3)]
         refine setIntegral_congr_fun (isOpen_openInterval p2 q2).measurableSet fun y hy => ?_
-        rw [ds4_inv_invariant hq2_cone (hsub2 hy), ds4_invariant_symm]
+        rw [ite_eq_left (ds4_inv_basic (hsub2 hy)).1,
+          (ds4_inv_invariant hq2_cone (hsub2 hy)).1, ds4_invariant_symm]
       have hsc3 : ∫ x in openInterval p3 q3,
           f (deSitter4DiamondInvariant p3 x / (1 + deSitter4DiamondInvariant p3 x)) ∂deSitter4Measure 1 =
           ∫ x in openInterval ((-1 - T3 : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
@@ -2681,7 +3016,11 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
         have hi := ds4_invariant_scaleTranslate hlam3 q3.2 ((-1 - T3 : ℝ), (0 : Space3)) x
         rw [hmap3_p] at hi
         rw [hi]
-      rw [htr, hinv_s, hsc3, hupL]
+      rw [htr, hinv_s, hsc3, ← hupL]
+      exact setIntegral_congr_fun (isOpen_openInterval _ _).measurableSet fun x hx => by
+        have hx1 : x.1 < 0 :=
+          (ds4_invariant_pos (q := ((-1 : ℝ), (0 : Space3))) (by norm_num) hx.2).1
+        rw [ite_eq_left (ds4_invariant_pos (p := ((-1 - T3 : ℝ), (0 : Space3))) hx1 hx.1).2.1]
     · have htr : ∫ x in openInterval p1 q1,
           f (deSitter4DiamondInvariant p1 x / (1 + deSitter4DiamondInvariant p1 x)) ∂deSitter4Measure 1 =
           ∫ x in openInterval p2 q2,
@@ -2695,7 +3034,8 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
             f (deSitter4DiamondInvariant y q3 / (1 + deSitter4DiamondInvariant y q3)) ∂deSitter4Measure 1 := by
         rw [← himg3, ds4_inv_setIntegral (isOpen_openInterval p2 q2).measurableSet hsub2 (hFR_meas q3)]
         refine setIntegral_congr_fun (isOpen_openInterval p2 q2).measurableSet fun x hx => ?_
-        rw [ds4_inv_invariant (hsub2 hx) hp2_cone, ds4_invariant_symm]
+        rw [ite_eq_left (ds4_inv_basic (hsub2 hx)).1,
+          (ds4_inv_invariant (hsub2 hx) hp2_cone).1, ds4_invariant_symm]
       have hsc3 : ∫ y in openInterval p3 q3,
           f (deSitter4DiamondInvariant y q3 / (1 + deSitter4DiamondInvariant y q3)) ∂deSitter4Measure 1 =
           ∫ y in openInterval ((-1 - T3 : ℝ), (0 : Space3)) ((-1 : ℝ), (0 : Space3)),
@@ -2706,7 +3046,9 @@ private theorem ds4_diamond_pushforward {p q : Event4} (hq : q.1 < 0)
         have hi := ds4_invariant_scaleTranslate hlam3 q3.2 y ((-1 : ℝ), (0 : Space3))
         rw [hmap3_q] at hi
         rw [hi]
-      rw [htr, hinv_s, hsc3, hupR]
+      rw [htr, hinv_s, hsc3, ← hupR]
+      exact setIntegral_congr_fun (isOpen_openInterval _ _).measurableSet fun y hy => by
+        rw [ite_eq_left (ds4_invariant_pos (by norm_num : (-1 : ℝ) < 0) hy.2).2.1]
 
 private theorem ds4_layerKernel_abs_le {u : ℝ} (hu : 0 ≤ u) : |layerKernel u| ≤ 34 := by
   have hexp := Real.sum_le_exp_of_nonneg hu 4
@@ -3295,31 +3637,47 @@ private theorem ds4_expected_card_and_intervalCount4 {H : ℝ} (hH : 0 < H) {p q
 
 private theorem ds4_measurable_1d_g_integral {f : ℝ → ℝ} (hf : Measurable f) :
     Measurable fun r : ℝ => ∫ s in Ioo (0 : ℝ) r,
-      (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) * f s := by
+      (if 0 < s ∧ s < 1 ∧ 0 < r then
+        4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+      else 0) * f s := by
   let K : ℝ → ℝ → ℝ := fun r s =>
     (Ioo (0 : ℝ) r).indicator (fun s =>
-      (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) * f s) s
+      (if 0 < s ∧ s < 1 ∧ 0 < r then
+        4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+      else 0) * f s) s
   have hK_eq : (fun r : ℝ => ∫ s in Ioo (0 : ℝ) r,
-        (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) * f s) =
+        (if 0 < s ∧ s < 1 ∧ 0 < r then
+          4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+        else 0) * f s) =
       fun r => ∫ s, K r s := funext fun r => (integral_indicator measurableSet_Ioo).symm
   rw [hK_eq]
   have hS : MeasurableSet {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < u.1} :=
     (measurableSet_lt (measurable_const : Measurable fun _ : ℝ × ℝ => (0 : ℝ)) measurable_snd).inter
       (measurableSet_lt measurable_snd measurable_fst)
+  have hS2 : MeasurableSet {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < 1 ∧ 0 < u.1} :=
+    (measurableSet_lt (measurable_const : Measurable fun _ : ℝ × ℝ => (0 : ℝ)) measurable_snd).inter
+      ((measurableSet_lt measurable_snd (measurable_const : Measurable fun _ : ℝ × ℝ => (1 : ℝ))).inter
+        (measurableSet_lt (measurable_const : Measurable fun _ : ℝ × ℝ => (0 : ℝ)) measurable_fst))
   have hunc : StronglyMeasurable (Function.uncurry K) := by
     have heq : Function.uncurry K = {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < u.1}.indicator
-        (fun u => (4 * Real.pi / (1 - u.2) ^ 4 *
-          (u.1 - u.2 ^ 2 / u.1 + 2 * u.2 * Real.log (u.2 / u.1))) * f u.2) := by
+        (fun u => (if u ∈ {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < 1 ∧ 0 < u.1} then
+          4 * Real.pi / (1 - u.2) ^ 4 *
+            (u.1 - u.2 ^ 2 / u.1 + 2 * u.2 * Real.log (u.2 / u.1))
+          else 0) * f u.2) := by
       funext u; dsimp only [Function.uncurry, K]
       by_cases h : u.2 ∈ Ioo (0 : ℝ) u.1
       · rw [indicator_of_mem h, indicator_of_mem (show u ∈ {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < u.1} from h)]
+        rfl
       · rw [indicator_of_notMem h,
           indicator_of_notMem (show u ∉ {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < u.1} from h)]
     rw [heq]
-    exact (((by fun_prop : Measurable fun u : ℝ × ℝ =>
-      4 * Real.pi / (1 - u.2) ^ 4 *
-        (u.1 - u.2 ^ 2 / u.1 + 2 * u.2 * Real.log (u.2 / u.1))).mul
-      (hf.comp measurable_snd)).indicator hS).stronglyMeasurable
+    have hkern : Measurable fun u : ℝ × ℝ =>
+        if u ∈ {u : ℝ × ℝ | 0 < u.2 ∧ u.2 < 1 ∧ 0 < u.1} then
+          4 * Real.pi / (1 - u.2) ^ 4 *
+            (u.1 - u.2 ^ 2 / u.1 + 2 * u.2 * Real.log (u.2 / u.1))
+        else 0 :=
+      Measurable.ite hS2 (by fun_prop) measurable_const
+    exact ((hkern.mul (hf.comp measurable_snd)).indicator hS).stronglyMeasurable
   exact (hunc.integral_prod_right (ν := (volume : Measure ℝ))).measurable
 
 private theorem ds4_volP_monotoneOn {a b : ℝ} (ha : 0 < a) (hb : b < 1) :
@@ -3348,17 +3706,24 @@ private theorem ds4_volP_monotoneOn {a b : ℝ} (ha : 0 < a) (hb : b < 1) :
 
 private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
     (hpq : p ∈ chronologicalPast q) {ρ₁ : ℝ} (hρ₁ : 0 < ρ₁) :
-    let qD := deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q)
+    let qD := if 0 < deSitter4DiamondInvariant p q then
+      deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) else 0
     ∫ x in openInterval p q, ∫ y in openInterval p x,
         layerKernel (ρ₁ * deSitter4DiamondVolume 1 y x)
         ∂deSitter4Measure 1 ∂deSitter4Measure 1 =
       ∫ r in Ioo (0 : ℝ) qD,
-        (4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))) *
+        (if 0 < r ∧ r < 1 ∧ 0 < qD then
+          4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))
+        else 0) *
           ∫ s in Ioo (0 : ℝ) r,
-            (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) *
+            (if 0 < s ∧ s < 1 ∧ 0 < r then
+              4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+            else 0) *
               layerKernel (ρ₁ * ds4VolP s) := by
   intro qD
-  have hqD := (ds4_invariant_pos hq hpq).2.2
+  have hqD_def : qD = deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) :=
+    ite_eq_left (ds4_invariant_pos hq hpq).2.1
+  have hqD : qD ∈ Ioo (0 : ℝ) 1 := by rw [hqD_def]; exact (ds4_invariant_pos hq hpq).2.2
   have hfin1 : IsFiniteMeasure ((deSitter4Measure 1).restrict (openInterval p q)) :=
     isFiniteMeasure_deSitter4Measure_openInterval one_pos hq
   let fk : ℝ → ℝ := fun s => layerKernel (ρ₁ * ds4VolP s)
@@ -3373,7 +3738,9 @@ private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
   let h_inner : ℝ → ℝ := fun r =>
     if r ∈ Ioo (0 : ℝ) qD then
       ∫ s in Ioo (0 : ℝ) r,
-        (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) * fk s
+        (if 0 < s ∧ s < 1 ∧ 0 < r then
+          4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+        else 0) * fk s
     else 0
   have h_inner_m : Measurable h_inner :=
     Measurable.ite measurableSet_Ioo (ds4_measurable_1d_g_integral hfk_m) measurable_const
@@ -3383,11 +3750,14 @@ private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
     · rw [ite_eq_left hr, ← Real.norm_eq_abs]
       have hr1 : r < 1 := hr.2.trans hqD.2
       have hdom : IntegrableOn (fun s =>
-          (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) * 34)
+          (if 0 < s ∧ s < 1 ∧ 0 < r then
+            4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+          else 0) * 34)
           (Ioo (0 : ℝ) r) := (ds4_g_tilde_integrable hr1).mul_const 34
       refine (norm_integral_le_of_norm_le hdom ?_).trans ?_
       · filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
-        have hg := ds4_g_tilde_bounds hs.1 hs.2 hr1
+        rw [ite_eq_left ⟨hs.1, hs.2.trans hr1, hr.1⟩]
+        have hg := (ds4_g_tilde_bounds hs.1 hs.2 hr1).1
         rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hg.1]
         exact mul_le_mul_of_nonneg_left (hfk_bd s ⟨hs.1, hs.2.trans hr1⟩) hg.1
       · rw [integral_mul_const, ds4_g_tilde_integral hr.1 hr1]
@@ -3401,10 +3771,14 @@ private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
       positivity
   have hstep_x : EqOn (fun x : Event4 => ∫ y in openInterval p x,
         layerKernel (ρ₁ * deSitter4DiamondVolume 1 y x) ∂deSitter4Measure 1)
-      (fun x : Event4 => h_inner (deSitter4DiamondInvariant p x /
-        (1 + deSitter4DiamondInvariant p x))) (openInterval p q) := by
+      (fun x : Event4 => h_inner (if 0 < deSitter4DiamondInvariant p x then
+        deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) else 0))
+      (openInterval p q) := by
     intro x hx
+    dsimp only
     have hx1 : x.1 < 0 := (ds4_invariant_pos hq hx.2).1
+    have hσpx : 0 < deSitter4DiamondInvariant p x := (ds4_invariant_pos hx1 hx.1).2.1
+    rw [ite_eq_left hσpx]
     have hr_mem := (ds4_invariant_pos hx1 hx.1).2.2
     have hr_lt_qD : deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) < qD := by
       have hsub : openInterval p x ⊆ openInterval p q := fun z hz => by
@@ -3441,7 +3815,8 @@ private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
         exact ENNReal.lt_add_right (ne_top_of_le_ne_top hlt_top (measure_mono hsub)) hpos_compl.ne'
       have hlt_vol : ds4VolP (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)) <
           ds4VolP qD := by
-        rw [← ds4_diamondVolume_one_eq_ds4VolP hx1 hx.1, ← ds4_diamondVolume_one_eq_ds4VolP hq hpq,
+        rw [hqD_def, ← (ds4_diamondVolume_one_eq_ds4VolP hx1 hx.1).1,
+          ← (ds4_diamondVolume_one_eq_ds4VolP hq hpq).1,
           ← deSitter4Measure_openInterval_eq one_pos hx1 hx.1,
           ← deSitter4Measure_openInterval_eq one_pos hq hpq]
         exact (ENNReal.toReal_lt_toReal (ne_top_of_le_ne_top hlt_top (measure_mono hsub))
@@ -3455,11 +3830,15 @@ private theorem ds4_double_integral_to_1d {p q : Event4} (hq : q.1 < 0)
     dsimp only [h_inner]
     rw [ite_eq_left ⟨hr_mem.1, hr_lt_qD⟩]
     have hcon : EqOn (fun y : Event4 => layerKernel (ρ₁ * deSitter4DiamondVolume 1 y x))
-        (fun y : Event4 => fk (deSitter4DiamondInvariant y x / (1 + deSitter4DiamondInvariant y x)))
+        (fun y : Event4 => fk (if 0 < deSitter4DiamondInvariant y x then
+          deSitter4DiamondInvariant y x / (1 + deSitter4DiamondInvariant y x) else 0))
         (openInterval p x) := fun y hy => by
-      dsimp only [fk]; rw [ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2]
+      dsimp only [fk]
+      rw [ite_eq_left (ds4_invariant_pos hx1 hy.2).2.1,
+        (ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2).1]
     rw [setIntegral_congr_fun (isOpen_openInterval p x).measurableSet hcon]
-    exact (ds4_diamond_pushforward hx1 hx.1 hfk_m hfk_bd).1
+    have hpf := (ds4_diamond_pushforward hx1 hx.1 hfk_m hfk_bd).1
+    rwa [ite_eq_left hσpx] at hpf
   rw [setIntegral_congr_fun (isOpen_openInterval p q).measurableSet hstep_x,
     (ds4_diamond_pushforward hq hpq h_inner_m h_inner_bd).2]
   refine setIntegral_congr_fun measurableSet_Ioo fun r hr => ?_
@@ -3472,21 +3851,29 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
     let μH := (deSitter4Measure H).restrict (openInterval p q)
     letI : IsFiniteMeasure μH := isFiniteMeasure_deSitter4Measure_openInterval hH hq
     letI : NeZero μH := neZero_deSitter4Measure_openInterval hH hq hpq
-    let qD := deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q)
+    let qD := if 0 < deSitter4DiamondInvariant p q then
+      deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) else 0
     let ρ₁ := (ρ : ℝ) / H ^ 4
     scaledMeanAction4DOn μH ρ =
-      (H ^ 2)⁻¹ * (4 * Real.sqrt ρ₁ / Real.sqrt 6 *
+      (H ^ 2)⁻¹ * (bdElementCoefficient 4 * Real.sqrt ρ₁ *
         (ds4VolP qD -
           ρ₁ * ∫ r in Ioo (0 : ℝ) qD,
-            (4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))) *
+            (if 0 < r ∧ r < 1 ∧ 0 < qD then
+              4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))
+            else 0) *
               ∫ s in Ioo (0 : ℝ) r,
-                (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) *
-                  layerKernel (ρ₁ * ds4VolP s))) := by
+                (if 0 < s ∧ s < 1 ∧ 0 < r then
+                  4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+                else 0) *
+                  layerKernel (ρ₁ * ds4VolP s))) ∧ 0 ≤ ρ₁ := by
   intro μH qD ρ₁
   let : IsFiniteMeasure μH := isFiniteMeasure_deSitter4Measure_openInterval hH hq
   let : NeZero μH := neZero_deSitter4Measure_openInterval hH hq hpq
-  have hqD := (ds4_invariant_pos hq hpq).2.2
+  have hqD_def : qD = deSitter4DiamondInvariant p q / (1 + deSitter4DiamondInvariant p q) :=
+    ite_eq_left (ds4_invariant_pos hq hpq).2.1
+  have hqD : qD ∈ Ioo (0 : ℝ) 1 := by rw [hqD_def]; exact (ds4_invariant_pos hq hpq).2.2
   have hρ₁ : 0 < ρ₁ := div_pos hρ (pow_pos hH 4)
+  refine ⟨?_, hρ₁.le⟩
   have hexp_k := fun k => ds4_expected_card_and_intervalCount4 hH hq hpq ρ k
   have haction_int : ∫ s, sprinkledAction4d s ∂finiteVolumeLaw ρ μH =
       bdElementCoefficient 4 * ((ρ : ℝ) * μH.real univ) +
@@ -3545,11 +3932,14 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
             Real.exp (-(ρ₁ * deSitter4DiamondVolume 1 y x)))) ∂deSitter4Measure 1)
         (fun x : Event4 => ∫ s in Ioo (0 : ℝ)
             (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)),
-          (4 * Real.pi / (1 - s) ^ 4 *
-            ((deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)) -
-              s ^ 2 / (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)) +
-              2 * s * Real.log (s / (deSitter4DiamondInvariant p x /
-                (1 + deSitter4DiamondInvariant p x))))) * fk s)
+          (if 0 < s ∧ s < 1 ∧
+              0 < deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) then
+            4 * Real.pi / (1 - s) ^ 4 *
+              ((deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)) -
+                s ^ 2 / (deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x)) +
+                2 * s * Real.log (s / (deSitter4DiamondInvariant p x /
+                  (1 + deSitter4DiamondInvariant p x))))
+          else 0) * fk s)
         (openInterval p q) := by
       intro x hx
       dsimp only
@@ -3557,11 +3947,15 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
       have hcon : EqOn (fun y : Event4 =>
             ((ρ₁ * deSitter4DiamondVolume 1 y x) ^ k / (k.factorial : ℝ) *
               Real.exp (-(ρ₁ * deSitter4DiamondVolume 1 y x))))
-          (fun y : Event4 => fk (deSitter4DiamondInvariant y x / (1 + deSitter4DiamondInvariant y x)))
+          (fun y : Event4 => fk (if 0 < deSitter4DiamondInvariant y x then
+            deSitter4DiamondInvariant y x / (1 + deSitter4DiamondInvariant y x) else 0))
           (openInterval p x) := fun y hy => by
-        dsimp only [fk]; rw [ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2]
+        dsimp only [fk]
+        rw [ite_eq_left (ds4_invariant_pos hx1 hy.2).2.1,
+          (ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2).1]
       rw [setIntegral_congr_fun (isOpen_openInterval p x).measurableSet hcon]
-      exact (ds4_diamond_pushforward hx1 hx.1 hfk_m hfk_bd).1
+      have hpf := (ds4_diamond_pushforward hx1 hx.1 hfk_m hfk_bd).1
+      rwa [ite_eq_left (ds4_invariant_pos hx1 hx.1).2.1] at hpf
     have hparam_m : Measurable fun x : Event4 =>
         deSitter4DiamondInvariant p x / (1 + deSitter4DiamondInvariant p x) := by
       unfold deSitter4DiamondInvariant; fun_prop
@@ -3579,7 +3973,7 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
       refine (norm_integral_le_of_norm_le_const (C := 1) ?_).trans ?_
       · filter_upwards [ae_restrict_mem (isOpen_openInterval p x).measurableSet] with y hy
         have hx1 : x.1 < 0 := (ds4_invariant_pos hq hx.2).1
-        rw [ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2, Real.norm_eq_abs]
+        rw [(ds4_diamondVolume_one_eq_ds4VolP hx1 hy.2).1, Real.norm_eq_abs]
         exact hfk_bd _ (ds4_invariant_pos hx1 hy.2).2.2
       · rw [one_mul, measureReal_def, Measure.restrict_apply_univ]
         have hle := ENNReal.toReal_mono
@@ -3667,9 +4061,13 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
       integral_const_mul]
     ring
   let I : ℝ := ∫ r in Ioo (0 : ℝ) qD,
-    (4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))) *
+    (if 0 < r ∧ r < 1 ∧ 0 < qD then
+      4 * Real.pi / (1 - r) ^ 4 * (qD - r ^ 2 / qD + 2 * r * Real.log (r / qD))
+    else 0) *
       ∫ s in Ioo (0 : ℝ) r,
-        (4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))) *
+        (if 0 < s ∧ s < 1 ∧ 0 < r then
+          4 * Real.pi / (1 - s) ^ 4 * (r - s ^ 2 / r + 2 * s * Real.log (s / r))
+        else 0) *
           layerKernel (ρ₁ * ds4VolP s)
   have h1d : ∫ x in openInterval p q, ∫ y in openInterval p x,
       layerKernel (ρ₁ * deSitter4DiamondVolume 1 y x) ∂deSitter4Measure 1 ∂deSitter4Measure 1 = I :=
@@ -3679,7 +4077,7 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
   have hvol_eq : μH.real univ = (H ^ 4)⁻¹ * ds4VolP qD := by
     dsimp only [μH]
     rw [measureReal_def, Measure.restrict_apply_univ, deSitter4Measure_openInterval_eq hH hq hpq,
-      hvol_H, ds4_diamondVolume_one_eq_ds4VolP hq hpq]
+      hvol_H, hqD_def, (ds4_diamondVolume_one_eq_ds4VolP hq hpq).1]
   rw [hvol_eq]
   have hsqrt_ρ₁ : Real.sqrt ρ₁ = Real.sqrt (ρ : ℝ) / H ^ 2 := by
     dsimp only [ρ₁]
@@ -3689,7 +4087,7 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
   have hsr_sq : Real.sqrt (ρ : ℝ) ^ 2 = (ρ : ℝ) := Real.sq_sqrt hρ.le
   change (Real.sqrt (ρ : ℝ))⁻¹ *
       (4 / Real.sqrt 6 * ((ρ : ℝ) * ((H ^ 4)⁻¹ * ds4VolP qD)) + -(4 / Real.sqrt 6) * (ρ₁ ^ 2 * I)) =
-    (H ^ 2)⁻¹ * (4 * Real.sqrt ρ₁ / Real.sqrt 6 * (ds4VolP qD - ρ₁ * I))
+    (H ^ 2)⁻¹ * (4 / Real.sqrt 6 * Real.sqrt ρ₁ * (ds4VolP qD - ρ₁ * I))
   rw [hsqrt_ρ₁]
   dsimp only [ρ₁]
   field_simp [hH.ne', hsr, hs6]
@@ -3697,7 +4095,8 @@ private theorem ds4_scaledMeanAction4DOn_eq_double_1d {H : ℝ} (hH : 0 < H) {p 
   ring
 
 private theorem ds4_flat_limit_vol_ratio :
-    Tendsto (fun x : ℝ => (2 * Real.log (Real.cosh x) - Real.tanh x ^ 2) / x ^ 4)
+    Tendsto
+      (fun x : ℝ => if 0 < x then (2 * Real.log (Real.cosh x) - Real.tanh x ^ 2) / x ^ 4 else 0)
       (𝓝[>] (0 : ℝ)) (𝓝 (1 / 2 : ℝ)) := by
   have hle_tanh : ∀ t : ℝ, 0 ≤ t → Real.tanh t ≤ t := fun t ht => by
     have hder : ∀ u : ℝ, HasDerivAt (fun x : ℝ => x - Real.tanh x) (Real.tanh u ^ 2) u := fun u => by
@@ -3829,9 +4228,12 @@ private theorem ds4_flat_limit_vol_ratio :
       continuousAt_const.div ((Real.continuous_cosh.continuousAt).pow 3)
         (pow_ne_zero 3 (Real.cosh_pos 0).ne')
     simpa [Real.cosh_zero] using hc.tendsto.mono_left nhdsWithin_le_nhds
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow_lim tendsto_const_nhds
+  have hres := tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow_lim tendsto_const_nhds
     (eventually_nhdsWithin_of_forall fun x hx => (hbound x hx).1)
     (eventually_nhdsWithin_of_forall fun x hx => (hbound x hx).2)
+  refine hres.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  exact (ite_eq_left hx).symm
 
 section Headlines
 
@@ -3921,7 +4323,7 @@ theorem desitter4d_diamond_mean_action_limit
         deSitter4DiamondWaistArea H p q := by
     rw [heh, hvol_eq]
     have hvol_H : deSitter4DiamondVolume H p q = (H ^ 4)⁻¹ * ds4VolP qD := by
-      rw [← ds4_diamondVolume_one_eq_ds4VolP hq hpq]
+      rw [← (ds4_diamondVolume_one_eq_ds4VolP hq hpq).1]
       unfold deSitter4DiamondVolume; field_simp [hH.ne']
     rw [hvol_H]
     unfold deSitter4DiamondWaistArea
@@ -3930,7 +4332,13 @@ theorem desitter4d_diamond_mean_action_limit
   rw [hlim_eq] at hscaled
   refine hscaled.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ≥0)] with ρ hρ
-  exact (ds4_scaledMeanAction4DOn_eq_double_1d hH hq hpq (NNReal.coe_pos.mpr hρ)).symm
+  have hρ_pos : 0 < (ρ : ℝ) := NNReal.coe_pos.mpr hρ
+  have hρ₁_nn : 0 ≤ (ρ : ℝ) / H ^ 4 := div_nonneg hρ_pos.le (pow_nonneg hH.le 4)
+  have heq_s := (ds4_scaledMeanAction4DOn_eq_double_1d hH hq hpq hρ_pos).1
+  dsimp only [Function.comp_apply, id_eq] at heq_s ⊢
+  rw [ite_eq_left (ds4_invariant_pos hq hpq).2.1] at heq_s
+  rw [ite_eq_left hρ₁_nn]
+  exact heq_s.symm
 
 theorem desitter4d_upright_diamond_mean_action_limit
     {H τ : ℝ} (hH : 0 < H) (hτ : 0 < τ) :
@@ -4328,6 +4736,7 @@ theorem desitter4d_diamond_action_witnesses_and_controls :
       obtain ⟨_, _, _, _, hvol_t, _, _⟩ := desitter4d_upright_diamond_mean_action_limit hH0 hτ
       rw [hvol_m, hvol_t]
       dsimp only [Function.comp_apply]
+      rw [ite_eq_left (mul_pos hH0 hτ)]
       field_simp [hH0.ne', hτ.ne']
     have heh_lim : Tendsto (fun H : ℝ => (1 / 2 : ℝ) *
         PhysProof.Pregeometry.EinsteinHilbertVariation.ehActionOn
