@@ -2841,4 +2841,19 @@ alignment:
       module: PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
       status: special_case
       note: "PP-0550; gravity-holography; with upper bounds and signs for the change of Λ between two times"
+    - source: "Jacobson (1995) starts from light rays that do not spread, shear or twist at a point: in every smooth 4D metric on an open patch a field of null geodesics with covariant derivative zero at the point runs through each point in each null direction"
+      lean: PhysProof.EinsteinFromClausius.exists_lightBeam
+      module: PhysProof.Physics.Gravity.LightBeamExistence
+      status: clauses
+      note: "PP-0543; gravity-holography; near the point; smooth flows of a differential equation come from openai/math"
+    - source: "After Jacobson (1995), both ways: for a smooth, symmetric, conserved source on a connected 4D patch, Einstein's equation with some Lambda holds exactly if heat = T dS to order eps^2 on one light beam per point and null direction"
+      lean: PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+      module: PhysProof.Physics.Gravity.LightBeamExistence
+      status: clauses
+      note: "PP-0544; gravity-holography; entropy = area/4G, the temperature and the heat rule are put in"
+    - source: "After Burnett (1989): a family of plane waves in empty space with wave number N takes from a light beam the same area as null dust does, within 3/N^2 on a stretch of length one, and nothing to order eps^2 at the point"
+      lean: PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+      module: PhysProof.Physics.Gravity.WavesThatLookLikeHeat
+      status: special_case
+      note: "PP-0545; gravity-holography; one explicit family of plane waves, one beam against them"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

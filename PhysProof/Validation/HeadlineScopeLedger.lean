@@ -329,6 +329,8 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.LightBeamExistence
+import PhysProof.Physics.Gravity.WavesThatLookLikeHeat
 import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
 import PhysProof.Foundations.InformationThermodynamics.JarzynskiTasakiEquality
 import PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
@@ -346,7 +348,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 425 root headlines (464 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 428 root headlines (467 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -2529,9 +2531,9 @@ headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_and
 headline_scope PhysProof.EinsteinFromClausius.einstein_equation_of_clausius_on_light_beams
   (pillar := "gravity-holography")
   (source := "Jacobson (1995): heat = T dS on one beam of null geodesics per null direction gives the 4D field equation, for a smooth, symmetric, conserved source.")
-  (grade := clauses "existence of light beams assumed")
+  (grade := clauses "one beam per null direction, conserved source")
   (axioms := [])
-  (not_verified := "That such beams exist (shown only in flat space), entropy = area / 4G, the temperature, heat = T dS. Area is defined by A' = theta A.")
+  (not_verified := "Entropy = area / 4G, the temperature, heat = T dS. Area is defined by A' = theta A. That such beams exist is PP-0543.")
 
 headline_scope PhysProof.EntanglementFirstLaw.first_law_of_entanglement
   (pillar := "quantum-info")
@@ -3426,6 +3428,27 @@ headline_scope PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_
   (axioms := [])
   (not_verified := "Why energy should be lost, how large the rate is, and whether dark energy comes from it. Uneven matter and quantum fields.")
 
+headline_scope PhysProof.EinsteinFromClausius.exists_lightBeam
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) starts from light rays that don't spread, shear or twist at a point. Here such a beam is built for every smooth 4D metric on an open patch.")
+  (grade := clauses "one patch, near one point, no surface of rays")
+  (axioms := [])
+  (not_verified := "How far the beam reaches, one beam for a whole spacetime, and a horizon as a surface. Smooth flows come from openai/math, recompiled here.")
+
+headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+  (pillar := "gravity-holography")
+  (source := "Jacobson (1995) argues from heat to gravity. Here both ways: for conserved T, the 4D field equation with some Lambda iff heat = T dS to order eps^2 on one beam per point and null direction.")
+  (grade := clauses "connected patch, conserved T, rate 1/(4 G hbar)")
+  (axioms := [])
+  (not_verified := "Entropy = area / 4G, the temperature, heat = T dS and conserved energy are put in. Area is defined by A' = theta A. Lambda stays free.")
+
+headline_scope PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+  (pillar := "gravity-holography")
+  (source := "Burnett (1989) has limits of oscillating waves and a like family of plane waves; Eling, Guedens and Jacobson (2006) count shear as entropy. Closed form and error bound written out here.")
+  (grade := special_case "one family of plane waves, one beam against them")
+  (axioms := [])
+  (not_verified := "Waves from real sources, other beams, a stretch beyond 1. For n = 0 the bound exceeds the whole effect. No entropy of waves is derived.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3495,7 +3518,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 425
+assert_headline_scope_count 428
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

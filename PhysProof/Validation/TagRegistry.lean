@@ -248,6 +248,8 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.LightBeamExistence
+import PhysProof.Physics.Gravity.WavesThatLookLikeHeat
 import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
 import PhysProof.Foundations.InformationThermodynamics.JarzynskiTasakiEquality
 import PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
@@ -5662,6 +5664,23 @@ add_to_phys_tag "PP-0550" "Energy loss feeds Λ" PhysProof.VariableLambdaEnergyL
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
 add_to_lit_ref BIB "JossetPerezSudarsky2017" "Λ from energy loss" PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
 assert_premises_not_refutable PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
+
+add_to_phys_tag "PP-0543" "Beams always exist" PhysProof.EinsteinFromClausius.exists_lightBeam
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.exists_lightBeam
+add_to_lit_ref BIB "Jacobson1995" "beams as horizons" PhysProof.EinsteinFromClausius.exists_lightBeam
+add_to_lit_ref BIB "OpenAIMath2026" "smooth local flow" PhysProof.EinsteinFromClausius.exists_lightBeam
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.exists_lightBeam
+
+add_to_phys_tag "PP-0544" "Heat rule both ways" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+add_to_lit_ref BIB "Jacobson1995" "both ways, on beams" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+
+add_to_phys_tag "PP-0545" "Waves act like dust" PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+add_to_lit_ref BIB "Burnett1989" "oscillating waves" PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+add_to_lit_ref BIB "ElingGuedensJacobson2006" "shear as entropy" PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+assert_premises_not_refutable PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

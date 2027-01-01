@@ -236,6 +236,7 @@ import PhysProof.Analysis.ModularTheory.StrongIntegrals
 import PhysProof.Analysis.ModularTheory.StrongLimits
 import PhysProof.Analysis.ModularTheory.TomitaFundamental
 import PhysProof.Analysis.ModularTheory.TomitaResolvent
+import PhysProof.Analysis.ODE.SmoothLocalFlow
 import PhysProof.Analysis.Operator.IntegerGramPSDCert
 import PhysProof.Analysis.OrthogonalizingSpectralEvolution
 import PhysProof.Analysis.PerronFrobenius
@@ -1022,6 +1023,7 @@ import PhysProof.Physics.Gravity.KerrGeodesics
 import PhysProof.Physics.Gravity.KerrNewmanMechanics
 import PhysProof.Physics.Gravity.KerrVacuum
 import PhysProof.Physics.Gravity.LargeBoxEntropy
+import PhysProof.Physics.Gravity.LightBeamExistence
 import PhysProof.Physics.Gravity.LightBeamHorizon
 import PhysProof.Physics.Gravity.LinearizedAreaIdentity
 import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
@@ -1062,6 +1064,7 @@ import PhysProof.Physics.Gravity.SurfaceFactorExample
 import PhysProof.Physics.Gravity.SurfaceFactorRange
 import PhysProof.Physics.Gravity.SurfaceFactorSize
 import PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
+import PhysProof.Physics.Gravity.WavesThatLookLikeHeat
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory

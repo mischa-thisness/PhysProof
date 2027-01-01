@@ -1754,11 +1754,14 @@ assert_pure_kernel PhysProof.InformationThermodynamics.JarzynskiTasakiEquality.j
 assert_pure_kernel PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.poissonSprinkling_singleSetIntervalFaithful_tendsto_one
 assert_pure_kernel PhysProof.Pregeometry.SingleOrderSpacetimeIdentification.singleOrder_identifies_finite_conformallyFlat_family
 assert_pure_kernel PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
+assert_pure_kernel PhysProof.EinsteinFromClausius.exists_lightBeam
+assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
+assert_pure_kernel PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 425 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
+info: 428 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
