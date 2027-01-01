@@ -1,6 +1,7 @@
 import PhysProof.Foundations.Complexity.PolyTime
 import PhysProof.Foundations.Complexity.PolyTimeClosure
 import PhysProof.Foundations.Complexity.BoundedVerificationAsymmetry
+import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Foundations.Complexity.RandomSAT
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget
 import PhysProof.Foundations.Interpretability.VerificationAsymmetry
@@ -40,7 +41,7 @@ inductive PvsNPClaim
   | bruteForceExceedsUniverse
   | bruteForceExceedsLaptop
   | groverOptimal
-  | physicalNPHardness
+  | npOutsideBQP
   deriving DecidableEq, Inhabited, Repr, BEq
 
 inductive PvsNPVerdict
@@ -77,7 +78,7 @@ def classifyPvsNPClaim : PvsNPClaim → PvsNPVerdict
   | .bruteForceExceedsUniverse  => .provenInHouse
   | .bruteForceExceedsLaptop    => .provenInHouse
   | .groverOptimal              => .citedTheorem
-  | .physicalNPHardness         => .permanentGap
+  | .npOutsideBQP         => .openProblem
 
 inductive ThresholdSampling
   | distinctVariables
@@ -222,7 +223,7 @@ example :
 example : classifyPvsNPClaim .groverOptimal = .citedTheorem := rfl
 
 example :
-    classifyPvsNPClaim .physicalNPHardness = .permanentGap := rfl
+    classifyPvsNPClaim .npOutsideBQP = .openProblem := rfl
 
 def allPvsNPClaims : List PvsNPClaim :=
   [ .pSubsetNP
@@ -248,15 +249,15 @@ def allPvsNPClaims : List PvsNPClaim :=
   , .bruteForceExceedsUniverse
   , .bruteForceExceedsLaptop
   , .groverOptimal
-  , .physicalNPHardness ]
+  , .npOutsideBQP ]
 
 theorem pvsnp_claims_audit :
     (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .provenInHouse)).length = 11 ∧
     (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .citedTheorem)).length = 5 ∧
     (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .empiricallyAnchored)).length = 1 ∧
     (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .selfMeasured)).length = 2 ∧
-    (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .openProblem)).length = 2 ∧
-    (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .permanentGap)).length = 1 ∧
+    (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .openProblem)).length = 3 ∧
+    (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .permanentGap)).length = 0 ∧
     (allPvsNPClaims.filter (fun c => classifyPvsNPClaim c == .outOfScope)).length = 2 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
@@ -273,15 +274,14 @@ structure PhysicalModel where
   solvesPoly : DecisionProblem → Prop
   extendsP : ∀ L, InP L → solvesPoly L
 
-theorem physical_np_hardness_open :
-    ∃ (Realizable : PhysicalModel → Prop), (∃ M, Realizable M) ∧
-      ∀ M, Realizable M → ∀ L, InNP L → M.solvesPoly L → InP L := by
+theorem np_not_subset_bqp_open :
+    ∃ L : DecisionProblem, InNP L ∧ ¬ InBQP L := by
   sorry
 
 def pvsnpPermanentGaps : List String :=
   [ "p_ne_np_open"
   , "three_sat_threshold_constant_open"
-  , "physical_np_hardness_open" ]
+  , "np_not_subset_bqp_open" ]
 
 example : allPvsNPClaims.length = 24 := rfl
 

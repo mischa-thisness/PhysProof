@@ -2941,4 +2941,9 @@ alignment:
       module: PhysProof.Foundations.InformationThermodynamics.NoisyComputeAndSelfModelBounds
       status: special_case
       note: "PP-0573; compute-info-silicon; elementary; replaces the empty gap statement a1_selfmodel_regress_unpriced_open"
+    - source: "Bernstein and Vazirani (1997): every yes/no question that a classical computer decides in polynomial time is also decided by quantum circuits of polynomial size that a polynomial program writes"
+      lean: PhysProof.Complexity.p_subset_bqp
+      module: PhysProof.Foundations.Complexity.NPNotSubsetBQP
+      status: special_case
+      note: "PP-0574; compute-info-silicon; easy in this form, because the program may look at the input; whether NP lies in BQP stays open"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

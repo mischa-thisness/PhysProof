@@ -248,6 +248,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
 import PhysProof.Physics.Gravity.NullCurvatureTensorRigidity
@@ -5783,6 +5784,11 @@ add_to_phys_tag "PP-0573" "Too small to hold all" PhysProof.InformationThermodyn
 add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
 assert_premises_not_refutable PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
 
+add_to_phys_tag "PP-0574" "P lies in BQP" PhysProof.Complexity.p_subset_bqp
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Complexity.p_subset_bqp
+add_to_lit_ref BIB "BernsteinVazirani1997" "the class BQP" PhysProof.Complexity.p_subset_bqp
+assert_premises_not_refutable PhysProof.Complexity.p_subset_bqp
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6468,5 +6474,18 @@ register_nontrivial_witness
   PhysProof.TagRegistry.oneEntryList_covers
   PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
   "one entry covers every state of a qubit if an error of 2 is allowed; with 1/2 a list must be long"
+
+theorem parity_inP : PhysProof.Complexity.InP PhysProof.Complexity.parityDecision :=
+  PhysProof.Complexity.parity_in_p_bqp_np.1
+
+theorem parity_distinguishes :
+    PhysProof.Complexity.parityDecision [true] ≠ PhysProof.Complexity.parityDecision [] := by
+  decide
+
+register_nontrivial_witness
+  PhysProof.Complexity.InP
+  PhysProof.TagRegistry.parity_inP
+  PhysProof.TagRegistry.parity_distinguishes
+  "whether a word has an odd number of ones; the answer depends on the word"
 
 end PhysProof.TagRegistry

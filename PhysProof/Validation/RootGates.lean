@@ -1772,11 +1772,12 @@ assert_pure_kernel PhysProof.Physics.Quantum.GaussianOscillatorDecay.gaussian_os
 assert_pure_kernel PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D.harmonic_lattice_1d_area_law
 assert_pure_kernel PhysProof.InformationThermodynamics.noisy_compute_horizon_bound
 assert_pure_kernel PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
+assert_pure_kernel PhysProof.Complexity.p_subset_bqp
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 445 headlines probed: 0 refutable, 0 bumped-universe, 421/421 project premise heads witnessed
+info: 446 headlines probed: 0 refutable, 0 bumped-universe, 421/421 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

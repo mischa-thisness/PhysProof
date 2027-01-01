@@ -433,6 +433,7 @@ import PhysProof.Foundations.Complexity.CookLevin.WordSelectors
 import PhysProof.Foundations.Complexity.FiniteAlphabet
 import PhysProof.Foundations.Complexity.FiniteComposition
 import PhysProof.Foundations.Complexity.FiniteMachineTrace
+import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Foundations.Complexity.NPcoNPPartial
 import PhysProof.Foundations.Complexity.PhysicalSearchBudget
 import PhysProof.Foundations.Complexity.PolyTime

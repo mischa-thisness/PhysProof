@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
 import PhysProof.Physics.Gravity.NullCurvatureTensorRigidity
@@ -362,7 +363,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 445 root headlines (484 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 446 root headlines (485 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3582,6 +3583,13 @@ headline_scope PhysProof.InformationThermodynamics.uniform_recovery_error_lower_
   (axioms := [])
   (not_verified := "Models that are allowed to be rough, and anything about minds or about programs that model themselves.")
 
+headline_scope PhysProof.Complexity.p_subset_bqp
+  (pillar := "compute-info-silicon")
+  (source := "Bernstein and Vazirani (1997): what a classical computer decides in polynomial time, a quantum computer decides too. Here a program writes one circuit of H, T and CNOT for each input")
+  (grade := special_case "yes/no questions, one circuit for each input")
+  (axioms := [])
+  (not_verified := "That quantum computers are faster, and that NP lies outside BQP, which stays an open statement with sorry. No physical law is used.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3651,7 +3659,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 445
+assert_headline_scope_count 446
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

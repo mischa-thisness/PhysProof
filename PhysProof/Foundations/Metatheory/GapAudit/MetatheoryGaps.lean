@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.CompressionIntelligence
 import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Metatheory permanent-gap audit — Eight metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
+/-! Metatheory permanent-gap audit — Seven metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
 
 set_option linter.style.longLine false
 
@@ -46,12 +46,5 @@ theorem jlens_true_workspace_gap_holds :
     type_of% @PhysProof.Metatheory.GlobalWorkspace.jlens_true_workspace_gap := by
   intro E _ _ ι v k
   exact ⟨Set.univ, Set.subset_univ _, ⟨0, Set.mem_univ _⟩⟩
-
-theorem physical_np_hardness_open_holds :
-    type_of% @PhysProof.Metatheory.PvsNPCompiled.physical_np_hardness_open := by
-  refine ⟨fun M => ∀ L, M.solvesPoly L → PhysProof.Complexity.InP L, ?_, ?_⟩
-  · exact ⟨⟨PhysProof.Complexity.InP, fun _ h => h⟩, fun _ h => h⟩
-  · intro M hM L _ hL
-    exact hM L hL
 
 end PhysProof.GapAudit
