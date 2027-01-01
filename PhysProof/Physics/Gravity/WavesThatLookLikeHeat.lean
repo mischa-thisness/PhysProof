@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.LightBeamHorizon
 import PhysProof.Physics.Gravity.PlaneWaveExample
 
-/-! Waves That Look Like Heat — Ever faster plane waves in empty space take as much area from a light beam over a fixed stretch as null dust with Ric(K,K) = 1, yet none to leading order at the start. Their metrics converge to the dust's. -/
+/-! Waves That Look Like Heat — High-frequency plane waves in empty space narrow a light beam over a fixed stretch as null dust with Ric(K,K) = 1 does, within 3/N², but not to order ε² at the point. Their metrics tend to the dust's. -/
 
 noncomputable section
 
@@ -609,22 +609,21 @@ def dustHorizon : dustBeam.Horizon :=
   crossingHorizon dustSize_isWaveProfile dustSize_isWaveProfile (by norm_num) dustBend_zero
     dustBend_zero
 
-theorem emptyHorizon_loss (n : ℕ) (ε : ℝ) :
-    (emptyHorizon n).area 0 - (emptyHorizon n).area (-ε) =
-      1 - areaKept (n + 2) (-ε) := by
+theorem emptyHorizon_loss (n : ℕ) (l : ℝ) :
+    (emptyHorizon n).area 0 - (emptyHorizon n).area l = 1 - areaKept (n + 2) l := by
   rw [(emptyHorizon n).area_zero]
   change 1 - waveSize _ _ _ * waveSize _ _ _ / (waveSize _ _ _ * waveSize _ _ _) = _
   rw [waveSize_mul, waveSize_mul, areaKept]
 
-theorem dustHorizon_loss (ε : ℝ) :
-    dustHorizon.area 0 - dustHorizon.area (-ε) = Real.sin (√2 / 2 * ε) ^ 2 := by
+theorem dustHorizon_loss (l : ℝ) :
+    dustHorizon.area 0 - dustHorizon.area l = Real.sin (√2 / 2 * l) ^ 2 := by
   rw [dustHorizon.area_zero]
   change 1 - dustSize _ * dustSize _ / (dustSize _ * dustSize _) = _
-  have h : bendRate * -ε = -(√2 / 2 * ε) := by
-    rw [bendRate]
-    ring
-  rw [dustSize, dustSize, h, Real.cos_neg, mul_zero, Real.cos_zero, Real.sin_sq]
+  rw [dustSize, dustSize, bendRate, mul_zero, Real.cos_zero, Real.sin_sq]
   ring
+
+theorem areaKept_neg (N u : ℝ) : areaKept N (-u) = areaKept N u := by
+  simp only [areaKept, calmSize, mul_neg, Real.cos_neg]
 
 theorem emptyWave_isMetricOn (n : ℕ) : IsMetricOn (emptyWave n) (waveSlab (3 / 2)) :=
   rosenWave_isMetricOn (waveSize_isWaveProfile (two_le_frequency n) (one_pow 2))
@@ -713,8 +712,7 @@ theorem dustWave_clausius {ħ G κ : ℝ} (hħ : 0 < ħ) (hG : 0 < G) (hκ : 0 <
   field_simp
 
 theorem emptyHorizon_loss_isLittleO (n : ℕ) :
-    (fun ε => (emptyHorizon n).area 0 - (emptyHorizon n).area (-ε)) =o[𝓝[>] 0]
-      fun ε => ε ^ 2 := by
+    (fun l => (emptyHorizon n).area 0 - (emptyHorizon n).area l) =o[𝓝 0] fun l => l ^ 2 := by
   have hR := ricciMatrix_emptyWave n zero_mem_waveSlab
   have hS : scalarCurvature (emptyWave n) 0 = 0 := by
     have hr : ∀ b d, ricci (emptyWave n) b d 0 = 0 := fun b d => by
@@ -723,11 +721,23 @@ theorem emptyHorizon_loss_isLittleO (n : ℕ) :
   have h := clausius_on_light_beam_of_einstein_equation (Λ := 0) (ħ := 1) (G := 1) (κ := 1)
     (T := fun _ => 0) (emptyWave_isMetricOn n) (fun _ _ => contDiffOn_const) one_pos one_pos
     one_pos (by rw [hR, hS]; simp) (emptyBeam n) (emptyHorizon n)
-  refine (h.const_mul_left (-(8 * Real.pi))).congr_left fun ε => ?_
-  simp only [heatFlux, unruhTemperature, quad, Matrix.zero_mulVec, dotProduct_zero, mul_zero,
-    intervalIntegral.integral_zero]
-  field_simp
-  ring
+  have h1 : (fun ε => (emptyHorizon n).area 0 - (emptyHorizon n).area (-ε)) =o[𝓝[>] 0]
+      fun ε => ε ^ 2 := by
+    refine (h.const_mul_left (-(8 * Real.pi))).congr_left fun ε => ?_
+    simp only [heatFlux, unruhTemperature, quad, Matrix.zero_mulVec, dotProduct_zero, mul_zero,
+      intervalIntegral.integral_zero]
+    field_simp
+    ring
+  have h2 := h1.comp_tendsto (tendsto_abs_nhdsNE_zero (G := ℝ))
+  have h3 : insert (0 : ℝ) {0}ᶜ = univ := by
+    ext y
+    simp [em]
+  rw [← nhdsWithin_univ, ← h3, Asymptotics.isLittleO_insert (by simp)]
+  refine h2.congr (fun l => ?_) fun l => ?_
+  · simp only [Function.comp_apply, emptyHorizon_loss, areaKept_neg]
+    rcases abs_choice l with hl | hl <;> rw [hl]
+    rw [areaKept_neg]
+  · simp
 
 theorem emptyWave_tendsto_dustWave (a b : Fin 4) :
     TendstoUniformlyOn (fun n y => emptyWave n y a b) (fun y => dustWave y a b) atTop
@@ -756,25 +766,21 @@ theorem vacuum_waves_cost_area_like_matter :
     (∀ n : ℕ, (∀ y ∈ waveSlab (3 / 2), IsLorentzianAt (emptyWave n) y ∧
         ricciMatrix (emptyWave n) y = 0) ∧
       (n : ℝ) + 2 ≤ |riemann (emptyWave n) 2 0 2 0 0| ∧
-      (fun ε => (emptyHorizon n).area 0 - (emptyHorizon n).area (-ε))
-        =o[𝓝[>] 0] (fun ε => ε ^ 2) ∧
-      ∀ ε ∈ Icc (0 : ℝ) 1, |((emptyHorizon n).area 0 - (emptyHorizon n).area (-ε)) -
-        (dustHorizon.area 0 - dustHorizon.area (-ε))| ≤ 3 / (n + 2) ^ 2) ∧
+      (fun l => (emptyHorizon n).area 0 - (emptyHorizon n).area l) =o[𝓝 0] (fun l => l ^ 2) ∧
+      ∀ l ∈ Icc (-1 : ℝ) 1, |((emptyHorizon n).area 0 - (emptyHorizon n).area l) -
+        (dustHorizon.area 0 - dustHorizon.area l)| ≤ 3 / (n + 2) ^ 2) ∧
     (∀ y ∈ waveSlab (3 / 2), IsLorentzianAt dustWave y ∧ ricciMatrix dustWave y = nullDust 1) ∧
     quad (nullDust 1) crossingRay crossingRay = 1 ∧
-    (∀ ε ∈ Icc (0 : ℝ) 1, dustHorizon.area 0 - dustHorizon.area (-ε) = Real.sin (√2 / 2 * ε) ^ 2) ∧
+    (∀ l ∈ Icc (-1 : ℝ) 1, dustHorizon.area 0 - dustHorizon.area l = Real.sin (√2 / 2 * l) ^ 2) ∧
     ∀ a b, TendstoUniformlyOn (fun n y => emptyWave n y a b) (fun y => dustWave y a b) atTop
       (waveSlab (3 / 2)) := by
   refine ⟨fun n => ⟨fun y hy => ⟨emptyWave_isLorentzianAt n hy, ricciMatrix_emptyWave n hy⟩,
-    emptyWave_tidal n, emptyHorizon_loss_isLittleO n, fun ε _ => ?_⟩,
+    emptyWave_tidal n, emptyHorizon_loss_isLittleO n, fun l _ => ?_⟩,
     fun y hy => ⟨dustWave_isLorentzianAt hy, ricciMatrix_dustWave hy⟩, ?_,
-    fun ε _ => dustHorizon_loss ε, emptyWave_tendsto_dustWave⟩
-  · have h := abs_areaKept_sub_le (two_le_frequency n) (-ε)
-    have h1 : dustSize (-ε) ^ 2 = 1 - Real.sin (√2 / 2 * ε) ^ 2 := by
-      have h2 : bendRate * -ε = -(√2 / 2 * ε) := by
-        rw [bendRate]
-        ring
-      rw [dustSize, h2, Real.cos_neg, Real.cos_sq']
+    fun l _ => dustHorizon_loss l, emptyWave_tendsto_dustWave⟩
+  · have h := abs_areaKept_sub_le (two_le_frequency n) l
+    have h1 : dustSize l ^ 2 = 1 - Real.sin (√2 / 2 * l) ^ 2 := by
+      rw [dustSize, bendRate, Real.cos_sq']
     rw [emptyHorizon_loss, dustHorizon_loss, abs_sub_comm]
     rw [h1] at h
     convert h using 2

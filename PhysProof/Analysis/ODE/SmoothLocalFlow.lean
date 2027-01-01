@@ -7,7 +7,7 @@ lean/OAI/Analysis/PDE/Schauder/Calculus/{ImplicitFamily,ImplicitFamilyOpen}.lean
 Upstream is distributed under Apache-2.0; see LICENSES/Apache-2.0.txt.
 Modified by Claude for PhysProof, 2026-12-31: combined the ten files, narrowed imports,
 renamed the namespace, removed comments, global simp attributes and two unused lemmas,
-spaced operators, added build guards.
+spaced operators, adjusted three proof steps, added build guards.
 This file retains its Apache-2.0 provenance; it is not relicensed as CC0.
 -/
 

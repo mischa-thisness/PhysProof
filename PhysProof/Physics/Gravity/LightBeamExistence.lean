@@ -2,7 +2,7 @@ import PhysProof.Analysis.ODE.SmoothLocalFlow
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.LightBeamHorizon
 
-/-! Light Beams Exist for Every Smooth Metric — At each point of a 4D chart, in each null direction, runs a beam of null geodesics with ∇K = 0 there. If ∇T = 0, heat = T dS on one beam per direction is equivalent to the field equation. -/
+/-! Light Beams Exist for Every Smooth Metric — Through each point of a 4D chart, in each null direction, runs a beam of null geodesics with ∇K = 0 there. For div T = 0, field equation ⟺ heat = T dS to order ε² on one beam per direction. -/
 
 noncomputable section
 
