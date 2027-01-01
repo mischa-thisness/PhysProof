@@ -9,6 +9,8 @@ namespace PhysProof.PageCurveTentBounds
 
 open MeasureTheory PhysProof.HaarRandomStatePurity
 
+attribute [local instance] ketTopologicalSpace ketMeasurableSpace ketBorelSpace
+
 private lemma continuous_ket_apply {d : Type*} [Fintype d] (x : d) :
     Continuous (fun ψ : Ket d => ψ.vec x) :=
   (continuous_apply x).comp continuous_induced_dom

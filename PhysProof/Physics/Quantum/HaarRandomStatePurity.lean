@@ -14,14 +14,20 @@ namespace PhysProof.HaarRandomStatePurity
 open scoped BigOperators Matrix
 open MeasureTheory
 
-scoped instance ketTopologicalSpace {d : Type*} [Fintype d] : TopologicalSpace (Ket d) :=
+abbrev ketTopologicalSpace {d : Type*} [Fintype d] : TopologicalSpace (Ket d) :=
   TopologicalSpace.induced Ket.vec inferInstance
 
-scoped instance ketMeasurableSpace {d : Type*} [Fintype d] : MeasurableSpace (Ket d) :=
+attribute [local instance] ketTopologicalSpace
+
+abbrev ketMeasurableSpace {d : Type*} [Fintype d] : MeasurableSpace (Ket d) :=
   borel (Ket d)
 
-scoped instance ketBorelSpace {d : Type*} [Fintype d] : BorelSpace (Ket d) :=
+attribute [local instance] ketMeasurableSpace
+
+theorem ketBorelSpace {d : Type*} [Fintype d] : BorelSpace (Ket d) :=
   ⟨rfl⟩
+
+attribute [local instance] ketBorelSpace
 
 def applyUnitary {d : Type*} [Fintype d] [DecidableEq d]
     (U : Matrix.unitaryGroup d ℂ) (ψ : Ket d) : Ket d where
