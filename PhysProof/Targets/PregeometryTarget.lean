@@ -76,7 +76,8 @@ theorem conformallyFlat4D_singleSet_intervalVolumeFaithful_tendsto_one
           SingleSetVolumeFaithfulEmbedding
             (sprinkledFaithfulEmbedding4 (sprinkledFinset4 s) Ω) P (ρ : ℝ) ε})
         atTop (𝓝 1) := by
-  sorry
+  exact poissonSprinkling_singleSetIntervalFaithful_tendsto_one
+    hΩ_cont hΩ_pos D P hmem hVmin hvol hε
 
 theorem singleSet_intervalVolumeFaithful_grade_separation :
     (∀ ε : ℝ, 0 < ε →
@@ -100,7 +101,11 @@ theorem singleSet_intervalVolumeFaithful_grade_separation :
       ¬ SingleSetVolumeFaithfulEmbedding
         (sprinkledFaithfulEmbedding4 emptyInteriorWitnessSet4 (fun _ => 1))
         {(unitDiamond4.past, unitDiamond4.future)} ρ ε) := by
-  sorry
+  obtain ⟨-, -, -, -, -, -, hws_faithful, hws_no_vfe, -, -, hcb_neg, -, hemp_neg, -⟩ :=
+    singleSetIntervalFaithful_controls_and_nonfaithful_witness
+  exact ⟨hws_faithful, hws_no_vfe,
+    ⟨sprinkledFaithfulEmbedding4 clusteredBadWitnessSet4 (fun _ => 1)⟩, hcb_neg,
+    ⟨sprinkledFaithfulEmbedding4 emptyInteriorWitnessSet4 (fun _ => 1)⟩, hemp_neg⟩
 
 theorem geometry_to_gravity_unconditional_strong :
     ∃ (data : PhysProof.Jacobson.JacobsonData),
@@ -182,14 +187,52 @@ theorem pregeometry_thesis_unconditional_strong :
           InformationTheory.H
             (PhysProof.LandauerErasure.finalJoint U p
               (PhysProof.CanonicalFeedback.gibbs β E)).fst) / β) := by
-  sorry
+  refine ⟨?_, geometry_to_gravity_unconditional_strong,
+    exists_spacetime_with_spacelike_pair, ?_⟩
+  · intro Ω hΩ_cont hΩ_pos D P hmem Vmin hVmin hvol ε hε
+    exact conformallyFlat4D_singleSet_intervalVolumeFaithful_tendsto_one
+      hΩ_cont hΩ_pos D P hmem hVmin hvol hε
+  · intro S B _ _ _ β hβ E U p
+    exact PhysProof.LandauerErasure.landauer_heat_bound β hβ E U p
 
 end PhysProof.PregeometryTarget
 
 namespace PhysProof.PregeometryTarget
 assert_no_sorry causalSet_embeds_in_itself_as_spacetime
+assert_no_sorry conformallyFlat4D_singleSet_intervalVolumeFaithful_tendsto_one
+assert_no_sorry singleSet_intervalVolumeFaithful_grade_separation
+assert_no_sorry pregeometry_thesis_unconditional_strong
+assert_pure_kernel conformallyFlat4D_singleSet_intervalVolumeFaithful_tendsto_one
+assert_pure_kernel singleSet_intervalVolumeFaithful_grade_separation
 assert_pure_kernel geometry_to_gravity_unconditional_strong
 assert_pure_kernel geometry_to_gravity_grade_separation
 assert_pure_kernel exists_spacetime_with_spacelike_pair
 assert_pure_kernel gravity_to_matter_grade_separation
+assert_pure_kernel pregeometry_thesis_unconditional_strong
+assert_statement_coupled conformallyFlat4D_singleSet_intervalVolumeFaithful_tendsto_one
+  [PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.conformalVolumeMeasure4,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.metricFieldSpacetime,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.strictAlexandrovInterval,
+   PhysProof.Pregeometry.PoissonSpatial.finiteVolumeLaw,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.SingleSetVolumeFaithfulEmbedding,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.sprinkledFaithfulEmbedding4,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.sprinkledFinset4]
+assert_statement_coupled singleSet_intervalVolumeFaithful_grade_separation
+  [PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.wellSpreadWitnessSet4,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.witnessProbePairs4,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.SingleSetVolumeFaithfulEmbedding,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.sprinkledFaithfulEmbedding4,
+   PhysProof.Pregeometry.VolumeFaithfulEmbedding,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.minkowskiMetricSpacetime,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.clusteredBadWitnessSet4,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.emptyInteriorWitnessSet4,
+   PhysProof.Pregeometry.FaithfulEmbedding]
+assert_statement_coupled pregeometry_thesis_unconditional_strong
+  [PhysProof.Pregeometry.ConformalCausalAndSprinklingFaithfulness.conformalVolumeMeasure4,
+   PhysProof.Pregeometry.FlatFourDimDiamondActionLimit.metricFieldSpacetime,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.strictAlexandrovInterval,
+   PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.SingleSetVolumeFaithfulEmbedding,
+   PhysProof.Jacobson.ClausiusOnAllHorizons,
+   PhysProof.Pregeometry.LorentzianManifold,
+   PhysProof.LandauerErasure.bathHeat]
 end PhysProof.PregeometryTarget
