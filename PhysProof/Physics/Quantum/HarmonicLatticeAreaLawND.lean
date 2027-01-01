@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D
 
-/-! Multi-Dimensional Harmonic Lattice Area Law — Uniform d-dimensional finite-box Williamson symplectic entropy area law (Cramer, Eisert, Plenio, Dreißig 2006; Fock-state bridge and continuum/interacting QFT omitted). -/
+/-! Multi-Dimensional Harmonic Lattice Area Law — Open-box ground-state correlation entropy upper bound assuming T=I, real-symmetric V in [g,M] (0<g≤M), range R>0 (Cramer et al. 2006; no Fock bridge, thermal, q-p/p-p, tori, QFT). -/
 
 noncomputable section
 
