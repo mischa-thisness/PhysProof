@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "08658b4ea1c6bd203d91654d90f6465b3375db06",
+  "measured_on_top_of": "bbf51db8b8449d44aaac8fa6f14e3003e67a1504",
   "facts": {
     "project_lean_files": {
       "value": "2311",
@@ -47,7 +47,7 @@
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
-      "value": "571",
+      "value": "570",
       "command": "grep -c '^@' references.bib"
     },
     "custom_linters": {

@@ -66,8 +66,7 @@ add_to_lit_ref BIB "OpenAIMath2026" "spacetime definitions" PhysProof.VacuumColl
 
 add_to_phys_tag "PP-0592" "Censorship fails" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
-add_to_lit_ref BIB "OpenAICosmicCensorship2026" "Theorem A, Lean form" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
-add_to_lit_ref BIB "OpenAIMath2026" "the Lean proof" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+add_to_lit_ref BIB "OpenAIMath2026" "Theorem A, Lean form" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
 
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure

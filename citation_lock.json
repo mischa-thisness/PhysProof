@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-01T19:02:38Z",
+  "generated_at_utc": "2027-01-01T20:05:32Z",
   "sources": {
     "references_bib_sha256": "567e7bc8ce561857073721d70a24a6a4f26b64b88d758b87d7e64bad64c93123",
-    "tag_registry_sha256": "c2e5d0b0838d599f7dfe0a9a347c8e0234a7815a3b6103344f90c91a0b069e22",
+    "tag_registry_sha256": "3e54939adf6b771007495e647b267e407fb59bf714cd363fc1f9845b75e9028f",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
     "references_bib_count": 570,
@@ -18415,6 +18415,7 @@
       "kind": "doi",
       "identifier": "10.1103/physrevlett.75.1260",
       "stores": [
+        "CosmicCensorshipGates.lean",
         "TagRegistry.lean",
         "references.bib"
       ],
@@ -24138,6 +24139,7 @@
       "kind": "manual",
       "identifier": "OpenAIMath2026",
       "stores": [
+        "CosmicCensorshipGates.lean",
         "TagRegistry.lean",
         "Wave1Gates.lean",
         "Wave2A2Gates.lean",
@@ -24146,6 +24148,7 @@
         "Wave2BGates.lean",
         "Wave2CGates.lean",
         "Wave3Gates.lean",
+        "Wave4NewtonianGates.lean",
         "references.bib"
       ],
       "bib_keys": [
