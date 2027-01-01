@@ -108,7 +108,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`LightBeamHorizon.lean`:** the line at the top no longer says that light beams are assumed to exist, and it names the conserved source.
 
 ### Added (permanent archive, 1 January 2027)
-- **DOI (`CITATION.cff`, `README.md`, `.zenodo.json`):** all four repositories are in the permanent archive on Zenodo. This one has the DOI [`10.5281/zenodo.25855823`](https://doi.org/10.5281/zenodo.25855823), which stands for all its archived versions. From the next release on, its entry there names the other three by their DOI.
+- **DOI (`CITATION.cff`, `README.md`, `.zenodo.json`):** all four repositories are in the permanent archive on Zenodo. This one has the DOI [`10.5281/zenodo.25855823`](https://doi.org/10.5281/zenodo.25855823), which stands for all its archived versions. From the next release on, its entry there names the other three by their DOI. `README.md` also shows Mischa's ORCID iD and the two preprints, in the text that all four repositories share.
 
 ## [0.6.0] - 2027-01-01
 
