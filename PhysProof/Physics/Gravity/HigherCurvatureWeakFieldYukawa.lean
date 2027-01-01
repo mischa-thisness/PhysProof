@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Higher-Curvature Weak-Field Yukawa — Linearizes quadratic f(R) families (with curved witness), derives range √(3α) and dust-body strength 1/3, and proves Yukawa force-strength relaxation and Eöt-Wash bounds. -/
+/-! Higher-Curvature Weak-Field Yukawa — Linearizes Λ=0 flat-origin R² families (assuming R² Clausius+∇T=0; curved witness), derives √(3α) & R₀→0+ 1/3 pull in exterior Yukawa ansatz, maps Lee 2020 rows to α; no raw fit. -/
 
 noncomputable section
 
