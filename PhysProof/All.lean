@@ -1009,6 +1009,7 @@ import PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.Gravity.ContractedBianchi
 import PhysProof.Physics.Gravity.ConvergentAreaObstruction
+import PhysProof.Physics.Gravity.CoordinateChange
 import PhysProof.Physics.Gravity.CovariantEntropyBound
 import PhysProof.Physics.Gravity.CovariantEntropyBoundExamples
 import PhysProof.Physics.Gravity.CovariantEntropyBoundJacobi

@@ -59,6 +59,16 @@ info:
 #guard_msgs (whitespace := lax) in
 #headline_scope_flags
 
+add_to_phys_tag "PP-0591" "Empty in every chart" PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+add_to_lit_ref BIB "Jacobson1995" "vacuum direction" PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+add_to_lit_ref BIB "OpenAIMath2026" "spacetime definitions" PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+
+add_to_phys_tag "PP-0592" "Censorship fails" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+add_to_lit_ref BIB "OpenAICosmicCensorship2026" "Theorem A, Lean form" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+add_to_lit_ref BIB "OpenAIMath2026" "the Lean proof" PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_heat_rule
+
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure
 
