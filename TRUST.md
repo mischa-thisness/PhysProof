@@ -19,7 +19,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `root_linters` | `>=` | `9` | `PhysProof/Validation/RootGates.lean` (`#lint only` + `unusedPhysicsHyp`) |
 | `unused_physics_hyp` | `<=` | `7` | `PhysProof/Validation/RootGates.lean` (`#guard_msgs` pinned baseline) |
 | `sorry_in_defs` | `==` | `0` | `sorryInDef` linter + `assert_sorry_def_carriers_confined` |
-| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`, `vendor/os-reconstruction`, `vendor/gaussian-field`) |
+| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`, `vendor/openai-cosmic-censorship`, `vendor/os-reconstruction`, `vendor/gaussian-field`) |
 | `vendored_sorrys` | `==` | `0` | `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry` + `assert_vendored_reconstruction_zero_sorry` |
 | `permanent_sorry_registry_valid` | `==` | `true` | `assert_permanent_sorry_registry_valid` (`PhysProof/Validation/PermanentSorryRegistry.lean`) |
 <!-- END TRUST-RATCHETS -->

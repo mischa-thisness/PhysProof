@@ -89,6 +89,17 @@ globs = [
 ]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3, weak.linter.mathlibStandardSet = false }
 
+# Vendored Apache-2.0 proof that weak and strong cosmic censorship fail in vacuum, family 390 of openai/math
+# (commit a2bbc6fd79ca59f967fa6599169d1e688ca75185, ported from Lean v4.34.1 to v4.37.0).
+# Has to stand after OAIMath, whose root OAI.MathematicalPhysics covers these modules too: Lake takes the last library that fits.
+# Only PhysProof/Validation/Shards/CosmicCensorshipGates.lean loads it.
+[[lean_lib]]
+name = "OAICosmicCensorship"
+srcDir = "vendor/openai-cosmic-censorship"
+roots = ["OAI.MathematicalPhysics.VacuumCollapse"]
+globs = ["OAI.MathematicalPhysics.VacuumCollapse.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 1, weak.linter.mathlibStandardSet = false }
+
 # Vendored Apache-2.0 port of xiyin137/OSreconstruction (commit cf0904e34a7c146a9f312f601e3707dca4a87697), cut to what
 # PhysProof/Physics/QFT/Reconstruction uses by vendor/os-reconstruction/trim.py. Changes are listed in its CHANGES.md.
 # Sets Lean's own defaults, with which the source is written.
