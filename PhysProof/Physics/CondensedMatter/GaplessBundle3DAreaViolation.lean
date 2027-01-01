@@ -70,13 +70,13 @@ def staggeredBundle3DHam (L : ℕ) (m t_perp : ℝ) :
     Matrix.diagonal fun p =>
       ((if (p.1.val + p.2.1.val + p.2.2.val) % 2 = 0 then m else -m : ℝ) : ℂ)
 
-theorem weaklyCoupledBundle3DHam_zero (L : ℕ) :
+private lemma weaklyCoupledBundle3DHam_zero (L : ℕ) :
     weaklyCoupledBundle3DHam L 0 = gaplessBundle3DHam L := by
   classical
   ext p q
   simp [weaklyCoupledBundle3DHam]
 
-theorem gaplessBundle3DHam_isHermitian (L : ℕ) :
+private lemma gaplessBundle3DHam_isHermitian (L : ℕ) :
     (gaplessBundle3DHam L).IsHermitian := by
   ext p q
   simp only [Matrix.conjTranspose_apply, gaplessBundle3DHam, Matrix.of_apply]
@@ -87,7 +87,7 @@ theorem gaplessBundle3DHam_isHermitian (L : ℕ) :
   · have h' : ¬ (q.1 = p.1 ∧ q.2.1 = p.2.1) := fun hq => h ⟨hq.1.symm, hq.2.symm⟩
     rw [if_neg h', if_neg h, star_zero]
 
-theorem weaklyCoupledBundle3DHam_isHermitian (L : ℕ) (t_perp : ℝ) :
+private lemma weaklyCoupledBundle3DHam_isHermitian (L : ℕ) (t_perp : ℝ) :
     (weaklyCoupledBundle3DHam L t_perp).IsHermitian := by
   classical
   ext p q
@@ -112,7 +112,7 @@ theorem weaklyCoupledBundle3DHam_isHermitian (L : ℕ) (t_perp : ℝ) :
         fun hq => h (hiff.mp hq)
       rw [if_neg h', if_neg h, star_zero]
 
-theorem staggeredBundle3DHam_isHermitian (L : ℕ) (m t_perp : ℝ) :
+private lemma staggeredBundle3DHam_isHermitian (L : ℕ) (m t_perp : ℝ) :
     (staggeredBundle3DHam L m t_perp).IsHermitian := by
   unfold staggeredBundle3DHam
   rw [Matrix.IsHermitian, Matrix.conjTranspose_add, weaklyCoupledBundle3DHam_isHermitian L t_perp]
@@ -174,7 +174,7 @@ private lemma ringAdj_shift {N : ℕ} (hN : 0 < N) (s a b : Fin N) :
   dsimp only
   rw [ringDistNat_shift hN s a b]
 
-theorem weaklyCoupledBundle3DHam_translation_invariant (L : ℕ) (t_perp : ℝ)
+private lemma weaklyCoupledBundle3DHam_translation_invariant (L : ℕ) (t_perp : ℝ)
     (s p q : BundleSite3D L) :
     weaklyCoupledBundle3DHam L t_perp (bundleTorusShift3D L s p) (bundleTorusShift3D L s q) =
       weaklyCoupledBundle3DHam L t_perp p q := by
@@ -185,13 +185,18 @@ theorem weaklyCoupledBundle3DHam_translation_invariant (L : ℕ) (t_perp : ℝ)
     ringAdj_shift (by omega : 0 < 2 * L + 2),
     ringAdj_shift (by omega : 0 < 4 * L + 2)]
 
-theorem gaplessBundle3DHam_translation_invariant (L : ℕ) (s p q : BundleSite3D L) :
+private lemma gaplessBundle3DHam_translation_invariant (L : ℕ) (s p q : BundleSite3D L) :
     gaplessBundle3DHam L (bundleTorusShift3D L s p) (bundleTorusShift3D L s q) =
       gaplessBundle3DHam L p q := by
   have h := weaklyCoupledBundle3DHam_translation_invariant L 0 s p q
   simpa [weaklyCoupledBundle3DHam_zero] using h
 
-theorem weaklyCoupledBundle3DHam_local_and_gapless (t_perp : ℝ) :
+theorem weaklyCoupledBundle3DHam_local_translation_invariant_gapless (t_perp : ℝ) :
+    (t_perp = 0 → ∀ L : ℕ, weaklyCoupledBundle3DHam L t_perp = gaplessBundle3DHam L) ∧
+    (∀ L : ℕ, (weaklyCoupledBundle3DHam L t_perp).IsHermitian) ∧
+    (∀ (L : ℕ) (s p q : BundleSite3D L),
+      weaklyCoupledBundle3DHam L t_perp (bundleTorusShift3D L s p) (bundleTorusShift3D L s q) =
+        weaklyCoupledBundle3DHam L t_perp p q) ∧
     (∀ (L : ℕ) (p q : BundleSite3D L),
       (1 : ℝ) < (bundleTorusDist3D L).dist p q → weaklyCoupledBundle3DHam L t_perp p q = 0) ∧
     (∀ (L : ℕ) (p : BundleSite3D L),
@@ -200,7 +205,13 @@ theorem weaklyCoupledBundle3DHam_local_and_gapless (t_perp : ℝ) :
       ∃ L₀ : ℕ, 1 ≤ L₀ ∧ ∀ L : ℕ, L₀ ≤ L →
         ∃ i : BundleSite3D L,
           |(weaklyCoupledBundle3DHam_isHermitian L t_perp).eigenvalues i| < ε) := by
-  sorry
+  refine ⟨fun ht L => ht ▸ weaklyCoupledBundle3DHam_zero L,
+    fun L => weaklyCoupledBundle3DHam_isHermitian L t_perp,
+    fun L s p q => weaklyCoupledBundle3DHam_translation_invariant L t_perp s p q,
+    ?_, ?_, ?_⟩
+  · sorry
+  · sorry
+  · sorry
 
 private lemma isHermitian_eigenvalues_congr {V : Type*} [Fintype V] [DecidableEq V]
     {A B : Matrix V V ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) (h : A = B) (i : V) :
@@ -208,10 +219,11 @@ private lemma isHermitian_eigenvalues_congr {V : Type*} [Fintype V] [DecidableEq
   subst h
   rfl
 
-theorem gaplessBundle3DHam_gap_vanishes (ε : ℝ) (hε : 0 < ε) :
+private lemma gaplessBundle3DHam_gap_vanishes (ε : ℝ) (hε : 0 < ε) :
     ∃ L₀ : ℕ, 1 ≤ L₀ ∧ ∀ L : ℕ, L₀ ≤ L →
       ∃ i : BundleSite3D L, |(gaplessBundle3DHam_isHermitian L).eigenvalues i| < ε := by
-  obtain ⟨L₀, hL₀, h⟩ := (weaklyCoupledBundle3DHam_local_and_gapless 0).2.2 ε hε
+  obtain ⟨L₀, hL₀, h⟩ :=
+    (weaklyCoupledBundle3DHam_local_translation_invariant_gapless 0).2.2.2.2.2 ε hε
   refine ⟨L₀, hL₀, fun L hL => ?_⟩
   obtain ⟨i, hi⟩ := h L hL
   refine ⟨i, ?_⟩
@@ -239,21 +251,17 @@ theorem gapless_bundle_3d_log_lower_bound (L : ℕ) :
     (4 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * oddHarmonicSum ((L + 1) / 2) ≤
       fermiTraceFunctional (fermiProj (gaplessBundle3DHam L) 0) (bundleCube3D L) ∧
     (2 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * Real.log ((L : ℝ) + 1) ≤
-      fermiTraceFunctional (fermiProj (gaplessBundle3DHam L) 0) (bundleCube3D L) := by
+      fermiTraceFunctional (fermiProj (gaplessBundle3DHam L) 0) (bundleCube3D L) ∧
+    ∀ {n : ℕ} (ord : BundleSite3D L ≃ Fin n),
+      (4 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * oddHarmonicSum ((L + 1) / 2) ≤
+        Sᵥₙ (fermiSeaReducedState ord (fermiProj (gaplessBundle3DHam L) 0)
+          (fermiProj_isOrthogonalProj _ (gaplessBundle3DHam_isHermitian L) 0)
+          (bundleCube3D L)) ∧
+      (2 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * Real.log ((L : ℝ) + 1) ≤
+        Sᵥₙ (fermiSeaReducedState ord (fermiProj (gaplessBundle3DHam L) 0)
+          (fermiProj_isOrthogonalProj _ (gaplessBundle3DHam_isHermitian L) 0)
+          (bundleCube3D L)) := by
   sorry
-
-theorem gapless_bundle_3d_log_lower_bound_vonNeumann
-    (L : ℕ) {n : ℕ} (ord : BundleSite3D L ≃ Fin n) :
-    (4 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * oddHarmonicSum ((L + 1) / 2) ≤
-      Sᵥₙ (fermiSeaReducedState ord (fermiProj (gaplessBundle3DHam L) 0)
-        (fermiProj_isOrthogonalProj _ (gaplessBundle3DHam_isHermitian L) 0)
-        (bundleCube3D L)) ∧
-    (2 * Real.log 2 / Real.pi ^ 2) * (L : ℝ) ^ 2 * Real.log ((L : ℝ) + 1) ≤
-      Sᵥₙ (fermiSeaReducedState ord (fermiProj (gaplessBundle3DHam L) 0)
-        (fermiProj_isOrthogonalProj _ (gaplessBundle3DHam_isHermitian L) 0)
-        (bundleCube3D L)) := by
-  simp_rw [Sᵥₙ_fermiSeaReducedState_eq_fermiTraceFunctional]
-  exact gapless_bundle_3d_log_lower_bound L
 
 theorem gapless_bundle_3d_no_uniform_area_law_vonNeumann :
     ¬ ∃ (C : ℝ) (L₀ : ℕ), ∀ (L : ℕ), L₀ ≤ L →
@@ -275,22 +283,17 @@ theorem weaklyCoupled_bundle_3d_slab_log_lower_bound
         (bundleSlab3D L) ∧
     (Real.log 2 / (4 * Real.pi ^ 2)) * ((2 * L + 2 : ℕ) : ℝ) ^ 2 * Real.log (L : ℝ) ≤
       fermiTraceFunctional (fermiProj (weaklyCoupledBundle3DHam L t_perp) 0)
-        (bundleSlab3D L) := by
+        (bundleSlab3D L) ∧
+    ∀ {n : ℕ} (ord : BundleSite3D L ≃ Fin n),
+      (Real.log 2 / (2 * Real.pi ^ 2)) * ((2 * L + 2 : ℕ) : ℝ) ^ 2 * oddHarmonicSum (L / 2) ≤
+        Sᵥₙ (fermiSeaReducedState ord (fermiProj (weaklyCoupledBundle3DHam L t_perp) 0)
+          (fermiProj_isOrthogonalProj _ (weaklyCoupledBundle3DHam_isHermitian L t_perp) 0)
+          (bundleSlab3D L)) ∧
+      (Real.log 2 / (4 * Real.pi ^ 2)) * ((2 * L + 2 : ℕ) : ℝ) ^ 2 * Real.log (L : ℝ) ≤
+        Sᵥₙ (fermiSeaReducedState ord (fermiProj (weaklyCoupledBundle3DHam L t_perp) 0)
+          (fermiProj_isOrthogonalProj _ (weaklyCoupledBundle3DHam_isHermitian L t_perp) 0)
+          (bundleSlab3D L)) := by
   sorry
-
-theorem weaklyCoupled_bundle_3d_slab_log_lower_bound_vonNeumann
-    (L : ℕ) (hL : 1 ≤ L) (t_perp : ℝ) (ht : |t_perp| < 1 / 4)
-    {n : ℕ} (ord : BundleSite3D L ≃ Fin n) :
-    (Real.log 2 / (2 * Real.pi ^ 2)) * ((2 * L + 2 : ℕ) : ℝ) ^ 2 * oddHarmonicSum (L / 2) ≤
-      Sᵥₙ (fermiSeaReducedState ord (fermiProj (weaklyCoupledBundle3DHam L t_perp) 0)
-        (fermiProj_isOrthogonalProj _ (weaklyCoupledBundle3DHam_isHermitian L t_perp) 0)
-        (bundleSlab3D L)) ∧
-    (Real.log 2 / (4 * Real.pi ^ 2)) * ((2 * L + 2 : ℕ) : ℝ) ^ 2 * Real.log (L : ℝ) ≤
-      Sᵥₙ (fermiSeaReducedState ord (fermiProj (weaklyCoupledBundle3DHam L t_perp) 0)
-        (fermiProj_isOrthogonalProj _ (weaklyCoupledBundle3DHam_isHermitian L t_perp) 0)
-        (bundleSlab3D L)) := by
-  simp_rw [Sᵥₙ_fermiSeaReducedState_eq_fermiTraceFunctional]
-  exact weaklyCoupled_bundle_3d_slab_log_lower_bound L hL t_perp ht
 
 theorem weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
     (t_perp : ℝ) (ht : |t_perp| < 1 / 4) :
@@ -357,11 +360,5 @@ assert_pure_kernel bundleSlab3D
 assert_pure_kernel gaplessBundle3DHam
 assert_pure_kernel weaklyCoupledBundle3DHam
 assert_pure_kernel staggeredBundle3DHam
-assert_pure_kernel weaklyCoupledBundle3DHam_zero
-assert_pure_kernel gaplessBundle3DHam_isHermitian
-assert_pure_kernel weaklyCoupledBundle3DHam_isHermitian
-assert_pure_kernel staggeredBundle3DHam_isHermitian
-assert_pure_kernel weaklyCoupledBundle3DHam_translation_invariant
-assert_pure_kernel gaplessBundle3DHam_translation_invariant
 
 end PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
