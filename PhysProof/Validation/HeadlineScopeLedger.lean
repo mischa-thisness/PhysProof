@@ -329,6 +329,8 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.SingleSetSmearingThreshold
+import PhysProof.Physics.Gravity.HigherCurvatureWeakFieldYukawa
 import PhysProof.Physics.Gravity.MetricFieldAtlas
 import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
@@ -370,7 +372,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 456 root headlines (503 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 461 root headlines (508 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3667,6 +3669,41 @@ headline_scope PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwi
   (axioms := [])
   (not_verified := "Einstein's equation in a region: the number may change from point to point. The heat rule, the temperature and entropy = area / 4G are put in.")
 
+headline_scope PhysProof.Pregeometry.SingleSetSmearingThreshold.smearedSprinkledOperator4_above_threeFifths_limit
+  (pillar := "gravity-holography")
+  (source := "After Sorkin (2007) and Belenchia, Benincasa, Dowker (2016), own proof: one random set of points gives the curvature at a point of 4D de Sitter space if its smearing exponent is above 3/5 and below 1")
+  (grade := special_case "one point, one 4D de Sitter chart, smooth fields")
+  (axioms := [])
+  (not_verified := "Other curved spacetimes, the whole action, and exponents from 1 up. Certain success is proved only for densities that double at each step.")
+
+headline_scope PhysProof.Pregeometry.SingleSetSmearingThreshold.smearedSprinkledOperator4_const_one_lower_threshold
+  (pillar := "gravity-holography")
+  (source := "Own proof, for the operator of Sorkin (2007) and Benincasa, Dowker (2010): up to the smearing exponent 3/5 the scatter of one random set does not vanish for a constant field, though the mean is right")
+  (grade := special_case "one point, 4D de Sitter, constant field")
+  (axioms := [])
+  (not_verified := "Fields that vary, other curved spacetimes, the whole action, and whether single sets can still come close at the exponent 3/5 itself.")
+
+headline_scope PhysProof.Pregeometry.SingleSetSmearingThreshold.single_point_smearing_length_threshold
+  (pillar := "gravity-holography")
+  (source := "Own proof: in 4D de Sitter space of radius R, one random set with grain d gives the curvature at a point to a fixed relative scatter only if smeared over a length of order d^(2/5) R^(3/5)")
+  (grade := special_case "one point, 4D de Sitter, constant field")
+  (axioms := [])
+  (not_verified := "The constants, which depend on the region and the scatter allowed. Averages over many sets need no such length. No experiment is compared.")
+
+headline_scope PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_linearized_from_solutions
+  (pillar := "gravity-holography")
+  (source := "Known for R² gravity, see Stelle (1978), own proof from the heat rule: with a curvature term in horizon entropy, weak fields obey Einstein's linear equations plus extra terms, and R a wave equation")
+  (grade := special_case "weak fields near flat 4D space, zero constant Λ")
+  (axioms := [])
+  (not_verified := "That nature's entropy has such a term, and its size. The heat rule and the family of solutions are assumed; one curved example is given.")
+
+headline_scope PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
+  (pillar := "gravity-holography")
+  (source := "Known for R² gravity, see Stelle (1978), own proof: a static round dust ball then has an extra short-range pull of at least a third of Newton's in strength, and close to a third if the ball is small")
+  (grade := special_case "static round dust, weak field, Yukawa form outside")
+  (axioms := [])
+  (not_verified := "No dust ball that meets all conditions is built. The form outside it is assumed, no force data are fitted, and nothing fixes the size of the term.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3736,7 +3773,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 456
+assert_headline_scope_count 461
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

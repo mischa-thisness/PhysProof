@@ -744,6 +744,7 @@ import PhysProof.Foundations.Pregeometry.ReggeHolonomyAction
 import PhysProof.Foundations.Pregeometry.SequentialGrowthClassification
 import PhysProof.Foundations.Pregeometry.SingleOrderSpacetimeIdentification
 import PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
+import PhysProof.Foundations.Pregeometry.SingleSetSmearingThreshold
 import PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeAsymptotics
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeScaling
@@ -1027,6 +1028,7 @@ import PhysProof.Physics.Gravity.ExactEntropyNoArea
 import PhysProof.Physics.Gravity.ExactEntropyNoAreaExamples
 import PhysProof.Physics.Gravity.ExactEntropyOneDimension
 import PhysProof.Physics.Gravity.GravitationalEntanglementLimits
+import PhysProof.Physics.Gravity.HigherCurvatureWeakFieldYukawa
 import PhysProof.Physics.Gravity.HolographicInterferometerNoise
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
 import PhysProof.Physics.Gravity.KerrCauchyHorizon

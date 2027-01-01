@@ -3036,4 +3036,29 @@ alignment:
       module: PhysProof.Physics.Gravity.CosmicCensorshipHeatRule
       status: clauses
       note: "PP-0592; gravity-holography; the theorem and its proof are OpenAI's; open does not mean typical; no statement on black or trapped regions"
+    - source: "After Sorkin (2007) and Belenchia, Benincasa and Dowker (2016): in four-dimensional de Sitter space, the smeared causal-set wave operator of a single random set tends to the wave operator minus half the curvature, in mean square and in probability, if the smearing parameter is the density to a power between -1 and -3/5"
+      lean: PhysProof.Pregeometry.SingleSetSmearingThreshold.smearedSprinkledOperator4_above_threeFifths_limit
+      module: PhysProof.Foundations.Pregeometry.SingleSetSmearingThreshold
+      status: special_case
+      note: "PP-0593; gravity-holography; one point, one chart; almost surely only along densities 2^m"
+    - source: "Own proof for the smeared causal-set wave operator of Sorkin (2007) and Benincasa and Dowker (2010): in four-dimensional de Sitter space and for the constant field one, the variance of a single random set grows without limit if the smearing exponent is below 3/5 and stays above a positive number at 3/5, while the mean tends to minus half the curvature"
+      lean: PhysProof.Pregeometry.SingleSetSmearingThreshold.smearedSprinkledOperator4_const_one_lower_threshold
+      module: PhysProof.Foundations.Pregeometry.SingleSetSmearingThreshold
+      status: special_case
+      note: "PP-0594; gravity-holography; constant field, one point"
+    - source: "Own proof: in four-dimensional de Sitter space of radius R, a single random set with grain d gives the curvature at a point with a variance of at most a constant over R^4 only if the smearing length is at least a constant times d^(2/5) R^(3/5), and a length of this order is enough; averages over enough sets do with any length from d up"
+      lean: PhysProof.Pregeometry.SingleSetSmearingThreshold.single_point_smearing_length_threshold
+      module: PhysProof.Foundations.Pregeometry.SingleSetSmearingThreshold
+      status: special_case
+      note: "PP-0595; gravity-holography; constant field, constants depend on the region"
+    - source: "Known for gravity with a squared curvature, see Stelle (1978), proved from the heat rule of Eling, Guedens and Jacobson (2006): if the entropy of horizons has a term in the curvature, smooth families of solutions around flat space obey the linear equations of Einstein plus the strength of that term times second derivatives of the curvature, and the trace is a wave equation for the curvature"
+      lean: PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_linearized_from_solutions
+      module: PhysProof.Physics.Gravity.HigherCurvatureWeakFieldYukawa
+      status: special_case
+      note: "PP-0596; gravity-holography; the heat rule, the entropy term and the family are assumed; zero cosmological constant"
+    - source: "Known for gravity with a squared curvature, see Stelle (1978): if a static round ball of dust solves the linear equations and its field outside is a Newton term plus a Yukawa term, then the range is the root of three times the strength of the curvature term, and the Yukawa part is at least a third of the Newton part and at most a third times a factor that tends to one for small balls"
+      lean: PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
+      module: PhysProof.Physics.Gravity.HigherCurvatureWeakFieldYukawa
+      status: special_case
+      note: "PP-0597; gravity-holography; no example of such a ball is built; weak fields, static, form outside assumed"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
