@@ -122,7 +122,7 @@ references:
     license: MIT
     scope: "Layers 1-4 zero-Mathlib ISA and silicon packages imported directly via Lake require for PP-0027, PP-0028, PP-0029, and PP-0248 bridges."
   - type: software
-    title: "PhysProof Forge: Zero-Trust Off-Kernel Synthesis, Exact Q4.11 CROWN BaB & Pure-CIC0 Certificate Compilation, Empirical Campaigns, and Gate-0 Anti-Goodhart Guards"
+    title: "PhysProof Forge: Zero-Trust Off-Kernel Synthesis, Exact Q4.11 CROWN BaB and Pure-CIC0 Certificate Compilation, Empirical Campaigns, and Gate-0 Anti-Goodhart Guards"
     authors:
       - name: Mischa
         website: "https://github.com/mischa-thisness"
