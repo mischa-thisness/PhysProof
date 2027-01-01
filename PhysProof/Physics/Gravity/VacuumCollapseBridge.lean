@@ -101,6 +101,9 @@ theorem mem_chartRegion {p y : M} (hy : y ∈ U) (hp : y ∈ (M.chart p).source)
     M.chart p y ∈ chartRegion M U p :=
   ⟨(M.chart p).map_source hp, by rwa [mem_preimage, (M.chart p).left_inv hp]⟩
 
+theorem chartRegion_nonempty {p : M} (hp : p ∈ U) : (chartRegion M U p).Nonempty :=
+  ⟨_, mem_chartRegion hp (M.mem p)⟩
+
 theorem inChart_good (hg : g.GoodOn U) (p : M) {z : V 4} (hz : z ∈ chartRegion M U p) :
     ((g.inChart (M.chart p)).cone z).Good := by
   have h := Lor.inChart_good (M.isChart p) ((M.chart p).map_target hz.1) (hg.good _ hz.2)
@@ -196,6 +199,8 @@ section FlatSpace
 open scoped OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Assembly.Main
 
 def flatSpacetime : Lor (flat 4) := ⟨fun _ => Cone.minkowski 4⟩
+
+def flatOrigin : flat 4 := (0 : V 4)
 
 theorem flatSpacetime_ricciFlat : flatSpacetime.RicciFlat ∞ univ := by
   refine ⟨Lor.regular_flat.mpr ⟨Lor.goodOn_flat.mpr ⟨fun _ _ => Cone.good_minkowski 4,

@@ -27,6 +27,30 @@ headline_scope PhysProof.CosmicCensorshipHeatRule.cosmicCensorship_fails_under_h
   (axioms := [])
   (not_verified := "Conformal infinity, absence of black and trapped regions, inequivalent extensions, how much of the Cauchy horizon is crossed. Open is not generic.")
 
+register_nontrivial_witness
+  OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Mfd
+  OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.flat
+  PhysProof.VacuumCollapseBridge.flatSpacetime_ricciFlat
+  "flat space of any dimension; in dimension 4 it carries an empty spacetime"
+
+register_nontrivial_witness
+  OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Mfd.carrier
+  PhysProof.VacuumCollapseBridge.flatOrigin
+  PhysProof.VacuumCollapseBridge.chartRegion_nonempty
+  "the origin of flat space; the chart at a point of U always sees a part of U"
+
+register_nontrivial_witness
+  OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Lor
+  PhysProof.VacuumCollapseBridge.flatSpacetime
+  PhysProof.VacuumCollapseBridge.flatSpacetime_ricciFlat
+  "the metric of special relativity on flat space"
+
+register_nontrivial_witness
+  OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Lor.RicciFlat
+  PhysProof.VacuumCollapseBridge.flatSpacetime_ricciFlat
+  PhysProof.VacuumCollapseBridge.vacuum_in_every_chart
+  "flat space is an empty spacetime"
+
 assert_headline_scope_count 2
 
 /--
@@ -57,10 +81,10 @@ assert_sorry_thm_carriers_confined to
 assert_headline_premises_witnessed
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
-#lint only unusedPhysicsHyp in PhysProof
+#lint only unusedPhysicsHyp in PhysProof.Physics.Gravity
 
 /--
-info: 2 headlines probed: 0 refutable, 0 bumped-universe, 0/0 project premise heads witnessed
+info: 2 headlines probed: 0 refutable, 0 bumped-universe, 4/4 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
