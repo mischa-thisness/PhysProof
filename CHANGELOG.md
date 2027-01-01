@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (permanent archive, 31 December 2026)
+- **Author ORCID iD (`CITATION.cff`, `.zenodo.json`):** added ORCID iD `0009-0007-6862-8864` (`https://orcid.org/0009-0007-6862-8864`) for the permanent Zenodo archive metadata.
+
 ### Added (round six, seventh and last landing, 31 December 2026)
 - **2 Modules, 3 Headlines `PP-0533` to `PP-0535` (no axioms of the project, no `sorry`):**
   - *The same factor for hollow bodies (`SmoothAndNonConvexSurfaceFactor.lean`, `PP-0533`):* under the nine assumptions of `PP-0507`, with none added, one factor gives the large-scale entropy per wall area for every bounded convex body with an inside, for the shell between one convex body and a larger one around it, for tubes, spools, a ball inside a shell, and finitely many separate bodies. Inner walls count like outer ones. Three examples show what fails without the rules: a rule with preferred directions gives another value for shells, a rule that treats places differently gives no common factor, and an open set with endless small balls has no finite value at all.
