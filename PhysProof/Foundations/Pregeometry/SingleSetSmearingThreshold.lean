@@ -232,8 +232,8 @@ private theorem exists_isometry_single_zero {e : Space3} (he : ‖e‖ = 1) :
     abel
 
 private theorem integral_exp_neg_mul_sq_Ioi {c : ℝ} (hc : 0 < c) :
-    (∫ u in Set.Ioi (0 : ℝ), Real.exp (-(c * u ^ 2))) =
-      Real.sqrt Real.pi / (2 * Real.sqrt c) := by
+    (∫ u in Set.Ioi (0 : ℝ), Real.exp (-(c * u ^ 2))) * (2 * Real.sqrt c) =
+      Real.sqrt Real.pi := by
   have hsc : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc
   have hcomp := integral_comp_mul_left_Ioi' (fun w : ℝ => Real.exp (-w ^ 2)) 0 hsc
   rw [mul_zero] at hcomp
@@ -248,7 +248,6 @@ private theorem integral_exp_neg_mul_sq_Ioi {c : ℝ} (hc : 0 < c) :
   have hmul : Real.sqrt c * (∫ v in Set.Ioi (0 : ℝ), Real.exp (-(c * v ^ 2))) =
       Real.sqrt Real.pi / 2 := by
     rw [← smul_eq_mul, hcomp, h0]
-  rw [eq_div_iff (by positivity : 2 * Real.sqrt c ≠ 0)]
   linarith
 
 private theorem integrableOn_exp_neg_mul_sq_Ioi {c : ℝ} (hc : 0 < c) :
@@ -257,22 +256,26 @@ private theorem integrableOn_exp_neg_mul_sq_Ioi {c : ℝ} (hc : 0 < c) :
   refine (h.integrableOn (s := Set.Ioi 0)).congr_fun (fun v _ => by simp) measurableSet_Ioi
 
 private theorem integral_exp_neg_mul_sq_Ioo_le {c R : ℝ} (hc : 0 < c) :
-    (∫ u in Set.Ioo (0 : ℝ) R, Real.exp (-(c * u ^ 2))) ≤
-      Real.sqrt Real.pi / (2 * Real.sqrt c) := by
+    (∫ u in Set.Ioo (0 : ℝ) R, Real.exp (-(c * u ^ 2))) * (2 * Real.sqrt c) ≤
+      Real.sqrt Real.pi := by
   rw [← integral_exp_neg_mul_sq_Ioi hc]
-  exact setIntegral_mono_set (integrableOn_exp_neg_mul_sq_Ioi hc)
-    (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le)
-    (Filter.Eventually.of_forall Set.Ioo_subset_Ioi_self)
+  exact mul_le_mul_of_nonneg_right
+    (setIntegral_mono_set (integrableOn_exp_neg_mul_sq_Ioi hc)
+      (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le)
+      (Filter.Eventually.of_forall Set.Ioo_subset_Ioi_self))
+    (by positivity)
 
 private theorem integral_exp_cone_radial_le {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
     IntegrableOn
-      (fun q : ℝ => q / Real.sqrt (s ^ 2 - q ^ 2) *
-        Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)))
+      (fun q : ℝ => if q ^ 2 < s ^ 2 ∧ 0 < Real.sqrt (s ^ 2 - q ^ 2) then
+        q / Real.sqrt (s ^ 2 - q ^ 2) *
+          Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) else 0)
       (Set.Ioo (0 : ℝ) s) ∧
     (∫ q in Set.Ioo (0 : ℝ) s,
-        q / Real.sqrt (s ^ 2 - q ^ 2) *
-          Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2))) ≤
-      Real.sqrt Real.pi / (2 * Real.sqrt c) := by
+        if q ^ 2 < s ^ 2 ∧ 0 < Real.sqrt (s ^ 2 - q ^ 2) then
+          q / Real.sqrt (s ^ 2 - q ^ 2) *
+            Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) else 0) *
+      (2 * Real.sqrt c) ≤ Real.sqrt Real.pi := by
   let g : ℝ → ℝ := fun q =>
     q / Real.sqrt (s ^ 2 - q ^ 2) * Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2))
   let t : ℕ → ℝ := fun n => s * ((n : ℝ) + 1) / ((n : ℝ) + 2)
@@ -350,7 +353,7 @@ private theorem integral_exp_cone_radial_le {s c : ℝ} (hs : 0 < s) (hc : 0 < c
         rw [Real.sqrt_le_left hs.le]; nlinarith
       linarith
     rw [hφ0, intervalIntegral.integral_of_le hφt_nn, integral_Ioc_eq_integral_Ioo]
-    exact integral_exp_neg_mul_sq_Ioo_le hc
+    exact (le_div_iff₀ (by positivity)).mpr (integral_exp_neg_mul_sq_Ioo_le hc)
   have hpiece_int : ∀ n : ℕ, IntegrableOn g (Set.Ioo (0 : ℝ) (t n)) := fun n => by
     have hcont : ContinuousOn g (Set.Icc (0 : ℝ) (t n)) := by
       refine (continuousOn_id.div
@@ -397,15 +400,26 @@ private theorem integral_exp_cone_radial_le {s c : ℝ} (hs : 0 < s) (hc : 0 < c
     refine ⟨hg_meas.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (ae_restrict_of_forall_mem measurableSet_Ioo hg_nn)]
     exact hlint_le.trans_lt ENNReal.ofReal_lt_top
-  refine ⟨hint, ?_⟩
+  have heq_on : Set.EqOn g (fun q : ℝ =>
+      if q ^ 2 < s ^ 2 ∧ 0 < Real.sqrt (s ^ 2 - q ^ 2) then
+        q / Real.sqrt (s ^ 2 - q ^ 2) *
+          Real.exp (-(c * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) else 0)
+      (Set.Ioo (0 : ℝ) s) := fun q hq => by
+    have hsq : q ^ 2 < s ^ 2 := by nlinarith [hq.1, hq.2]
+    dsimp only [g]
+    rw [ite_eq_left ⟨hsq, Real.sqrt_pos.mpr (by linarith)⟩]
+  refine ⟨hint.congr_fun heq_on measurableSet_Ioo, ?_⟩
+  rw [← setIntegral_congr_fun measurableSet_Ioo heq_on,
+    ← le_div_iff₀ (by positivity : 0 < 2 * Real.sqrt c)]
   have hof := ofReal_integral_eq_lintegral_ofReal hint
     (ae_restrict_of_forall_mem measurableSet_Ioo hg_nn)
   rw [← hof] at hlint_le
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp hlint_le
 
 private theorem integral_exp_cone_quartic_le {s c : ℝ} (hs : 0 < s) (hc : 0 < c) :
-    (∫ q in Set.Ioo (0 : ℝ) s, q * Real.exp (-(c * q ^ 4))) ≤
-      Real.sqrt Real.pi / (4 * Real.sqrt c) := by
+    (∫ q in Set.Ioo (0 : ℝ) s, q * Real.exp (-(c * q ^ 4))) * (4 * Real.sqrt c) ≤
+      Real.sqrt Real.pi := by
+  rw [← le_div_iff₀ (by positivity : 0 < 4 * Real.sqrt c)]
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hs.le]
   have hderiv : ∀ q ∈ Set.uIcc (0 : ℝ) s, HasDerivAt (fun x : ℝ => x ^ 2) (2 * q) q :=
     fun q _ => (hasDerivAt_pow 2 q).congr_deriv (by ring)
@@ -422,7 +436,7 @@ private theorem integral_exp_cone_quartic_le {s c : ℝ} (hs : 0 < s) (hc : 0 < 
     rw [h4]; ring
   rw [hrew, hsub, zero_pow two_ne_zero, intervalIntegral.integral_of_le (sq_nonneg s),
     integral_Ioc_eq_integral_Ioo]
-  have hle := integral_exp_neg_mul_sq_Ioo_le (R := s ^ 2) hc
+  have hle := (le_div_iff₀ (by positivity)).mpr (integral_exp_neg_mul_sq_Ioo_le (R := s ^ 2) hc)
   have hmul := mul_le_mul_of_nonneg_left hle (by norm_num : (0 : ℝ) ≤ 1 / 2)
   refine hmul.trans (le_of_eq ?_)
   ring
@@ -432,8 +446,8 @@ private theorem integral_sq_gauss_cut_Ioi_le {b T : ℝ} (hb : 0 < b) (hT : 0 < 
       (fun v : ℝ => (∫ s in Set.Ioo (0 : ℝ) T, Real.exp (-(4 * b * v ^ 2 * s ^ 2))) ^ 2)
       (Set.Ioi (0 : ℝ)) ∧
     (∫ v in Set.Ioi (0 : ℝ),
-        (∫ s in Set.Ioo (0 : ℝ) T, Real.exp (-(4 * b * v ^ 2 * s ^ 2))) ^ 2) ≤
-      Real.sqrt Real.pi * T / (2 * Real.sqrt b) := by
+        (∫ s in Set.Ioo (0 : ℝ) T, Real.exp (-(4 * b * v ^ 2 * s ^ 2))) ^ 2) *
+      (2 * Real.sqrt b) ≤ Real.sqrt Real.pi * T := by
   let v0 : ℝ := Real.sqrt Real.pi / (4 * Real.sqrt b * T)
   have hv0 : 0 < v0 := by dsimp only [v0]; positivity
   let F : ℝ → ℝ := fun v =>
@@ -463,7 +477,8 @@ private theorem integral_sq_gauss_cut_Ioi_le {b T : ℝ} (hb : 0 < b) (hT : 0 < 
                 rw [setIntegral_const, Measure.real, Real.volume_Ioo,
                   ENNReal.toReal_ofReal (by linarith), smul_eq_mul, mul_one, sub_zero]
       exact pow_le_pow_left₀ hinner_nn h1 2
-    · have h2 := integral_exp_neg_mul_sq_Ioo_le (c := 4 * b * v ^ 2) (R := T) (by positivity)
+    · have h2 := (le_div_iff₀ (by positivity)).mpr
+        (integral_exp_neg_mul_sq_Ioo_le (c := 4 * b * v ^ 2) (R := T) (by positivity))
       have hsq : Real.sqrt (4 * b * v ^ 2) = 2 * Real.sqrt b * v := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_mul (by norm_num),
           show Real.sqrt 4 = 2 by
@@ -533,6 +548,7 @@ private theorem integral_sq_gauss_cut_Ioi_le {b T : ℝ} (hb : 0 < b) (hT : 0 < 
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
     exact hF_le v hv
   refine ⟨hF_int, ?_⟩
+  rw [← le_div_iff₀ (by positivity : 0 < 2 * Real.sqrt b)]
   have hmono : (∫ v in Set.Ioi (0 : ℝ), F v) ≤ ∫ v in Set.Ioi (0 : ℝ), G v :=
     setIntegral_mono_on hF_int hG_int measurableSet_Ioi hF_le
   refine hmono.trans ?_
@@ -566,12 +582,16 @@ private theorem integral_sq_gauss_cut_Ioi_le {b T : ℝ} (hb : 0 < b) (hT : 0 < 
 
 private theorem integral_exp_ball3_cone_step
     {s r b : ℝ} (hs : 0 < s) (hr : 0 < r) (hb : 0 < b) {e : Space3} (he : ‖e‖ = 1) :
-    (∫ w in Metric.ball (0 : Space3) s,
+    Real.sqrt b * (∫ w in Metric.ball (0 : Space3) s,
       Real.exp (-(b * ((s ^ 2 - ‖w‖ ^ 2) + 2 * r * (s - inner ℝ e w)) ^ 2))) ≤
-    (2 * Real.pi * Real.sqrt Real.pi / Real.sqrt b) *
+    (2 * Real.pi * Real.sqrt Real.pi) *
       ∫ q in Set.Ioo (0 : ℝ) s,
-        q / (Real.sqrt (s ^ 2 - q ^ 2) + 2 * r) *
-          Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) := by
+        if q ^ 2 < s ^ 2 then
+          q / (Real.sqrt (s ^ 2 - q ^ 2) + 2 * r) *
+            Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2))
+        else 0 := by
+  rw [← le_div_iff₀' (Real.sqrt_pos.mpr hb), mul_div_right_comm,
+    setIntegral_congr_fun measurableSet_Ioo fun q hq => ite_eq_left (by nlinarith [hq.1, hq.2])]
   obtain ⟨L, hLe⟩ := exists_isometry_single_zero he
   let e0 : Space3 := EuclideanSpace.single (0 : Fin 3) (1 : ℝ)
   let h0 : Space3 → ℝ := (Metric.ball (0 : Space3) s).indicator fun w =>
@@ -751,7 +771,8 @@ private theorem integral_exp_ball3_cone_step
             add_neg_cancel, add_zero, intervalIntegral.integral_of_le hwm_pos.le,
             integral_Ioc_eq_integral_Ioo]
         rw [hpos_half, hneg_half]
-        have hgauss := integral_exp_neg_mul_sq_Ioo_le (c := b * K ^ 2) (R := wm) (by positivity)
+        have hgauss := (le_div_iff₀ (by positivity)).mpr
+          (integral_exp_neg_mul_sq_Ioo_le (c := b * K ^ 2) (R := wm) (by positivity))
         have hsq : Real.sqrt (b * K ^ 2) = Real.sqrt b * K := by
           rw [Real.sqrt_mul hb.le, Real.sqrt_sq hK_pos.le]
         rw [hsq] at hgauss
@@ -821,8 +842,29 @@ private theorem integral_exp_ball3_cone_le
     (∫ w in Metric.ball (0 : Space3) s,
       Real.exp (-(b * ((s ^ 2 - ‖w‖ ^ 2) + 2 * r * (s - inner ℝ e w)) ^ 2))) ≤
       Real.pi ^ 2 / (2 * b * r) := by
-  refine (integral_exp_ball3_cone_step hs hr hb he).trans ?_
-  obtain ⟨hint_rad, hrad_le⟩ := integral_exp_cone_radial_le hs (c := 4 * b * r ^ 2) (by positivity)
+  have hstep0 := (le_div_iff₀' (Real.sqrt_pos.mpr hb)).mpr (integral_exp_ball3_cone_step hs hr hb he)
+  rw [mul_div_right_comm, setIntegral_congr_fun measurableSet_Ioo fun q hq =>
+    ite_eq_left (by nlinarith [hq.1, hq.2])] at hstep0
+  refine hstep0.trans ?_
+  obtain ⟨hint_rad', hrad_le'⟩ := integral_exp_cone_radial_le hs (c := 4 * b * r ^ 2) (by positivity)
+  have hrad_congr : Set.EqOn
+      (fun q : ℝ => if q ^ 2 < s ^ 2 ∧ 0 < Real.sqrt (s ^ 2 - q ^ 2) then
+        q / Real.sqrt (s ^ 2 - q ^ 2) *
+          Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) else 0)
+      (fun q : ℝ => q / Real.sqrt (s ^ 2 - q ^ 2) *
+        Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)))
+      (Set.Ioo (0 : ℝ) s) := fun q hq => by
+    have hsq : q ^ 2 < s ^ 2 := by nlinarith [hq.1, hq.2]
+    dsimp only
+    rw [ite_eq_left ⟨hsq, Real.sqrt_pos.mpr (by linarith)⟩]
+  have hint_rad : IntegrableOn (fun q : ℝ => q / Real.sqrt (s ^ 2 - q ^ 2) *
+        Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)))
+      (Set.Ioo (0 : ℝ) s) := hint_rad'.congr_fun hrad_congr measurableSet_Ioo
+  have hrad_le : (∫ q in Set.Ioo (0 : ℝ) s, q / Real.sqrt (s ^ 2 - q ^ 2) *
+        Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2))) ≤
+      Real.sqrt Real.pi / (2 * Real.sqrt (4 * b * r ^ 2)) := by
+    rw [← setIntegral_congr_fun measurableSet_Ioo hrad_congr]
+    exact (le_div_iff₀ (by positivity)).mpr hrad_le'
   have hcont_lhs : Continuous fun q : ℝ =>
       q / (Real.sqrt (s ^ 2 - q ^ 2) + 2 * r) *
         Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) :=
@@ -865,7 +907,10 @@ private theorem integral_exp_ball3_cone_linear_le
     (∫ w in Metric.ball (0 : Space3) s,
       Real.exp (-(b * ((s ^ 2 - ‖w‖ ^ 2) + 2 * r * (s - inner ℝ e w)) ^ 2))) ≤
       Real.pi ^ 2 * s / (4 * b * r ^ 2) := by
-  refine (integral_exp_ball3_cone_step hs hr hb he).trans ?_
+  have hstep0 := (le_div_iff₀' (Real.sqrt_pos.mpr hb)).mpr (integral_exp_ball3_cone_step hs hr hb he)
+  rw [mul_div_right_comm, setIntegral_congr_fun measurableSet_Ioo fun q hq =>
+    ite_eq_left (by nlinarith [hq.1, hq.2])] at hstep0
+  refine hstep0.trans ?_
   have hcont_lhs : Continuous fun q : ℝ =>
       q / (Real.sqrt (s ^ 2 - q ^ 2) + 2 * r) *
         Real.exp (-(4 * b * r ^ 2 * (s - Real.sqrt (s ^ 2 - q ^ 2)) ^ 2)) :=
@@ -919,7 +964,8 @@ private theorem integral_exp_ball3_cone_linear_le
             mul_le_mul hfrac_le hexp_le (Real.exp_pos _).le
               (mul_nonneg (by positivity) hq.1.le)
       _ = (1 / (2 * r)) * (q * Real.exp (-((b * r ^ 2 / s ^ 2) * q ^ 4))) := by ring
-  have hq4 := integral_exp_cone_quartic_le hs (c := b * r ^ 2 / s ^ 2) (by positivity)
+  have hq4 := (le_div_iff₀ (by positivity)).mpr
+    (integral_exp_cone_quartic_le hs (c := b * r ^ 2 / s ^ 2) (by positivity))
   have hstep := mul_le_mul_of_nonneg_left
     (hmono.trans (mul_le_mul_of_nonneg_left hq4 (by positivity)))
     (by positivity : 0 ≤ 2 * Real.pi * Real.sqrt Real.pi / Real.sqrt b)
@@ -1024,11 +1070,11 @@ private theorem integral_exp_past_z_unit_le {T : ℝ} {dvec : Space3} (hT : 0 < 
     let b := a * cT
     let tz := -1 - z.1
     let rz := ‖z.2‖
-    (∫ y in openInterval (-1 - T, dvec) (-1, 0),
+    (2 * b * rz) * (∫ y in openInterval (-1 - T, dvec) (-1, 0),
         (if z ∈ openInterval y (-1, 0) then
           Real.exp (-(a * deSitter4DiamondVolume 1 y (-1, 0))) else 0)
         ∂deSitter4Measure 1) ≤
-      (Real.pi ^ 2 / (2 * b * rz)) *
+      Real.pi ^ 2 *
         ∫ s in Set.Ioo (0 : ℝ) T, Real.exp (-(4 * b * (tz - rz) ^ 2 * s ^ 2)) := by
   dsimp only
   set cT : ℝ := Real.pi / (24 * (1 + T) ^ 4)
@@ -1038,6 +1084,7 @@ private theorem integral_exp_past_z_unit_le {T : ℝ} {dvec : Space3} (hT : 0 < 
   set tz : ℝ := -1 - z.1
   set rz : ℝ := ‖z.2‖
   have hrz_pos : 0 < rz := norm_pos_iff.mpr hz2
+  rw [← le_div_iff₀' (by positivity : 0 < 2 * b * rz), mul_div_right_comm]
   have htz_gt_rz : rz < tz := by
     have h2 : ‖(0 : Space3) - z.2‖ < (-1 : ℝ) - z.1 := hz.2
     simpa only [zero_sub, norm_neg] using h2
@@ -1329,8 +1376,9 @@ private theorem integral_triple_overlap_ds4_unit_le
           (if z ∈ openInterval y (-1, 0) then
             Real.exp (-(a * deSitter4DiamondVolume 1 y (-1, 0))) else 0)
           ∂deSitter4Measure 1) ^ 2
-        ∂deSitter4Measure 1) ≤
-      576 * Real.sqrt 6 * Real.pi ^ 3 * T ^ 2 * (1 + T) ^ 10 / (a ^ 2 * Real.sqrt a) := by
+        ∂deSitter4Measure 1) * (a ^ 2 * Real.sqrt a) ≤
+      576 * Real.sqrt 6 * Real.pi ^ 3 * T ^ 2 * (1 + T) ^ 10 := by
+  rw [← le_div_iff₀ (by positivity : 0 < a ^ 2 * Real.sqrt a)]
   let D : Set Event4 := openInterval (-1 - T, dvec) (-1, 0)
   have hDm : MeasurableSet D := (isOpen_openInterval _ _).measurableSet
   have hfin : IsFiniteMeasure ((deSitter4Measure 1).restrict D) :=
@@ -1598,7 +1646,8 @@ private theorem integral_triple_overlap_ds4_unit_le
           (a := 0) (b := -1 - t) (-1 - t)
         simpa only [sub_self, sub_zero] using h
       rw [hsub]
-      obtain ⟨hF_int_Ioi, hF_bound_Ioi⟩ := integral_sq_gauss_cut_Ioi_le hb hT
+      obtain ⟨hF_int_Ioi, hF_bound_Ioi'⟩ := integral_sq_gauss_cut_Ioi_le hb hT
+      have hF_bound_Ioi := (le_div_iff₀ (by positivity)).mpr hF_bound_Ioi'
       exact (setIntegral_mono_set hF_int_Ioi (Filter.Eventually.of_forall fun _ => sq_nonneg _)
         (Filter.Eventually.of_forall Set.Ioo_subset_Ioi_self)).trans hF_bound_Ioi
     have hle_sph := integral_mono (integrable_polar_inner hint_H) (integrable_const _) hrad_eval
@@ -1678,7 +1727,10 @@ private theorem integral_triple_overlap_ds4_unit_le
         split_ifs
         · exact (Real.exp_pos _).le
         · exact le_rfl
-      have hJ_le := integral_exp_past_z_unit_le hT ha hz hz2
+      have hrz_pos : 0 < ‖z.2‖ := norm_pos_iff.mpr hz2
+      have hJ_le := (le_div_iff₀' (by positivity : 0 < 2 * b * ‖z.2‖)).mpr
+        (integral_exp_past_z_unit_le hT ha hz hz2)
+      rw [mul_div_right_comm] at hJ_le
       have hJsq : (J z) ^ 2 ≤ Hdom z := by
         have h1 := pow_le_pow_left₀ hJ_nn hJ_le 2
         dsimp only [Hdom]
@@ -1778,10 +1830,10 @@ private theorem integral_triple_overlap_ds4_le
           (if z ∈ openInterval y x then
             Real.exp (-(a * deSitter4DiamondVolume H y x)) else 0)
           ∂deSitter4Measure H) ^ 2
-        ∂deSitter4Measure H) ≤
-      576 * Real.sqrt 6 * Real.pi ^ 3 * T ^ 2 * (1 + T) ^ 10 /
-        (H ^ 2 * a ^ 2 * Real.sqrt a) := by
+        ∂deSitter4Measure H) * (H ^ 2 * a ^ 2 * Real.sqrt a) ≤
+      576 * Real.sqrt 6 * Real.pi ^ 3 * T ^ 2 * (1 + T) ^ 10 := by
   dsimp only
+  rw [← le_div_iff₀ (by positivity : 0 < H ^ 2 * a ^ 2 * Real.sqrt a)]
   let lam : ℝ := -x.1
   have hlam : 0 < lam := neg_pos.mpr hx
   let T : ℝ := (x.1 - p.1) / lam
@@ -1926,8 +1978,9 @@ private theorem integral_triple_overlap_ds4_le
       ∂deSitter4Measure 1 ≤ _
   simp_rw [hinner_scale]
   rw [integral_const_mul]
-  have hunit := integral_triple_overlap_ds4_unit_le (dvec := dvec) hT
-    (a := a / H ^ 4) (div_pos ha (pow_pos hH 4))
+  have hunit := (le_div_iff₀ (by positivity)).mpr
+    (integral_triple_overlap_ds4_unit_le (dvec := dvec) hT
+      (a := a / H ^ 4) (div_pos ha (pow_pos hH 4)))
   have hmul := mul_le_mul_of_nonneg_left hunit
     (by positivity : 0 ≤ (H ^ 4)⁻¹ * ((H ^ 4)⁻¹) ^ 2)
   rw [← mul_assoc]
@@ -2010,7 +2063,8 @@ private theorem integral_exp_ball3_le_local {τ b : ℝ} (hτ : 0 < τ) (hb : 0 
       simpa using h
     rw [hsub] at hstep1
     exact hstep1.trans
-      (mul_le_mul_of_nonneg_left (integral_exp_neg_mul_sq_Ioo_le hb) (sq_nonneg τ))
+      (mul_le_mul_of_nonneg_left
+        ((le_div_iff₀ (by positivity)).mpr (integral_exp_neg_mul_sq_Ioo_le hb)) (sq_nonneg τ))
   have hle_sph := integral_mono (integrable_polar_inner hg_int) (integrable_const _) hradial
   rw [integral_const, sphereMeasure_real_univ, smul_eq_mul] at hle_sph
   have hrew : 4 * Real.pi * (τ ^ 2 * (Real.sqrt Real.pi / (2 * Real.sqrt b))) =
@@ -3199,7 +3253,9 @@ open PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
   PhysProof.Pregeometry.SmearedCausalSetDAlembertian in
 private theorem binomWeight_add_local (a c k : ℕ) (ε : ℝ) :
     binomWeight (a + c) k ε =
-      ∑ r ∈ Finset.range (k + 1), binomWeight a (k - r) ε * binomWeight c r ε := by
+      ∑ r ∈ Finset.range (k + 1),
+        if r ≤ k then binomWeight a (k - r) ε * binomWeight c r ε else 0 := by
+  rw [Finset.sum_congr rfl fun r hr => ite_eq_left (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))]
   induction c generalizing k with
   | zero =>
     rw [add_zero, Finset.sum_range_succ']
@@ -3255,8 +3311,12 @@ private theorem descFactorial_cast_eq_prod_local (c p : ℕ) :
 private theorem choose_mul_choose_eq_sum_desc_local (c : ℕ) {r s : ℕ} (hr : r ≤ 3) (hs : s ≤ 3) :
     (Nat.choose c r : ℝ) * (Nat.choose c s : ℝ) =
       ∑ m ∈ Finset.range (min r s + 1),
-        (Nat.descFactorial c (r + s - m) : ℝ) /
-          (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ)) := by
+        if m ≤ r ∧ m ≤ s ∧ m ≤ r + s then
+          (Nat.descFactorial c (r + s - m) : ℝ) /
+            (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ))
+        else 0 := by
+  rw [Finset.sum_congr rfl fun m hm =>
+    ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
   have hch : ∀ k : ℕ, (Nat.choose c k : ℝ) =
       (Nat.descFactorial c k : ℝ) / (k.factorial : ℝ) := fun k => by
     rw [eq_div_iff (by positivity : (k.factorial : ℝ) ≠ 0)]
@@ -3280,9 +3340,33 @@ private theorem binomWeight_mul_eq_sum_desc_local (c : ℕ) {r s : ℕ} (hr : r 
     (ε : ℝ) :
     binomWeight c r ε * binomWeight c s ε =
       ∑ m ∈ Finset.range (min r s + 1),
+        if m ≤ r ∧ m ≤ s ∧ m ≤ r + s ∧ 2 * m ≤ r + s then
+          (ε ^ (r + s) * (1 - ε) ^ (r + s - 2 * m) /
+            (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ))) *
+          (if r + s - m ≤ c then
+            (Nat.descFactorial c (r + s - m) : ℝ) * ((1 - ε) ^ 2) ^ (c - (r + s - m))
+          else 0)
+        else 0 := by
+  have hcongr_rhs : (∑ m ∈ Finset.range (min r s + 1),
+      if m ≤ r ∧ m ≤ s ∧ m ≤ r + s ∧ 2 * m ≤ r + s then
+        (ε ^ (r + s) * (1 - ε) ^ (r + s - 2 * m) /
+          (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ))) *
+        (if r + s - m ≤ c then
+          (Nat.descFactorial c (r + s - m) : ℝ) * ((1 - ε) ^ 2) ^ (c - (r + s - m))
+        else 0)
+      else 0) =
+      ∑ m ∈ Finset.range (min r s + 1),
         (ε ^ (r + s) * (1 - ε) ^ (r + s - 2 * m) /
           (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ))) *
         ((Nat.descFactorial c (r + s - m) : ℝ) * ((1 - ε) ^ 2) ^ (c - (r + s - m))) := by
+    refine Finset.sum_congr rfl fun m hm => ?_
+    have hm' : m ≤ min r s := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
+    rw [ite_eq_left (by omega)]
+    by_cases hle : r + s - m ≤ c
+    · rw [ite_eq_left hle]
+    · rw [ite_eq_right hle, Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge hle),
+        Nat.cast_zero, zero_mul]
+  rw [hcongr_rhs]
   by_cases hcr : r ≤ c
   · by_cases hcs : s ≤ c
     · unfold binomWeight
@@ -3309,8 +3393,14 @@ private theorem binomWeight_mul_eq_sum_desc_local (c : ℕ) {r s : ℕ} (hr : r 
                 ring
             _ = _ := by rw [hexp]
         · simp [Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge hp)]
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum,
-        ← choose_mul_choose_eq_sum_desc_local c hr hs]
+      have hch_eq : (Nat.choose c r : ℝ) * (Nat.choose c s : ℝ) =
+          ∑ m ∈ Finset.range (min r s + 1),
+            (Nat.descFactorial c (r + s - m) : ℝ) /
+              (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ)) := by
+        rw [choose_mul_choose_eq_sum_desc_local c hr hs]
+        exact Finset.sum_congr rfl fun m hm =>
+          ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)
+      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, ← hch_eq]
       ring
     · unfold binomWeight; rw [ite_eq_right hcs, mul_zero]; symm
       refine Finset.sum_eq_zero fun m hm => ?_
@@ -3324,8 +3414,19 @@ private theorem binomWeight_mul_eq_sum_desc_local (c : ℕ) {r s : ℕ} (hr : r 
 private theorem hasSum_poisson_descPow_local (γ : ℝ≥0) (m : ℕ) (s : ℝ) :
     HasSum (fun w : ℕ =>
       (Real.exp (-(γ : ℝ)) * (γ : ℝ) ^ w / (w.factorial : ℝ)) *
-        ((Nat.descFactorial w m : ℝ) * s ^ (w - m)))
+        (if m ≤ w then (Nat.descFactorial w m : ℝ) * s ^ (w - m) else 0))
       ((γ : ℝ) ^ m * Real.exp ((γ : ℝ) * (s - 1))) := by
+  have hfn : (fun w : ℕ =>
+      (Real.exp (-(γ : ℝ)) * (γ : ℝ) ^ w / (w.factorial : ℝ)) *
+        (if m ≤ w then (Nat.descFactorial w m : ℝ) * s ^ (w - m) else 0)) =
+      fun w : ℕ =>
+        (Real.exp (-(γ : ℝ)) * (γ : ℝ) ^ w / (w.factorial : ℝ)) *
+          ((Nat.descFactorial w m : ℝ) * s ^ (w - m)) := by
+    funext w; by_cases h : m ≤ w
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h, Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge h),
+        Nat.cast_zero, zero_mul]
+  rw [hfn]
   rw [← hasSum_nat_add_iff' m]
   have hzero : ∑ i ∈ Finset.range m,
       (Real.exp (-(γ : ℝ)) * (γ : ℝ) ^ i / (i.factorial : ℝ)) *
@@ -3370,8 +3471,17 @@ private theorem hasSum_poisson_descPow_local (γ : ℝ≥0) (m : ℕ) (s : ℝ) 
     _ = _ := by ring
 
 private theorem integrable_poisson_descPow_local (γ : ℝ≥0) (m : ℕ) {s : ℝ} (hs0 : 0 ≤ s) :
-    Integrable (fun w : ℕ => (Nat.descFactorial w m : ℝ) * s ^ (w - m)) (poissonMeasure γ) := by
-  have hs := hasSum_poisson_descPow_local γ m s
+    Integrable (fun w : ℕ => if m ≤ w then (Nat.descFactorial w m : ℝ) * s ^ (w - m) else 0)
+      (poissonMeasure γ) := by
+  have hfn : (fun w : ℕ => if m ≤ w then (Nat.descFactorial w m : ℝ) * s ^ (w - m) else 0) =
+      fun w : ℕ => (Nat.descFactorial w m : ℝ) * s ^ (w - m) := by
+    funext w; by_cases h : m ≤ w
+    · rw [ite_eq_left h]
+    · rw [ite_eq_right h, Nat.descFactorial_eq_zero_iff_lt.mpr (Nat.lt_of_not_ge h),
+        Nat.cast_zero, zero_mul]
+  rw [hfn]
+  have hs := (hasSum_poisson_descPow_local γ m s).congr_fun fun w => by
+    rw [congrFun hfn w]
   have hnn : ∀ w : ℕ, 0 ≤ (Nat.descFactorial w m : ℝ) * s ^ (w - m) := fun _ => by positivity
   have hnorm : HasSum (fun w : ℕ =>
       ‖(Nat.descFactorial w m : ℝ) * s ^ (w - m)‖ * (poissonMeasure γ).real {w})
@@ -3393,7 +3503,8 @@ private theorem integrable_poisson_descPow_local (γ : ℝ≥0) (m : ℕ) {s : �
   exact ENNReal.ofReal_lt_top
 
 private theorem integral_poisson_descPow_local (γ : ℝ≥0) (m : ℕ) {s : ℝ} (hs0 : 0 ≤ s) :
-    (∫ w : ℕ, (Nat.descFactorial w m : ℝ) * s ^ (w - m) ∂poissonMeasure γ) =
+    (∫ w : ℕ, (if m ≤ w then (Nat.descFactorial w m : ℝ) * s ^ (w - m) else 0)
+        ∂poissonMeasure γ) =
       (γ : ℝ) ^ m * Real.exp ((γ : ℝ) * (s - 1)) :=
   (hasSum_integral_poissonMeasure (integrable_poisson_descPow_local γ m hs0)).unique
     (by simpa only [smul_eq_mul] using hasSum_poisson_descPow_local γ m s)
@@ -3405,10 +3516,24 @@ private theorem integral_poisson_binomWeight_mul_local (γ : ℝ≥0) {r s : ℕ
     (∫ c : ℕ, binomWeight c r ε * binomWeight c s ε ∂poissonMeasure γ) =
       Real.exp (-2 * ε * (γ : ℝ) + ε ^ 2 * (γ : ℝ)) *
         ∑ m ∈ Finset.range (min r s + 1),
-          (ε * (γ : ℝ) * (1 - ε)) ^ (r - m) / ((r - m).factorial : ℝ) *
-          ((ε * (γ : ℝ) * (1 - ε)) ^ (s - m) / ((s - m).factorial : ℝ)) *
-          ((ε ^ 2 * (γ : ℝ)) ^ m / (m.factorial : ℝ)) := by
-  simp_rw [binomWeight_mul_eq_sum_desc_local _ hr hs ε]
+          if m ≤ r ∧ m ≤ s then
+            (ε * (γ : ℝ) * (1 - ε)) ^ (r - m) / ((r - m).factorial : ℝ) *
+            ((ε * (γ : ℝ) * (1 - ε)) ^ (s - m) / ((s - m).factorial : ℝ)) *
+            ((ε ^ 2 * (γ : ℝ)) ^ m / (m.factorial : ℝ))
+          else 0 := by
+  rw [Finset.sum_congr rfl fun m hm =>
+    ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
+  have hpt : ∀ c : ℕ, binomWeight c r ε * binomWeight c s ε =
+      ∑ m ∈ Finset.range (min r s + 1),
+        (ε ^ (r + s) * (1 - ε) ^ (r + s - 2 * m) /
+          (((r - m).factorial : ℝ) * ((s - m).factorial : ℝ) * (m.factorial : ℝ))) *
+        (if r + s - m ≤ c then
+          (Nat.descFactorial c (r + s - m) : ℝ) * ((1 - ε) ^ 2) ^ (c - (r + s - m))
+        else 0) := fun c => by
+    rw [binomWeight_mul_eq_sum_desc_local c hr hs ε]
+    exact Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)
+  simp_rw [hpt]
   rw [integral_finsetSum _ fun m _ =>
     (integrable_poisson_descPow_local γ (r + s - m) (sq_nonneg (1 - ε))).const_mul _]
   simp_rw [integral_const_mul, integral_poisson_descPow_local γ _ (sq_nonneg (1 - ε))]
@@ -3439,10 +3564,18 @@ private theorem integral_three_poisson_binomWeight_local (α β γ : ℝ≥0) {k
       ∂poissonMeasure γ) ∂poissonMeasure β) ∂poissonMeasure α) =
       Real.exp (-ξ₁ - ξ₂ + η) *
         ∑ m ∈ Finset.range (min k j + 1),
-          (ξ₁ - η) ^ (k - m) / ((k - m).factorial : ℝ) *
-          ((ξ₂ - η) ^ (j - m) / ((j - m).factorial : ℝ)) *
-          (η ^ m / (m.factorial : ℝ)) := by
+          if m ≤ k ∧ m ≤ j then
+            (ξ₁ - η) ^ (k - m) / ((k - m).factorial : ℝ) *
+            ((ξ₂ - η) ^ (j - m) / ((j - m).factorial : ℝ)) *
+            (η ^ m / (m.factorial : ℝ))
+          else 0 := by
   dsimp only
+  rw [Finset.sum_congr rfl fun m hm =>
+    ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
+  have hbw_add : ∀ a c k, binomWeight (a + c) k ε =
+      ∑ r ∈ Finset.range (k + 1), binomWeight a (k - r) ε * binomWeight c r ε := fun a c k => by
+    rw [binomWeight_add_local]
+    exact Finset.sum_congr rfl fun r hr => ite_eq_left (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr))
   have hbw_le : ∀ (n p : ℕ), |binomWeight n p ε| ≤ 1 := fun n p => by
     rw [abs_of_nonneg (binomWeight_nonneg hε0 hε1)]; exact binomWeight_le_one hε0 hε1
   have hinner : ∀ a b : ℕ,
@@ -3455,7 +3588,7 @@ private theorem integral_three_poisson_binomWeight_local (α β γ : ℝ≥0) {k
         ∑ r ∈ Finset.range (k + 1), ∑ s ∈ Finset.range (j + 1),
           (binomWeight a (k - r) ε * binomWeight b (j - s) ε) *
             (binomWeight c r ε * binomWeight c s ε) := fun c => by
-      rw [binomWeight_add_local a c k ε, binomWeight_add_local b c j ε, Finset.sum_mul_sum]
+      rw [hbw_add a c k, hbw_add b c j, Finset.sum_mul_sum]
       exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => by ring
     simp_rw [hpt]
     have hint_c : ∀ r s : ℕ, Integrable (fun c : ℕ =>
@@ -3541,6 +3674,9 @@ private theorem integral_three_poisson_binomWeight_local (α β γ : ℝ≥0) {k
     rw [integral_mul_const, integral_mul_const,
       integral_poisson_binomWeight α (k - r) hε0 hε1,
       integral_poisson_binomWeight_mul_local γ hr3 hs3 ε]
+    congr 2
+    exact Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)
   rw [Finset.sum_congr rfl houter]
   have hexp_all : Real.exp (-(ε * (α : ℝ))) * Real.exp (-(ε * (β : ℝ))) *
       Real.exp (-2 * ε * (γ : ℝ) + ε ^ 2 * (γ : ℝ)) =
@@ -3594,25 +3730,26 @@ open PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
   PhysProof.Pregeometry.SmearedCausalSetDAlembertian in
 private theorem bd4SmearWeight_eq_sum_local (ε : ℝ) (n : ℕ) :
     bd4SmearWeight ε n = ∑ k ∈ Finset.range 4,
-      (match k with | 0 => (1 : ℝ) | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0) *
-        binomWeight n k ε := by
-  simp only [bd4SmearWeight, Finset.sum_range_succ, Finset.sum_range_zero]; ring
+      (if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+        else if k = 3 then -8 else 0) * binomWeight n k ε := by
+  simp only [bd4SmearWeight, Finset.sum_range_succ, Finset.sum_range_zero]; norm_num; ring
 
 open PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
   PhysProof.Pregeometry.SmearedCausalSetDAlembertian in
 private theorem bd4SmearWeight_succ_sub_eq_sum_local (n : ℕ) (ε : ℝ) :
     bd4SmearWeight ε (n + 1) - bd4SmearWeight ε n =
       ε * ∑ k ∈ Finset.range 4,
-        (match k with | 0 => (-10 : ℝ) | 1 => 25 | 2 => -24 | 3 => 8 | _ => 0) *
-          binomWeight n k ε := by
+        (if k = 0 then (-10 : ℝ) else if k = 1 then 25 else if k = 2 then -24
+          else if k = 3 then 8 else 0) * binomWeight n k ε := by
   rw [bd4SmearWeight_succ_sub_local]
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero]; ring
+  congr 1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero]; norm_num; ring
 
 private theorem layerKernel_eq_sum_bd4CoeffL (ξ : ℝ) :
     layerKernel ξ =
       ∑ k ∈ Finset.range 4,
-        (match k with | 0 => (1 : ℝ) | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0) *
-          (ξ ^ k / (k.factorial : ℝ) * Real.exp (-ξ)) := by
+        (if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+          else if k = 3 then -8 else 0) * (ξ ^ k / (k.factorial : ℝ) * Real.exp (-ξ)) := by
   simp only [layerKernel, layerPolynomial, Finset.sum_range_succ, Finset.sum_range_zero,
     Nat.factorial]; norm_num; ring
 
@@ -3622,9 +3759,15 @@ private theorem diag_binomWeight_mul_bound_local (lam : ℝ≥0) {r s : ℕ} (hr
     {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     |∫ c : ℕ, binomWeight c r ε * binomWeight c s ε ∂poissonMeasure lam| ≤
       (∑ m ∈ Finset.range (min r s + 1),
-        (Nat.choose r m : ℝ) * ((8 / 3 : ℝ) ^ r * (8 / 3 : ℝ) ^ (s - m))) *
+        if m ≤ s then
+          (Nat.choose r m : ℝ) * ((8 / 3 : ℝ) ^ r * (8 / 3 : ℝ) ^ (s - m))
+        else 0) *
       Real.exp (-(ε * (lam : ℝ) / 4)) := by
-  rw [integral_poisson_binomWeight_mul_local lam hr hs ε]
+  rw [Finset.sum_congr rfl fun m hm =>
+    ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
+  rw [integral_poisson_binomWeight_mul_local lam hr hs ε,
+    Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
   set ξ := ε * (lam : ℝ)
   have hξ0 : 0 ≤ ξ := mul_nonneg hε0 lam.coe_nonneg
   have hexp_le : Real.exp (-2 * ε * (lam : ℝ) + ε ^ 2 * (lam : ℝ)) ≤
@@ -3701,7 +3844,9 @@ open PhysProof.Pregeometry.BenincasaDowkerTwoDimensionalIntegrals
 private theorem diag_bd4_bound_local (lam : ℝ≥0) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     (∫ n : ℕ, (bd4SmearWeight ε n) ^ 2 ∂poissonMeasure lam) ≤
       200000 * Real.exp (-(ε * (lam : ℝ) / 4)) := by
-  let bd4CoeffL : ℕ → ℝ := fun k => match k with | 0 => 1 | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0
+  let bd4CoeffL : ℕ → ℝ := fun k =>
+    if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+    else if k = 3 then -8 else 0
   have hsq : ∀ n : ℕ, (bd4SmearWeight ε n) ^ 2 =
       ∑ r ∈ Finset.range 4, ∑ s ∈ Finset.range 4,
         (bd4CoeffL r * bd4CoeffL s) * (binomWeight n r ε * binomWeight n s ε) := fun n => by
@@ -3739,6 +3884,8 @@ private theorem diag_bd4_bound_local (lam : ℝ≥0) {ε : ℝ} (hε0 : 0 ≤ ε
           have hd := diag_binomWeight_mul_bound_local lam (r := r) (s := s)
             (by have := Finset.mem_range.mp hr; omega)
             (by have := Finset.mem_range.mp hs; omega) hε0 hε1
+          rw [Finset.sum_congr rfl fun m hm =>
+            ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)] at hd
           have hmul := mul_le_mul_of_nonneg_left hd
             (mul_nonneg (abs_nonneg (bd4CoeffL r)) (abs_nonneg (bd4CoeffL s)))
           linarith
@@ -3946,12 +4093,20 @@ private theorem three_poisson_binomWeight_diff_main_eta {ξ₁ ξ₂ η : ℝ} (
 private theorem three_poisson_binomWeight_diff_tail_eta {ξ₁ ξ₂ η : ℝ} (k j : ℕ)
     (hξ₁0 : 0 ≤ ξ₁) (hξ₂0 : 0 ≤ ξ₂) (hη0 : 0 ≤ η) (hη1 : η ≤ ξ₁) (hη2 : η ≤ ξ₂) :
     |Real.exp (-ξ₁ - ξ₂ + η) * ∑ m ∈ Finset.Ico 1 (min k j + 1),
-        (ξ₁ - η) ^ (k - m) / ((k - m).factorial : ℝ) *
-        ((ξ₂ - η) ^ (j - m) / ((j - m).factorial : ℝ)) *
-        (η ^ m / (m.factorial : ℝ))| ≤
+        if m ≤ k ∧ m ≤ j then
+          (ξ₁ - η) ^ (k - m) / ((k - m).factorial : ℝ) *
+          ((ξ₂ - η) ^ (j - m) / ((j - m).factorial : ℝ)) *
+          (η ^ m / (m.factorial : ℝ))
+        else 0| ≤
       η * (∑ m ∈ Finset.Ico 1 (min k j + 1),
-          (Nat.choose (k - 1) (m - 1) : ℝ) * (4 : ℝ) ^ (k - 1) * (4 : ℝ) ^ (j - m)) *
+          if 1 ≤ k ∧ 1 ≤ m ∧ m ≤ j then
+            (Nat.choose (k - 1) (m - 1) : ℝ) * (4 : ℝ) ^ (k - 1) * (4 : ℝ) ^ (j - m)
+          else 0) *
         Real.exp (-(ξ₁ / 4)) * Real.exp (-(ξ₂ / 4)) := by
+  rw [Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by rcases Finset.mem_Ico.mp hm with ⟨_, hlt⟩; omega),
+    Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by rcases Finset.mem_Ico.mp hm with ⟨h1, hlt⟩; omega)]
   have hu10 : 0 ≤ ξ₁ - η := sub_nonneg.mpr hη1
   have hu20 : 0 ≤ ξ₂ - η := sub_nonneg.mpr hη2
   have hexp_half : Real.exp (-ξ₁ - ξ₂ + η) ≤ Real.exp (-(ξ₁ / 2)) * Real.exp (-(ξ₂ / 2)) := by
@@ -4056,10 +4211,16 @@ private theorem three_poisson_binomWeight_abs_bound_local (α β γ : ℝ≥0) {
         binomWeight (a + c) k ε * binomWeight (b + c) j ε
       ∂poissonMeasure γ) ∂poissonMeasure β) ∂poissonMeasure α| ≤
       (∑ m ∈ Finset.range (min k j + 1),
-        (Nat.choose k m : ℝ) * (4 : ℝ) ^ k * (4 : ℝ) ^ (j - m)) *
+        if m ≤ j then
+          (Nat.choose k m : ℝ) * (4 : ℝ) ^ k * (4 : ℝ) ^ (j - m)
+        else 0) *
       Real.exp (-(ξ₁ / 4)) * Real.exp (-(ξ₂ / 4)) := by
   dsimp only
-  rw [integral_three_poisson_binomWeight_local α β γ hk hj hε0 hε1]
+  rw [Finset.sum_congr rfl fun m hm =>
+    ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
+  rw [integral_three_poisson_binomWeight_local α β γ hk hj hε0 hε1,
+    Finset.sum_congr rfl fun m hm =>
+      ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
   set ξ₁ := ε * ((α : ℝ) + (γ : ℝ))
   set ξ₂ := ε * ((β : ℝ) + (γ : ℝ))
   set η := ε ^ 2 * (γ : ℝ)
@@ -4242,7 +4403,9 @@ private theorem cov_bd4_case0_eta_bound (α β γ : ℝ≥0) {ε : ℝ} (hε0 : 
       layerKernel ξ₁ * layerKernel ξ₂| ≤
       1030000 * η * Real.exp (-(ξ₁ / 4)) * Real.exp (-(ξ₂ / 4)) := by
   dsimp only
-  let bd4CoeffL : ℕ → ℝ := fun k => match k with | 0 => 1 | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0
+  let bd4CoeffL : ℕ → ℝ := fun k =>
+    if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+    else if k = 3 then -8 else 0
   let threePoissonTailEtaConst (k j : ℕ) : ℝ :=
     ∑ m ∈ Finset.Ico 1 (min k j + 1),
       (Nat.choose (k - 1) (m - 1) : ℝ) * (4 : ℝ) ^ (k - 1) * (4 : ℝ) ^ (j - m)
@@ -4292,7 +4455,8 @@ private theorem cov_bd4_case0_eta_bound (α β γ : ℝ≥0) {ε : ℝ} (hε0 : 
     intro k hk j hj
     rw [integral_three_poisson_binomWeight_local α β γ
       (by have := Finset.mem_range.mp hk; omega) (by have := Finset.mem_range.mp hj; omega)
-      hε0 hε1]
+      hε0 hε1, Finset.sum_congr rfl fun m hm =>
+        ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
     have hset : Finset.range (min k j + 1) = insert 0 (Finset.Ico 1 (min k j + 1)) := by
       ext m; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
     rw [hset, Finset.sum_insert (by simp)]
@@ -4305,6 +4469,10 @@ private theorem cov_bd4_case0_eta_bound (α β γ : ℝ≥0) {ε : ℝ} (hε0 : 
     rw [hprod_exp]
     have hmain := three_poisson_binomWeight_diff_main_eta k j hξ₁0 hξ₂0 hη0 hη1 hη2
     have htail := three_poisson_binomWeight_diff_tail_eta k j hξ₁0 hξ₂0 hη0 hη1 hη2
+    rw [Finset.sum_congr rfl fun m hm =>
+        ite_eq_left (by rcases Finset.mem_Ico.mp hm with ⟨_, hlt⟩; omega),
+      Finset.sum_congr rfl fun m hm =>
+        ite_eq_left (by rcases Finset.mem_Ico.mp hm with ⟨h1, hlt⟩; omega)] at htail
     have htri := abs_add_le
       (Real.exp (-ξ₁ - ξ₂ + η) *
           ((ξ₁ - η) ^ k / (k.factorial : ℝ) * ((ξ₂ - η) ^ j / (j.factorial : ℝ))) -
@@ -4369,9 +4537,12 @@ private theorem cov_bd4_shift_extra_bound_local (α β γ : ℝ≥0) {ε : ℝ}
       ∂poissonMeasure γ) ∂poissonMeasure β) ∂poissonMeasure α| ≤
       1800000 * ε * Real.exp (-(ξ₁ / 4)) * Real.exp (-(ξ₂ / 4)) := by
   dsimp only
-  let bd4CoeffL : ℕ → ℝ := fun k => match k with | 0 => 1 | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0
+  let bd4CoeffL : ℕ → ℝ := fun k =>
+    if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+    else if k = 3 then -8 else 0
   let bd4DiffCoeffL : ℕ → ℝ := fun k =>
-    match k with | 0 => -10 | 1 => 25 | 2 => -24 | 3 => 8 | _ => 0
+    if k = 0 then (-10 : ℝ) else if k = 1 then 25 else if k = 2 then -24
+    else if k = 3 then 8 else 0
   set ξ₁ := ε * ((α : ℝ) + (γ : ℝ))
   set ξ₂ := ε * ((β : ℝ) + (γ : ℝ))
   simp_rw [bd4SmearWeight_succ_sub_eq_sum_local, bd4SmearWeight_eq_sum_local, mul_assoc,
@@ -4389,10 +4560,12 @@ private theorem cov_bd4_shift_extra_bound_local (α β γ : ℝ≥0) {ε : ℝ}
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k hk => ?_)
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j hj => ?_)
           rw [abs_mul, abs_mul]
-          exact mul_le_mul_of_nonneg_left
-            (three_poisson_binomWeight_abs_bound_local α β γ (k := k) (j := j)
+          have habs_kj := three_poisson_binomWeight_abs_bound_local α β γ (k := k) (j := j)
               (by have := Finset.mem_range.mp hk; omega)
-              (by have := Finset.mem_range.mp hj; omega) hε0 hε1)
+              (by have := Finset.mem_range.mp hj; omega) hε0 hε1
+          rw [Finset.sum_congr rfl fun m hm =>
+            ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)] at habs_kj
+          exact mul_le_mul_of_nonneg_left habs_kj
             (mul_nonneg (abs_nonneg (bd4DiffCoeffL k)) (abs_nonneg (bd4CoeffL j)))
     _ = (∑ k ∈ Finset.range 4, ∑ j ∈ Finset.range 4,
           |bd4DiffCoeffL k| * |bd4CoeffL j| *
@@ -4416,7 +4589,9 @@ private theorem exists_measurable_bd4SmearWeight_sq_closed_local {ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
     ∃ f : ℝ → ℝ, Measurable f ∧
       ∀ lam : ℝ≥0, (∫ n : ℕ, (bd4SmearWeight ε n) ^ 2 ∂poissonMeasure lam) = f (ε * (lam : ℝ)) := by
-  let bd4CoeffL : ℕ → ℝ := fun k => match k with | 0 => 1 | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0
+  let bd4CoeffL : ℕ → ℝ := fun k =>
+    if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+    else if k = 3 then -8 else 0
   let f : ℝ → ℝ := fun ξ =>
     ∑ r' ∈ Finset.range 4, ∑ s' ∈ Finset.range 4,
       (bd4CoeffL r' * bd4CoeffL s') *
@@ -4460,7 +4635,9 @@ private theorem exists_measurable_bd4SmearWeight_sq_closed_local {ε : ℝ}
     rw [integral_finsetSum _ fun s' _ => hint r' s']
     refine Finset.sum_congr rfl fun s' hs' => ?_
     rw [integral_const_mul, integral_poisson_binomWeight_mul_local lam
-      (by have := Finset.mem_range.mp hr'; omega) (by have := Finset.mem_range.mp hs'; omega) ε]
+      (by have := Finset.mem_range.mp hr'; omega) (by have := Finset.mem_range.mp hs'; omega) ε,
+      Finset.sum_congr rfl fun m hm =>
+        ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
     congr 1
     rw [show -2 * ε * (lam : ℝ) + ε ^ 2 * (lam : ℝ) = -2 * (ε * (lam : ℝ)) + ε * (ε * (lam : ℝ))
         by ring, show ε ^ 2 * (lam : ℝ) = ε * (ε * (lam : ℝ)) by ring]
@@ -4699,9 +4876,12 @@ private theorem variance_smeared_offDiag_integrable_local (H : ℝ) (p x : Event
   have hDm : MeasurableSet D := (isOpen_openInterval p x).measurableSet
   let μD : Measure Event4 := (deSitter4Measure H).restrict D
   let P : Measure Event4 := m⁻¹ • μD
-  let bd4CoeffL : ℕ → ℝ := fun k => match k with | 0 => 1 | 1 => -9 | 2 => 16 | 3 => -8 | _ => 0
+  let bd4CoeffL : ℕ → ℝ := fun k =>
+    if k = 0 then (1 : ℝ) else if k = 1 then -9 else if k = 2 then 16
+    else if k = 3 then -8 else 0
   let bd4DiffCoeffL : ℕ → ℝ := fun k =>
-    match k with | 0 => -10 | 1 => 25 | 2 => -24 | 3 => 8 | _ => 0
+    if k = 0 then (-10 : ℝ) else if k = 1 then 25 else if k = 2 then -24
+    else if k = 3 then 8 else 0
   let bd4OffDiagSumL (u v : ℕ → ℝ) (ξ₁ ξ₂ η : ℝ) : ℝ :=
     ∑ k ∈ Finset.range 4, ∑ j ∈ Finset.range 4, (u k * v j) *
       (Real.exp (-ξ₁ - ξ₂ + η) *
@@ -4727,7 +4907,9 @@ private theorem variance_smeared_offDiag_integrable_local (H : ℝ) (p x : Event
     dsimp only [bd4OffDiagSumL]
     refine Finset.sum_congr rfl fun k hk => Finset.sum_congr rfl fun j hj => ?_
     rw [integral_three_poisson_binomWeight_local α β γ
-      (by have := Finset.mem_range.mp hk; omega) (by have := Finset.mem_range.mp hj; omega) hε0 hε1]
+      (by have := Finset.mem_range.mp hk; omega) (by have := Finset.mem_range.mp hj; omega) hε0 hε1,
+      Finset.sum_congr rfl fun m hm =>
+        ite_eq_left (by have := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm); omega)]
   let bd4OffDiagKernelL (y : Event4 × Event4) : ℝ :=
     ∫ a : ℕ, (∫ b : ℕ, (∫ c : ℕ,
       bd4SmearWeight ε (a + c + (if y.2 ∈ openInterval y.1 x then 1 else 0)) *
@@ -4858,11 +5040,13 @@ private theorem variance_smeared_offDiag_B0_le {H : ℝ} (hH : 0 < H)
     let μD := (deSitter4Measure H).restrict D
     let E4 : Event4 → ℝ := fun y => Real.exp (-((ε * (ρ : ℝ) / 4) * deSitter4DiamondVolume H y x))
     (∫ y : Event4 × Event4,
-        μD.real (openInterval y.1 x ∩ openInterval y.2 x) * (E4 y.1 * E4 y.2) ∂(μD.prod μD)) ≤
+        μD.real (openInterval y.1 x ∩ openInterval y.2 x) * (E4 y.1 * E4 y.2) ∂(μD.prod μD)) *
+      (H ^ 2 * (ε * (ρ : ℝ)) ^ 2 * Real.sqrt (ε * (ρ : ℝ))) ≤
       18432 * Real.sqrt 6 * Real.pi ^ 3 * ((x.1 - p.1) / (-x.1)) ^ 2 *
-        (1 + (x.1 - p.1) / (-x.1)) ^ 10 / (H ^ 2 * (ε * (ρ : ℝ)) ^ 2 * Real.sqrt (ε * (ρ : ℝ))) := by
+        (1 + (x.1 - p.1) / (-x.1)) ^ 10 := by
   classical
   dsimp only
+  rw [← le_div_iff₀ (by positivity : 0 < H ^ 2 * (ε * (ρ : ℝ)) ^ 2 * Real.sqrt (ε * (ρ : ℝ)))]
   let D : Set Event4 := openInterval p x
   have hDm : MeasurableSet D := (isOpen_openInterval p x).measurableSet
   let μD : Measure Event4 := (deSitter4Measure H).restrict D
@@ -4958,8 +5142,8 @@ private theorem variance_smeared_offDiag_B0_le {H : ℝ} (hH : 0 < H)
     rw [integral_prod_mul (f := fun y => if z ∈ openInterval y x then E4 y else 0)
       (g := fun y => if z ∈ openInterval y x then E4 y else 0), sq]
   rw [hrew_z]
-  have htrip := integral_triple_overlap_ds4_le hH hx hpx ha4
-  dsimp only at htrip
+  have htrip := (le_div_iff₀ (by positivity : 0 < H ^ 2 * a4 ^ 2 * Real.sqrt a4)).mpr
+    (integral_triple_overlap_ds4_le hH hx hpx ha4)
   refine htrip.trans (le_of_eq ?_)
   have hsq4 : Real.sqrt a4 = Real.sqrt (ε * (ρ : ℝ)) / 2 := by
     dsimp only [a4]
@@ -4977,10 +5161,11 @@ private theorem variance_smeared_offDiag_shift_le {H : ℝ} (hH : 0 < H)
     let μD := (deSitter4Measure H).restrict D
     let S12 : Set (Event4 × Event4) := {y | y.2 ∈ openInterval y.1 x}
     let E4 : Event4 → ℝ := fun y => Real.exp (-((ε * (ρ : ℝ) / 4) * deSitter4DiamondVolume H y x))
-    (∫ y : Event4 × Event4, S12.indicator (fun y => E4 y.1) y ∂(μD.prod μD)) ≤
-      64 * Real.sqrt 3 * Real.pi * ((x.1 - p.1) / (-x.1)) ^ 2 * (1 + (x.1 - p.1) / (-x.1)) ^ 2 /
-        (H ^ 2 * (ε * (ρ : ℝ)) * Real.sqrt (ε * (ρ : ℝ))) := by
+    (∫ y : Event4 × Event4, S12.indicator (fun y => E4 y.1) y ∂(μD.prod μD)) *
+      (H ^ 2 * (ε * (ρ : ℝ)) * Real.sqrt (ε * (ρ : ℝ))) ≤
+      64 * Real.sqrt 3 * Real.pi * ((x.1 - p.1) / (-x.1)) ^ 2 * (1 + (x.1 - p.1) / (-x.1)) ^ 2 := by
   dsimp only
+  rw [← le_div_iff₀ (by positivity : 0 < H ^ 2 * (ε * (ρ : ℝ)) * Real.sqrt (ε * (ρ : ℝ)))]
   let D : Set Event4 := openInterval p x
   have hDm : MeasurableSet D := (isOpen_openInterval p x).measurableSet
   let μD : Measure Event4 := (deSitter4Measure H).restrict D
@@ -5107,18 +5292,19 @@ private theorem variance_smeared_offDiag_sharp_bound4 {H : ℝ} (hH : 0 < H)
         (openInterval y x)).toNNReal : ℝ≥0) : ℝ) = (ρ : ℝ) * deSitter4DiamondVolume H y x) :
     let D := openInterval p x
     let T := (x.1 - p.1) / (-x.1)
-    (∫ s, (∑ ij ∈ (Finset.range s.1).offDiag,
+    ((∫ s, (∑ ij ∈ (Finset.range s.1).offDiag,
         (φD (s.2 ij.1) * bd4SmearWeight ε (natCountIn4 (openInterval (s.2 ij.1) x) s)) *
         (φD (s.2 ij.2) * bd4SmearWeight ε (natCountIn4 (openInterval (s.2 ij.2) x) s)))
       ∂spatialLaw r (m⁻¹ • (deSitter4Measure H).restrict D)) -
     (∫ s, (∑ i ∈ Finset.range s.1,
         φD (s.2 i) * bd4SmearWeight ε (natCountIn4 (openInterval (s.2 i) x) s))
-      ∂spatialLaw r (m⁻¹ • (deSitter4Measure H).restrict D)) ^ 2 ≤
+      ∂spatialLaw r (m⁻¹ • (deSitter4Measure H).restrict D)) ^ 2) *
+      (H ^ 2 * Real.sqrt (ε * (ρ : ℝ))) ≤
     M ^ 2 * (ρ : ℝ) * (1030000 * 18432 * Real.sqrt 6 * Real.pi ^ 3 * T ^ 2 * (1 + T) ^ 10 +
-      3600000 * 64 * Real.sqrt 3 * Real.pi * T ^ 2 * (1 + T) ^ 2) /
-      (H ^ 2 * Real.sqrt (ε * (ρ : ℝ))) := by
+      3600000 * 64 * Real.sqrt 3 * Real.pi * T ^ 2 * (1 + T) ^ 2) := by
   classical
   dsimp only
+  rw [← le_div_iff₀ (by positivity : 0 < H ^ 2 * Real.sqrt (ε * (ρ : ℝ)))]
   let D : Set Event4 := openInterval p x
   have hDm : MeasurableSet D := (isOpen_openInterval p x).measurableSet
   let μD : Measure Event4 := (deSitter4Measure H).restrict D
@@ -5408,9 +5594,11 @@ private theorem variance_smeared_offDiag_sharp_bound4 {H : ℝ} (hH : 0 < H)
       _ = _ := by
             have h12 : Integrable (fun y => B0 y + B1 y) (μD.prod μD) := hB0_int.add hB1_int
             rw [integral_add h12 hB2_int, integral_add hB0_int hB1_int]
-  have hB0_val := variance_smeared_offDiag_B0_le hH hx hpx ρ hερ_pos
+  have hB0_val := (le_div_iff₀ (by positivity : 0 < H ^ 2 * (ε * (ρ : ℝ)) ^ 2 * Real.sqrt (ε * (ρ : ℝ)))).mpr
+    (variance_smeared_offDiag_B0_le hH hx hpx ρ hερ_pos)
   dsimp only at hB0_val
-  have hshift_single := variance_smeared_offDiag_shift_le hH hx hpx ρ hερ_pos
+  have hshift_single := (le_div_iff₀ (by positivity : 0 < H ^ 2 * (ε * (ρ : ℝ)) * Real.sqrt (ε * (ρ : ℝ)))).mpr
+    (variance_smeared_offDiag_shift_le hH hx hpx ρ hερ_pos)
   dsimp only at hshift_single
   have hB2_eq_B1 : (∫ y : Event4 × Event4, S21.indicator (fun y => E4 y.2) y ∂(μD.prod μD)) =
       ∫ y : Event4 × Event4, S12.indicator (fun y => E4 y.1) y ∂(μD.prod μD) := by
@@ -5609,9 +5797,9 @@ theorem variance_smearedSprinkledOperator4_sharp_le
     have hdiag_le := (variance_smeared_diag_bound_local H p x ρ r m hε0 hε1 hρ_pos hfac
       hφDm hφD_bd hvol_eq hE_int).trans
       (mul_le_mul_of_nonneg_left hE_bound (by positivity : 0 ≤ (ρ : ℝ) * M ^ 2 * 200000))
-    have hoff_le := variance_smeared_offDiag_sharp_bound4 hH hx hpx ρ r m hε0 hε1 hρ_pos hε_pos
-      hfac hφDm hM0 hφD_bd hvol_eq
-    dsimp only at hoff_le
+    have hoff_le := (le_div_iff₀ (by positivity : 0 < H ^ 2 * Real.sqrt (ε * (ρ : ℝ)))).mpr
+      (variance_smeared_offDiag_sharp_bound4 hH hx hpx ρ r m hε0 hε1 hρ_pos hε_pos
+        hfac hφDm hM0 hφD_bd hvol_eq)
     have h1T8 : (1 + T) ^ 2 ≤ (1 + T) ^ 10 := by
       have h1 : (1 : ℝ) ≤ 1 + T := by linarith
       have h8 : (1 : ℝ) ≤ (1 + T) ^ 8 := one_le_pow₀ h1
@@ -6014,7 +6202,7 @@ private theorem variance_ge_sq_cov_div_var_local {Ω : Type*} [MeasurableSpace �
     dsimp only [t]; field_simp [hVY.ne']; ring
   linarith
 
-private theorem layerKernel_ge_threeFifths_local {ξ : ℝ} (h0 : 0 ≤ ξ) (h1 : ξ ≤ 1 / 30) :
+private theorem layerKernel_ge_threeFifths_local {ξ : ℝ} (h1 : ξ ≤ 1 / 30) :
     (3 / 5 : ℝ) ≤ layerKernel ξ := by
   unfold layerKernel layerPolynomial
   have hp : (7 / 10 : ℝ) ≤ 1 - 9 * ξ + 8 * ξ ^ 2 - 4 / 3 * ξ ^ 3 := by
@@ -6902,10 +7090,10 @@ private theorem integral_cone_tail_bound_1d_local {b r_y h τ_eq : ℝ}
       if s ≤ h then Real.pi ^ 2 * s / (4 * b * r_y ^ 2)
       else Real.pi ^ 2 * s / (2 * b * r_y ^ 2) * Real.exp (-(2 * b * τ_eq ^ 2 * (s - h) ^ 2))
     IntegrableOn bound_s (Set.Ioi (0 : ℝ)) volume ∧
-    (∫ s in Set.Ioi (0 : ℝ), bound_s s) =
+    (∫ s in Set.Ioi (0 : ℝ), bound_s s) * Real.sqrt (2 * b) =
       (Real.pi ^ 2 / (4 * b * r_y ^ 2)) *
-        (h ^ 2 / 2 + h * Real.sqrt Real.pi / (Real.sqrt (2 * b) * τ_eq) +
-          1 / (2 * b * τ_eq ^ 2)) := by
+        (h ^ 2 * Real.sqrt (2 * b) / 2 + h * Real.sqrt Real.pi / τ_eq +
+          Real.sqrt (2 * b) / (2 * b * τ_eq ^ 2)) := by
   dsimp only
   let bound_s : ℝ → ℝ := fun s =>
     if s ≤ h then Real.pi ^ 2 * s / (4 * b * r_y ^ 2)
@@ -7015,32 +7203,36 @@ private theorem integral_cone_tail_bound_1d_local {b r_y h τ_eq : ℝ}
     rw [hind, integral_indicator measurableSet_Ioi,
       integral_add (he1.const_mul _) (he2.const_mul _),
       integral_const_mul, integral_const_mul,
-      integral_exp_neg_mul_sq_Ioi hc, integral_mul_exp_neg_mul_sq_Ioi_local hc]
+      (eq_div_iff (by positivity)).mpr (integral_exp_neg_mul_sq_Ioi hc),
+      integral_mul_exp_neg_mul_sq_Ioi_local hc]
     have hsq : Real.sqrt (2 * b * τ_eq ^ 2) = Real.sqrt (2 * b) * τ_eq := by
       rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hτ_eq.le]
     rw [hsq]
     have hsb : Real.sqrt (2 * b) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
     field_simp [hb.ne', hr_y.ne', hτ_eq.ne', hsb]; ring
-  rw [hpart1, hpart2]; ring
+  rw [hpart1, hpart2]
+  have hsb : Real.sqrt (2 * b) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
+  field_simp [hb.ne', hr_y.ne', hτ_eq.ne', hsb]
+  ring
 
 private theorem integral_past_feedback_unit_le {T : ℝ} (hT : 0 < T) {dvec : Space3}
-    (_hD : ‖dvec‖ < T) {a h : ℝ} (ha : 0 < a) (hh : 0 < h)
+    {a h : ℝ} (ha : 0 < a) (hh : 0 < h)
     {y : Event4} (hy : y ∈ openInterval (-1 - T, dvec) (-1, 0))
     (hτ_lo : (T + ‖dvec‖) / 2 - h < -1 - y.1)
     (hτ_hi : -1 - y.1 < (T + ‖dvec‖) / 2)
     (hr_lo : 3 * ((T + ‖dvec‖) / 2) / 4 ≤ ‖y.2‖) :
-    let τ_eq := (T + ‖dvec‖) / 2
-    let b := a * (Real.pi / (48 * (1 + T) ^ 4))
     |a * ∫ z in openInterval (-1 - T, dvec) y,
         ((-10 + 25 * (a * deSitter4DiamondVolume 1 z (-1, 0)) -
           12 * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 2 +
           (4 / 3 : ℝ) * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 3) *
           Real.exp (-(a * deSitter4DiamondVolume 1 z (-1, 0))))
-        ∂deSitter4Measure 1| ≤
-      (1280 * (1 + T) ^ 4 / τ_eq ^ 2) *
-        (h ^ 2 / 2 + h * Real.sqrt Real.pi / (Real.sqrt (2 * b) * τ_eq) +
-          1 / (2 * b * τ_eq ^ 2)) := by
-  dsimp only
+        ∂deSitter4Measure 1| *
+      Real.sqrt (2 * (a * (Real.pi / (48 * (1 + T) ^ 4)))) ≤
+      (1280 * (1 + T) ^ 4 / ((T + ‖dvec‖) / 2) ^ 2) *
+        (h ^ 2 * Real.sqrt (2 * (a * (Real.pi / (48 * (1 + T) ^ 4)))) / 2 +
+          h * Real.sqrt Real.pi / ((T + ‖dvec‖) / 2) +
+          Real.sqrt (2 * (a * (Real.pi / (48 * (1 + T) ^ 4)))) /
+            (2 * (a * (Real.pi / (48 * (1 + T) ^ 4))) * ((T + ‖dvec‖) / 2) ^ 2)) := by
   let layerKernelDerivL : ℝ → ℝ := fun ξ =>
     (-10 + 25 * ξ - 12 * ξ ^ 2 + (4 / 3 : ℝ) * ξ ^ 3) * Real.exp (-ξ)
   set τ_eq : ℝ := (T + ‖dvec‖) / 2
@@ -7059,6 +7251,21 @@ private theorem integral_past_feedback_unit_le {T : ℝ} (hT : 0 < T) {dvec : Sp
   have hcT : 0 < cT := by dsimp only [cT]; positivity
   set b : ℝ := a * (Real.pi / (48 * (1 + T) ^ 4))
   have hb : 0 < b := by dsimp only [b]; positivity
+  have hsb_pos : 0 < Real.sqrt (2 * b) := Real.sqrt_pos.mpr (by positivity)
+  suffices hmain :
+      |a * ∫ z in openInterval (-1 - T, dvec) y,
+          ((-10 + 25 * (a * deSitter4DiamondVolume 1 z (-1, 0)) -
+            12 * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 2 +
+            (4 / 3 : ℝ) * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 3) *
+            Real.exp (-(a * deSitter4DiamondVolume 1 z (-1, 0))))
+          ∂deSitter4Measure 1| ≤
+        (1280 * (1 + T) ^ 4 / τ_eq ^ 2) *
+          (h ^ 2 / 2 + h * Real.sqrt Real.pi / (Real.sqrt (2 * b) * τ_eq) +
+            1 / (2 * b * τ_eq ^ 2)) by
+    have hmul := mul_le_mul_of_nonneg_right hmain hsb_pos.le
+    refine hmul.trans (le_of_eq ?_)
+    have hsb : Real.sqrt (2 * b) ≠ 0 := hsb_pos.ne'
+    field_simp [hτ_eq.ne', hb.ne', hsb]
   have hbc : b = a / 2 * cT := by
     dsimp only [b, cT]; field_simp [show (1 : ℝ) + T ≠ 0 by linarith]; ring
   let D : Set Event4 := openInterval (-1 - T, dvec) (-1, 0)
@@ -7367,7 +7574,15 @@ private theorem integral_past_feedback_unit_le {T : ℝ} (hT : 0 < T) {dvec : Sp
         have hmul := mul_le_mul_of_nonneg_left hlin
           (Real.exp_pos (-(2 * b * τ_eq ^ 2 * (s - h) ^ 2))).le
         refine hmul.trans (le_of_eq ?_); ring
-    obtain ⟨hbd_int, hbd_eval⟩ := integral_cone_tail_bound_1d_local hb hr_y hh hτ_eq
+    obtain ⟨hbd_int, hbd_eval'⟩ := integral_cone_tail_bound_1d_local hb hr_y hh hτ_eq
+    have hbd_eval : (∫ s in Set.Ioi (0 : ℝ), bound_s s) =
+        (Real.pi ^ 2 / (4 * b * r_y ^ 2)) *
+          (h ^ 2 / 2 + h * Real.sqrt Real.pi / (Real.sqrt (2 * b) * τ_eq) +
+            1 / (2 * b * τ_eq ^ 2)) := by
+      have hsb : Real.sqrt (2 * b) ≠ 0 := hsb_pos.ne'
+      apply mul_right_cancel₀ hsb
+      rw [hbd_eval']
+      field_simp [hb.ne', hr_y.ne', hτ_eq.ne', hsb]
     have hIoo_sub : Set.Ioo (0 : ℝ) (y.1 - (-1 - T)) ⊆ Set.Ioi (0 : ℝ) := fun _ hs => hs.1
     have hbd_int_Ioo : IntegrableOn bound_s (Set.Ioo (0 : ℝ) (y.1 - (-1 - T))) volume :=
       hbd_int.mono_set hIoo_sub
@@ -7413,14 +7628,15 @@ private theorem integral_past_feedback_unit_le {T : ℝ} (hT : 0 < T) {dvec : Sp
   exact mul_le_mul_of_nonneg_right hcoef hbrack
 
 private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
-    (hT : 0 < T) (hτ_le_T : τ_eq ≤ T) (hh : 0 < h) (hh_τ : h ≤ τ_eq) (hρp : 0 < ρ_p)
-    (hη_pos : 0 < η) (hη_le : η ≤ τ_eq / 8) :
+    (hh : 0 < h) (hρp : 0 < ρ_p) (hη_pos : 0 < η) (hη_le : η ≤ T)
+    (umax : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ)
+    (humax_m : Measurable fun p : ℝ × EuclideanSpace ℝ (Fin 2) => umax p.1 p.2)
+    (humax_bd : ∀ t ∈ Set.Ioo (-1 - τ_eq + h / 2) (-1 - τ_eq + h), ∀ wp,
+      0 ≤ umax t wp ∧ umax t wp ≤ T) :
     let Bstd : Set (ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2)))) :=
       {q | q.1 ∈ Set.Ioo (-1 - τ_eq + h / 2) (-1 - τ_eq + h) ∧
         ‖q.2.2‖ < ρ_p ∧
-        q.2.1 ∈ Set.Ioo
-          (Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2) - η / 2)
-          (Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2))}
+        q.2.1 ∈ Set.Ioo (umax q.1 q.2.2 - η / 2) (umax q.1 q.2.2)}
     ((volume : Measure ℝ).prod
       ((volume : Measure ℝ).prod (volume : Measure (EuclideanSpace ℝ (Fin 2))))).real Bstd =
       (h / 2) * (Real.pi * ρ_p ^ 2) * (η / 2) := by
@@ -7428,22 +7644,20 @@ private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
   let Bstd : Set (ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2)))) :=
     {q | q.1 ∈ Set.Ioo (-1 - τ_eq + h / 2) (-1 - τ_eq + h) ∧
       ‖q.2.2‖ < ρ_p ∧
-      q.2.1 ∈ Set.Ioo
-        (Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2) - η / 2)
-        (Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2))}
+      q.2.1 ∈ Set.Ioo (umax q.1 q.2.2 - η / 2) (umax q.1 q.2.2)}
   have hBstd_m : MeasurableSet Bstd := by
     have h1 : MeasurableSet {q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) |
         q.1 ∈ Set.Ioo (-1 - τ_eq + h / 2) (-1 - τ_eq + h)} :=
       measurableSet_Ioo.preimage measurable_fst
     have h2 : MeasurableSet {q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) | ‖q.2.2‖ < ρ_p} :=
       measurableSet_lt (measurable_snd.comp measurable_snd).norm measurable_const
-    have hm_umax : Measurable fun q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) =>
-        Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2) := by fun_prop
+    have hm_umax : Measurable fun q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) => umax q.1 q.2.2 :=
+      humax_m.comp (measurable_fst.prodMk (measurable_snd.comp measurable_snd))
     have h3 : MeasurableSet {q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) |
-        Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2) - η / 2 < q.2.1} :=
+        umax q.1 q.2.2 - η / 2 < q.2.1} :=
       measurableSet_lt (hm_umax.sub measurable_const) (measurable_fst.comp measurable_snd)
     have h4 : MeasurableSet {q : ℝ × (ℝ × (EuclideanSpace ℝ (Fin 2))) |
-        q.2.1 < Real.sqrt ((-1 - q.1) ^ 2 - ‖q.2.2‖ ^ 2)} :=
+        q.2.1 < umax q.1 q.2.2} :=
       measurableSet_lt (measurable_fst.comp measurable_snd) hm_umax
     exact h1.inter (h2.inter (h3.inter h4))
   let I_t : Set ℝ := Set.Ioo (-1 - τ_eq + h / 2) (-1 - τ_eq + h)
@@ -7452,11 +7666,7 @@ private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
       ((volume : Measure ℝ).prod (volume : Measure (EuclideanSpace ℝ (Fin 2))))) Bstd < ⊤ := by
     have hsub : Bstd ⊆ I_t ×ˢ (Set.Icc (-T) T ×ˢ Metric.closedBall (0 : (EuclideanSpace ℝ (Fin 2))) ρ_p) := by
       rintro ⟨t, u, wp⟩ ⟨ht, hwp, hu_lo, hu_hi⟩
-      have hτ_le : -1 - t ≤ T := by linarith [ht.1, hτ_le_T, hh]
-      have hτ_nn : 0 ≤ -1 - t := by linarith [ht.2, hh_τ]
-      have humax_le : Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2) ≤ T := by
-        rw [Real.sqrt_le_left hT.le]; nlinarith [sq_nonneg ‖wp‖]
-      have humax_nn : 0 ≤ Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2) := Real.sqrt_nonneg _
+      obtain ⟨humax_nn, humax_le⟩ := humax_bd t ht wp
       refine ⟨ht, ⟨by linarith, by linarith⟩, by rw [Metric.mem_closedBall, dist_zero_right]; exact hwp.le⟩
     refine (measure_mono hsub).trans_lt ?_
     rw [Measure.prod_prod, Measure.prod_prod]
@@ -7475,22 +7685,17 @@ private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
     by_cases ht : t ∈ I_t
     · rw [Set.indicator_of_mem ht]
       let S_t : Set (ℝ × (EuclideanSpace ℝ (Fin 2))) := {p2 | ‖p2.2‖ < ρ_p ∧
-        p2.1 ∈ Set.Ioo (Real.sqrt ((-1 - t) ^ 2 - ‖p2.2‖ ^ 2) - η / 2)
-          (Real.sqrt ((-1 - t) ^ 2 - ‖p2.2‖ ^ 2))}
+        p2.1 ∈ Set.Ioo (umax t p2.2 - η / 2) (umax t p2.2)}
       have hSt_m : MeasurableSet S_t := by
-        have hm1 : Measurable fun p2 : ℝ × (EuclideanSpace ℝ (Fin 2)) =>
-            Real.sqrt ((-1 - t) ^ 2 - ‖p2.2‖ ^ 2) := by fun_prop
+        have hm1 : Measurable fun p2 : ℝ × (EuclideanSpace ℝ (Fin 2)) => umax t p2.2 :=
+          humax_m.comp (measurable_const.prodMk measurable_snd)
         exact (measurableSet_lt measurable_snd.norm measurable_const).inter
           ((measurableSet_lt (hm1.sub measurable_const) measurable_fst).inter
             (measurableSet_lt measurable_fst hm1))
       have hfin_St : ((volume : Measure ℝ).prod (volume : Measure (EuclideanSpace ℝ (Fin 2)))) S_t < ⊤ := by
         have hsub : S_t ⊆ Set.Icc (-T) T ×ˢ Metric.closedBall (0 : (EuclideanSpace ℝ (Fin 2))) ρ_p := by
           rintro ⟨u, wp⟩ ⟨hwp, hu_lo, hu_hi⟩
-          have hτ_le : -1 - t ≤ T := by linarith [ht.1, hτ_le_T, hh]
-          have hτ_nn : 0 ≤ -1 - t := by linarith [ht.2, hh_τ]
-          have humax_le : Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2) ≤ T := by
-            rw [Real.sqrt_le_left hT.le]; nlinarith [sq_nonneg ‖wp‖]
-          have humax_nn : 0 ≤ Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2) := Real.sqrt_nonneg _
+          obtain ⟨humax_nn, humax_le⟩ := humax_bd t ht wp
           refine ⟨⟨by linarith, by linarith⟩, by rw [Metric.mem_closedBall, dist_zero_right]; exact hwp.le⟩
         refine (measure_mono hsub).trans_lt ?_
         rw [Measure.prod_prod]
@@ -7512,8 +7717,8 @@ private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
         by_cases hwp : wp ∈ B2
         · rw [Set.indicator_of_mem hwp]
           have hwp_lt : ‖wp‖ < ρ_p := by rwa [Metric.mem_ball, dist_zero_right] at hwp
-          let a_u : ℝ := Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2) - η / 2
-          let b_u : ℝ := Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2)
+          let a_u : ℝ := umax t wp - η / 2
+          let b_u : ℝ := umax t wp
           have hfun2 : (fun u : ℝ => S_t.indicator (fun _ => (1 : ℝ)) (u, wp)) =
               (Set.Ioo a_u b_u).indicator (1 : ℝ → ℝ) := by
             funext u; by_cases hu : u ∈ Set.Ioo a_u b_u
@@ -7545,8 +7750,8 @@ private theorem volume_lower_cap_bstd_local {T τ_eq h ρ_p η : ℝ}
 private theorem lower_cap_geom_local {T : ℝ} (hT : 0 < T) {dvec : Space3}
     (hD : ‖dvec‖ < T) {τ_eq r_eq h ρ_p η : ℝ}
     (hτ_def : τ_eq = (T + ‖dvec‖) / 2) (hr_def : r_eq = (T - ‖dvec‖) / 2)
-    (hh : 0 < h) (hρp : 0 < ρ_p) (hη_pos : 0 < η)
-    (hh_r : h ≤ r_eq / 2) (hh_τ : h ≤ τ_eq / 8)
+    (hh : 0 < h) (hη_pos : 0 < η)
+    (hh_τ : h ≤ τ_eq / 8)
     (hρp_le : ρ_p ≤ 3 * τ_eq / 4)
     (hρp_nz : dvec ≠ 0 → ρ_p ^ 2 ≤ τ_eq * r_eq * h / (8 * T))
     (hη_τ : η ≤ τ_eq / 8) (hη_r : η ≤ r_eq / (2 * T) * h)
@@ -7664,7 +7869,7 @@ private theorem exists_unit_lower_cap_local {T : ℝ} (hT : 0 < T) {dvec : Space
       (T = 1 → dvec = 0 → (1 / 10 ^ 6 : ℝ) < c₀ ∧ a₀ ≤ (10 ^ 12 : ℝ)) ∧
       ∀ {a : ℝ}, a₀ ≤ a →
         ∃ A0 : Set Event4, MeasurableSet A0 ∧ A0 ⊆ openInterval (-1 - T, dvec) (-1, 0) ∧
-          (6 * c₀ / Real.sqrt a) ≤ (deSitter4Measure 1).real A0 ∧
+          6 * c₀ ≤ Real.sqrt a * (deSitter4Measure 1).real A0 ∧
           ∀ y ∈ A0, (1 / 4 : ℝ) ≤
             layerKernel (a * deSitter4DiamondVolume 1 y (-1, 0)) +
               a * ∫ z in openInterval (-1 - T, dvec) y,
@@ -7745,7 +7950,6 @@ private theorem exists_unit_lower_cap_local {T : ℝ} (hT : 0 < T) {dvec : Space
   have ha_pos : 0 < a := lt_of_lt_of_le hA ha
   set η : ℝ := 1 / (5 * Real.sqrt a)
   have hη_pos : 0 < η := by positivity
-  have hh_r : h ≤ r_eq / 2 := min_le_left _ _
   have hh_τ : h ≤ τ_eq / 8 := (min_le_right _ _).trans (min_le_left _ _)
   have hh_K : h ≤ 1 / Real.sqrt (3 * K_bar) := (min_le_right _ _).trans (min_le_right _ _)
   have hρp_le : ρ_p ≤ 3 * τ_eq / 4 := by
@@ -7823,15 +8027,24 @@ private theorem exists_unit_lower_cap_local {T : ℝ} (hT : 0 < T) {dvec : Space
     have hφ2 : (φ y).2 = space3SplitEquiv (L.symm y.2) := rfl
     rw [hφ1] at ht hu_lo hu_hi
     rw [hφ2] at hwp hu_lo hu_hi
-    exact lower_cap_geom_local hT hD rfl rfl hh hρp hη_pos hh_r hh_τ hρp_le hρp_nz hη_τ hη_r
+    exact lower_cap_geom_local hT hD rfl rfl hh hη_pos hh_τ hρp_le hρp_nz hη_τ hη_r
       space3SplitEquiv_symm_norm_sq space3SplitEquiv_symm_inner_single0 hL_dvec ht hwp hu_lo hu_hi
   have hA0_sub : A0 ⊆ openInterval (-1 - T, dvec) (-1, 0) := fun y hy => (hgeom y hy).1
   have hvol_Bstd : ((volume : Measure ℝ).prod
       ((volume : Measure ℝ).prod (volume : Measure (EuclideanSpace ℝ (Fin 2))))).real Bstd =
       (h / 2) * (Real.pi * ρ_p ^ 2) * (η / 2) :=
-    volume_lower_cap_bstd_local hT (by dsimp only [τ_eq]; linarith) hh (by linarith [hh_τ])
-      hρp hη_pos hη_τ
-  have hvol_A0 : (6 * c₀ / Real.sqrt a) ≤ (deSitter4Measure 1).real A0 := by
+    volume_lower_cap_bstd_local (T := T) hh hρp hη_pos
+      (by
+        have hτT : τ_eq ≤ T := by dsimp only [τ_eq]; linarith
+        linarith [hη_τ])
+      (fun t wp => Real.sqrt ((-1 - t) ^ 2 - ‖wp‖ ^ 2))
+      (by fun_prop)
+      (fun t ht wp => ⟨Real.sqrt_nonneg _, by
+        have hτ_le : -1 - t ≤ T := by dsimp only [τ_eq] at ht; linarith [ht.1, hh]
+        have hτ_nn : 0 ≤ -1 - t := by linarith [ht.2, hh_τ]
+        rw [Real.sqrt_le_left hT.le]; nlinarith [sq_nonneg ‖wp‖]⟩)
+  have hvol_A0 : 6 * c₀ ≤ Real.sqrt a * (deSitter4Measure 1).real A0 := by
+    rw [← div_le_iff₀' (Real.sqrt_pos.mpr ha_pos)]
     have hvol_eq : volume.real A0 = (h / 2) * (Real.pi * ρ_p ^ 2) * (η / 2) := by
       rw [Measure.real, ← hφ_mp.measure_preimage hBstd_m.nullMeasurableSet] at hvol_Bstd
       exact hvol_Bstd
@@ -7876,20 +8089,31 @@ private theorem exists_unit_lower_cap_local {T : ℝ} (hT : 0 < T) {dvec : Space
     have h4 : a * (Real.pi / 6 * η ^ 2) = Real.pi / 150 := by
       dsimp only [η]; rw [div_pow, mul_pow, Real.sq_sqrt ha_pos.le]; field_simp [ha_pos.ne']; ring
     linarith [Real.pi_lt_four]
-  have hV0 : 0 ≤ a * deSitter4DiamondVolume 1 y (-1, 0) := by
-    have : 0 ≤ deSitter4DiamondVolume 1 y (-1, 0) := by
-      rw [← deSitter4Measure_openInterval_eq one_pos (by norm_num) hyD.2]; exact ENNReal.toReal_nonneg
-    exact mul_nonneg ha_pos.le this
   have hlk : (3 / 5 : ℝ) ≤ layerKernel (a * deSitter4DiamondVolume 1 y (-1, 0)) :=
-    layerKernel_ge_threeFifths_local hV0 hV_le
+    layerKernel_ge_threeFifths_local hV_le
   have hτ_def : τ_eq = (T + ‖dvec‖) / 2 := rfl
-  have hP := integral_past_feedback_unit_le hT hD ha_pos hh hyD
+  have hP' := integral_past_feedback_unit_le hT ha_pos hh hyD
     (by rw [← hτ_def]; exact hτ_lo) (by rw [← hτ_def]; linarith) (by rw [← hτ_def]; exact hr_lo)
-  dsimp only at hP
-  rw [← hτ_def] at hP
   set b : ℝ := a * (Real.pi / (48 * (1 + T) ^ 4))
   have h1T_pos : 0 < 1 + T := by linarith
   have hb_pos : 0 < b := by dsimp only [b]; positivity
+  have hP : |a * ∫ z in openInterval (-1 - T, dvec) y,
+      ((-10 + 25 * (a * deSitter4DiamondVolume 1 z (-1, 0)) -
+        12 * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 2 +
+        (4 / 3 : ℝ) * (a * deSitter4DiamondVolume 1 z (-1, 0)) ^ 3) *
+        Real.exp (-(a * deSitter4DiamondVolume 1 z (-1, 0))))
+      ∂deSitter4Measure 1| ≤
+      (1280 * (1 + T) ^ 4 / τ_eq ^ 2) *
+        (h ^ 2 / 2 + h * Real.sqrt Real.pi / (Real.sqrt (2 * b) * τ_eq) +
+          1 / (2 * b * τ_eq ^ 2)) := by
+    have hsb_pos : 0 < Real.sqrt (2 * b) := Real.sqrt_pos.mpr (by positivity)
+    rw [← hτ_def] at hP'
+    change _ * Real.sqrt (2 * b) ≤ (1280 * (1 + T) ^ 4 / τ_eq ^ 2) *
+      (h ^ 2 * Real.sqrt (2 * b) / 2 + h * Real.sqrt Real.pi / τ_eq +
+        Real.sqrt (2 * b) / (2 * b * τ_eq ^ 2)) at hP'
+    refine le_of_mul_le_mul_right (hP'.trans (le_of_eq ?_)) hsb_pos
+    have hsb : Real.sqrt (2 * b) ≠ 0 := hsb_pos.ne'
+    field_simp [hτ.ne', hb_pos.ne', hsb]
   have h2b_ge : a / (8 * (1 + T) ^ 4) ≤ 2 * b := by
     dsimp only [b]
     have hpi3 : (3 : ℝ) ≤ Real.pi := Real.pi_gt_three.le
@@ -8049,7 +8273,9 @@ private theorem exists_variance_const_one_lower_bound_local
     by_contra hle; have h0 : (ρ : ℝ) = 0 := le_antisymm (not_lt.mp hle) ρ.coe_nonneg
     rw [h0, mul_zero] at hερ_pos; exact lt_irrefl 0 hερ_pos
   have hε_pos : 0 < ε := by nlinarith
-  obtain ⟨A0, hA0_m, hA0_sub, hA0_vol, hA0_pt⟩ := hcap ha_ge
+  obtain ⟨A0, hA0_m, hA0_sub, hA0_vol', hA0_pt⟩ := hcap ha_ge
+  have hA0_vol : 6 * c₀ / Real.sqrt a ≤ (deSitter4Measure 1).real A0 :=
+    (div_le_iff₀' (Real.sqrt_pos.mpr ha_pos)).mpr hA0_vol'
   let st : Event4 → Event4 := fun z => (lam * z.1, x.2 + lam • z.2)
   let stInv : Event4 → Event4 := fun w => (lam⁻¹ * w.1, lam⁻¹ • (w.2 - x.2))
   let stEquiv : Event4 ≃ᵐ Event4 :=
