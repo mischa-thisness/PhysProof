@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
-error: -- Found 4 errors in 93069 declarations (plus 81666 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 2 errors in 93069 declarations (plus 81666 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -307,8 +307,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 #check PhysProof.GapAudit.expert_talk_gate_has_no_verifier_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `verified` -/
 #check PhysProof.GapAudit.values_codification_meets_is_ought_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `describes` -/
 #check PhysProof.GapAudit.deploy_tools_not_minds_is_ought_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `verified` -/
-#check @PhysProof.GapAudit.compression_is_not_understanding_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `q` -/
-#check @PhysProof.GapAudit.workspace_monitoring_sufficiency_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `u` -/
 
 -- PhysProof.Geometry.FiberBundle.AssociatedBundle
 #check @PhysProof.CovariantDerivativeAssoc /- explicit non-Prop data/type binder(s) never used in body or conclusion: `PB` -/
@@ -1757,11 +1755,15 @@ assert_pure_kernel PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integ
 assert_pure_kernel PhysProof.EinsteinFromClausius.exists_lightBeam
 assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_light_beams
 assert_pure_kernel PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
+assert_pure_kernel PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+assert_pure_kernel PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+assert_pure_kernel PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+assert_pure_kernel PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 428 headlines probed: 0 refutable, 0 bumped-universe, 417/417 project premise heads witnessed
+info: 432 headlines probed: 0 refutable, 0 bumped-universe, 417/417 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

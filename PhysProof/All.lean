@@ -580,6 +580,7 @@ import PhysProof.Foundations.ItFromBit.YesNoQuestions
 import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
 import PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
 import PhysProof.Foundations.Metatheory.AwarenessRevElephantBridge
+import PhysProof.Foundations.Metatheory.CausalInterventionSeparation
 import PhysProof.Foundations.Metatheory.ChiangTest
 import PhysProof.Foundations.Metatheory.CommonModelCompiled
 import PhysProof.Foundations.Metatheory.CompressionIntelligence
@@ -616,6 +617,7 @@ import PhysProof.Foundations.Metatheory.VerifiedTypeInference
 import PhysProof.Foundations.Metatheory.VerifiedTypeInferenceCore
 import PhysProof.Foundations.Metatheory.VerifiedTypeInferenceExamples
 import PhysProof.Foundations.Metatheory.VerifiedTypeInferenceLevels
+import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
 import PhysProof.Foundations.Metatheory.WorkspaceNetwork
 import PhysProof.Foundations.NeuralControl.SimplexEnvelope0
 import PhysProof.Foundations.PhysicalConstants
@@ -996,6 +998,7 @@ import PhysProof.Physics.Gravity.ChargedAndDeSitterBlackHoles
 import PhysProof.Physics.Gravity.ClausiusEinsteinEquivalence
 import PhysProof.Physics.Gravity.ClausiusHorizon
 import PhysProof.Physics.Gravity.ClausiusTraceFreeEquivalence
+import PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
 import PhysProof.Physics.Gravity.CoherentEntropyAreaEinsteinEquiv
 import PhysProof.Physics.Gravity.ContractedBianchi
 import PhysProof.Physics.Gravity.ConvergentAreaObstruction
@@ -1555,6 +1558,7 @@ import PhysProof.Physics.Quantum.GridVariational
 import PhysProof.Physics.Quantum.GroverThreeQubit
 import PhysProof.Physics.Quantum.HOMDetectionResponse
 import PhysProof.Physics.Quantum.HOMMeasurementBridge
+import PhysProof.Physics.Quantum.HaarRandomStatePurity
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Physics.Quantum.HermiteCompleteness
 import PhysProof.Physics.Quantum.HermiteFunctionSchwartz
@@ -1580,6 +1584,7 @@ import PhysProof.Physics.Quantum.NeutronGravityPhase
 import PhysProof.Physics.Quantum.NoBoundarySaddle
 import PhysProof.Physics.Quantum.OppenheimDecoherenceTradeoff
 import PhysProof.Physics.Quantum.PBRTheorem
+import PhysProof.Physics.Quantum.PageCurveTentBounds
 import PhysProof.Physics.Quantum.PageWoottersClockPOVM
 import PhysProof.Physics.Quantum.PageWoottersConditioning
 import PhysProof.Physics.Quantum.PageWoottersFiniteHamiltonian

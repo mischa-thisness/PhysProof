@@ -32,7 +32,7 @@ theorem no_computable_prefix_optimal_finder (k : ℕ) :
 
 theorem compression_optimal_gap_classified :
     classifyEntropyClaim .optimalCompressorIsIdeal = .permanentGap ∧
-    compressionPermanentGaps.length = 2 :=
+    compressionPermanentGaps.length = 1 :=
   ⟨rfl, rfl⟩
 
 theorem asymptotic_mdl_compression_dichotomy.{u} {X Y : Type u}
@@ -68,7 +68,7 @@ theorem asymptotic_mdl_compression_dichotomy_concrete :
       ∀ x, x ∈ Code.eval (ofNat Code (g x)) 0 ∧
         natPrefixLen (g x) ≤ natPrefixLen (Kc x) + k) ∧
     classifyEntropyClaim .optimalCompressorIsIdeal = .permanentGap ∧
-    compressionPermanentGaps.length = 2 :=
+    compressionPermanentGaps.length = 1 :=
   ⟨no_computable_finder_up_to_additive_bits,
    no_computable_prefix_optimal_finder,
    rfl,

@@ -180,21 +180,17 @@ theorem jlens_true_workspace_gap
     ∃ W : Set E, JSpace v k ⊆ W ∧ W.Nonempty := by
   sorry
 
-theorem workspace_monitoring_sufficiency_gap
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u : E) :
-    ∃ misalignedBypassOccurs : Prop,
-      misalignedBypassOccurs ∨ ¬ misalignedBypassOccurs := by
-  sorry
-
 def workspacePermanentGaps : List String :=
-  [ "jlens_true_workspace_gap"
-  , "workspace_monitoring_sufficiency_gap" ]
+  [ "jlens_true_workspace_gap" ]
+
+def workspaceAnsweredGaps : List String :=
+  [ "PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm" ]
 
 example : allFindings.length = 13 := rfl
 
 example :
     (allFindings.filter (fun f => receiveFinding f == .openQuestion)).length =
-      workspacePermanentGaps.length := by decide
+      workspacePermanentGaps.length + workspaceAnsweredGaps.length := by decide
 
 example :
     layerRegime ⟨58, by omega⟩ = .workspace ∧

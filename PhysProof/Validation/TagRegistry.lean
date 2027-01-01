@@ -248,6 +248,10 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Quantum.PageCurveTentBounds
+import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
+import PhysProof.Foundations.Metatheory.CausalInterventionSeparation
+import PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
 import PhysProof.Physics.Gravity.LightBeamExistence
 import PhysProof.Physics.Gravity.WavesThatLookLikeHeat
 import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
@@ -5682,6 +5686,27 @@ add_to_lit_ref BIB "Burnett1989" "oscillating waves" PhysProof.EinsteinFromClaus
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "shear as entropy" PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
 assert_premises_not_refutable PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
 
+add_to_phys_tag "PP-0557" "Page tent entropy bounds" PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+add_to_lit_ref BIB "Lubkin1978" "average purity" PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+add_to_lit_ref BIB "Page1993" "average entropy" PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+assert_premises_not_refutable PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+
+add_to_phys_tag "PP-0558" "What a monitor can miss" PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+add_to_lit_ref BIB "CoverThomas2006" "Ch. 2" PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+assert_premises_not_refutable PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+
+add_to_phys_tag "PP-0559" "Seeing is not doing" PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+add_to_phys_tier kernel_pure "empirical-epistemic" PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+add_to_lit_ref BIB "Pearl2009Causality" "seeing and doing" PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+assert_premises_not_refutable PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+
+add_to_phys_tag "PP-0560" "Heat rule = area balance" PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+add_to_lit_ref BIB "Jacobson1995" "the heat rule" PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+assert_premises_not_refutable PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6334,5 +6359,16 @@ register_nontrivial_witness
   PhysProof.TagRegistry.exists_fairCoinRule
   PhysProof.Metatheory.SequentialCompressorBarrier.sequential_compressor_example_and_controls
   "the rule that gives each of the 2^n strings of length n the same chance"
+
+theorem exists_invariantLaw_twoQubits :
+    ∃ μ : MeasureTheory.Measure (Ket (Fin 2 × Fin 2)),
+      MeasureTheory.IsProbabilityMeasure μ ∧ PhysProof.HaarRandomStatePurity.IsUnitaryInvariant μ :=
+  PhysProof.HaarRandomStatePurity.haar_purity_exists_measure_and_witnesses.1 (Fin 2) (Fin 2)
+
+register_nontrivial_witness
+  PhysProof.HaarRandomStatePurity.IsUnitaryInvariant
+  PhysProof.TagRegistry.exists_invariantLaw_twoQubits
+  PhysProof.PageCurveTentBounds.page_tent_witnesses_and_controls
+  "the even random choice of a state of two qubits; a fixed state is not of this kind"
 
 end PhysProof.TagRegistry

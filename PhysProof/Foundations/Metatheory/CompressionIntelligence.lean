@@ -101,13 +101,6 @@ theorem compression_claims_audit :
     (allEntropyClaims.filter (fun c => classifyEntropyClaim c == .permanentGap)).length = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
-theorem compression_is_not_understanding :
-    ∀ {α : Type} [Fintype α] (p q : FinDist α), (∀ i, 0 < q.prob i) →
-      (∃ r₀ : FinDist α, r₀ ≠ p) →
-      ∃ understands : FinDist α → Prop,
-        understands p ∧ ∃ r : FinDist α, ¬ understands r := by
-  sorry
-
 theorem loss_minimization_is_not_agency :
     ∀ {α : Type} [Fintype α] (p : FinDist α),
       (∃ r₀ : FinDist α, r₀ ≠ p) →
@@ -116,8 +109,7 @@ theorem loss_minimization_is_not_agency :
   sorry
 
 def compressionPermanentGaps : List String :=
-  [ "compression_is_not_understanding"
-  , "loss_minimization_is_not_agency" ]
+  [ "loss_minimization_is_not_agency" ]
 
 inductive CrossEntropyClaim
   | zippingRecoversLanguageTrees
@@ -280,7 +272,7 @@ example : allEntropyClaims.length = 8 := rfl
 example : allCrossEntropyClaims.length = 9 := rfl
 example : allEntropyClaims.length + allCrossEntropyClaims.length = 17 := rfl
 
-example : compressionPermanentGaps.length = 2 := rfl
+example : compressionPermanentGaps.length = 1 := rfl
 
 end PhysProof.Metatheory.Compression
 

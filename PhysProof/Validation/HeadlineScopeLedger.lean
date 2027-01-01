@@ -329,6 +329,10 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Quantum.PageCurveTentBounds
+import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
+import PhysProof.Foundations.Metatheory.CausalInterventionSeparation
+import PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
 import PhysProof.Physics.Gravity.LightBeamExistence
 import PhysProof.Physics.Gravity.WavesThatLookLikeHeat
 import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
@@ -348,7 +352,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 428 root headlines (467 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 432 root headlines (471 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3449,6 +3453,34 @@ headline_scope PhysProof.EinsteinFromClausius.vacuum_waves_cost_area_like_matter
   (axioms := [])
   (not_verified := "Waves from real sources, other beams, a stretch beyond 1. For n = 0 the bound exceeds the whole effect. No entropy of waves is derived.")
 
+headline_scope PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+  (pillar := "quantum-info")
+  (source := "Lubkin (1978): average purity (m+n)/(mn+1). Page (1993): average entropy of a part. The bounds within ln 2 of the smaller part's maximum are proved here from the purity")
+  (grade := special_case "finite dimension, average over random pure states")
+  (axioms := [])
+  (not_verified := "Page's exact average, what one single state does, and black holes or any gravity. The even random choice of the state is put in.")
+
+headline_scope PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+  (pillar := "empirical-epistemic")
+  (source := "Own statement with conditional mutual information (Cover and Thomas 2006, Ch. 2). It replaces the empty gap statement workspace_monitoring_sufficiency_gap")
+  (grade := special_case "finite tables of chances, a monitor that reads exactly")
+  (axioms := [])
+  (not_verified := "Real networks, noisy monitors and the safety of a system. Harm is any number attached to an action.")
+
+headline_scope PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+  (pillar := "empirical-epistemic")
+  (source := "Pearl (2009), Causality: equal observations allow different effects of an intervention. Own example; it replaces the empty gap statement compression_is_not_understanding")
+  (grade := special_case "three models of two yes/no quantities")
+  (axioms := [])
+  (not_verified := "What understanding is, questions of the kind what would have been, and larger systems.")
+
+headline_scope PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995). Own link: his heat rule to first order and the balance of wave entropy and area are, for these waves, both the weak-field equation")
+  (grade := special_case "weak field on flat space, waves of a free massive field")
+  (axioms := [])
+  (not_verified := "The heat rule and its rate 1/4G, which are put in, and a horizon that is more than one light ray. Waves without mass, or acting back on space.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3518,7 +3550,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 428
+assert_headline_scope_count 432
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

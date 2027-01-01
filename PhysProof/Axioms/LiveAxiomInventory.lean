@@ -185,7 +185,6 @@ public def pinnedUnusedAnonPropHypDecls : Array String := #[
   "PhysProof.FredenhagenNet.collar_empty",
   "PhysProof.FreeScalarCPTWightman.cpt_intertwine",
   "PhysProof.GapAudit.boxological_alignment_not_verification_holds",
-  "PhysProof.GapAudit.compression_is_not_understanding_holds",
   "PhysProof.GapAudit.deploy_tools_not_minds_is_ought_holds",
   "PhysProof.GapAudit.expert_talk_gate_has_no_verifier_holds",
   "PhysProof.GapAudit.first_person_voice_tension_holds",

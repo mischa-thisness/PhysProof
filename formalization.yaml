@@ -2856,4 +2856,24 @@ alignment:
       module: PhysProof.Physics.Gravity.WavesThatLookLikeHeat
       status: special_case
       note: "PP-0545; gravity-holography; one explicit family of plane waves, one beam against them"
+    - source: "Lubkin (1978) and Page (1993): a random pure state of two finite parts has on average an entropy of one part between min(ln m, ln n) - ln 2 and min(ln m, ln n)"
+      lean: PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bounds
+      module: PhysProof.Physics.Quantum.PageCurveTentBounds
+      status: special_case
+      note: "PP-0557; quantum-info; Page's exact sum is not proved; the average purity (m+n)/(mn+1) is exact"
+    - source: "Own statement with conditional mutual information: if two inputs look the same to the monitor and lead to different actions, then information about the input reaches the action past the monitor"
+      lean: PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
+      module: PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
+      status: special_case
+      note: "PP-0558; empirical-epistemic; finite tables of chances; harm is any number attached to an action"
+    - source: "Pearl (2009): three models of two yes/no quantities give the same observations, so every predictor scores the same on them, and yet an intervention has effects that differ by at least 1/3"
+      lean: PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
+      module: PhysProof.Foundations.Metatheory.CausalInterventionSeparation
+      status: special_case
+      note: "PP-0559; empirical-epistemic; X causes Y, Y causes X, or a common cause without an arrow between them"
+    - source: "After Jacobson (1995): for the waves of a free massive field on flat space, his heat rule to first order holds exactly if the balance of entropy and area holds, and exactly if Einstein's weak-field equation holds"
+      lean: PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+      module: PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
+      status: special_case
+      note: "PP-0560; gravity-holography; the heat rule and the rate 1/4G are put in; the bend of space is smooth and fades fast enough"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
