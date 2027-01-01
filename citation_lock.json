@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-01T06:43:49Z",
+  "generated_at_utc": "2027-01-01T07:02:13Z",
   "sources": {
-    "references_bib_sha256": "8c25baf6b2d03df18b9a92de86fe034072c8ea25d704f641a9b5760812463572",
-    "tag_registry_sha256": "b913827eff23a7b7046c396dd9c6c496333aad71e3ed94f506f56250b6dacb13",
+    "references_bib_sha256": "567e7bc8ce561857073721d70a24a6a4f26b64b88d758b87d7e64bad64c93123",
+    "tag_registry_sha256": "51da67cadf378eeed0505f043e8541959e2424f36e6f0024b397605b4c6bf6dd",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 569,
-    "total_canonical_entries": 818
+    "references_bib_count": 570,
+    "total_canonical_entries": 820
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -368,6 +368,7 @@
     "MarsdenWest2001": "doi:10.1017/s096249290100006x",
     "MarsdenWest2001DiscreteMechanics": "doi:10.1017/s096249290100006x",
     "MartinLof1966": "doi:10.1016/s0019-9958(66)80018-9",
+    "MartinezRodriguezRuizRodriguez2026": "doi:10.1002/andp.70214",
     "Masanes2011DerivationQM": "doi:10.1088/1367-2630/13/6/063001",
     "Masanes2014BlochBall": "doi:10.1063/1.4903510",
     "MassarPopescu1995": "doi:10.1103/physrevlett.74.1259",
@@ -3726,6 +3727,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2602.00422": {
+      "canonical_key": "arxiv:2602.00422",
+      "kind": "arxiv",
+      "identifier": "2602.00422",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MartinezRodriguezRuizRodriguez2026"
+      ],
+      "files": [],
+      "source_sha256": "03eaaf175cb4d1457fccc568bb44b76cf6270192b2db0de5b8f20e4be2145477",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2027-01-01T07:02:13Z",
+      "resolved": {
+        "title": "Jacobson's thermodynamic approach to classical gravity applied to non-Riemannian geometries: remarks on the simplicity of Nature",
+        "authors": [
+          "Jhan N. Martinez",
+          "Jose F. Rodriguez-Ruiz",
+          "Yeinzon Rodriguez"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2603.08139": {
       "canonical_key": "arxiv:2603.08139",
       "kind": "arxiv",
@@ -5571,6 +5601,36 @@
           "Kottler, Friedrich"
         ],
         "year": 1918,
+        "container": "Annalen der Physik"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1002/andp.70214": {
+      "canonical_key": "doi:10.1002/andp.70214",
+      "kind": "doi",
+      "identifier": "10.1002/andp.70214",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MartinezRodriguezRuizRodriguez2026"
+      ],
+      "files": [],
+      "source_sha256": "7a65338575ee164ade0c0b9e9e44ba3213fbbacaccea176fde5dbd4cdb850882",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2027-01-01T07:02:13Z",
+      "resolved": {
+        "title": "Jacobson's Thermodynamic Approach to Classical Gravity Applied to Non‐Riemannian Geometries: Remarks on the Simplicity of Nature",
+        "authors": [
+          "Martínez, Jhan N.",
+          "Rodríguez‐Ruiz, José F.",
+          "Rodríguez, Yeinzon"
+        ],
+        "year": 2026,
         "container": "Annalen der Physik"
       },
       "semantic_match": true,
