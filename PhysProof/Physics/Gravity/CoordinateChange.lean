@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ContractedBianchi
 
-/-! Change of Coordinates — Under a smooth change of coordinates with invertible Jacobian, the Christoffel symbols of a metric change by the usual rule and the Ricci tensor changes like a tensor, so vacuum does not depend on the coordinates. -/
+/-! Change of Coordinates — Under a smooth change of coordinates with invertible Jacobian, the connection changes by the usual rule and the Ricci tensor changes like a tensor, so vacuum does not depend on the coordinates. -/
 
 noncomputable section
 
@@ -177,7 +177,8 @@ theorem conn_pullback (hg : IsMetricOn g V) (hf : IsCoordinateChange f U V) (hx 
 theorem mpd_jacobian (hg : IsMetricOn g V) (hf : IsCoordinateChange f U V) (hx : x ∈ U) (c : ι) :
     mpd c (jacobian f) x =
       jacobian f x * conn (pullbackMetric f g) c x - pulledConn f g c x * jacobian f x := by
-  rw [conn_pullback hg hf hx, ← Matrix.mul_assoc, hf.mul_inv hx, Matrix.one_mul, add_sub_cancel_left]
+  rw [conn_pullback hg hf hx, ← Matrix.mul_assoc, hf.mul_inv hx, Matrix.one_mul,
+    add_sub_cancel_left]
 
 theorem IsCoordinateChange.smooth_pulledConn (hg : IsMetricOn g V) (hf : IsCoordinateChange f U V)
     (c : ι) : Smooth U (pulledConn f g c) := by
@@ -318,7 +319,8 @@ theorem ricciMatrix_pullback_eq_zero_iff (hg : IsMetricOn g V) (hf : IsCoordinat
   have ht : ((jacobian f x)⁻¹)ᵀ * (jacobian f x)ᵀ = 1 := by
     rw [← Matrix.transpose_mul, hf.mul_inv hx, Matrix.transpose_one]
   calc ricciMatrix g (f x) = (((jacobian f x)⁻¹)ᵀ * (jacobian f x)ᵀ) * ricciMatrix g (f x) *
-        (jacobian f x * (jacobian f x)⁻¹) := by rw [ht, hf.mul_inv hx, Matrix.one_mul, Matrix.mul_one]
+        (jacobian f x * (jacobian f x)⁻¹) := by
+      rw [ht, hf.mul_inv hx, Matrix.one_mul, Matrix.mul_one]
     _ = ((jacobian f x)⁻¹)ᵀ * ((jacobian f x)ᵀ * ricciMatrix g (f x) * jacobian f x) *
         (jacobian f x)⁻¹ := by simp only [Matrix.mul_assoc]
     _ = 0 := by rw [h, Matrix.mul_zero, Matrix.zero_mul]
