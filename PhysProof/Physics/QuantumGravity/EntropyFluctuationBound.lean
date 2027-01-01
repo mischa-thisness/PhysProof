@@ -5,7 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Entropy Fluctuation Bound — Finite-dimensional MState (Fin d) variance bounds from uniform entropy gap, sharp 1-nat asymptotic threshold (V/S < δ + ε eventually as d → ∞), and c/log d family; pure spectral math. -/
+/-! Entropy Fluctuation Bound — Finite-dim MState (Fin d) variance bounds from entropy gap D, sharp 1-nat d → ∞ threshold (if D ≤ δ eventually, ε > 0, then V/S < δ + ε), and c/log d family (c > 0); pure spectral math. -/
 
 noncomputable section
 
