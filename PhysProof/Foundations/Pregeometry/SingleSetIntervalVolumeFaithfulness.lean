@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 
-/-! Single-Set Interval Volume Faithfulness — Relative-tolerance interval volume faithfulness for one set on finite pair probes; Poisson probability tends to 1 in 4D Ω·η diamonds, all-pairs and Hauptvermutung open. -/
+/-! Single-Set Interval Volume Faithfulness — If Ω > 0 is continuous on a 4D Ω·η diamond and finite pairs have positive strict Alexandrov volume, Poisson faithfulness probability → 1 as ρ → ∞; all-pairs and general metrics open. -/
 
 noncomputable section
 
