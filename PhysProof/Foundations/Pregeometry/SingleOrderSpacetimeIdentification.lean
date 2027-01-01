@@ -1,7 +1,7 @@
 import PhysProof.Linter
 import PhysProof.Foundations.Pregeometry.PoissonSprinklingGeometryRecovery
 
-/-! Single-Order Spacetime Identification — One unlabelled Poisson order at known ρ → ∞ tells apart finitely many non-isometric finite-volume conformally flat 4D spacetimes; finite Ω·η families only, Hauptvermutung open. -/
+/-! Single-Order Spacetime Identification — If m > 0 continuous Ωᵢ > 0 give pairwise non-isometric finite-volume 4D Ωᵢ·η spacetimes, a family-dependent rule at known ρ has error → 0 as ρ → ∞; Hauptvermutung open. -/
 
 noncomputable section
 
