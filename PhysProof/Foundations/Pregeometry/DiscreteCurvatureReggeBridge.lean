@@ -1435,6 +1435,104 @@ theorem icosahedron_simplicial_orbit :
 
 end IcosahedronWitness
 
+section CappedAntiprismWitness
+
+/-- Turning about a corner. `0–9`: north cap, `10–59`: upper ring, `60–109`: lower ring,
+`110–119`: south cap. -/
+def capR (d : Fin 120) : Fin 120 :=
+  if h : d.val < 10 then ⟨(d.val + 1) % 10, by omega⟩
+  else if h' : d.val < 110 then ⟨(d.val / 5) * 5 + (d.val % 5 + 1) % 5, by omega⟩
+  else ⟨110 + (d.val - 110 + 1) % 10, by omega⟩
+
+/-- The same gluing as for the icosahedron, with rings of ten corners instead of five. -/
+def capS (d : Fin 120) : Fin 120 :=
+  let j := d.val % 5
+  if hN : d.val < 10 then ⟨10 + 5 * ((10 - d.val) % 10), by omega⟩
+  else if hU : d.val < 60 then
+    let k := d.val / 5 - 2
+    if j = 0 then ⟨(10 - k) % 10, by omega⟩
+    else if j = 1 then ⟨10 + 5 * ((k + 1) % 10) + 4, by omega⟩
+    else if j = 2 then ⟨60 + 5 * (k % 10), by omega⟩
+    else if j = 3 then ⟨60 + 5 * ((k + 9) % 10) + 1, by omega⟩
+    else ⟨10 + 5 * ((k + 9) % 10) + 1, by omega⟩
+  else if hL : d.val < 110 then
+    let k := d.val / 5 - 12
+    if j = 0 then ⟨10 + 5 * (k % 10) + 2, by omega⟩
+    else if j = 1 then ⟨10 + 5 * ((k + 1) % 10) + 3, by omega⟩
+    else if j = 2 then ⟨60 + 5 * ((k + 1) % 10) + 4, by omega⟩
+    else if j = 3 then ⟨110 + k % 10, by omega⟩
+    else ⟨60 + 5 * ((k + 9) % 10) + 2, by omega⟩
+  else ⟨60 + 5 * (d.val - 110) + 3, by omega⟩
+
+private theorem capR_ten : ∀ x : Fin 120, capR^[10] x = x := by decide +kernel
+
+private theorem cap_sameVertex_iff (x y : Fin 120) :
+    SameVertex capR x y ↔ ∃ j : Fin 10, capR^[j.val] x = y := by
+  constructor
+  · rintro ⟨n, hn⟩
+    have h10 : capR^[10] = id := funext capR_ten
+    have hmod : capR^[n] x = capR^[n % 10] x := by
+      conv_lhs => rw [← Nat.mod_add_div n 10]
+      rw [Function.iterate_add_apply, Function.iterate_mul, h10, Function.iterate_id]
+      rfl
+    exact ⟨⟨n % 10, Nat.mod_lt n (by norm_num)⟩, hmod.symm.trans hn⟩
+  · rintro ⟨j, hj⟩
+    exact ⟨j.val, hj⟩
+
+/-- The corner at which a half-edge starts. -/
+private def capV (d : Fin 120) : ℕ :=
+  if d.val < 10 then 0 else if d.val < 110 then d.val / 5 - 1 else 21
+
+private theorem capV_capR : ∀ x : Fin 120, capV (capR x) = capV x := by decide +kernel
+
+private theorem capV_of_sameVertex {x y : Fin 120} (h : SameVertex capR x y) : capV x = capV y := by
+  obtain ⟨n, rfl⟩ := h
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply', capV_capR, ih]
+
+private theorem cap_no_loops_all : ∀ x : Fin 120, capV x ≠ capV (capS x) := by decide +kernel
+
+private theorem cap_simple_all : ∀ x : Fin 120, ∀ j : Fin 10,
+    capV (capS x) = capV (capS (capR^[j.val] x)) → capR^[j.val] x = x := by
+  decide +kernel
+
+/-- A half-edge with a smaller number, from which one step leads to `d`. -/
+private def capPrev (d : Fin 120) : Fin 120 :=
+  if d.val = 110 then 63
+  else if 10 ≤ d.val ∧ d.val < 60 ∧ d.val % 5 = 0 then ⟨(10 - (d.val / 5 - 2)) % 10, by omega⟩
+  else if 60 ≤ d.val ∧ d.val < 110 ∧ d.val % 5 = 0 then ⟨d.val - 48, by omega⟩
+  else ⟨d.val - 1, by omega⟩
+
+private theorem cap_step : ∀ d : Fin 120, d ≠ 0 →
+    capPrev d < d ∧ (d = capR (capPrev d) ∨ d = capS (capPrev d)) := by
+  decide +kernel
+
+private theorem cap_orbit_univ (d : Fin 120) : d ∈ dartOrbit capR capS (0 : Fin 120) := by
+  induction d using WellFoundedLT.induction with
+  | ind d ih =>
+    by_cases h0 : d = 0
+    · rw [h0]; exact mem_orbit_self
+    · obtain ⟨he, h | h⟩ := cap_step d h0
+      · rw [h]; exact mem_orbit_r (ih _ he)
+      · rw [h]; exact mem_orbit_s (ih _ he)
+
+/-- Two caps of ten triangles, joined by a band of twenty: two corners with ten triangles,
+twenty with five. -/
+theorem cappedAntiprism_simplicial_orbit :
+    SimplicialPositiveCurvatureOrbit capR capS (0 : Fin 120) where
+  rotate_ten := capR_ten
+  edge_involution := by intro x; revert x; decide +kernel
+  triangle := by decide +kernel
+  no_adjacent_centers := by decide +kernel
+  no_loops := fun x _ hloop => cap_no_loops_all x (capV_of_sameVertex hloop)
+  simple_edges := fun x _ y _ hxy hsxy => by
+    obtain ⟨j, hj⟩ := (cap_sameVertex_iff x y).1 hxy
+    rw [← hj] at hsxy ⊢
+    exact cap_simple_all x j (capV_of_sameVertex hsxy)
+
+end CappedAntiprismWitness
+
 section InfiniteHexPlane
 
 def hexDx (k : Fin 6) : ℤ :=
@@ -1680,9 +1778,72 @@ theorem positive_curvature_regge_witnesses_and_controls :
     ⟨hexR_six, hexS_invol, hex_tri, fun p _ => hex_no_loops p,
       fun p _ q _ => hex_simple_edges p q, hex_orbit_infinite⟩⟩
 
+open scoped Classical in
+/-- The bound is met with corners of both kinds: 22 corners (two with ten triangles, twenty with five),
+60 edges, 40 triangles, and angle deficits that add up to two full turns. -/
+theorem cappedAntiprism_regge_witness :
+    #(orbitVerticesDeg10 cappedAntiprism_simplicial_orbit) = 2 ∧
+    #(orbitVerticesDeg5 cappedAntiprism_simplicial_orbit) = 20 ∧
+    (orbitTriangulation cappedAntiprism_simplicial_orbit).eulerChar = 2 ∧
+    ∀ l : ReggeSurface.EdgeLengths (orbitTriangulation cappedAntiprism_simplicial_orbit),
+      ReggeSurface.totalDeficit l = 4 * Real.pi := by
+  have H := cappedAntiprism_simplicial_orbit
+  have hmain := simplicial_positive_curvature_orbit_regge_deficit_pos H
+  have hcounts := orbitTriangulation_orbit_counts H
+  have hcard : #(orbitDartFinset H) = 120 := by
+    have huniv : orbitDartFinset H = Finset.univ := by
+      ext d
+      simp only [orbitDartFinset, Set.Finite.mem_toFinset, mem_univ, iff_true]
+      exact cap_orbit_univ d
+    rw [huniv, card_fin]
+  let N : OrbitVertex capR capS (0 : Fin 120) := orbitVertexMk capR capS 0 ⟨0, cap_orbit_univ 0⟩
+  let P : OrbitVertex capR capS (0 : Fin 120) := orbitVertexMk capR capS 0 ⟨110, cap_orbit_univ 110⟩
+  have hten : ∀ x : Fin 120, capR^[5] x ≠ x ↔
+      (∃ j : Fin 10, capR^[j.val] x = 0) ∨ ∃ j : Fin 10, capR^[j.val] x = 110 := by
+    decide +kernel
+  have hNP : N ≠ P := by
+    intro h
+    exact absurd (capV_of_sameVertex ((orbitVertexMk_eq_iff H _ _).1 h)) (by decide +kernel)
+  have h10 : orbitVerticesDeg10 H = {N, P} := by
+    ext v
+    simp only [orbitVerticesDeg10, mem_filter, mem_insert, mem_singleton]
+    rw [orbitTriangulation_vertices_eq H]
+    constructor
+    · rintro ⟨hv, hdeg⟩
+      obtain ⟨x, _, rfl⟩ := mem_image.1 hv
+      rcases (hten x.val).1 ((hcounts.2.2 x).2.1 hdeg) with h | h
+      · exact Or.inl ((orbitVertexMk_eq_iff H _ _).2 ((cap_sameVertex_iff _ _).2 h))
+      · exact Or.inr ((orbitVertexMk_eq_iff H _ _).2 ((cap_sameVertex_iff _ _).2 h))
+    · rintro (rfl | rfl)
+      · exact ⟨mem_image_of_mem _ (mem_orbitUniv H _), (hcounts.2.2 _).2.2 (by decide +kernel)⟩
+      · exact ⟨mem_image_of_mem _ (mem_orbitUniv H _), (hcounts.2.2 _).2.2 (by decide +kernel)⟩
+  have hV10 : #(orbitVerticesDeg10 H) = 2 := by rw [h10, card_pair hNP]
+  have h2E : 2 * #(orbitTriangulation H).edges = 120 := hcounts.1.trans hcard
+  have h3F : 3 * #(orbitTriangulation H).triangles = 120 := hcounts.2.1.trans hcard
+  have hV : #(orbitTriangulation H).vertices =
+      #(orbitVerticesDeg5 H) + #(orbitVerticesDeg10 H) := by
+    have h := Finset.card_filter_add_card_filter_not (s := (orbitTriangulation H).vertices)
+      (fun v => #{t ∈ (orbitTriangulation H).triangles | v ∈ t} = 5)
+    rw [← h]
+    congr 2
+    refine Finset.filter_congr fun v hv => ?_
+    rcases hmain.2.1 v hv with h5 | h5 <;> omega
+  have h6 : 6 * (orbitTriangulation H).eulerChar =
+      (#(orbitVerticesDeg5 H) : ℤ) - 4 * (#(orbitVerticesDeg10 H) : ℤ) := hmain.2.2.2.2.2.1
+  have hchi : (orbitTriangulation H).eulerChar = (#(orbitTriangulation H).vertices : ℤ) -
+      #(orbitTriangulation H).edges + #(orbitTriangulation H).triangles := rfl
+  have hV5 : #(orbitVerticesDeg5 H) = 20 := by omega
+  have hchi2 : (orbitTriangulation H).eulerChar = 2 := by omega
+  refine ⟨hV10, hV5, hchi2, fun l => ?_⟩
+  rw [ReggeSurface.regge_gauss_bonnet l, hchi2]
+  push_cast
+  ring
+
 assert_pure_kernel orbitTriangulation_orbit_counts
 assert_pure_kernel simplicial_positive_curvature_orbit_regge_deficit_pos
 assert_pure_kernel icosahedron_simplicial_orbit
 assert_pure_kernel positive_curvature_regge_witnesses_and_controls
+assert_pure_kernel cappedAntiprism_simplicial_orbit
+assert_pure_kernel cappedAntiprism_regge_witness
 
 end PhysProof.Pregeometry.DiscreteCurvature
