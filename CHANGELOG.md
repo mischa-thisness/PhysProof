@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - *What is not shown:* that such a collapse is typical or happens in our universe. In empty space the heat rule says the same as Einstein's equation with some cosmological constant, so it could not have forbidden it.
 
 ### Changed
+- **Checksums for Compiled Files Also Watch the New Folder (`.github/scripts/vendored_build.py`):** if a file in `vendor/openai-cosmic-censorship/` changes, downloaded compiled files no longer count and are compiled again. Mischa allowed this on 1 January 2027; it makes the check stricter.
 - **Named Exceptions for 65 Vendored Files:** 63 of these files define proof commands of their own, which our check on vendored files forbids. Mischa allowed exactly these files on 1 January 2027, after Lean's kernel had checked all files of both folders again. `physproof-live/scripts/vendor_exceptions/` holds their names and checksums; one changed byte stops the check. In two more files the letters GPL stand by chance in encoded tables.
 
 ### Added (round seven, fifth part, 1 January 2027)

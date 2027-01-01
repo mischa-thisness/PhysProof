@@ -33,7 +33,7 @@ RECORDED = (".olean", ".olean.server", ".olean.private", ".ir", ".ir.sig", ".ile
 NOTES = (".trace", ".hash", ".setup.json")
 # What the compiled files depend on. If one of these changes, the recorded checksum no longer counts. The sources import
 # nothing but each other, Lean and Mathlib, so other vendored libraries make no difference.
-SOURCES = ("vendor/elliptic-pde", "vendor/openai-pi-exponent", "vendor/openai-math")
+SOURCES = ("vendor/elliptic-pde", "vendor/openai-pi-exponent", "vendor/openai-math", "vendor/openai-cosmic-censorship")
 VERSIONS = ("lean-toolchain", "lake-manifest.json")
 LAKEFILE = "lakefile.toml"
 # First names of the modules they import, directly or through Mathlib. A library of this project that uses one of these
