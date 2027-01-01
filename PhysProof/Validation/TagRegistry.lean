@@ -6442,7 +6442,7 @@ register_nontrivial_witness
   PhysProof.Metatheory.SequentialCompressorBarrier.sequential_compressor_example_and_controls
   "the rule that gives each of the 2^n strings of length n the same chance"
 
-open scoped PhysProof.HaarRandomStatePurity in
+attribute [local instance] PhysProof.HaarRandomStatePurity.ketMeasurableSpace in
 noncomputable def evenLaw_twoQubits : MeasureTheory.Measure (Ket (Fin 2 × Fin 2)) :=
   (PhysProof.HaarRandomStatePurity.haar_purity_exists_measure_and_witnesses.1
     (Fin 2) (Fin 2)).choose
