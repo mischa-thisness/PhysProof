@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Higher-Curvature Weak-Field Yukawa — Linearizes quadratic f(R) around flat space, fixes range √(3α) and strength 1/3, and maps strength-1/3 Eöt-Wash bounds; linearized Λ = 0 static exterior only, no raw fit. -/
+/-! Higher-Curvature Weak-Field Yukawa — Linearizes smooth quadratic f(R) families around flat space, derives range √(3α) and strength 1/3 on static Yukawa families, and maps strength-1/3 Eöt-Wash bounds; Λ = 0 exterior only, no raw fit. -/
 
 noncomputable section
 
@@ -41,16 +41,13 @@ def staticIsotropicPerturbation (Φ Ψ : Coordinates → ℝ) : MetricField :=
 def yukawaRange (α : ℝ) : ℝ :=
   Real.sqrt (3 * α)
 
-def yukawaPotentialPhi (G M β lam r : ℝ) : ℝ :=
-  -(G * M / r) * (1 + β * Real.exp (-(r / lam)))
+def staticYukawaProfile (c b lam r : ℝ) : ℝ :=
+  -(c + b * Real.exp (-(r / lam))) / r
 
-def yukawaPotentialPsi (G M β lam r : ℝ) : ℝ :=
-  -(G * M / r) * (1 - β * Real.exp (-(r / lam)))
-
-def higherCurvatureWeakFieldPerturbation (G M β lam : ℝ) : MetricField :=
+def staticSphericalYukawaPerturbation (cPhi cPsi bPhi bPsi lam : ℝ) : MetricField :=
   staticIsotropicPerturbation
-    (fun x => yukawaPotentialPhi G M β lam (spatialRadius x))
-    (fun x => yukawaPotentialPsi G M β lam (spatialRadius x))
+    (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x))
+    (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x))
 
 def eotWash2020LambdaStrengthOne : ℝ :=
   386 / 10000000
@@ -67,17 +64,22 @@ section Statements
 
 theorem higherCurvature_linearized_from_solutions
     {U : Set Coordinates} (hconn : IsPreconnected U) {x₀ : Coordinates} (hx₀ : x₀ ∈ U)
-    {h T : MetricField} {ħ G α : ℝ}
-    (hsol : ∀ᶠ ε in 𝓝 (0 : ℝ),
-      (perturbedMetric h ε, fun y => ε • T y) ∈ HigherCurvatureSolutions U ħ G α)
-    (hzeroΛ : ∀ᶠ ε in 𝓝 (0 : ℝ),
-      scalarCurvature (perturbedMetric h ε) x₀ -
-        3 * α * covBox (perturbedMetric h ε) (scalarCurvature (perturbedMetric h ε)) x₀ +
-        (8 * Real.pi * G) * metricTrace (perturbedMetric h ε) (fun y => ε • T y) x₀ = 0) :
+    {δ : ℝ} (hδ : 0 < δ)
+    {gFam : ℝ → MetricField} {TFam : ℝ → StressField} {h : MetricField} {T : StressField}
+    {ħ G α : ℝ}
+    (hg0 : ∀ x ∈ U, gFam 0 x = CurvedNullToTensor.minkowskiMat)
+    (hg_smooth : ∀ a b : Fin 4,
+      ContDiffOn ℝ ∞ (fun p : ℝ × Coordinates => gFam p.1 p.2 a b) (Ioo (-δ) δ ×ˢ U))
+    (hg_deriv : ∀ x ∈ U, ∀ a b : Fin 4, HasDerivAt (fun ε => gFam ε x a b) (h x a b) 0)
+    (hT_deriv : ∀ x ∈ U, ∀ a b : Fin 4, HasDerivAt (fun ε => TFam ε x a b) (T x a b) 0)
+    (hsol : ∀ ε ∈ Ioo (-δ) δ, (gFam ε, TFam ε) ∈ HigherCurvatureSolutions U ħ G α)
+    (hzeroΛ : ∀ ε ∈ Ioo (-δ) δ,
+      scalarCurvature (gFam ε) x₀ -
+        3 * α * covBox (gFam ε) (scalarCurvature (gFam ε)) x₀ +
+        (8 * Real.pi * G) * metricTrace (gFam ε) (TFam ε) x₀ = 0) :
     (∀ x ∈ U, ∀ a b : Fin 4,
       HasDerivAt
-        (fun ε => einsteinMatrix (perturbedMetric h ε) x a b +
-          α * quadraticFRTensor (perturbedMetric h ε) x a b)
+        (fun ε => einsteinMatrix (gFam ε) x a b + α * quadraticFRTensor (gFam ε) x a b)
         (linHigherCurvatureOp α h a b x) 0) ∧
     (∀ x ∈ U, ∀ a b : Fin 4,
       linHigherCurvatureOp α h a b x = 8 * Real.pi * G * T x a b) ∧
@@ -114,33 +116,35 @@ theorem staticIsotropic_linHigherCurvatureOp_eq
         -linScalarCurvature h x + 3 * α * spatialLaplacian (linScalarCurvature h) x := by
   sorry
 
-theorem higherCurvature_static_spherical_yukawa_uniqueness
-    {G M α β lam : ℝ} (hG : 0 < G) (hM : 0 < M) (hlam : 0 < lam) :
-    let h := higherCurvatureWeakFieldPerturbation G M β lam
+theorem higherCurvature_static_spherical_yukawa_family
+    {G M α cPhi cPsi bPhi bPsi lam : ℝ} (hG : 0 < G) (hM : 0 < M) (hlam : 0 < lam) :
+    let h := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
     ((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ↔
-      (β = 0 ∨ (0 < α ∧ lam = yukawaRange α))) ∧
-    (∀ r : ℝ, 0 < r →
-      4 * Real.pi * r ^ 2 *
-        (pd 1 (fun x => yukawaPotentialPhi G M β lam (spatialRadius x)) ![0, r, 0, 0] +
-          pd 1 (fun x => yukawaPotentialPsi G M β lam (spatialRadius x)) ![0, r, 0, 0]) =
-        8 * Real.pi * G * M) ∧
+      cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi))) ∧
     (0 < α → lam = yukawaRange α →
-      (Tendsto
+      (((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ∧
+        (∀ r : ℝ, 0 < r →
+          4 * Real.pi * r ^ 2 *
+            (pd 1 (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x)) ![0, r, 0, 0] +
+              pd 1 (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x)) ![0, r, 0, 0]) =
+            8 * Real.pi * G * M) ∧
+        Tendsto
           (fun r : ℝ => 4 * Real.pi * r ^ 2 * pd 1 (linScalarCurvature h) ![0, r, 0, 0])
-          (𝓝[>] 0) (𝓝 (-(8 * Real.pi * G * M / (3 * α)))) ↔
-        β = 1 / 3) ∧
+          (𝓝[>] 0) (𝓝 (-(8 * Real.pi * G * M / (3 * α))))) ↔
+        (cPhi = G * M ∧ cPsi = G * M ∧ bPhi = G * M / 3 ∧ bPsi = -(G * M / 3))) ∧
       (∀ r : ℝ, 0 < r →
-        yukawaPotentialPhi G M (1 / 3) lam r + yukawaPotentialPsi G M (1 / 3) lam r =
+        staticYukawaProfile (G * M) (G * M / 3) lam r +
+            staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
           -(2 * G * M / r) ∧
-        (3 + Real.exp (-(r / lam))) * yukawaPotentialPsi G M (1 / 3) lam r =
-          (3 - Real.exp (-(r / lam))) * yukawaPotentialPhi G M (1 / 3) lam r) ∧
-      Tendsto (fun r : ℝ => r * yukawaPotentialPhi G M (1 / 3) lam r)
+        (3 + Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
+          (3 - Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (G * M / 3) lam r) ∧
+      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
         (𝓝[>] 0) (𝓝 (-(4 / 3) * G * M)) ∧
-      Tendsto (fun r : ℝ => r * yukawaPotentialPsi G M (1 / 3) lam r)
+      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
         (𝓝[>] 0) (𝓝 (-(2 / 3) * G * M)) ∧
-      Tendsto (fun r : ℝ => r * yukawaPotentialPhi G M (1 / 3) lam r)
+      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
         atTop (𝓝 (-(G * M))) ∧
-      Tendsto (fun r : ℝ => r * yukawaPotentialPsi G M (1 / 3) lam r)
+      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
         atTop (𝓝 (-(G * M)))) := by
   sorry
 
