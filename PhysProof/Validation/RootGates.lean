@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
-error: -- Found 4 errors in 92528 declarations (plus 81083 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 92592 declarations (plus 81131 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 28 errors in 92528 declarations (plus 81083 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 92592 declarations (plus 81131 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1743,11 +1743,12 @@ assert_pure_kernel PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy.interval_
 assert_pure_kernel PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has_smoothAndNonConvex_factor
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
+assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 413 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
+info: 414 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

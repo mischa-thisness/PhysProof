@@ -22,6 +22,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed (permanent archive, 31 December 2026)
 - **Author ORCID iD (`CITATION.cff`, `.zenodo.json`):** added ORCID iD `0009-0007-6862-8864` (`https://orcid.org/0009-0007-6862-8864`) for the permanent Zenodo archive metadata.
 
+### Added (round seven, first part, 31 December 2026)
+- **1 Module, 1 Headline `PP-0536` (no axioms of the project, no `sorry`):**
+  - *Three players and the order of events (`CausalOrderGame.lean`, `PP-0536`):* each of three players gets a fair bit and has to name a bit that depends on the other two. Deterministic players who act in an order fixed beforehand win at most 5 of 8 rounds on average, and at most 6 of 8 if the first one may decide who comes next. Shared dice with finitely many outcomes change neither bound, and both are reached. The rule `circleRule`, which leads to exactly one outcome whatever the players do, wins all 8. Two players can't do this: a consistent rule for two always leaves an order.
+  - *What is not shown:* random or quantum signals, bits that aren't fair, and that nature has such loops. The game, the rule and the bound 6 of 8 are from Baumeler and Wolf (2016). The bound 5 of 8 is our own finite count.
+
+### Fixed
+- The entry for the two-player statement `two_events_ordered` (Baumeler and others, 2019) names Section III of the paper now. Theorem 3, which stood there, is about three.
+
 ### Added (round six, seventh and last landing, 31 December 2026)
 - **2 Modules, 3 Headlines `PP-0533` to `PP-0535` (no axioms of the project, no `sorry`):**
   - *The same factor for hollow bodies (`SmoothAndNonConvexSurfaceFactor.lean`, `PP-0533`):* under the nine assumptions of `PP-0507`, with none added, one factor gives the large-scale entropy per wall area for every bounded convex body with an inside, for the shell between one convex body and a larger one around it, for tubes, spools, a ball inside a shell, and finitely many separate bodies. Inner walls count like outer ones. Three examples show what fails without the rules: a rule with preferred directions gives another value for shells, a rule that treats places differently gives no common factor, and an open set with endless small balls has no finite value at all.

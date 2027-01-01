@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Pregeometry.CausalOrderGame
 import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
 import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
@@ -336,7 +337,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 413 root headlines (452 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 414 root headlines (453 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3332,6 +3333,13 @@ headline_scope PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
   (axioms := [])
   (not_verified := "Fermions in the Euclidean form, fields with interactions, gauge fields with an indefinite metric, and correlations that don’t split at large distance.")
 
+headline_scope PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+  (pillar := "gravity-holography")
+  (source := "Baumeler and Wolf (2016), Example 4 and Table I: the game, the rule and the bound 3/4 for players in some order; the bound 5/8 for an order fixed beforehand is our own finite count")
+  (grade := clauses "deterministic players, fair bits, finite mixtures")
+  (axioms := [])
+  (not_verified := "Random or quantum signals, and bits that aren’t fair. Not shown: that nature has such loops. No device is known that does this.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3401,7 +3409,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 413
+assert_headline_scope_count 414
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
