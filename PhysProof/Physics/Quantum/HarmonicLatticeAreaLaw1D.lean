@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GaussianOscillatorDecay
 
-/-! 1D Harmonic Lattice Area Law — Uniform N- and |A|-independent area law for the Williamson symplectic entropy of finite 1D gapped local harmonic lattices (no Fock-state bridge, d >= 2, or interacting/continuum QFT omitted). -/
+/-! 1D Harmonic Lattice Area Law — Uniform N- and |A|-independent area law for the Williamson symplectic entropy of finite 1D gapped local harmonic lattices (Fock-state bridge, d >= 2, and interacting/continuum QFT omitted). -/
 
 noncomputable section
 

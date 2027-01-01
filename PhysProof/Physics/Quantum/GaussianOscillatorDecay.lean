@@ -1,6 +1,6 @@
 import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
 
-/-! Gaussian Oscillator Decay — Exponential off-diagonal decay of `V^(±1/2)` and block-product off-diagonal identity for finite-site gapped local real symmetric harmonic couplings (no bosonic area law or continuum QFT omitted). -/
+/-! Gaussian Oscillator Decay — Exponential off-diagonal decay of `V^(±1/2)` and block-product off-diagonal identity for finite-site gapped local real symmetric harmonic couplings (bosonic area law and continuum QFT omitted). -/
 
 noncomputable section
 
