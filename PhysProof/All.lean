@@ -201,6 +201,7 @@ import PhysProof.Analysis.Measure.RapidDecreaseNuclear
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoise
 import PhysProof.Analysis.Measure.RapidDecreaseWhiteNoiseCoordinates
 import PhysProof.Analysis.Measure.SignedRiesz
+import PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
 import PhysProof.Analysis.ModularTheory.ArakiRelativeEntropy
 import PhysProof.Analysis.ModularTheory.BorelSpectralBridge
 import PhysProof.Analysis.ModularTheory.CanonicalCalculus
@@ -688,6 +689,7 @@ import PhysProof.Foundations.Pregeometry.CountingNoise
 import PhysProof.Foundations.Pregeometry.CountingNoisePersistence
 import PhysProof.Foundations.Pregeometry.CurvedDiamondMeanAction2D
 import PhysProof.Foundations.Pregeometry.CurvedVolumeMetricRecovery
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalAsymptotics
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalCurvatureLimit
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
@@ -1262,6 +1264,8 @@ import PhysProof.Physics.QFT.FreeField.ChargedScalarField
 import PhysProof.Physics.QFT.FreeField.ClassicalWaveModularEnergy
 import PhysProof.Physics.QFT.FreeField.CoherentStatesWeyl
 import PhysProof.Physics.QFT.FreeField.CutWedgeRelativeEntropy
+import PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix
+import PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy
 import PhysProof.Physics.QFT.FreeField.FockAntiunitary
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryCovariance
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryPoincare
@@ -1475,6 +1479,7 @@ import PhysProof.Physics.QFT.SU3ColorFactors
 import PhysProof.Physics.QFT.ScaleToConformal4D
 import PhysProof.Physics.QFT.TwoDimensional.TwoDimensionalAreaLaw
 import PhysProof.Physics.QFT.TwoDimensional.YangMills2D
+import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
 import PhysProof.Physics.Quantum.AharonovBohmInterference
 import PhysProof.Physics.Quantum.AharonovBohmLocalMeasurement
 import PhysProof.Physics.Quantum.AharonovBohmPhaseChannel

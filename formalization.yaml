@@ -2946,4 +2946,29 @@ alignment:
       module: PhysProof.Foundations.Complexity.NPNotSubsetBQP
       status: special_case
       note: "PP-0574; compute-info-silicon; easy in this form, because the program may look at the input; whether NP lies in BQP stays open"
+    - source: "After Wiesbrock (1993) and Kaehler and Wiesbrock (2001): two nested algebras, one kept inside by the modular flow forward and one backward, generate one representation of the symmetries of two-dimensional spacetime with energy at least the size of the momentum, if their two shifts commute"
+      lean: PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+      module: PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
+      status: special_case
+      note: "PP-0579; qft-gauge-geometry; that the shifts commute is assumed; a one-way example shows that it can fail"
+    - source: "After Dowker (2021) and Machet and Wang (2021): in a diamond of four-dimensional de Sitter space, the mean Benincasa-Dowker action of random points divided by the square root of their density tends to half the integrated curvature plus the area of the waist"
+      lean: PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+      module: PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
+      status: special_case
+      note: "PP-0580; gravity-holography; the mean over many random sets, constant curvature only; own proof"
+    - source: "Own statement of a known argument: if an algebra contains isometries whose commutators vanish uniformly in a state while their weak limit shrinks it, then no identification with all bounded operators of a Hilbert space turns the state into a density matrix"
+      lean: PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+      module: PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
+      status: special_case
+      note: "PP-0581; operator-spectral; says nothing about the type of the algebra"
+    - source: "A textbook fact in a stronger form, see Witten (2018): for the free scalar field with mass in flat four-dimensional spacetime, no density matrix gives the vacuum inside a bounded double cone"
+      lean: PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+      module: PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix
+      status: special_case
+      note: "PP-0582; qft-gauge-geometry; the type of the algebra is not determined"
+    - source: "Own statement: for every number B there are finitely many independent vibrations of the free scalar field with mass inside a given double cone whose vacuum entropy exceeds B"
+      lean: PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+      module: PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy
+      status: special_case
+      note: "PP-0583; qft-gauge-geometry; the entropy of the whole region is not defined here"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

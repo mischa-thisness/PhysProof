@@ -329,6 +329,11 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
+import PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
+import PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix
+import PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy
 import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
@@ -363,7 +368,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 446 root headlines (485 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 451 root headlines (490 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3590,6 +3595,41 @@ headline_scope PhysProof.Complexity.p_subset_bqp
   (axioms := [])
   (not_verified := "That quantum computers are faster, and that NP lies outside BQP, which stays an open statement with sorry. No physical law is used.")
 
+headline_scope PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+  (pillar := "qft-gauge-geometry")
+  (source := "After Wiesbrock (1993) and Kähler, Wiesbrock (2001): two nested algebras whose light-like shifts commute carry exactly one representation of the symmetries of 2D spacetime")
+  (grade := special_case "two dimensions, shifts that commute")
+  (axioms := [])
+  (not_verified := "Why nature should have such algebras, and that their shifts commute, which is assumed. Four dimensions, and fields that act on each other.")
+
+headline_scope PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+  (pillar := "gravity-holography")
+  (source := "After Dowker (2021) and Machet, Wang (2021), own proof: the mean action of random points in a 4D de Sitter diamond, over the root of their density, tends to half the curvature plus the waist area")
+  (grade := special_case "4D de Sitter diamond, mean over many random sets")
+  (axioms := [])
+  (not_verified := "Single random sets, spacetimes of other curvature, the area for tilted diamonds, and Einstein's equation, which needs more than one family of spacetimes.")
+
+headline_scope PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+  (pillar := "operator-spectral")
+  (source := "Own statement of a known argument: if a state has isometries in the algebra that nearly commute with everything and don't tend to its multiple of one, no density matrix gives the state")
+  (grade := special_case "algebras that are all of B(K), exact state")
+  (axioms := [])
+  (not_verified := "Which type the algebra has, and density matrices on algebras that are not all bounded operators of a Hilbert space.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+  (pillar := "qft-gauge-geometry")
+  (source := "A textbook fact in a stronger form, see Witten (2018): for the free field with mass in flat 4D spacetime, the vacuum in a bounded double cone is given by no density matrix. Proved here")
+  (grade := special_case "free field with mass, flat 4D double cones")
+  (axioms := [])
+  (not_verified := "The type of the algebra, the entropy of the region, fields without mass or that act on each other, and curved spacetime.")
+
+headline_scope PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+  (pillar := "qft-gauge-geometry")
+  (source := "Own statement: inside any double cone of flat 4D spacetime, finitely many independent vibrations of the free field with mass hold as much vacuum entropy as one likes")
+  (grade := special_case "finitely many modes, free field with mass, flat 4D")
+  (axioms := [])
+  (not_verified := "That the entropy of the region itself is infinite: it isn't defined here. Fields without mass or that act on each other, and curved spacetime.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3659,7 +3699,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 446
+assert_headline_scope_count 451
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

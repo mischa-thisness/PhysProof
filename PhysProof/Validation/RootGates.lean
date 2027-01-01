@@ -1773,11 +1773,16 @@ assert_pure_kernel PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D.harmonic_l
 assert_pure_kernel PhysProof.InformationThermodynamics.noisy_compute_horizon_bound
 assert_pure_kernel PhysProof.InformationThermodynamics.uniform_recovery_error_lower_bound
 assert_pure_kernel PhysProof.Complexity.p_subset_bqp
+assert_pure_kernel PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+assert_pure_kernel PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+assert_pure_kernel PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+assert_pure_kernel PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 446 headlines probed: 0 refutable, 0 bumped-universe, 434/434 project premise heads witnessed
+info: 451 headlines probed: 0 refutable, 0 bumped-universe, 439/439 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

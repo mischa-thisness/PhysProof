@@ -248,6 +248,11 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
+import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
+import PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
+import PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix
+import PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy
 import PhysProof.Foundations.Complexity.NPNotSubsetBQP
 import PhysProof.Physics.Gravity.PointSplitStressEnergyConservation
 import PhysProof.Physics.Gravity.PointSplitClausiusEinsteinBridge
@@ -5789,6 +5794,33 @@ add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.Complexity.p_subse
 add_to_lit_ref BIB "BernsteinVazirani1997" "the class BQP" PhysProof.Complexity.p_subset_bqp
 assert_premises_not_refutable PhysProof.Complexity.p_subset_bqp
 
+add_to_phys_tag "PP-0579" "Two shifts, one 2D world" PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+add_to_lit_ref BIB "Wiesbrock1993" "nested algebras" PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+add_to_lit_ref BIB "KahlerWiesbrock2001" "spacetime from algebras" PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+add_to_lit_ref BIB "ArakiZsido2005" "one shift" PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+assert_premises_not_refutable PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.two_halfSided_modular_inclusions_poincare2D
+
+add_to_phys_tag "PP-0580" "4D dS diamond BD action" PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+add_to_lit_ref BIB "Dowker2021" "the term at the edge" PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+add_to_lit_ref BIB "MachetWang2021" "curved case" PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+assert_premises_not_refutable PhysProof.Pregeometry.DeSitterFourDimDiamondActionLimit.desitter4d_diamond_mean_action_limit
+
+add_to_phys_tag "PP-0581" "Almost-central no rho" PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+add_to_phys_tier kernel_pure "operator-spectral" PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+assert_premises_not_refutable PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix.no_density_operator_of_almost_central_unitaries
+
+add_to_phys_tag "PP-0582" "Double cone no rho" PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+add_to_lit_ref BIB "Witten2018QFTEntanglement" "regions in field theory" PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+add_to_lit_ref BIB "BisognanoWichmann1975" "boosts as modular flow" PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.DoubleConeNoDensityMatrix.freeScalar_doubleCone_no_density_matrix
+
+add_to_phys_tag "PP-0583" "Double cone mode S" PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+add_to_phys_tier kernel_pure "qft-gauge-geometry" PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+assert_premises_not_refutable PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntropy.doubleCone_vacuum_finiteMode_entropy_unbounded
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6556,5 +6588,22 @@ register_nontrivial_witness
   PhysProof.TagRegistry.oneEighthGenerator_ccp
   PhysProof.Physics.QuantumGravity.ContinuousClassicalQuantumTradeoff.continuousCQ_witnesses_and_negative_controls
   "a mass at two places; with half the decoherence the condition fails"
+
+theorem freeScalarTwoWedgeInclusions_borchersShiftsCommute :
+    PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.BorchersShiftsCommute
+      PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.freeScalarTwoWedgeInclusions :=
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.poincare2D_hsm_witness_and_noncommuting_control.1.2.2.2.1
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.TwoHalfSidedModularInclusions
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.freeScalarTwoWedgeInclusions
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.poincare2D_hsm_witness_and_noncommuting_control
+  "two opposite light-like shifts of a wedge, free field with mass"
+
+register_nontrivial_witness
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.BorchersShiftsCommute
+  PhysProof.TagRegistry.freeScalarTwoWedgeInclusions_borchersShiftsCommute
+  PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.poincare2D_hsm_witness_and_noncommuting_control
+  "the two light-like shifts of the wedge commute"
 
 end PhysProof.TagRegistry
