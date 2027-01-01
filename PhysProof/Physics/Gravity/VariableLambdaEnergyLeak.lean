@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Variable-Λ Energy Leak in Flat FLRW — On smooth flat FLRW with a homogeneous perfect fluid, if Clausius (η=1/(4Għ)) and Λ-flux hold, ΔΛ = 8πG ∫ ξρ dt, with bounds and sign reversal for ρ ≥ 0; two dust witnesses. -/
+/-! Variable-Λ Energy Leak in Flat FLRW — On smooth flat FLRW (a>0, G,ħ>0, smooth ρ,p,φ), if ρ'+3H(ρ+p)=-ξρ, Clausius (η=1/(4Għ)) and 8πG∇T=ε∂φ hold, ΔΛ=8πG∫ξρ dt with t₁≤t₂ bounds (ρ≥0); 2 dust witnesses & zero-leak control. -/
 
 noncomputable section
 
