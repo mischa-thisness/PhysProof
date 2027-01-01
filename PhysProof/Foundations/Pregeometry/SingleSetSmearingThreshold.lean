@@ -2,7 +2,7 @@ import PhysProof.Linter
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcentration
 import Mathlib.Util.AssertNoSorry
 
-/-! 4D de Sitter Single-Set Smearing Threshold — Sharp α=3/5 threshold for smeared 4D BD variance (vanishes on (3/5,1), fails on (0,3/5]), giving ~58 m scale at one tip; one chart, not full action, no collider bound transfer. -/
+/-! 4D de Sitter Single-Set Smearing Threshold — α=3/5 smeared 4D BD variance threshold (vanishes on (3/5,1), φ≡1 fails on [0,3/5]), ~58 m scale & >10 m Hubble-diamond witness; one chart, not full action, no collider transfer. -/
 
 noncomputable section
 
@@ -91,7 +91,7 @@ theorem smearedSprinkledOperator4_const_one_lower_threshold
     {p x : Event4} (hx : x.1 < 0) (hpx : p ∈ chronologicalPast x) :
     ∃ c₀ a₀ : ℝ, 0 < c₀ ∧ 0 < a₀ ∧
       (∀ {H : ℝ} (hH : 0 < H) (ρ : ℝ≥0) {ε : ℝ},
-        0 < ε → ε ≤ 1 → a₀ * H ^ 4 ≤ ε * (ρ : ℝ) →
+        ε ≤ 1 → a₀ * H ^ 4 ≤ ε * (ρ : ℝ) →
           letI : IsFiniteMeasure ((deSitter4Measure H).restrict (openInterval p x)) :=
             isFiniteMeasure_deSitter4Measure_openInterval hH hx
           letI : NeZero ((deSitter4Measure H).restrict (openInterval p x)) :=
