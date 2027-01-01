@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 28 errors in 92592 declarations (plus 81131 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 27 errors in 92592 declarations (plus 81131 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -299,7 +299,6 @@ This linter can be disabled with `@[nolint unusedPhysicsDataBinder]`. -/
 
 -- PhysProof.Foundations.Metatheory.GapAudit.AwarenessGaps
 #check PhysProof.GapAudit.boxological_alignment_not_verification_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `P` -/
-#check PhysProof.GapAudit.is_implies_ought_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
 #check PhysProof.GapAudit.vagueness_ontological_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `bench` -/
 #check PhysProof.GapAudit.single_channel_report_independence_gap_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
 #check PhysProof.GapAudit.first_person_voice_tension_holds /- explicit non-Prop data/type binder(s) never used in body or conclusion: `ε` -/
@@ -1744,11 +1743,22 @@ assert_pure_kernel PhysProof.Gravity.SmoothAndNonConvexSurfaceFactor.entropy_has
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.graded_pct_theorem
 assert_pure_kernel PhysProof.FermionPCTAndMasslessOS.massless_family_reconstruction
 assert_pure_kernel PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_wins_always
+assert_pure_kernel PhysProof.QuantumGravity.EntropyFluctuationBound.entropy_fluctuation_sharp_oneNat_threshold
+assert_pure_kernel PhysProof.Quantum.Contextuality.Cabello18.cabello18_no_noncontextual_value_assignment
+assert_pure_kernel PhysProof.Quantum.Contextuality.Cabello18.cabello18_quantum_completeness_and_controls
+assert_pure_kernel PhysProof.Metatheory.DeonticNonEntailment.kd_descriptive_does_not_entail_ought
+assert_pure_kernel PhysProof.Metatheory.SequentialCompressorBarrier.no_computable_universal_sublinear_compressor
+assert_pure_kernel PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.kPlain_no_computable_factor_approx
+assert_pure_kernel PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.finite_probe_kPlain_table_unbounded
+assert_pure_kernel PhysProof.InformationThermodynamics.JarzynskiTasakiEquality.jarzynski_tasaki_equality_second_law_and_tail
+assert_pure_kernel PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.poissonSprinkling_singleSetIntervalFaithful_tendsto_one
+assert_pure_kernel PhysProof.Pregeometry.SingleOrderSpacetimeIdentification.singleOrder_identifies_finite_conformallyFlat_family
+assert_pure_kernel PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 414 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
+info: 425 headlines probed: 0 refutable, 0 bumped-universe, 407/407 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

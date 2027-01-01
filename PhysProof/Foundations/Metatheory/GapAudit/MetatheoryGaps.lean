@@ -5,7 +5,7 @@ import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Metatheory permanent-gap audit — Fourteen metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
+/-! Metatheory permanent-gap audit — Twelve metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
 
 set_option linter.style.longLine false
 
@@ -26,18 +26,6 @@ theorem values_codification_meets_is_ought_holds :
   intro Practice describes p₀ p₁ _ _ h
   exact ⟨fun p => p = p₀, rfl, Ne.symm h⟩
 
-theorem extractable_denominator_unmeasurable_holds :
-    type_of% @PhysProof.Metatheory.TegmarkIPAM.extractable_denominator_unmeasurable := by
-  intro Knowledge attempted hex
-  obtain ⟨k₀, hk₀⟩ := hex
-  refine ⟨attempted, fun k => attempted k ∨ k = k₀, ?_, ?_⟩
-  · intro k hk
-    exact ⟨fun h => Or.inl h, fun _ => hk⟩
-  · intro heq
-    have h2 : attempted k₀ ∨ k₀ = k₀ := Or.inr rfl
-    have h3 : attempted k₀ = (attempted k₀ ∨ k₀ = k₀) := congrFun heq k₀
-    exact hk₀ (cast h3.symm h2)
-
 theorem asymptotic_internal_transparency_open_holds :
     type_of% @PhysProof.Metatheory.TegmarkIPAM.asymptotic_internal_transparency_open := by
   intro extractable h
@@ -54,21 +42,6 @@ theorem compression_is_not_understanding_holds :
   intro α _ p q _ hr
   obtain ⟨r₀, hr₀⟩ := hr
   exact ⟨fun r => r = p, rfl, r₀, hr₀⟩
-
-theorem optimal_compressor_unrealizable_holds :
-    type_of% @PhysProof.Metatheory.Compression.optimal_compressor_unrealizable := by
-  intro α _ p
-  rcases isEmpty_or_nonempty α with hα | hne
-  · exfalso
-    haveI := hα
-    have h := p.sum_one
-    rw [Finset.univ_eq_empty, Finset.sum_empty] at h
-    exact zero_ne_one h
-  · obtain ⟨a⟩ := hne
-    refine ⟨fun ℓ => ℓ = fun _ => 0, fun _ => 0, rfl, fun _ => 1, ?_⟩
-    intro h
-    have h1 : (1 : ℕ) = 0 := congrFun h a
-    exact absurd h1 (by decide)
 
 theorem loss_minimization_is_not_agency_holds :
     type_of% @PhysProof.Metatheory.Compression.loss_minimization_is_not_agency := by

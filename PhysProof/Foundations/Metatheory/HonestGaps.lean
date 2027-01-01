@@ -1,20 +1,11 @@
 import PhysProof.Foundations.Awareness.Core
 
-/-! Honest Open Gaps (In-Verse Elephant §8) — Three open gaps the paper The In-Verse Elephant, Compiled §8 admits PhysProof does NOT close. -/
+/-! Honest Open Gaps (In-Verse Elephant §8) — Two open gaps the paper The In-Verse Elephant, Compiled §8 admits PhysProof does NOT close. -/
 
 namespace PhysProof.Metatheory.HonestGaps
 
 open PhysProof.Awareness
 open PhysicalAwareSystem
-
-theorem is_implies_ought_gap :
-    ∀ (S : PhysicalAwareSystem) (ε : ℝ),
-      PhysicalAwareSystem.EmpiricallyAnchored S ε →
-      ∃ (moral_output : S.P.state → Prop)
-        (moral_benchmark : EmpiricalBenchmark),
-        (∀ p : S.P.state, moral_output p ∨ ¬ moral_output p) ∧
-        moral_benchmark ≠ S.benchmark := by
-  sorry
 
 theorem predicate_extension_gap :
     ∀ (A : DiscreteAlphabet) (pred determinate : List A.sym → Prop),
@@ -32,11 +23,10 @@ theorem vagueness_ontological_gap :
   sorry
 
 def acknowledgedGaps : List String :=
-  [ "is_implies_ought_gap"
-  , "predicate_extension_gap"
+  [ "predicate_extension_gap"
   , "vagueness_ontological_gap"
   ]
 
-example : acknowledgedGaps.length = 3 := rfl
+example : acknowledgedGaps.length = 2 := rfl
 
 end PhysProof.Metatheory.HonestGaps

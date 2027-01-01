@@ -620,7 +620,7 @@ def bridgedClaims : List SchmidhuberClaim :=
   , .rewardVanishesAtPerfection ]
 
 def schmidhuberPermanentGapPointers : List String :=
-  [ "PhysProof.Metatheory.HonestGaps.is_implies_ought_gap" ]
+  [ "PhysProof.Metatheory.DeonticNonEntailment.kd_descriptive_does_not_entail_ought" ]
 
 example : allSchmidhuberClaims.length = 50 := rfl
 

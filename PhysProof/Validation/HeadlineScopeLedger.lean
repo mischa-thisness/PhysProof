@@ -329,6 +329,15 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
+import PhysProof.Foundations.InformationThermodynamics.JarzynskiTasakiEquality
+import PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
+import PhysProof.Foundations.Pregeometry.SingleOrderSpacetimeIdentification
+import PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
+import PhysProof.Physics.QuantumGravity.EntropyFluctuationBound
+import PhysProof.Physics.Quantum.Contextuality.Cabello18KochenSpecker
+import PhysProof.Foundations.Metatheory.DeonticNonEntailment
+import PhysProof.Foundations.Metatheory.SequentialCompressorBarrier
 import PhysProof.Foundations.Pregeometry.CausalOrderGame
 import PhysProof.Physics.Gravity.SmoothAndNonConvexSurfaceFactor
 import PhysProof.Physics.QFT.FermionPCTAndMasslessReconstruction
@@ -337,7 +346,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 414 root headlines (453 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 425 root headlines (464 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3340,6 +3349,83 @@ headline_scope PhysProof.Pregeometry.CausalOrderGame.circleRule_consistent_and_w
   (axioms := [])
   (not_verified := "Random or quantum signals, and bits that aren’t fair. Not shown: that nature has such loops. No device is known that does this.")
 
+headline_scope PhysProof.QuantumGravity.EntropyFluctuationBound.entropy_fluctuation_sharp_oneNat_threshold
+  (pillar := "gravity-holography")
+  (source := "Own bound and family. Related: de Boer, Järvelä and Keski-Vakkuri (2019), Sec. 3.1, largest variance about (ln N)^2/4; Dong, Harlow and Marolf (2019), Sec. 2.2, flat spectrum")
+  (grade := whole "finite dimension; one nat is sharp as d grows")
+  (axioms := [])
+  (not_verified := "Infinite-dimensional algebras, and which case a horizon is in. At a fixed d the threshold can fail: d = 3 has V > S with a gap below one nat.")
+
+headline_scope PhysProof.Quantum.Contextuality.Cabello18.cabello18_no_noncontextual_value_assignment
+  (pillar := "quantum-info")
+  (source := "Cabello, Estebaranz and García-Alcaine (1996), Eqs. (1)–(9): 18 rays in nine orthogonal sets of four; the count of 9 against an even number")
+  (grade := whole "these 18 rays, exactly one yes in each set of four")
+  (axioms := [])
+  (not_verified := "Models whose answer depends on the other questions asked with it, and sets of rays other than these 18.")
+
+headline_scope PhysProof.Quantum.Contextuality.Cabello18.cabello18_quantum_completeness_and_controls
+  (pillar := "quantum-info")
+  (source := "Own checks for the 18 rays of Cabello, Estebaranz and García-Alcaine (1996): the probabilities add up to one in each set, and eight sets or one changed answer allow a table")
+  (grade := whole "every four-level state; the two controls are tables")
+  (axioms := [])
+  (not_verified := "How a measurement happens, general measurements (POVMs), and any experiment.")
+
+headline_scope PhysProof.Metatheory.DeonticNonEntailment.kd_descriptive_does_not_entail_ought
+  (pillar := "empirical-epistemic")
+  (source := "Own statement in standard deontic logic (KD) with its usual models; it replaces the empty gap statement is_implies_ought_gap")
+  (grade := whole "propositional logic KD, truth at one world")
+  (axioms := [])
+  (not_verified := "Premises that contain an ought, mixed conclusions such as p or O q, and ethics outside this logic.")
+
+headline_scope PhysProof.Metatheory.SequentialCompressorBarrier.no_computable_universal_sublinear_compressor
+  (pillar := "compute-info-silicon")
+  (source := "Own statement by the usual diagonal argument; compare Legg (2006), Lemma 3.3. It replaces the empty gap statement optimal_compressor_unrealizable")
+  (grade := special_case "computable rational predictors, all above zero, on bits")
+  (axioms := [])
+  (not_verified := "Predictors with irrational or missing probability, larger alphabets, and the step from a predictor to a real compressor.")
+
+headline_scope PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.kPlain_no_computable_factor_approx
+  (pillar := "compute-info-silicon")
+  (source := "Own proof of a standard fact: no program estimates the plain Kolmogorov complexity (plus one) from below within a fixed factor, for every input")
+  (grade := special_case "Mathlib's numbering, estimates that are fractions")
+  (axioms := [])
+  (not_verified := "Other programming languages, estimates that may fail on some inputs, and estimates from above, which programs can improve step by step.")
+
+headline_scope PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.finite_probe_kPlain_table_unbounded
+  (pillar := "compute-info-silicon")
+  (source := "Own statement. It replaces the empty gap statement extractable_denominator_unmeasurable: programs that agree on all tested inputs can have tables of any complexity")
+  (grade := special_case "finite tests, one table length, Mathlib's numbering")
+  (axioms := [])
+  (not_verified := "What a real neural network knows, infinitely many tests, and a bound on the size or run time of the programs.")
+
+headline_scope PhysProof.InformationThermodynamics.JarzynskiTasakiEquality.jarzynski_tasaki_equality_second_law_and_tail
+  (pillar := "quantum-info")
+  (source := "Jarzynski (1997), Eq. (2), in the quantum form of Tasaki (2000), Sec. 2: the mean of exp(-βW) is exp(-βΔF); so the mean work is at least ΔF, and large savings are exponentially rare")
+  (grade := special_case "finite levels, closed system, two energy readings")
+  (axioms := [])
+  (not_verified := "Systems with infinitely many levels, contact with a bath while work is done, readings that keep coherence, and how long the process takes.")
+
+headline_scope PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.poissonSprinkling_singleSetIntervalFaithful_tendsto_one
+  (pillar := "gravity-holography")
+  (source := "Own statement after the idea of Bombelli, Lee, Meyer and Sorkin (1987) that number is volume: one random point set counts finitely many regions within any tolerance, more surely as it gets denser")
+  (grade := special_case "finitely many regions, 4D metric flat up to a factor")
+  (axioms := [])
+  (not_verified := "All regions at once, metrics that are not flat up to a factor, and whether one order fits only one spacetime (Hauptvermutung).")
+
+headline_scope PhysProof.Pregeometry.SingleOrderSpacetimeIdentification.singleOrder_identifies_finite_conformallyFlat_family
+  (pillar := "gravity-holography")
+  (source := "Own statement on a question of Bombelli, Lee, Meyer and Sorkin (1987): one random order tells finitely many given spacetimes apart, with an error that goes to zero as the known density grows")
+  (grade := special_case "finite list, 4D, flat up to a factor, known density")
+  (axioms := [])
+  (not_verified := "A spacetime that is not on the list, an unknown density, other curved spacetimes, how many points are needed, and the Hauptvermutung.")
+
+headline_scope PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
+  (pillar := "gravity-holography")
+  (source := "After Josset, Perez and Sudarsky (2017): in a flat expanding universe where matter loses energy at the rate ξρ, the cosmological term grows by 8πG times the integral of ξρ over time")
+  (grade := special_case "flat universe, uniform fluid, heat rule assumed")
+  (axioms := [])
+  (not_verified := "Why energy should be lost, how large the rate is, and whether dark energy comes from it. Uneven matter and quantum fields.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3409,7 +3495,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 414
+assert_headline_scope_count 425
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

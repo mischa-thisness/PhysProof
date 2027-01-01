@@ -2786,4 +2786,59 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.CausalOrderGame
       status: clauses
       note: "PP-0536; gravity-holography; deterministic strategies and finite mixtures on fair bits; the bound 5/8 for a fixed order is in the same module"
+    - source: "Own theorem: how far the entropy of a finite state lies below its maximum log d bounds the variance of the surprise, and one nat is the exact threshold as d grows"
+      lean: PhysProof.QuantumGravity.EntropyFluctuationBound.entropy_fluctuation_sharp_oneNat_threshold
+      module: PhysProof.Physics.QuantumGravity.EntropyFluctuationBound
+      status: whole
+      note: "PP-0537; gravity-holography; the sequence statements need d to grow without bound and the gap to stay below the threshold eventually"
+    - source: "Cabello, Estebaranz and García-Alcaine (1996), Eqs. (1)-(9): 18 rays in four dimensions allow no fixed yes/no table with exactly one yes in each of the nine orthogonal sets"
+      lean: PhysProof.Quantum.Contextuality.Cabello18.cabello18_no_noncontextual_value_assignment
+      module: PhysProof.Physics.Quantum.Contextuality.Cabello18KochenSpecker
+      status: whole
+      note: "PP-0538; quantum-info; the rays, their projections and the nine sets are checked in the same theorem"
+    - source: "Own checks for the 18 rays of Cabello, Estebaranz and García-Alcaine (1996): quantum probabilities add up to one in each set of four, and leaving out any one set makes a fixed table possible"
+      lean: PhysProof.Quantum.Contextuality.Cabello18.cabello18_quantum_completeness_and_controls
+      module: PhysProof.Physics.Quantum.Contextuality.Cabello18KochenSpecker
+      status: whole
+      note: "PP-0539; quantum-info; one answer that changes with the set is enough too"
+    - source: "Own statement in standard deontic logic (KD): premises without an ought, which can be true together, entail neither that a contingent descriptive sentence ought to hold nor that it ought not"
+      lean: PhysProof.Metatheory.DeonticNonEntailment.kd_descriptive_does_not_entail_ought
+      module: PhysProof.Foundations.Metatheory.DeonticNonEntailment
+      status: whole
+      note: "PP-0540; empirical-epistemic; consequence is taken at one world; the next module theorem shows by examples that the conditions are needed"
+    - source: "Own statement, compare Legg (2006), Lemma 3.3: for every computable predictor of bits with rational probabilities above zero there is a computable sequence on which it loses at least one bit per step in total"
+      lean: PhysProof.Metatheory.SequentialCompressorBarrier.no_computable_universal_sublinear_compressor
+      module: PhysProof.Foundations.Metatheory.SequentialCompressorBarrier
+      status: special_case
+      note: "PP-0541; compute-info-silicon; the loss is the relative entropy in bits after n steps, at least n for every n"
+    - source: "Own proof of a standard fact: no computable rational estimate stays between a fixed positive share of the plain Kolmogorov complexity plus one and that number itself, for every input"
+      lean: PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.kPlain_no_computable_factor_approx
+      module: PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
+      status: special_case
+      note: "PP-0542; compute-info-silicon; in Mathlib's numbering of the partial recursive functions"
+    - source: "Own statement: for a program that halts on finitely many tested inputs there is one table length such that programs with the same tested answers have tables of that length with arbitrarily large plain Kolmogorov complexity"
+      lean: PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.finite_probe_kPlain_table_unbounded
+      module: PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
+      status: special_case
+      note: "PP-0546; compute-info-silicon; the length depends on the tests only, not on the complexity asked for"
+    - source: "Jarzynski (1997), Eq. (2), in the quantum form of Tasaki (2000): for a finite quantum system that starts in a thermal state and evolves on its own, the mean of exp(-βW) is exp(-βΔF)"
+      lean: PhysProof.InformationThermodynamics.JarzynskiTasakiEquality.jarzynski_tasaki_equality_second_law_and_tail
+      module: PhysProof.Foundations.InformationThermodynamics.JarzynskiTasakiEquality
+      status: special_case
+      note: "PP-0547; quantum-info; with the second law for the mean work and the bound exp(-βx) on the chance of beating ΔF by x"
+    - source: "Own statement after Bombelli, Lee, Meyer and Sorkin (1987): one Poisson sprinkling shows the volumes of finitely many order intervals within a relative tolerance, with a probability that tends to one with the density"
+      lean: PhysProof.Pregeometry.SingleSetIntervalVolumeFaithfulness.poissonSprinkling_singleSetIntervalFaithful_tendsto_one
+      module: PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
+      status: special_case
+      note: "PP-0548; gravity-holography; the chance of a miss is at most the number of pairs over density times tolerance squared times smallest volume"
+    - source: "Own statement on a question of Bombelli, Lee, Meyer and Sorkin (1987): for finitely many pairwise non-isometric 4D spacetimes that are flat up to a positive factor and have finite volume, a rule that reads one unlabelled Poisson order names the right one with a probability that tends to one"
+      lean: PhysProof.Pregeometry.SingleOrderSpacetimeIdentification.singleOrder_identifies_finite_conformallyFlat_family
+      module: PhysProof.Foundations.Pregeometry.SingleOrderSpacetimeIdentification
+      status: special_case
+      note: "PP-0549; gravity-holography; the density is known and the rule may depend on the list"
+    - source: "After Josset, Perez and Sudarsky (2017): if matter in a spatially flat expanding universe loses energy at the rate ξρ, Einstein's equation with a changing Λ holds exactly when the local heat rule holds and Λ changes by 8πG ξρ"
+      lean: PhysProof.VariableLambdaEnergyLeak.flrw_variable_lambda_integral_and_bounds
+      module: PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
+      status: special_case
+      note: "PP-0550; gravity-holography; with upper bounds and signs for the change of Λ between two times"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

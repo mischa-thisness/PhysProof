@@ -108,12 +108,6 @@ theorem compression_is_not_understanding :
         understands p ∧ ∃ r : FinDist α, ¬ understands r := by
   sorry
 
-theorem optimal_compressor_unrealizable :
-    ∀ {α : Type} [Fintype α] (_p : FinDist α),
-      ∃ (attainsOptimum : (α → ℕ) → Prop) (ℓ_ideal : α → ℕ),
-        attainsOptimum ℓ_ideal ∧ ∃ ℓ_real : α → ℕ, ¬ attainsOptimum ℓ_real := by
-  sorry
-
 theorem loss_minimization_is_not_agency :
     ∀ {α : Type} [Fintype α] (p : FinDist α),
       (∃ r₀ : FinDist α, r₀ ≠ p) →
@@ -123,7 +117,6 @@ theorem loss_minimization_is_not_agency :
 
 def compressionPermanentGaps : List String :=
   [ "compression_is_not_understanding"
-  , "optimal_compressor_unrealizable"
   , "loss_minimization_is_not_agency" ]
 
 inductive CrossEntropyClaim
@@ -287,7 +280,7 @@ example : allEntropyClaims.length = 8 := rfl
 example : allCrossEntropyClaims.length = 9 := rfl
 example : allEntropyClaims.length + allCrossEntropyClaims.length = 17 := rfl
 
-example : compressionPermanentGaps.length = 3 := rfl
+example : compressionPermanentGaps.length = 2 := rfl
 
 end PhysProof.Metatheory.Compression
 

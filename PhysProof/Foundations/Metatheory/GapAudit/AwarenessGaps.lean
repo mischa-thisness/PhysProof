@@ -4,7 +4,7 @@ import PhysProof.Foundations.Metatheory.HonestGaps
 import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.ChiangTest
 
-/-! Awareness permanent-gap audit — Fourteen awareness gap statements are elementary and proved here, thirteen of them with trivial witnesses, so as formalized they do not capture their gaps. -/
+/-! Awareness permanent-gap audit — Thirteen awareness gap statements are elementary and proved here, twelve of them with trivial witnesses, so as formalized they do not capture their gaps. -/
 
 set_option linter.style.longLine false
 
@@ -103,12 +103,6 @@ theorem exogenous_parameters_unpriced_holds :
   · exact Exists.intro () (And.intro True.intro True.intro)
   · intro _ _
     exact True.intro
-
-theorem is_implies_ought_gap_holds :
-    type_of% @PhysProof.Metatheory.HonestGaps.is_implies_ought_gap := by
-  intro S _ _
-  exact ⟨fun _ => True, otherBench S.benchmark, fun _ => Or.inl True.intro,
-    otherBench_ne S.benchmark⟩
 
 theorem predicate_extension_gap_holds :
     type_of% @PhysProof.Metatheory.HonestGaps.predicate_extension_gap := by

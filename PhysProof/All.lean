@@ -496,6 +496,7 @@ import PhysProof.Foundations.InformationTheory.VariationalMDLCode
 import PhysProof.Foundations.InformationThermodynamics.CanonicalFeedback
 import PhysProof.Foundations.InformationThermodynamics.EntanglementFirstLaw
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
+import PhysProof.Foundations.InformationThermodynamics.JarzynskiTasakiEquality
 import PhysProof.Foundations.InformationThermodynamics.LandauerAssumptionRefutations
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.LandauerErasureCert
@@ -575,11 +576,13 @@ import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.TwoInteractingBallsAreQubits
 import PhysProof.Foundations.ItFromBit.WheelerCatalogue
 import PhysProof.Foundations.ItFromBit.YesNoQuestions
+import PhysProof.Foundations.Metatheory.AlgorithmicDenominatorUncomputable
 import PhysProof.Foundations.Metatheory.AsymptoticMDLCompressionBridge
 import PhysProof.Foundations.Metatheory.AwarenessRevElephantBridge
 import PhysProof.Foundations.Metatheory.ChiangTest
 import PhysProof.Foundations.Metatheory.CommonModelCompiled
 import PhysProof.Foundations.Metatheory.CompressionIntelligence
+import PhysProof.Foundations.Metatheory.DeonticNonEntailment
 import PhysProof.Foundations.Metatheory.GapAudit.AwarenessGaps
 import PhysProof.Foundations.Metatheory.GapAudit.MetatheoryGaps
 import PhysProof.Foundations.Metatheory.GapAudit.MetatheoryGapsRestated
@@ -595,6 +598,7 @@ import PhysProof.Foundations.Metatheory.PisoAuditCli
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 import PhysProof.Foundations.Metatheory.RevElephantTaxonomy
 import PhysProof.Foundations.Metatheory.SchmidhuberCompiled
+import PhysProof.Foundations.Metatheory.SequentialCompressorBarrier
 import PhysProof.Foundations.Metatheory.SheafOfSorries
 import PhysProof.Foundations.Metatheory.SheafOfSorriesFalsifier
 import PhysProof.Foundations.Metatheory.Soundness
@@ -729,6 +733,8 @@ import PhysProof.Foundations.Pregeometry.ReggeCalculus
 import PhysProof.Foundations.Pregeometry.ReggeGaussBonnet
 import PhysProof.Foundations.Pregeometry.ReggeHolonomyAction
 import PhysProof.Foundations.Pregeometry.SequentialGrowthClassification
+import PhysProof.Foundations.Pregeometry.SingleOrderSpacetimeIdentification
+import PhysProof.Foundations.Pregeometry.SingleSetIntervalVolumeFaithfulness
 import PhysProof.Foundations.Pregeometry.SmearedCausalSetDAlembertian
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeAsymptotics
 import PhysProof.Foundations.Pregeometry.SpectralDimensionLatticeScaling
@@ -1055,6 +1061,7 @@ import PhysProof.Physics.Gravity.StrengthOfGravityFromEntropy
 import PhysProof.Physics.Gravity.SurfaceFactorExample
 import PhysProof.Physics.Gravity.SurfaceFactorRange
 import PhysProof.Physics.Gravity.SurfaceFactorSize
+import PhysProof.Physics.Gravity.VariableLambdaEnergyLeak
 import PhysProof.Physics.Gravity.ZeroFactorExamples
 import PhysProof.Physics.QFT.Antiparticles.ChargedField
 import PhysProof.Physics.QFT.Antiparticles.ChargedTheory
@@ -1473,6 +1480,7 @@ import PhysProof.Physics.Quantum.ClassicalHOM
 import PhysProof.Physics.Quantum.ClassicalMediator
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
 import PhysProof.Physics.Quantum.CloningOptimality
+import PhysProof.Physics.Quantum.Contextuality.Cabello18KochenSpecker
 import PhysProof.Physics.Quantum.Contextuality.FarkasMagicCert
 import PhysProof.Physics.Quantum.Contextuality.GrossHudsonOddPrime
 import PhysProof.Physics.Quantum.Contextuality.OddPrimeStabilizerWeyl
@@ -1594,6 +1602,7 @@ import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.VerlindeEntropicForce
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.Physics.Quantum.WheelerDeWittEvolution
+import PhysProof.Physics.QuantumGravity.EntropyFluctuationBound
 import PhysProof.Physics.QuantumGravity.Extremal5DBlackHoleCounting
 import PhysProof.Physics.QuantumGravity.Extremal5DEinsteinMaxwell
 import PhysProof.Physics.QuantumGravity.Extremal5DMicrostateEntropy

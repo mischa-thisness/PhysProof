@@ -169,7 +169,7 @@ def cmcPermanentGapPointers : List String :=
   , "PhysProof.Cognition.exogenous_parameters_unpriced" ]
 
 def cmcOpenElsewherePointer : String :=
-  "PhysProof.Metatheory.HonestGaps.is_implies_ought_gap"
+  "PhysProof.Metatheory.DeonticNonEntailment.kd_descriptive_does_not_entail_ought"
 
 example : allClaims.length = 20 := rfl
 

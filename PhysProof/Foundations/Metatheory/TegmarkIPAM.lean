@@ -254,13 +254,6 @@ theorem tegmark_claims_audit :
     (allTegmarkClaims.filter (fun c => classifyTegmarkClaim c == .outOfScope)).length = 7 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
-theorem extractable_denominator_unmeasurable :
-    ∀ (Knowledge : Type) (attempted : Knowledge → Prop),
-      (∃ k, ¬ attempted k) →
-      ∃ (known₁ known₂ : Knowledge → Prop),
-        (∀ k, attempted k → (known₁ k ↔ known₂ k)) ∧ known₁ ≠ known₂ := by
-  sorry
-
 theorem asymptotic_internal_transparency_open :
     ∀ (extractable : ℝ → ℝ), (∀ x, 0 ≤ extractable x ∧ extractable x ≤ 1) →
       ∃ (architected : ℝ → ℝ),
@@ -277,15 +270,17 @@ theorem deploy_tools_not_minds_is_ought :
   sorry
 
 def tegmarkPermanentGaps : List String :=
-  [ "extractable_denominator_unmeasurable"
-  , "asymptotic_internal_transparency_open"
+  [ "asymptotic_internal_transparency_open"
   , "deploy_tools_not_minds_is_ought" ]
+
+def tegmarkAnsweredGaps : List String :=
+  [ "PhysProof.Metatheory.AlgorithmicDenominatorUncomputable.finite_probe_kPlain_table_unbounded" ]
 
 example : allTegmarkClaims.length = 25 := rfl
 
 example :
     (allTegmarkClaims.filter (fun c => classifyTegmarkClaim c == .permanentGap)).length =
-      tegmarkPermanentGaps.length := by decide
+      tegmarkPermanentGaps.length + tegmarkAnsweredGaps.length := by decide
 
 example :
     (allTegmarkClaims.filter (fun c =>

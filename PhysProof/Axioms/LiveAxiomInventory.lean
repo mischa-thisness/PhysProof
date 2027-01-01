@@ -189,7 +189,6 @@ public def pinnedUnusedAnonPropHypDecls : Array String := #[
   "PhysProof.GapAudit.deploy_tools_not_minds_is_ought_holds",
   "PhysProof.GapAudit.expert_talk_gate_has_no_verifier_holds",
   "PhysProof.GapAudit.first_person_voice_tension_holds",
-  "PhysProof.GapAudit.is_implies_ought_gap_holds",
   "PhysProof.GapAudit.single_channel_report_independence_gap_holds",
   "PhysProof.GapAudit.structural_weightiness_gap_holds",
   "PhysProof.GapAudit.vagueness_ontological_gap_holds",
