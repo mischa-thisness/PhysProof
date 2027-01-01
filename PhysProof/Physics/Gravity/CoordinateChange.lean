@@ -320,7 +320,7 @@ theorem ricciMatrix_pullback_eq_zero_iff (hg : IsMetricOn g V) (hf : IsCoordinat
     rw [← Matrix.transpose_mul, hf.mul_inv hx, Matrix.transpose_one]
   calc ricciMatrix g (f x) = (((jacobian f x)⁻¹)ᵀ * (jacobian f x)ᵀ) * ricciMatrix g (f x) *
         (jacobian f x * (jacobian f x)⁻¹) := by
-      rw [ht, hf.mul_inv hx, Matrix.one_mul, Matrix.mul_one]
+        rw [ht, hf.mul_inv hx, Matrix.one_mul, Matrix.mul_one]
     _ = ((jacobian f x)⁻¹)ᵀ * ((jacobian f x)ᵀ * ricciMatrix g (f x) * jacobian f x) *
         (jacobian f x)⁻¹ := by simp only [Matrix.mul_assoc]
     _ = 0 := by rw [h, Matrix.mul_zero, Matrix.zero_mul]

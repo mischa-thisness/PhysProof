@@ -1,7 +1,7 @@
 import PhysProof.Physics.Gravity.VacuumCollapseBridge
 import OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.CosmicCensorship
 
-/-! The Heat Rule Allows Cosmic Censorship to Fail — The empty spacetimes of OpenAI's theorem obey heat = T dS + o(ε²) on a light beam for every point and null direction, and so does their vacuum extension across a Cauchy horizon. -/
+/-! The Heat Rule Allows Cosmic Censorship to Fail — The empty spacetimes of OpenAI's theorem obey heat = T dS + o(ε²), with heat 0, on a light beam per point and null direction. So does their vacuum extension across a Cauchy horizon. -/
 
 noncomputable section
 

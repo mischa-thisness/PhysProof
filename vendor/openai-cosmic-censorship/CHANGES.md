@@ -2,17 +2,19 @@
 
 Source: https://github.com/openai/math, commit `a2bbc6fd79ca59f967fa6599169d1e688ca75185`, folder `lean/OAI/MathematicalPhysics/VacuumCollapse`, Apache-2.0, Copyright 2026 OpenAI. It is the Lean proof of "Vacuum gravitational collapse I: Failure of weak and strong cosmic censorship in vacuum" (30 December 2026).
 
-The source is written for Lean 4.34.1 and its Mathlib. PhysProof changed it so that it compiles on Lean 4.37.0. Of the 4,295 files, 3,533 are unchanged, 275 have other imports only, 465 have changed proofs or definitions with the same headings, and 22 have changed or added headings. `Compat.lean`, `CompatNormable.lean` and `CompatSets.lean` are new and written by PhysProof.
+The source is written for Lean 4.34.1 and its Mathlib. PhysProof changed it so that it compiles on Lean 4.37.0. Of the 4,295 files, 3,533 are unchanged, 275 have other imports only, 462 have changed proofs or definitions with the same statements, and 25 have changed or added statements. `Compat.lean`, `CompatNormable.lean` and `CompatSets.lean` are new and written by PhysProof.
 
 The main theorem `CosmicCensorship.cosmicCensorship` says the same as before: OpenAI's own short file with the statement, `ComparatorChallenges/CosmicCensorship.lean`, compiles unchanged on Lean 4.37.0, and every definition in the statement is the same as here, compared by Lean.
 
 `import Mathlib` in the last file is gone, so that the proof fits into one Lean process.
 
-## Files with changed or added headings
+## Files with changed or added statements
 
-Most of the changes follow Mathlib: `MultilinearMap` now takes a ring homomorphism, `QuasiMeasurePreserving` has another full name, and a few lemmas on L^p norms now need p ≠ 0, written `[NeZero p]`.
+Most of the changes follow Mathlib: `MultilinearMap` now takes a ring homomorphism, `QuasiMeasurePreserving` has another full name, and lemmas on L^p norms now need p ≠ 0. That is written `[NeZero p]`, in four files in a `variable` line, which changes every lemma below it that mentions p. In one file, `SmoothBranching/Ha/Archway/EntryProof.lean`, a proof command of OpenAI's has one more step.
 
 - `Extensions/MeasureTheory/Measure/ProductOrZero.lean`: changed `quasiMeasurePreserving_fst_productOrZero`
+- `SmoothBranching/CPU/CkMapAPI.lean`: changed fields of the class `MapAPI`
+- `SmoothBranching/CPU/CkQuart.lean`: changed a field of the class `RootOK`
 - `SmoothBranching/CPU/Mapper/CkMapper.lean`: changed `source_linear`, `route_linear`, `write_linear`, `kernel_linear`
 - `SmoothBranching/CPU/PlayGame/CkPlayback.lean`: changed `expand`
 - `SmoothBranching/CPU/Quad/Kernel.lean`: changed `kickM`
@@ -22,12 +24,13 @@ Most of the changes follow Mathlib: `MultilinearMap` now takes a ring homomorphi
 - `SmoothBranching/Cc/Mix.lean`: changed `bundled`
 - `SmoothBranching/ConstraintRadial.lean`: changed `shell`
 - `SmoothBranching/Energy/RenderKorn.lean`: changed `LP.test`, `LP.compact`, `LP.reg`, `LP.pairing`, `LP.clm`, `LP.grad_reg`, `conn_diff`
-- `SmoothBranching/Energy/RenderLebesgue.lean`: added `instNeZeroTop`, `instNeZeroDivOfNat`, `instNeZeroOfNat`
+- `SmoothBranching/Energy/RenderLebesgue.lean`: added `instNeZeroTop`, `instNeZeroDivOfNat`, `instNeZeroOfNat`; `[NeZero ...]` in a `variable` line
 - `SmoothBranching/Far/Sys/Maxwell.lean`: added `pd_sum4`
 - `SmoothBranching/LinePoly.lean`: changed `multilinear`
-- `SmoothBranching/Render/Cap/DZ/DZ.lean`: changed `LL.apply`, `grad_bound`
+- `SmoothBranching/Render/Cap/DZ/DZ.lean`: changed `LL.apply`, `grad_bound`; `[NeZero ...]` in a `variable` line
+- `SmoothBranching/Render/Cap/DZ/DZGlobal.lean`: `[NeZero r]` in a `variable` line
 - `SmoothBranching/Render/Cap/DZ/DZRigid.lean`: changed `LL.pull_bound`
-- `SmoothBranching/Render/Cap/DZ/DZWeak.lean`: changed `fixed`, `reg`, `const`
+- `SmoothBranching/Render/Cap/DZ/DZWeak.lean`: changed `fixed`, `reg`, `const`; `[NeZero ...]` in a `variable` line
 - `SmoothBranching/Rig/Build/Wind.lean`: changed `d`
 - `SmoothBranching/Rig/Weak/High/RigNHigh.lean`: added `instInhabitedRecipeData`
 - `SmoothBranching/Stab/Laser/Quart/Calc/Quartet.lean`: changed `comp`, `Dom.fst`, `Dom.snd`, `quart_fst`, `quart_snd`
@@ -70,8 +73,6 @@ Most of the changes follow Mathlib: `MultilinearMap` now takes a ring homomorphi
 - `SmoothBranching/CPU/Ch/EngineRegular.lean`
 - `SmoothBranching/CPU/Ch/Rig/EngineBlock.lean`
 - `SmoothBranching/CPU/Ch/Tree.lean`
-- `SmoothBranching/CPU/CkMapAPI.lean`
-- `SmoothBranching/CPU/CkQuart.lean`
 - `SmoothBranching/CPU/Flywheel/ShellDrive.lean`
 - `SmoothBranching/CPU/Flywheel/ShellRay.lean`
 - `SmoothBranching/CPU/Geo/Harlequin.lean`
@@ -301,7 +302,6 @@ Most of the changes follow Mathlib: `MultilinearMap` now takes a ring homomorphi
 - `SmoothBranching/Quiet/Guard.lean`
 - `SmoothBranching/Quiet/Shape.lean`
 - `SmoothBranching/Quiet/Supplement.lean`
-- `SmoothBranching/Render/Cap/DZ/DZGlobal.lean`
 - `SmoothBranching/Render/Gas/Avg.lean`
 - `SmoothBranching/Render/Gas/GasCoeff.lean`
 - `SmoothBranching/Render/Gas/GasConservation.lean`

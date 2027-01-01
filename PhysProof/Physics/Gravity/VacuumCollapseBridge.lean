@@ -3,6 +3,7 @@ import PhysProof.Physics.Gravity.CoordinateChange
 import OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.LorVacuum
 import OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Lor.LorSpace
 import OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.LorConeFrame
+import OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Connector
 
 /-! Vacuum Spacetimes in Coordinates — In every chart of a smooth vacuum spacetime in OpenAI's sense, the metric is Lorentzian and Ricci-flat in our sense, and heat = T dS + o(ε²) holds on a light beam for every point and null direction. -/
 
@@ -189,6 +190,20 @@ theorem vacuum_in_every_chart (hg : g.RicciFlat ∞ U) (p : M) {ħ Gₙ : ℝ} (
       (fun _ hz => ricciMatrix_inChart_eq_zero hg p hz) hħ hGₙ⟩
 
 end Charts
+
+section FlatSpace
+
+open scoped OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.Assembly.Main
+
+def flatSpacetime : Lor (flat 4) := ⟨fun _ => Cone.minkowski 4⟩
+
+theorem flatSpacetime_ricciFlat : flatSpacetime.RicciFlat ∞ univ := by
+  refine ⟨Lor.regular_flat.mpr ⟨Lor.goodOn_flat.mpr ⟨fun _ _ => Cone.good_minkowski 4,
+    continuousOn_const⟩, isOpen_univ, contDiffOn_const⟩, fun x _ => ?_⟩
+  rw [Mfd.ricci, Mfd.inChart_flat (n := 4) flatSpacetime.mat x]
+  exact congrFun (Coord.ricci_const (eta 4)) _
+
+end FlatSpace
 
 end PhysProof.VacuumCollapseBridge
 
