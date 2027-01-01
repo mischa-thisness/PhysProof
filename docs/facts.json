@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "e20f3eb4105a0f38a8453d3b878434284035e98e",
+  "measured_on_top_of": "d95aed3f8b4c048bcff0a60812cddefd1ef8fb1a",
   "facts": {
     "project_lean_files": {
       "value": "2277",
@@ -43,7 +43,7 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "793",
+      "value": "807",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
@@ -75,11 +75,11 @@
       "command": "git ls-files 'docs/blueprints/*.md' | wc -l"
     },
     "audited_decls": {
-      "value": "92592",
+      "value": "93069",
       "command": "sed -nE 's/^error: -- Found [0-9]+ errors in ([0-9]+) declarations \\(plus.* in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "generated_decls": {
-      "value": "81131",
+      "value": "81666",
       "command": "sed -nE 's/^error: -- Found .*\\(plus ([0-9]+) automatically generated ones\\) in PhysProof with .*/\\1/p' PhysProof/Validation/RootGates.lean | sort -u"
     },
     "simp_all": {

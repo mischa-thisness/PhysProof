@@ -25,7 +25,7 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **2,277 project `.lean` modules** (`1,344,241` project LOC, `92,592` audited root declarations + `81,131` auto-generated, `64,085` theorems & lemmas, `258` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones + `682` in `vendor/os-reconstruction/` + `35` in `vendor/gaussian-field/`, `0` vendored axioms, `0` vendored `sorry`s) = **12,089 Lean 4 modules** (`3.28M+` total LOC):
+At current `HEAD`, PhysProof spans **2,277 project `.lean` modules** (`1,344,279` project LOC, `93,069` audited root declarations + `81,666` auto-generated, `64,088` theorems & lemmas, `258` `module`-mode files) plus **9,812 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones + `682` in `vendor/os-reconstruction/` + `35` in `vendor/gaussian-field/`, `0` vendored axioms, `0` vendored `sorry`s) = **12,089 Lean 4 modules** (`3.28M+` total LOC):
 
 *The full library spans over 3.28 million lines of machine-checked code across 12,089 files—including 9,812 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
@@ -585,7 +585,7 @@ PhysProof/
 ├── lakefile.toml / lake-manifest.json # Mathlib v4.37.0 + TauCeti v4.37.0 + PhysProofISA & PhysProofSoC + EllipticPDE + OAI
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
-├── references.bib / citation_lock.json # 558 BibTeX refs & 793 Crossref/arXiv-locked citation entries
+├── references.bib / citation_lock.json # 558 BibTeX refs & 807 Crossref/arXiv-locked citation entries
 ├── CITATION.cff / NOTICE.md          # Standardized citation & 338 third-party Apache-2.0 notices + 3 vendored trees
 ├── LICENSES/third-party-manifest.json # Exact allowlist of 338 protected Apache-2.0 files + vendored EllipticPDE & OAI
 ├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)
