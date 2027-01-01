@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarWedgeNoDensityMatrix
 
-/-! Almost-Central Unitaries Obstruct Density Matrices — Almost-central isometries weakly approaching c with ‖c‖ < 1 rule out density-operator models on B(K); does not build double-cone unitaries or prove infinite entropy. -/
+/-! Almost-Central Isometries Obstruct Type-I Density Matrices — If M admits almost-central isometries approaching c·1 (‖c‖ < 1) in a vector state, no *-isomorphism M ≃⋆ₐ B(K) has a representing density operator; double cones stay open. -/
 
 namespace PhysProof.Analysis.ModularTheory.AlmostCentralUnitariesNoDensityMatrix
 
