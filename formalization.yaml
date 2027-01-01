@@ -2876,4 +2876,9 @@ alignment:
       module: PhysProof.Physics.Gravity.CoherentAreaBalanceEquiv
       status: special_case
       note: "PP-0560; gravity-holography; the heat rule and the rate 1/4G are put in; the bend of space is smooth and fades fast enough"
+    - source: "Own statement by comparing volumes: a list that holds every pure state of N qubits up to an error of 1/2 and a phase has at least 2^(0.18*2^N - 2) entries"
+      lean: PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+      module: PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
+      status: special_case
+      note: "PP-0561; compute-info-silicon; for N = 280 naming an entry takes more bits than the Bekenstein bound allows the Sun; the 2^N basis states need only N bits"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

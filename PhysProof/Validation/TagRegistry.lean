@@ -248,6 +248,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
 import PhysProof.Physics.Quantum.PageCurveTentBounds
 import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
 import PhysProof.Foundations.Metatheory.CausalInterventionSeparation
@@ -5707,6 +5708,10 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.CoherentAreaBalanceE
 add_to_lit_ref BIB "Jacobson1995" "the heat rule" PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
 assert_premises_not_refutable PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
 
+add_to_phys_tag "PP-0561" "Bits for every state" PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+add_to_phys_tier kernel_pure "compute-info-silicon" PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+assert_premises_not_refutable PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6375,5 +6380,22 @@ register_nontrivial_witness
   PhysProof.TagRegistry.evenLaw_twoQubits_isUnitaryInvariant
   PhysProof.PageCurveTentBounds.page_tent_witnesses_and_controls
   "the even random choice of a state of two qubits; a fixed state is not of this kind"
+
+noncomputable def oneEntryList_oneQubit :
+    Fin 1 → EuclideanSpace ℂ (PhysProof.Complexity.Quantum.SourceSpinBasis 1) :=
+  (PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.codebook_lower_bound_solar_comparison_and_controls.2.2.2.1
+    1).choose
+
+theorem oneEntryList_covers :
+    PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.CoversPureStatesUpToPhase
+      1 1 2 oneEntryList_oneQubit :=
+  (PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.codebook_lower_bound_solar_comparison_and_controls.2.2.2.1
+    1).choose_spec
+
+register_nontrivial_witness
+  PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.CoversPureStatesUpToPhase
+  PhysProof.TagRegistry.oneEntryList_covers
+  PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+  "one entry covers every state of a qubit if an error of 2 is allowed; with 1/2 a list must be long"
 
 end PhysProof.TagRegistry

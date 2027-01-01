@@ -5,7 +5,7 @@ import PhysProof.Foundations.Metatheory.GlobalWorkspace
 import PhysProof.Foundations.InformationThermodynamics.GaiaSimulation
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 
-/-! Metatheory permanent-gap audit — Ten metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
+/-! Metatheory permanent-gap audit — Nine metatheory gap statements are provable with trivial witnesses, so as formalized they do not capture their gaps; each is restated via type_of% and proved. -/
 
 set_option linter.style.longLine false
 
@@ -47,16 +47,6 @@ theorem jlens_true_workspace_gap_holds :
     type_of% @PhysProof.Metatheory.GlobalWorkspace.jlens_true_workspace_gap := by
   intro E _ _ ι v k
   exact ⟨Set.univ, Set.subset_univ _, ⟨0, Set.mem_univ _⟩⟩
-
-theorem quantum_exact_cost_open_holds :
-    type_of% @PhysProof.InformationThermodynamics.quantum_exact_cost_open := by
-  refine ⟨⟨"quantum-exact simulation (placeholder)", 0, 0⟩, ?_, ?_⟩
-  · first
-      | decide
-      | simp [PhysProof.InformationThermodynamics.classicalMD]
-  · first
-      | decide
-      | simp [PhysProof.InformationThermodynamics.abInitioDFT]
 
 theorem a1_selfmodel_regress_unpriced_open_holds :
     type_of% @PhysProof.InformationThermodynamics.a1_selfmodel_regress_unpriced_open := by

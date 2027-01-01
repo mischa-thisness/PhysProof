@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Foundations.InformationThermodynamics.QuantumStateCodebookLowerBound
 import PhysProof.Physics.Quantum.PageCurveTentBounds
 import PhysProof.Foundations.Metatheory.WorkspaceMonitoringChannel
 import PhysProof.Foundations.Metatheory.CausalInterventionSeparation
@@ -352,7 +353,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 432 root headlines (471 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 433 root headlines (472 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3481,6 +3482,13 @@ headline_scope PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstO
   (axioms := [])
   (not_verified := "The heat rule and its rate 1/4G, which are put in, and a horizon that is more than one light ray. Waves without mass, or acting back on space.")
 
+headline_scope PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
+  (pillar := "compute-info-silicon")
+  (source := "Own statement by comparing volumes: one entry of a list covers only a tiny share of all states. It replaces the empty gap statement quantum_exact_cost_open")
+  (grade := special_case "one fixed finite list, every pure state within 1/2")
+  (axioms := [])
+  (not_verified := "Whether nature uses all these states, the cost of computing one of them, and quantum computers. Special families need far fewer bits.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3550,7 +3558,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 432
+assert_headline_scope_count 433
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

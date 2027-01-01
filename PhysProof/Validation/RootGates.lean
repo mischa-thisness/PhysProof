@@ -1759,11 +1759,12 @@ assert_pure_kernel PhysProof.PageCurveTentBounds.haar_average_entropy_tent_bound
 assert_pure_kernel PhysProof.Metatheory.WorkspaceMonitoringChannel.bypass_info_controls_monitor_invisible_harm
 assert_pure_kernel PhysProof.Metatheory.CausalInterventionSeparation.observational_compression_underdetermines_interventions
 assert_pure_kernel PhysProof.CoherentAreaBalanceEquiv.coherentAreaBalance_iff_firstOrder_clausius
+assert_pure_kernel PhysProof.InformationThermodynamics.QuantumStateCodebookLowerBound.pure_quantum_state_codebook_bits_lower_bound
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 432 headlines probed: 0 refutable, 0 bumped-universe, 421/421 project premise heads witnessed
+info: 433 headlines probed: 0 refutable, 0 bumped-universe, 421/421 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -323,10 +323,6 @@ theorem mass_sufficient_all_models :
       sunLloydRestEnergyCeiling_ops_per_s]
     norm_num
 
-theorem quantum_exact_cost_open :
-    ∃ m : SimCostModel, m.name ≠ classicalMD.name ∧ m.name ≠ abInitioDFT.name := by
-  sorry
-
 theorem a1_selfmodel_regress_unpriced_open :
     ∃ compression : ℚ, 1 < compression := by
   sorry
