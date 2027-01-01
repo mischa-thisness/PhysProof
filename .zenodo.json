@@ -24,6 +24,11 @@
     "computability",
     "PhysProof"
   ],
+  "communities": [
+    {
+      "identifier": "physproof"
+    }
+  ],
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.25855609",

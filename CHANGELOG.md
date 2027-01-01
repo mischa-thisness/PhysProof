@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (Zenodo community & preprint references, 1 January 2027)
+- **Zenodo Community & Preprint References (`CITATION.cff`, `.zenodo.json`, `README.md`):** routed future Zenodo releases to the [PhysProof Zenodo Community](https://zenodo.org/communities/physproof/), added both unreviewed CC BY 4.0 Zenodo preprints (`10.5281/zenodo.25858954`, `10.5281/zenodo.25858984`) under `CITATION.cff` `references:`, and synced the shared papers block.
+
 ### Added (round seven, fifth part, 1 January 2027)
 - **7 Modules, 10 Headlines `PP-0579` to `PP-0588` (no axioms of the project, no `sorry`):**
   - *Two nested algebras, one flat world (`TwoHalfSidedModularPoincare2D.lean`, `PP-0579`):* take two algebras of measurements that lie in a third one in the way two shifted wedges do, and let the two light-like shifts they define commute. Then the whole carries exactly one representation of the symmetries of two-dimensional spacetime, with energy at least as large as momentum. After Wiesbrock (1993) and Kähler and Wiesbrock (2001).
