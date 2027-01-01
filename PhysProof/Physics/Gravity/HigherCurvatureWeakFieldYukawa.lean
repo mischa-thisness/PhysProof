@@ -117,7 +117,7 @@ theorem staticIsotropic_linHigherCurvatureOp_eq
   sorry
 
 theorem higherCurvature_static_spherical_yukawa_family
-    {G M α cPhi cPsi bPhi bPsi lam : ℝ} (hG : 0 < G) (hM : 0 < M) (hlam : 0 < lam) :
+    {G M α cPhi cPsi bPhi bPsi lam : ℝ} (hlam : 0 < lam) :
     let h := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
     ((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ↔
       cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi))) ∧
