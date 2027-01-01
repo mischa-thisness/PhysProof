@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-12-31
+## [0.6.0] - 2027-01-01
 
 **In short.** Everything since `0.5.0` of 16 December 2026, now on Lean `v4.37.0`. Most of the new work is one road: from information to gravity, drawn as a map of single steps on <https://physproof.thisness.us/#lab/chain>.
 - **Proved on the main road: 5 of 14 steps.** The laws of quantum entropy and the first law of entanglement, both for finite systems. And the last part of Jacobson's argument of 1995 in four dimensions: if heat equals temperature times entropy on every local horizon and energy is conserved, Einstein's equation follows.
