@@ -234,6 +234,22 @@ def OpenMetricField.toJacobsonData (M : OpenMetricField)
   G_newton := G
   G_pos := hG
 
+def cubicExpConformallyFlatRegion4D : ConformallyFlatRegion4D where
+  domain := Set.univ
+  isOpen := isOpen_univ
+  factor := fun y => Real.exp (2 * (y 0) ^ 3)
+  factor_smooth := by
+    have h0 : ContDiff ℝ ∞ (fun y : Coordinates => y 0) :=
+      (ContinuousLinearMap.proj (R := ℝ) (0 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff
+    exact (Real.contDiff_exp.comp (contDiff_const.mul (h0.pow 3))).contDiffOn
+  factor_pos := fun _ _ => Real.exp_pos _
+
+def cubicExpOpenMetricField : OpenMetricField :=
+  cubicExpConformallyFlatRegion4D.toOpenMetricField
+
+def cubicExpNullConeField4D : NullConeField4D :=
+  cubicExpOpenMetricField.toNullConeField4D
+
 end StructuresAndMaps
 
 section Statements
@@ -443,14 +459,16 @@ private theorem scalarCurvature_cubicExp_unit :
   ring
 
 theorem minkowskiOpenMetricField_flat_and_alexandrov_zeeman :
-    (∀ x : Coordinates, ∀ a b : Fin 4,
-      ricci minkowskiOpenMetricField.metric a b x = 0 ∧
+    (∀ x : Coordinates,
+      (∀ a b c d : Fin 4, riemann minkowskiOpenMetricField.metric a b c d x = 0) ∧
+      (∀ a b : Fin 4, ricci minkowskiOpenMetricField.metric a b x = 0) ∧
       scalarCurvature minkowskiOpenMetricField.metric x = 0) ∧
     (∀ (Λ : RestrictedLorentzGroup) (x u v : MinkowskiSpace),
       quad (minkowskiOpenMetricField.metric x) (lorentzAction Λ u) (lorentzAction Λ v) =
         lorentzInner u v) ∧
     (∀ x y : MinkowskiSpace,
-      SpacetimePointDictionary.coordinatesCausal x y ↔ MinkowskiPrecedes x y) ∧
+      (x 0 ≤ y 0 ∧ quad (minkowskiOpenMetricField.metric x) (y - x) (y - x) ≤ 0) ↔
+        MinkowskiPrecedes x y) ∧
     ClausiusOnLocalHorizons minkowskiOpenMetricField.metric (fun _ => 0)
       minkowskiOpenMetricField.domain 1 1 ∧
     (∀ f : MinkowskiSpace → MinkowskiSpace,
@@ -464,11 +482,17 @@ theorem minkowskiOpenMetricField_flat_and_alexandrov_zeeman :
             quad (minkowskiOpenMetricField.metric (f x)) (fderiv ℝ f x u) (fderiv ℝ f x v) =
               lam ^ 2 * quad (minkowskiOpenMetricField.metric x) u v) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro x a b
-    refine ⟨ricci_eta a b x, ?_⟩
-    change scalarCurvature (fun _ => eta) x = 0
-    unfold scalarCurvature
-    simp [ricci_eta]
+  · intro x
+    refine ⟨fun a b c d => ?_, fun a b => ricci_eta a b x, ?_⟩
+    · change riemann (fun _ => eta) a b c d x = 0
+      have hΓ : ∀ i j k, christoffel (fun _ : Coordinates => eta) i j k = fun _ => 0 := by
+        intro i j k
+        ext y
+        simp [christoffel, pd_const]
+      simp [riemann, hΓ, pd_const]
+    · change scalarCurvature (fun _ => eta) x = 0
+      unfold scalarCurvature
+      simp [ricci_eta]
   · intro Λ x u v
     change quad eta (lorentzAction Λ u) (lorentzAction Λ v) = lorentzInner u v
     rw [quad_eta_eq_lorentzInner]
@@ -759,7 +783,7 @@ theorem openMetricField_nullCone_equiv_and_conformal_factor
       exact NullCone.conformal_factor_pos_of_finrank (by simp)
         (N₁.isLorentz x hx) (N₂.isLorentz (f x) (hmaps hx)) A (fun v w => hΩ_eq x hx v w)
 
-theorem openMetricField_toJacobsonData_einstein_and_lossiness
+theorem openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
     {M : OpenMetricField} {T : Coordinates → Matrix (Fin 4) (Fin 4) ℝ}
     {x : Coordinates} (hx : x ∈ M.domain)
     {P : Matrix (Fin 4) (Fin 4) ℝ} (hPg : Pᵀ * M.metric x * P = eta)
@@ -823,19 +847,11 @@ theorem openMetricField_toJacobsonData_einstein_and_lossiness
     refine ⟨f, ?_⟩
     rw [← hf]
     abel
-  · let C₂ : ConformallyFlatRegion4D :=
-      { domain := Set.univ
-        isOpen := isOpen_univ
-        factor := fun y => Real.exp (2 * (y 0) ^ 3)
-        factor_smooth := by
-          have h0 : ContDiff ℝ ∞ (fun y : Coordinates => y 0) :=
-            (ContinuousLinearMap.proj (R := ℝ) (0 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff
-          exact (Real.contDiff_exp.comp (contDiff_const.mul (h0.pow 3))).contDiffOn
-        factor_pos := fun y _ => Real.exp_pos _ }
-    let M₁ : OpenMetricField := minkowskiOpenMetricField
-    let M₂ : OpenMetricField := C₂.toOpenMetricField
+  · let M₁ : OpenMetricField := minkowskiOpenMetricField
+    let M₂ : OpenMetricField := cubicExpOpenMetricField
     refine ⟨M₁, M₂, mem_univ 0, mem_univ 0, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
-    · simp [M₂, C₂, ConformallyFlatRegion4D.toOpenMetricField]
+    · simp [M₂, cubicExpOpenMetricField, cubicExpConformallyFlatRegion4D,
+        ConformallyFlatRegion4D.toOpenMetricField]
     · have hR1 : ricciMatrix M₁.metric 0 = 0 := by
         ext a b
         exact ricci_eta a b 0
@@ -871,20 +887,23 @@ assert_pure_kernel ConformallyFlatRegion4D.toOpenMetricField
 assert_pure_kernel OpenMetricField.toNullConeField4D
 assert_pure_kernel NullConeField4D.toOpenMetricField
 assert_pure_kernel OpenMetricField.toJacobsonData
+assert_pure_kernel cubicExpConformallyFlatRegion4D
+assert_pure_kernel cubicExpOpenMetricField
+assert_pure_kernel cubicExpNullConeField4D
 
 assert_no_sorry minkowskiOpenMetricField_flat_and_alexandrov_zeeman
 assert_no_sorry conformallyFlatRegion_toOpenMetricField_poisson_and_chronology
 assert_no_sorry openMetricField_nullCone_equiv_and_conformal_factor
-assert_no_sorry openMetricField_toJacobsonData_einstein_and_lossiness
+assert_no_sorry openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
 
 assert_pure_kernel minkowskiOpenMetricField_flat_and_alexandrov_zeeman
 assert_pure_kernel conformallyFlatRegion_toOpenMetricField_poisson_and_chronology
 assert_pure_kernel openMetricField_nullCone_equiv_and_conformal_factor
-assert_pure_kernel openMetricField_toJacobsonData_einstein_and_lossiness
+assert_pure_kernel openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
 
 assert_statement_coupled minkowskiOpenMetricField_flat_and_alexandrov_zeeman
-  [minkowskiOpenMetricField, CoordinateCurvature.ricci, CoordinateCurvature.scalarCurvature,
-    EinsteinFromClausius.quad, SpacetimePointDictionary.coordinatesCausal,
+  [minkowskiOpenMetricField, CoordinateCurvature.riemann, CoordinateCurvature.ricci,
+    CoordinateCurvature.scalarCurvature, EinsteinFromClausius.quad,
     EinsteinFromClausius.ClausiusOnLocalHorizons, Pregeometry.AlexandrovZeeman.Chronological,
     Pregeometry.AlexandrovZeeman.IsOrthochronousLorentz]
 assert_statement_coupled conformallyFlatRegion_toOpenMetricField_poisson_and_chronology
@@ -895,7 +914,7 @@ assert_statement_coupled conformallyFlatRegion_toOpenMetricField_poisson_and_chr
 assert_statement_coupled openMetricField_nullCone_equiv_and_conformal_factor
   [OpenMetricField.toNullConeField4D, NullConeField4D.toOpenMetricField,
     EinsteinFromClausius.quad]
-assert_statement_coupled openMetricField_toJacobsonData_einstein_and_lossiness
+assert_statement_coupled openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
   [OpenMetricField.toJacobsonData, Jacobson.ClausiusOnAllHorizons,
     CoordinateCurvature.ricciMatrix, CoordinateCurvature.scalarCurvature,
     EinsteinFromClausius.quad]
