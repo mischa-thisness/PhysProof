@@ -248,6 +248,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.MetricFieldAtlas
 import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
@@ -5838,6 +5839,16 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.EinsteinFromClausius
 add_to_lit_ref BIB "Jacobson1995" "rule at every point" PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
 assert_premises_not_refutable PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
 
+add_to_phys_tag "PP-0587" "Cones and metrics agree" PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+add_to_lit_ref BIB "Malament1977" "order fixes the cones" PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+assert_premises_not_refutable PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+
+add_to_phys_tag "PP-0588" "One point is not enough" PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+add_to_lit_ref BIB "Jacobson1995" "heat rule at one point" PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+assert_premises_not_refutable PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6622,5 +6633,17 @@ register_nontrivial_witness
   PhysProof.TagRegistry.freeScalarTwoWedgeInclusions_borchersShiftsCommute
   PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D.poincare2D_hsm_witness_and_noncommuting_control
   "the two light-like shifts of the wedge commute"
+
+register_nontrivial_witness
+  PhysProof.MetricFieldAtlas.OpenMetricField
+  PhysProof.MetricFieldAtlas.cubicExpOpenMetricField
+  PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+  "flat space rescaled by exp(2 t^3), which is curved"
+
+register_nontrivial_witness
+  PhysProof.MetricFieldAtlas.NullConeField4D
+  PhysProof.MetricFieldAtlas.cubicExpNullConeField4D
+  PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+  "the light cones of flat space rescaled by exp(2 t^3)"
 
 end PhysProof.TagRegistry

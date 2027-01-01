@@ -2986,4 +2986,14 @@ alignment:
       module: PhysProof.Physics.Gravity.NineLightDirections
       status: clauses
       note: "PP-0586; gravity-holography; the heat rule, the temperature and the entropy of area/4G are put in; the list exists, no recipe is given"
+    - source: "Known fact on light cones, for two ways of writing a smooth metric on an open part of four-dimensional space: they translate into each other without loss, and a smooth map that sends light-like vectors to light-like vectors multiplies the metric by one smooth factor, positive where the derivative is invertible"
+      lean: PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+      module: PhysProof.Physics.Gravity.MetricFieldAtlas
+      status: special_case
+      note: "PP-0587; gravity-holography; one chart, four dimensions; joins two notations of the library"
+    - source: "After Jacobson (1995): at one point of a smooth four-dimensional metric, the heat rule on all local horizons holds exactly if it holds for every light-like vector, and then the Ricci tensor equals the source up to a multiple of the metric; the data at one point do not fix the curvature elsewhere"
+      lean: PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+      module: PhysProof.Physics.Gravity.MetricFieldAtlas
+      status: special_case
+      note: "PP-0588; gravity-holography; one point only; the heat rule, the temperature and the entropy of area/4G are put in"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

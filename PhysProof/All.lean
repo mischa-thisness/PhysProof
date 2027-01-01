@@ -1039,6 +1039,7 @@ import PhysProof.Physics.Gravity.LinearizedAreaIdentity
 import PhysProof.Physics.Gravity.LinearizedEinsteinExistence
 import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.MatterUniverseExample
+import PhysProof.Physics.Gravity.MetricFieldAtlas
 import PhysProof.Physics.Gravity.NewtonianEntanglement
 import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.Gravity.NonBoxSurfaceFactor

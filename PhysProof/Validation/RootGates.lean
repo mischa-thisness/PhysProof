@@ -1781,11 +1781,13 @@ assert_pure_kernel PhysProof.Physics.QFT.FreeField.DoubleConeUnboundedModeEntrop
 assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_in_nine_directions
 assert_pure_kernel PhysProof.EinsteinFromClausius.flat_clausius_suffices_iff_nine_directions
 assert_pure_kernel PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_countable_list
+assert_pure_kernel PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+assert_pure_kernel PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 454 headlines probed: 0 refutable, 0 bumped-universe, 445/445 project premise heads witnessed
+info: 456 headlines probed: 0 refutable, 0 bumped-universe, 447/447 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

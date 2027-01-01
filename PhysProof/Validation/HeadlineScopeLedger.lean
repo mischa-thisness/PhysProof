@@ -329,6 +329,7 @@ import PhysProof.Foundations.Pregeometry.CausalSetGrainTension
 import PhysProof.Foundations.Pregeometry.ConformalCausalAndSprinklingFaithfulness
 import PhysProof.Foundations.Pregeometry.ThreeLayerIndepPolyLowerBound4D
 import PhysProof.Physics.Gravity.InteriorSchwarzschildStar
+import PhysProof.Physics.Gravity.MetricFieldAtlas
 import PhysProof.Physics.Gravity.NineLightDirections
 import PhysProof.Physics.QFT.TwoHalfSidedModularPoincare2D
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
@@ -369,7 +370,7 @@ import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 454 root headlines (493 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 456 root headlines (495 total with Wave1/2A/2A2/2B/2B2/2C/3/DeepMind). -/
 
 set_option linter.style.longLine false
 
@@ -3652,6 +3653,20 @@ headline_scope PhysProof.EinsteinFromClausius.einstein_equation_iff_clausius_on_
   (axioms := [])
   (not_verified := "Entropy = area / 4G, the temperature, heat = T dS and conserved energy are put in. The list exists, no recipe is given. Its directions jump from point to point.")
 
+headline_scope PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
+  (pillar := "gravity-holography")
+  (source := "Known fact on light cones, joined here for two ways the library writes a 4D metric: they translate into each other without loss, and a smooth map that keeps light-like vectors only rescales the metric")
+  (grade := special_case "one smooth 4D chart, maps that keep light-like vectors")
+  (axioms := [])
+  (not_verified := "Spacetimes that need several charts, other dimensions, metrics that are not smooth, and a spacetime given only by its causal order.")
+
+headline_scope PhysProof.MetricFieldAtlas.openMetricField_toJacobsonData_pointwise_proportional_and_lossiness
+  (pillar := "gravity-holography")
+  (source := "After Jacobson (1995): at one point of a 4D metric field the heat rule gives the field equation up to one number. Added here: two metrics with the same data there can differ in curvature elsewhere")
+  (grade := special_case "one point, orthonormal frame, symmetric T, G > 0")
+  (axioms := [])
+  (not_verified := "Einstein's equation in a region: the number may change from point to point. The heat rule, the temperature and entropy = area / 4G are put in.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3721,7 +3736,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 454
+assert_headline_scope_count 456
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
