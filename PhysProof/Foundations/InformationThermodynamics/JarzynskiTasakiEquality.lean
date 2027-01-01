@@ -3,7 +3,7 @@ import PhysProof.QuantumInfo.Qubit
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Quantum Jarzynski–Tasaki Equality — Two-point energy measurement equality, second law, and violation tail bound for finite-dimensional isolated unitary systems; excludes measurement feedback and black-hole horizons. -/
+/-! Quantum Jarzynski–Tasaki Equality — For finite-dimensional isolated unitary systems in thermal equilibrium at positive β, two-point energy measurements obey equality, second law, and tail bound; excludes feedback and horizons. -/
 
 set_option linter.style.longLine false
 
