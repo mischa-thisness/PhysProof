@@ -5,7 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Entropy Fluctuation Bound — Finite-dimensional `MState (Fin d)` modular variance bounds from uniform entropy gap, sharp 1-nat threshold (`V/S < δ + ε` for `D ≤ δ`), and `c / log d` spiky family; spectral math only. -/
+/-! Entropy Fluctuation Bound — Finite-dimensional MState (Fin d) variance bounds from uniform entropy gap, sharp 1-nat asymptotic threshold (V/S < δ + ε eventually as d → ∞), and c/log d family; pure spectral math. -/
 
 noncomputable section
 
@@ -1704,7 +1704,7 @@ theorem modularVariance_le_tailSplit {d : ℕ} (ρ : MState (Fin d)) {t : ℝ} (
   have hsplit_sq := hpart fun i => p i * Real.log (x i) ^ 2
   exact ⟨hd_pos, by linarith⟩
 
-theorem nearUniform_fluctuation_sharp_asymptotics
+theorem nearUniform_fluctuation_oneNat_asymptotics
     {d : ℕ → ℕ} (hd : Tendsto d atTop atTop) (ρ : ∀ n : ℕ, MState (Fin (d n))) :
     (∀ δ : ℝ,
       (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
@@ -2165,6 +2165,58 @@ theorem spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
     exact ⟨hS_pos, hDn, hV_pos⟩
   exact ⟨hpos_ev, hD_tend, hratio_tend⟩
 
+theorem entropy_fluctuation_sharp_oneNat_threshold :
+    (∀ {d : ℕ} (ρ : MState (Fin d)) {t : ℝ}, 1 < t →
+      0 < d ∧
+      modularVariance ρ ≤
+        (t / (t - 1)) * uniformEntropyGap ρ * Real.log (d : ℝ) + t ^ 2 + 1) ∧
+    (∀ {d : ℕ → ℕ}, Tendsto d atTop atTop →
+      ∀ (ρ : ∀ n : ℕ, MState (Fin (d n))),
+        (∀ δ : ℝ,
+          (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+          ∀ ε : ℝ, 0 < ε →
+          ∀ᶠ n : ℕ in atTop,
+            0 < Sᵥₙ (ρ n) ∧ modularVariance (ρ n) / Sᵥₙ (ρ n) < δ + ε) ∧
+        (∀ δ : ℝ, δ < 1 →
+          (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) →
+          ∀ᶠ n : ℕ in atTop, modularVariance (ρ n) < Sᵥₙ (ρ n))) ∧
+    (∀ {c : ℝ}, 0 < c →
+      (∀ᶠ n : ℕ in atTop,
+        0 < Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+        0 < uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) ∧
+        0 < modularVariance (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n))) ∧
+      Tendsto
+        (fun n : ℕ =>
+          uniformEntropyGap (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+        atTop (𝓝 c) ∧
+      Tendsto
+        (fun n : ℕ =>
+          fluctuationToEntropyRatio (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)))
+        atTop (𝓝 c)) ∧
+    (∀ δ : ℝ, 1 < δ →
+      ∃ (d : ℕ → ℕ) (ρ : ∀ n : ℕ, MState (Fin (d n))),
+        Tendsto d atTop atTop ∧
+        (∀ᶠ n : ℕ in atTop, uniformEntropyGap (ρ n) ≤ δ) ∧
+        (∀ᶠ n : ℕ in atTop, Sᵥₙ (ρ n) < modularVariance (ρ n))) := by
+  refine ⟨fun {_} ρ {_} ht => modularVariance_le_tailSplit ρ ht,
+    fun {_} hd ρ => nearUniform_fluctuation_oneNat_asymptotics hd ρ,
+    fun {_} hc => spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c hc, ?_⟩
+  intro δ hδ
+  let c : ℝ := (1 + δ) / 2
+  have hc_pos : 0 < c := by dsimp only [c]; linarith
+  have hc_gt1 : 1 < c := by dsimp only [c]; linarith
+  have hc_ltδ : c < δ := by dsimp only [c]; linarith
+  obtain ⟨hpos_ev, hD_tend, hR_tend⟩ :=
+    spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c hc_pos
+  refine ⟨fun n => n + 3,
+    fun n => spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n),
+    tendsto_add_atTop_nat 3, ?_, ?_⟩
+  · filter_upwards [hD_tend.eventually (gt_mem_nhds hc_ltδ)] with n hDn
+    exact hDn.le
+  · filter_upwards [hpos_ev, hR_tend.eventually (lt_mem_nhds hc_gt1)] with n hpn hRn
+    have hS_pos : 0 < Sᵥₙ (spikyUniformStateParam c (n + 3) (Nat.le_add_left 3 n)) := hpn.1
+    exact (one_lt_div hS_pos).mp hRn
+
 end SharpThreshold
 
 assert_pure_kernel modularVariance_le_of_uniformEntropyGap
@@ -2172,11 +2224,13 @@ assert_pure_kernel nearUniform_fluctuation_asymptotics
 assert_pure_kernel spikyUniformState_gap_and_fluctuationRatio_tendsto_one
 assert_pure_kernel entropy_fluctuation_concrete_witnesses
 assert_no_sorry modularVariance_le_tailSplit
-assert_no_sorry nearUniform_fluctuation_sharp_asymptotics
+assert_no_sorry nearUniform_fluctuation_oneNat_asymptotics
 assert_no_sorry spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
+assert_no_sorry entropy_fluctuation_sharp_oneNat_threshold
 assert_pure_kernel modularVariance_le_tailSplit
-assert_pure_kernel nearUniform_fluctuation_sharp_asymptotics
+assert_pure_kernel nearUniform_fluctuation_oneNat_asymptotics
 assert_pure_kernel spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
+assert_pure_kernel entropy_fluctuation_sharp_oneNat_threshold
 
 assert_statement_coupled modularVariance_le_of_uniformEntropyGap
   [uniformEntropyGap, modularVariance, MState]
@@ -2189,9 +2243,11 @@ assert_statement_coupled entropy_fluctuation_concrete_witnesses
    modularVariance, fluctuationToEntropyRatio, Sᵥₙ]
 assert_statement_coupled modularVariance_le_tailSplit
   [uniformEntropyGap, modularVariance, MState]
-assert_statement_coupled nearUniform_fluctuation_sharp_asymptotics
+assert_statement_coupled nearUniform_fluctuation_oneNat_asymptotics
   [uniformEntropyGap, modularVariance, Sᵥₙ, MState]
 assert_statement_coupled spikyUniformStateParam_gap_and_fluctuationRatio_tendsto_c
   [spikyUniformStateParam, uniformEntropyGap, modularVariance, fluctuationToEntropyRatio, Sᵥₙ]
+assert_statement_coupled entropy_fluctuation_sharp_oneNat_threshold
+  [spikyUniformStateParam, uniformEntropyGap, modularVariance, fluctuationToEntropyRatio, Sᵥₙ, MState]
 
 end PhysProof.QuantumGravity.EntropyFluctuationBound
