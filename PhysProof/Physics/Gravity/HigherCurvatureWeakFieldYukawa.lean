@@ -1,6 +1,6 @@
 import PhysProof.Physics.Gravity.ChainObservationalEquivalence
 
-/-! Higher-Curvature Weak-Field Yukawa — Linearizes smooth quadratic f(R) families around flat space, derives range √(3α) and strength 1/3 on static Yukawa families, and maps strength-1/3 Eöt-Wash bounds; Λ = 0 exterior only, no raw fit. -/
+/-! Higher-Curvature Weak-Field Yukawa — Linearizes quadratic f(R) families (with curved witness), derives range √(3α) and dust-body strength 1/3, and proves Yukawa force-strength relaxation and Eöt-Wash bounds. -/
 
 noncomputable section
 
@@ -57,6 +57,24 @@ def eotWash2020LambdaTwoSidedOneThirdGrid : ℝ :=
 
 def eotWash2020LambdaPosOneThirdGrid : ℝ :=
   63 / 1000000
+
+def staticRadialDustStress (ρ : ℝ → ℝ) : StressField :=
+  fun x => Matrix.of fun a b => if a = 0 ∧ b = 0 then ρ (spatialRadius x) else 0
+
+def yukawaFormFactor (lam R : ℝ) : ℝ :=
+  Real.sinh (R / lam) / (R / lam)
+
+def yukawaForceEnhancement (s lam r : ℝ) : ℝ :=
+  s * (1 + r / lam) * Real.exp (-(r / lam))
+
+def exampleCurvedMetricFamily (ε : ℝ) : MetricField :=
+  fun x => Real.exp (2 * ε * Real.sin (x 1)) • CurvedNullToTensor.minkowskiMat
+
+def exampleCurvedMetricField : MetricField :=
+  exampleCurvedMetricFamily 1
+
+def exampleDustStressField : StressField :=
+  staticRadialDustStress (fun r => Real.exp (-(r ^ 2)))
 
 end Definitions
 
@@ -1040,6 +1058,270 @@ theorem staticIsotropic_linHigherCurvatureOp_eq
       ring
   · rw [flatTrace_linHigherCurvatureOp α h x, hR_rules.2]
 
+private theorem exampleCurvedMetricFamily_isMetricOn (ε : ℝ) :
+    IsMetricOn (exampleCurvedMetricFamily ε) univ := by
+  refine ⟨isOpen_univ, fun a b => ?_, fun x _ => ?_, fun x _ => ?_⟩
+  · have hsin : ContDiff ℝ ∞ (fun x : Coordinates => Real.sin (x 1)) :=
+      Real.contDiff_sin.comp
+        (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff
+    have hexp : ContDiff ℝ ∞ (fun x : Coordinates => Real.exp (2 * ε * Real.sin (x 1))) :=
+      Real.contDiff_exp.comp (contDiff_const.mul hsin)
+    exact (hexp.mul contDiff_const).contDiffOn
+  · unfold exampleCurvedMetricFamily
+    rw [Matrix.transpose_smul]
+    congr 1
+    ext a b
+    simp [CurvedNullToTensor.minkowskiMat, CurvedNullToTensor.minkowskiDiag_symm]
+  · unfold exampleCurvedMetricFamily
+    rw [Matrix.det_smul, Fintype.card_fin, minkowskiMat_det_four]
+    exact mul_ne_zero (pow_ne_zero 4 (Real.exp_ne_zero _)) (by norm_num)
+
+private theorem exampleCurvedMetricFamily_isLorentzianAt (ε : ℝ) (x : Coordinates) :
+    IsLorentzianAt (exampleCurvedMetricFamily ε) x := by
+  let P : Matrix (Fin 4) (Fin 4) ℝ :=
+    Real.exp (-(ε * Real.sin (x 1))) • (1 : Matrix (Fin 4) (Fin 4) ℝ)
+  have hmink_eta : CurvedNullToTensor.minkowskiMat (d := 4) = eta := by
+    ext a b
+    fin_cases a <;> fin_cases b <;>
+      simp [CurvedNullToTensor.minkowskiMat, CurvedNullToTensor.minkowskiDiag, eta, Matrix.diagonal]
+  refine ⟨P, ?_, ?_⟩
+  · rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one]
+    exact pow_ne_zero 4 (Real.exp_ne_zero _)
+  · simp only [P, exampleCurvedMetricFamily, Matrix.transpose_smul, Matrix.transpose_one,
+      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul]
+    have hexp : Real.exp (-(ε * Real.sin (x 1))) *
+        (Real.exp (2 * ε * Real.sin (x 1)) * Real.exp (-(ε * Real.sin (x 1)))) = 1 := by
+      rw [← Real.exp_add, ← Real.exp_add]
+      have h0 : -(ε * Real.sin (x 1)) +
+          (2 * ε * Real.sin (x 1) + -(ε * Real.sin (x 1))) = 0 := by ring
+      rw [h0, Real.exp_zero]
+    rw [hexp, one_smul, hmink_eta]
+
+private theorem smooth_and_symm_einstein_add_quadraticFR {g : MetricField} {U : Set Coordinates}
+    (hg : IsMetricOn g U) (α : ℝ) :
+    Smooth U (fun x => einsteinMatrix g x + α • quadraticFRTensor g x) ∧
+    ∀ x ∈ U, (einsteinMatrix g x + α • quadraticFRTensor g x)ᵀ =
+      einsteinMatrix g x + α • quadraticFRTensor g x := by
+  have hR := hg.smooth_scalarCurvature
+  have hRic : ∀ a b : Fin 4, ContDiffOn ℝ ∞ (fun y => ricci g a b y) U := fun a b => by
+    have hfun : (fun y => ricci g a b y) = fun y => ∑ c : Fin 4, curv g c b y c a := by
+      funext y
+      simp [ricci, curv_apply]
+    rw [hfun]
+    exact ContDiffOn.sum fun c _ => hg.smooth_curv c b c a
+  have hHess : ∀ a b : Fin 4, ContDiffOn ℝ ∞ (fun y => covHessian g (scalarCurvature g) a b y) U :=
+    fun a b => by
+      have hfun : (fun y => covHessian g (scalarCurvature g) a b y) =
+          fun y => pd a (pd b (scalarCurvature g)) y -
+            ∑ c : Fin 4, christoffel g c a b y * pd c (scalarCurvature g) y := rfl
+      rw [hfun]
+      exact (smooth_pd hg.isOpen (smooth_pd hg.isOpen hR b) a).sub
+        (ContDiffOn.sum fun c _ => (hg.smooth_christoffel c a b).mul (smooth_pd hg.isOpen hR c))
+  have hBox : ContDiffOn ℝ ∞ (fun y => covBox g (scalarCurvature g) y) U := by
+    have hfun : (fun y => covBox g (scalarCurvature g) y) =
+        fun y => ∑ a : Fin 4, ∑ b : Fin 4,
+          (g y)⁻¹ a b * covHessian g (scalarCurvature g) a b y := rfl
+    rw [hfun]
+    exact ContDiffOn.sum fun a _ => ContDiffOn.sum fun b _ => (hg.smooth_inv a b).mul (hHess a b)
+  refine ⟨fun a b => ?_, fun x hx => ?_⟩
+  · have hfun : (fun y => (einsteinMatrix g y + α • quadraticFRTensor g y) a b) =
+        fun y => (ricci g a b y - scalarCurvature g y / 2 * g y a b) +
+          α * (scalarCurvature g y * ricci g a b y -
+            scalarCurvature g y ^ 2 / 4 * g y a b +
+            covBox g (scalarCurvature g) y * g y a b -
+            covHessian g (scalarCurvature g) a b y) := by
+      funext y
+      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, einsteinMatrix,
+        quadraticFRTensor, ricciMatrix, Matrix.sub_apply, Matrix.of_apply]
+    rw [hfun]
+    exact ((hRic a b).sub ((hR.div_const 2).mul (hg.smooth a b))).add
+      (contDiffOn_const.mul ((((hR.mul (hRic a b)).sub
+        (((hR.pow 2).div_const 4).mul (hg.smooth a b))).add
+          (hBox.mul (hg.smooth a b))).sub (hHess a b)))
+  · ext a b
+    have hHsymm : covHessian g (scalarCurvature g) b a x =
+        covHessian g (scalarCurvature g) a b x := by
+      unfold covHessian
+      rw [pd_comm hg.isOpen hR hx b a]
+      exact congrArg (pd a (pd b (scalarCurvature g)) x - ·)
+        (Finset.sum_congr rfl fun c _ => by rw [hg.christoffel_symm hx c b a])
+    have hRic_symm : ricci g b a x = ricci g a b x := hg.ricci_symm hx b a
+    have hg_symm : g x b a = g x a b := hg.symm_apply hx b a
+    simp only [Matrix.transpose_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      einsteinMatrix, quadraticFRTensor, ricciMatrix, Matrix.sub_apply, Matrix.of_apply]
+    generalize scalarCurvature g x = R0
+    generalize covBox g (scalarCurvature g) x = B0
+    rw [hRic_symm, hg_symm, hHsymm]
+
+theorem higherCurvature_linearized_from_solutions_witness (α : ℝ) :
+    let gFam := exampleCurvedMetricFamily
+    let h : MetricField := fun x => (2 * Real.sin (x 1)) • CurvedNullToTensor.minkowskiMat
+    let TFam : ℝ → StressField := fun ε x =>
+      (1 / (8 * Real.pi)) • (einsteinMatrix (gFam ε) x + α • quadraticFRTensor (gFam ε) x)
+    let T : StressField := fun x =>
+      (1 / (8 * Real.pi)) • Matrix.of fun a b => linHigherCurvatureOp α h a b x
+    (∀ x ∈ (univ : Set Coordinates), gFam 0 x = CurvedNullToTensor.minkowskiMat) ∧
+    (∀ a b : Fin 4,
+      ContDiffOn ℝ ∞ (fun p : ℝ × Coordinates => gFam p.1 p.2 a b)
+        (Ioo (-1 : ℝ) 1 ×ˢ univ)) ∧
+    (∀ x ∈ (univ : Set Coordinates), ∀ a b : Fin 4,
+      HasDerivAt (fun ε => gFam ε x a b) (h x a b) 0) ∧
+    (∀ x ∈ (univ : Set Coordinates), ∀ a b : Fin 4,
+      HasDerivAt (fun ε => TFam ε x a b) (T x a b) 0) ∧
+    (∀ ε ∈ Ioo (-1 : ℝ) 1, (gFam ε, TFam ε) ∈ HigherCurvatureSolutions univ 1 1 α) ∧
+    (∀ ε ∈ Ioo (-1 : ℝ) 1,
+      scalarCurvature (gFam ε) 0 -
+        3 * α * covBox (gFam ε) (scalarCurvature (gFam ε)) 0 +
+        (8 * Real.pi * 1) * metricTrace (gFam ε) (TFam ε) 0 = 0) ∧
+    linScalarCurvature h ![0, Real.pi / 2, 0, 0] = 6 ∧
+    linScalarCurvature h ![0, Real.pi / 2, 0, 0] ≠ 0 ∧
+    (∀ x : Coordinates, ∀ a b : Fin 4,
+      linHigherCurvatureOp α h a b x = 8 * Real.pi * 1 * T x a b) ∧
+    (∀ x : Coordinates,
+      -linScalarCurvature h x + 3 * α * flatDalembertian (linScalarCurvature h) x =
+        8 * Real.pi * 1 * flatTrace T x) := by
+  intro gFam h TFam T
+  have h8π : (8 * Real.pi : ℝ) ≠ 0 := mul_ne_zero (by norm_num) Real.pi_ne_zero
+  have hg0 : ∀ x ∈ (univ : Set Coordinates), gFam 0 x = CurvedNullToTensor.minkowskiMat :=
+    fun x _ => by simp [gFam, exampleCurvedMetricFamily]
+  have hg_smooth : ∀ a b : Fin 4,
+      ContDiffOn ℝ ∞ (fun p : ℝ × Coordinates => gFam p.1 p.2 a b)
+        (Ioo (-1 : ℝ) 1 ×ˢ univ) := by
+    intro a b
+    have hsin : ContDiff ℝ ∞ (fun p : ℝ × Coordinates => Real.sin (p.2 1)) :=
+      Real.contDiff_sin.comp
+        ((ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff.comp contDiff_snd)
+    have hexp : ContDiff ℝ ∞ (fun p : ℝ × Coordinates => Real.exp (2 * p.1 * Real.sin (p.2 1))) :=
+      Real.contDiff_exp.comp ((contDiff_const.mul contDiff_fst).mul hsin)
+    exact (hexp.mul contDiff_const).contDiffOn
+  have hdet : ∀ p ∈ Ioo (-1 : ℝ) 1 ×ˢ (univ : Set Coordinates), (gFam p.1 p.2).det ≠ 0 :=
+    fun p _ => (exampleCurvedMetricFamily_isMetricOn p.1).det_ne_zero p.2 (mem_univ _)
+  have hg_deriv : ∀ x ∈ (univ : Set Coordinates), ∀ a b : Fin 4,
+      HasDerivAt (fun ε => gFam ε x a b) (h x a b) 0 := by
+    intro x _ a b
+    have hlin : HasDerivAt (fun ε : ℝ => 2 * ε * Real.sin (x 1)) (2 * Real.sin (x 1)) 0 := by
+      have h1 := ((hasDerivAt_id' (0 : ℝ)).const_mul 2).mul_const (Real.sin (x 1))
+      simpa only [mul_one] using h1
+    have hexp : HasDerivAt (fun ε : ℝ => Real.exp (2 * ε * Real.sin (x 1)))
+        (2 * Real.sin (x 1)) 0 := by
+      simpa only [mul_zero, zero_mul, Real.exp_zero, one_mul] using hlin.exp
+    simpa only [gFam, exampleCurvedMetricFamily, h, Matrix.smul_apply, smul_eq_mul] using
+      hexp.mul_const (CurvedNullToTensor.minkowskiMat a b)
+  have hT_deriv : ∀ x ∈ (univ : Set Coordinates), ∀ a b : Fin 4,
+      HasDerivAt (fun ε => TFam ε x a b) (T x a b) 0 := by
+    intro x hx a b
+    have hd := hasDerivAt_linearize_higherCurvature_local one_pos isOpen_univ hg0 hg_smooth
+      hdet hg_deriv α hx a b
+    simpa only [TFam, T, Matrix.smul_apply, Matrix.add_apply, Matrix.of_apply, smul_eq_mul] using
+      hd.const_mul (1 / (8 * Real.pi))
+  have hsol : ∀ ε ∈ Ioo (-1 : ℝ) 1, (gFam ε, TFam ε) ∈ HigherCurvatureSolutions univ 1 1 α := by
+    intro ε _
+    rw [higherCurvature_iff_modified_einstein isPreconnected_univ]
+    have hg := exampleCurvedMetricFamily_isMetricOn ε
+    have hsm_sy := smooth_and_symm_einstein_add_quadraticFR hg α
+    refine ⟨one_pos, one_pos, ⟨hg, fun x _ => exampleCurvedMetricFamily_isLorentzianAt ε x,
+      fun a b => contDiffOn_const.mul (hsm_sy.1 a b), fun x hx => ?_⟩, 0, fun x _ => ?_⟩
+    · dsimp only [TFam]
+      rw [Matrix.transpose_smul, hsm_sy.2 x hx]
+    · dsimp only [TFam]
+      rw [zero_smul, add_zero, smul_smul, mul_one, mul_one_div_cancel h8π, one_smul]
+      rfl
+  have hzeroΛ : ∀ ε ∈ Ioo (-1 : ℝ) 1,
+      scalarCurvature (gFam ε) 0 -
+        3 * α * covBox (gFam ε) (scalarCurvature (gFam ε)) 0 +
+        (8 * Real.pi * 1) * metricTrace (gFam ε) (TFam ε) 0 = 0 := by
+    intro ε _
+    have hg := exampleCurvedMetricFamily_isMetricOn ε
+    have htr_ric : ∑ d : Fin 4, ((gFam ε 0)⁻¹ * ricciMatrix (gFam ε) 0) d d =
+        scalarCurvature (gFam ε) 0 := (scalarCurvature_eq hg (mem_univ 0)).symm
+    have htr_g : ∑ d : Fin 4, ((gFam ε 0)⁻¹ * gFam ε 0) d d = 4 := by
+      rw [hg.inv_mul (mem_univ 0)]; simp
+    have htr_Q : ∑ d : Fin 4, ((gFam ε 0)⁻¹ * quadraticFRTensor (gFam ε) 0) d d =
+        3 * covBox (gFam ε) (scalarCurvature (gFam ε)) 0 :=
+      metricTrace_quadraticFRTensor hg (mem_univ 0)
+    have htr_T : (8 * Real.pi * 1) * metricTrace (gFam ε) (TFam ε) 0 =
+        -scalarCurvature (gFam ε) 0 + 3 * α * covBox (gFam ε) (scalarCurvature (gFam ε)) 0 := by
+      have hsc : (8 * Real.pi * 1) * metricTrace (gFam ε) (TFam ε) 0 =
+          ∑ d : Fin 4, ((gFam ε 0)⁻¹ *
+            (einsteinMatrix (gFam ε) 0 + α • quadraticFRTensor (gFam ε) 0)) d d := by
+        unfold metricTrace raise
+        dsimp only [TFam]
+        simp only [Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+        rw [← mul_assoc, mul_one, mul_one_div_cancel h8π, one_mul]
+      rw [hsc]
+      unfold einsteinMatrix
+      simp only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_smul, Matrix.add_apply,
+        Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
+        Finset.sum_sub_distrib, ← Finset.mul_sum]
+      rw [htr_ric, htr_g, htr_Q]
+      ring
+    linarith
+  have hmain := higherCurvature_linearized_from_solutions isPreconnected_univ (mem_univ 0) one_pos
+    hg0 hg_smooth hg_deriv hT_deriv hsol hzeroΛ
+  have hR_val : linScalarCurvature h ![0, Real.pi / 2, 0, 0] = 6 := by
+    let Φ : Coordinates → ℝ := fun x => Real.sin (x 1)
+    let Ψ : Coordinates → ℝ := fun x => -Real.sin (x 1)
+    have hh_eq : h = staticIsotropicPerturbation Φ Ψ := by
+      funext x
+      ext a b
+      fin_cases a <;> fin_cases b <;>
+        simp [h, staticIsotropicPerturbation, Φ, Ψ, CurvedNullToTensor.minkowskiMat,
+          CurvedNullToTensor.minkowskiDiag, Matrix.diagonal]
+    have hΦ_sm : ContDiffOn ℝ ∞ Φ univ :=
+      (Real.contDiff_sin.comp
+        (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ).contDiff).contDiffOn
+    have hpd_sin : ∀ (c : Fin 4) (y : Coordinates),
+        pd c Φ y = (if c = 1 then 1 else 0) * Real.cos (y 1) := fun c y => by
+      have h1 : HasFDerivAt (fun z : Coordinates => z 1)
+          (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ) y :=
+        (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ).hasFDerivAt
+      have hcomp := (Real.hasDerivAt_sin (y 1)).comp_hasFDerivAt y h1
+      change fderiv ℝ (Real.sin ∘ fun z : Coordinates => z 1) y (Pi.single c 1) = _
+      rw [hcomp.fderiv]
+      change Real.cos (y 1) * (Pi.single c (1 : ℝ) : Coordinates) 1 = _
+      fin_cases c <;> simp [mul_comm]
+    have hpd_cos : ∀ (c : Fin 4) (y : Coordinates),
+        pd c (fun z : Coordinates => Real.cos (z 1)) y =
+          -(if c = 1 then 1 else 0) * Real.sin (y 1) := fun c y => by
+      have h1 : HasFDerivAt (fun z : Coordinates => z 1)
+          (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ) y :=
+        (ContinuousLinearMap.proj (1 : Fin 4) : Coordinates →L[ℝ] ℝ).hasFDerivAt
+      have hcomp := (Real.hasDerivAt_cos (y 1)).comp_hasFDerivAt y h1
+      change fderiv ℝ (Real.cos ∘ fun z : Coordinates => z 1) y (Pi.single c 1) = _
+      rw [hcomp.fderiv]
+      change (-Real.sin (y 1)) * (Pi.single c (1 : ℝ) : Coordinates) 1 = _
+      fin_cases c <;> simp [mul_comm]
+    have hΦ_stat : ∀ y ∈ (univ : Set Coordinates), pd 0 Φ y = 0 := fun y _ => by
+      rw [hpd_sin 0 y]; simp
+    have hΨ_stat : ∀ y ∈ (univ : Set Coordinates), pd 0 Ψ y = 0 := fun y _ => by
+      have hneg : Ψ = fun z => (-1 : ℝ) * Φ z := funext fun _ => by simp [Ψ, Φ]
+      rw [hneg, pd_const_mul (-1) (differentiableAt_of_smoothOn isOpen_univ hΦ_sm (mem_univ y)) 0,
+        hΦ_stat y (mem_univ y), mul_zero]
+    have hlapΦ : spatialLaplacian Φ ![0, Real.pi / 2, 0, 0] = -1 := by
+      have h1 : pd 1 (pd 1 Φ) ![0, Real.pi / 2, 0, 0] = -1 := by
+        have hf : pd 1 Φ = fun y => Real.cos (y 1) := funext fun y => by rw [hpd_sin 1 y]; simp
+        rw [hf, hpd_cos 1 ![0, Real.pi / 2, 0, 0]]
+        simp [Real.sin_pi_div_two]
+      have h2 : pd 2 (pd 2 Φ) ![0, Real.pi / 2, 0, 0] = 0 := by
+        have hf : pd 2 Φ = fun _ => 0 := funext fun y => by rw [hpd_sin 2 y]; simp
+        rw [hf, pd_const]
+      have h3 : pd 3 (pd 3 Φ) ![0, Real.pi / 2, 0, 0] = 0 := by
+        have hf : pd 3 Φ = fun _ => 0 := funext fun y => by rw [hpd_sin 3 y]; simp
+        rw [hf, pd_const]
+      unfold spatialLaplacian
+      rw [h1, h2, h3]
+      ring
+    have hlapΨ : spatialLaplacian Ψ ![0, Real.pi / 2, 0, 0] = 1 := by
+      have hneg : Ψ = fun z => (-1 : ℝ) * Φ z := funext fun _ => by simp [Ψ, Φ]
+      rw [hneg, spatialLaplacian_const_mul isOpen_univ (-1) hΦ_sm (mem_univ _), hlapΦ]
+      ring
+    have hst := (staticIsotropic_linHigherCurvatureOp_eq isOpen_univ hΦ_sm hΦ_sm.neg hΦ_stat
+      hΨ_stat α ![0, Real.pi / 2, 0, 0] (mem_univ _)).2.1
+    rw [hh_eq, hst, hlapΨ, hlapΦ]
+    ring
+  exact ⟨hg0, hg_smooth, hg_deriv, hT_deriv, hsol, hzeroΛ, hR_val, by rw [hR_val]; norm_num,
+    fun x => hmain.2.1 x (mem_univ x), fun x => hmain.2.2 x (mem_univ x)⟩
+
 private theorem exteriorDomain_isOpen : IsOpen exteriorDomain := by
   have hcont : Continuous (fun x : Coordinates => x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2) := by fun_prop
   exact isOpen_lt continuous_const hcont
@@ -1352,37 +1634,29 @@ private theorem tendsto_mul_staticYukawaProfile (c b : ℝ) {lam : ℝ} (hlam : 
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with r hr
     exact (heq_pos r hr).symm
 
-theorem higherCurvature_static_spherical_yukawa_family
-    {G M α cPhi cPsi bPhi bPsi lam : ℝ} (hlam : 0 < lam) :
-    let h := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
-    ((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ↔
-      cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi))) ∧
-    (0 < α → lam = yukawaRange α →
-      (((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ∧
-        (∀ r : ℝ, 0 < r →
-          4 * Real.pi * r ^ 2 *
-            (pd 1 (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x)) ![0, r, 0, 0] +
-              pd 1 (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x)) ![0, r, 0, 0]) =
-            8 * Real.pi * G * M) ∧
-        Tendsto
-          (fun r : ℝ => 4 * Real.pi * r ^ 2 * pd 1 (linScalarCurvature h) ![0, r, 0, 0])
-          (𝓝[>] 0) (𝓝 (-(8 * Real.pi * G * M / (3 * α))))) ↔
-        (cPhi = G * M ∧ cPsi = G * M ∧ bPhi = G * M / 3 ∧ bPsi = -(G * M / 3))) ∧
-      (∀ r : ℝ, 0 < r →
-        staticYukawaProfile (G * M) (G * M / 3) lam r +
-            staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
-          -(2 * G * M / r) ∧
-        (3 + Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
-          (3 - Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (G * M / 3) lam r) ∧
-      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
-        (𝓝[>] 0) (𝓝 (-(4 / 3) * G * M)) ∧
-      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
-        (𝓝[>] 0) (𝓝 (-(2 / 3) * G * M)) ∧
-      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
-        atTop (𝓝 (-(G * M))) ∧
-      Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
-        atTop (𝓝 (-(G * M)))) := by
-  intro h
+private theorem ballExterior_isOpen (R₀ : ℝ) : IsOpen {x : Coordinates | R₀ < spatialRadius x} := by
+  have hcont : Continuous spatialRadius := by
+    unfold spatialRadius
+    fun_prop
+  exact isOpen_lt continuous_const hcont
+
+private theorem mem_exteriorDomain_of_radius_gt {R₀ : ℝ} (hR₀ : 0 ≤ R₀) {x : Coordinates}
+    (hx : R₀ < spatialRadius x) : x ∈ exteriorDomain := by
+  have hpos : 0 < spatialRadius x := lt_of_le_of_lt hR₀ hx
+  unfold exteriorDomain
+  rw [Set.mem_ofPred_eq]
+  by_contra hle
+  push Not at hle
+  have h0 : spatialRadius x = 0 := Real.sqrt_eq_zero_of_nonpos hle
+  linarith
+
+private theorem yukawa_vacuum_classification_on_ball_exterior
+    {α cPhi cPsi bPhi bPsi lam R₀ : ℝ} (hlam : 0 < lam) (hR₀ : 0 ≤ R₀) :
+    (∀ x : Coordinates, R₀ < spatialRadius x → ∀ a b : Fin 4,
+      linHigherCurvatureOp α (staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam) a b x =
+        0) ↔
+      cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi)) := by
+  let h := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
   let Φ : Coordinates → ℝ := fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x)
   let Ψ : Coordinates → ℝ := fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x)
   have hΦ_sm1 := (staticYukawaProfile_smooth_and_derivs cPhi bPhi hlam).1
@@ -1463,236 +1737,177 @@ theorem higherCurvature_static_spherical_yukawa_family
           (fun y hy => pd_congr exteriorDomain_isOpen hW_eq hy c) hx c
       rw [hp 1, hp 2, hp 3]
     rw [h1, hpd, hlap]
+  constructor
+  · intro hzero
+    have h11_at : ∀ r : ℝ, R₀ < r →
+        cW + bW * Real.exp (-(r / lam)) * (1 + r / lam) = 0 := by
+      intro r hrR
+      have hr : 0 < r := lt_of_le_of_lt hR₀ hrR
+      have hax := axisPoint_mem_exteriorDomain hr
+      have h11 := hij_eq ![0, r, 0, 0] hax.1 0 0
+      rw [hzero ![0, r, 0, 0] (by rw [hax.2]; exact hrR) (Fin.succ 0) (Fin.succ 0)] at h11
+      simp only [↓reduceIte] at h11
+      change 0 = pd 1 (pd 1 W) ![0, r, 0, 0] - spatialLaplacian W ![0, r, 0, 0] at h11
+      obtain ⟨hW_sm, hW_d1, _⟩ := staticYukawaProfile_smooth_and_derivs cW bW hlam
+      have hrad := radial_second_pd_and_laplacian hW_sm hax.1
+      have hrad11 := hrad.1 0 0
+      have hradL := hrad.2
+      simp only [↓reduceIte, hax.2] at hrad11 hradL
+      change r ^ 3 * pd 1 (pd 1 W) ![0, r, 0, 0] =
+        (r * deriv (deriv (staticYukawaProfile cW bW lam)) r -
+          deriv (staticYukawaProfile cW bW lam) r) * (r * r) +
+        r ^ 2 * deriv (staticYukawaProfile cW bW lam) r at hrad11
+      change r * spatialLaplacian W ![0, r, 0, 0] =
+        r * deriv (deriv (staticYukawaProfile cW bW lam)) r +
+          2 * deriv (staticYukawaProfile cW bW lam) r at hradL
+      have hdiff0 : r ^ 3 * (pd 1 (pd 1 W) ![0, r, 0, 0] - spatialLaplacian W ![0, r, 0, 0]) =
+          0 := by
+        rw [← h11, mul_zero]
+      have hderiv0 : r ^ 2 * deriv (staticYukawaProfile cW bW lam) r = 0 := by
+        linear_combination -(1 / 2 : ℝ) * (hdiff0 - hrad11 + r ^ 2 * hradL)
+      rw [hW_d1 hr] at hderiv0
+      exact hderiv0
+    set t : ℝ := R₀ / lam
+    have ht0 : 0 ≤ t := div_nonneg hR₀ hlam.le
+    have heq1 := h11_at (R₀ + lam) (by linarith)
+    have heq2 := h11_at (R₀ + 2 * lam) (by linarith)
+    have hd1 : (R₀ + lam) / lam = t + 1 := by dsimp only [t]; field_simp [hlam.ne']
+    have hd2 : (R₀ + 2 * lam) / lam = t + 2 := by dsimp only [t]; field_simp [hlam.ne']
+    rw [hd1] at heq1
+    rw [hd2] at heq2
+    have hbW_mul : bW * ((t + 2) * Real.exp (-(t + 1)) - (t + 3) * Real.exp (-(t + 2))) = 0 := by
+      linarith
+    have hexp_pos : 0 < (t + 2) * Real.exp (-(t + 1)) - (t + 3) * Real.exp (-(t + 2)) := by
+      have he1 : (2 : ℝ) < Real.exp 1 := by
+        have := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
+        linarith
+      have hmul : Real.exp (t + 2) *
+          ((t + 2) * Real.exp (-(t + 1)) - (t + 3) * Real.exp (-(t + 2))) =
+          (t + 2) * Real.exp 1 - (t + 3) := by
+        rw [mul_sub,
+          show Real.exp (t + 2) * ((t + 2) * Real.exp (-(t + 1))) =
+            (t + 2) * (Real.exp (t + 2) * Real.exp (-(t + 1))) by ring,
+          show Real.exp (t + 2) * ((t + 3) * Real.exp (-(t + 2))) =
+            (t + 3) * (Real.exp (t + 2) * Real.exp (-(t + 2))) by ring,
+          ← Real.exp_add, ← Real.exp_add,
+          show (t + 2) + -(t + 1) = (1 : ℝ) by ring,
+          show (t + 2) + -(t + 2) = (0 : ℝ) by ring, Real.exp_zero, mul_one]
+      have hpos : 0 < Real.exp (t + 2) := Real.exp_pos (t + 2)
+      nlinarith
+    have hbW0 : bW = 0 := (mul_eq_zero.mp hbW_mul).resolve_right hexp_pos.ne'
+    have hcW0 : cW = 0 := by rw [hbW0, zero_mul, zero_mul, add_zero] at heq1; exact heq1
+    have hr1 : 0 < R₀ + lam := by linarith
+    have hax1 := axisPoint_mem_exteriorDomain hr1
+    have h00_val := h00_eq ![0, R₀ + lam, 0, 0] hax1.1
+    rw [hzero ![0, R₀ + lam, 0, 0] (by rw [hax1.2]; linarith) 0 0, hax1.2] at h00_val
+    have hnum00 : 2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
+      have hfact : -(2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) *
+          (Real.exp (-((R₀ + lam) / lam)) / (lam ^ 4 * (R₀ + lam))) = 0 := by
+        have : -((2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) / lam ^ 4) *
+            Real.exp (-((R₀ + lam) / lam)) / (R₀ + lam) =
+            -(2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) *
+              (Real.exp (-((R₀ + lam) / lam)) / (lam ^ 4 * (R₀ + lam))) := by
+          field_simp [hlam.ne', hr1.ne']
+        rw [← this]
+        exact h00_val.symm
+      have hnz : Real.exp (-((R₀ + lam) / lam)) / (lam ^ 4 * (R₀ + lam)) ≠ 0 :=
+        div_ne_zero (Real.exp_ne_zero _) (mul_ne_zero (pow_ne_zero 4 hlam.ne') hr1.ne')
+      have hneg0 := (mul_eq_zero.mp hfact).resolve_right hnz
+      linarith
+    have hnumW : (bPsi - bPhi) * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
+      have hmul := congrArg (lam ^ 2 * ·) hbW0
+      dsimp only [bW, bR] at hmul
+      have heq : lam ^ 2 * (bPsi - bPhi - α * ((4 * bPsi - 2 * bPhi) / lam ^ 2)) =
+          (bPsi - bPhi) * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) := by
+        field_simp [hlam.ne']
+      rw [heq, mul_zero] at hmul
+      exact hmul
+    have hsum_b : (bPhi + bPsi) * lam ^ 2 = 0 := by linarith
+    have hbPsi_eq : bPsi = -bPhi := by
+      have := (mul_eq_zero.mp hsum_b).resolve_right (pow_ne_zero 2 hlam.ne')
+      linarith
+    refine ⟨by dsimp only [cW] at hcW0; linarith, ?_⟩
+    by_cases hbPhi0 : bPhi = 0
+    · exact Or.inl ⟨hbPhi0, by rw [hbPsi_eq, hbPhi0, neg_zero]⟩
+    · right
+      have hα_eq : bPhi * (3 * α - lam ^ 2) = 0 := by
+        rw [hbPsi_eq] at hnum00
+        linarith
+      have h3α : 3 * α = lam ^ 2 := by
+        have := (mul_eq_zero.mp hα_eq).resolve_left hbPhi0
+        linarith
+      have hα_pos : 0 < α := by nlinarith [sq_pos_of_pos hlam]
+      refine ⟨hα_pos, ?_, hbPsi_eq⟩
+      unfold yukawaRange
+      rw [h3α, Real.sqrt_sq hlam.le]
+  · rintro ⟨hcEq, hbranch⟩
+    have h00_coeff : 2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
+      rcases hbranch with ⟨rfl, rfl⟩ | ⟨hα, hlam_eq, rfl⟩
+      · ring
+      · have h3α : lam ^ 2 = 3 * α := by
+          rw [hlam_eq, yukawaRange, Real.sq_sqrt (by linarith)]
+        linear_combination -2 * bPhi * h3α
+    have hcW0 : cW = 0 := by dsimp only [cW]; linarith
+    have hbW0 : bW = 0 := by
+      dsimp only [bW, bR]
+      rcases hbranch with ⟨rfl, rfl⟩ | ⟨hα, hlam_eq, rfl⟩
+      · simp
+      · have h3α : lam ^ 2 = 3 * α := by
+          rw [hlam_eq, yukawaRange, Real.sq_sqrt (by linarith)]
+        field_simp [hlam.ne']
+        linear_combination -2 * bPhi * h3α
+    have hW0 : ∀ y : Coordinates, W y = 0 := fun y => by
+      dsimp only [W]
+      rw [hcW0, hbW0]
+      simp [staticYukawaProfile]
+    intro x hxR a b
+    have hx : x ∈ exteriorDomain := mem_exteriorDomain_of_radius_gt hR₀ hxR
+    refine Fin.cases ?_ (fun i => ?_) a
+    · refine Fin.cases ?_ (fun j => ?_) b
+      · rw [h00_eq x hx, h00_coeff]
+        simp
+      · exact ((hstatic x hx).2.2.2.1 j).1
+    · refine Fin.cases ?_ (fun j => ?_) b
+      · exact ((hstatic x hx).2.2.2.1 i).2
+      · rw [hij_eq x hx i j]
+        have hpd0 : ∀ c d : Fin 4, pd c (pd d W) x = 0 := fun c d => by
+          rw [pd_congr exteriorDomain_isOpen
+            (fun y hy => by rw [pd_congr exteriorDomain_isOpen (fun z _ => hW0 z) hy d,
+              pd_const]) hx c, pd_const]
+        have hlap0 : spatialLaplacian W x = 0 := by
+          unfold spatialLaplacian
+          rw [hpd0 1 1, hpd0 2 2, hpd0 3 3]
+          ring
+        rw [hpd0 i.succ j.succ, hlap0]
+        split_ifs <;> ring
+
+theorem higherCurvature_static_spherical_yukawa_family
+    {G M α cPhi cPsi bPhi bPsi lam : ℝ} (hlam : 0 < lam) :
+    let h := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
+    ((∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ↔
+      cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi))) ∧
+    (∀ r : ℝ, 0 < r →
+      staticYukawaProfile (G * M) (G * M / 3) lam r +
+          staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
+        -(2 * G * M / r) ∧
+      (3 + Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (-(G * M / 3)) lam r =
+        (3 - Real.exp (-(r / lam))) * staticYukawaProfile (G * M) (G * M / 3) lam r) ∧
+    Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
+      (𝓝[>] 0) (𝓝 (-(4 / 3) * G * M)) ∧
+    Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
+      (𝓝[>] 0) (𝓝 (-(2 / 3) * G * M)) ∧
+    Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (G * M / 3) lam r)
+      atTop (𝓝 (-(G * M))) ∧
+    Tendsto (fun r : ℝ => r * staticYukawaProfile (G * M) (-(G * M / 3)) lam r)
+      atTop (𝓝 (-(G * M))) := by
+  intro h
   have hpart1 :
       (∀ x ∈ exteriorDomain, ∀ a b : Fin 4, linHigherCurvatureOp α h a b x = 0) ↔
-        cPhi = cPsi ∧
-          ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi)) := by
-    constructor
-    · intro hzero
-      have h11_at : ∀ r : ℝ, 0 < r →
-          cW + bW * Real.exp (-(r / lam)) * (1 + r / lam) = 0 := by
-        intro r hr
-        have hax := axisPoint_mem_exteriorDomain hr
-        have h11 := hij_eq ![0, r, 0, 0] hax.1 0 0
-        rw [hzero ![0, r, 0, 0] hax.1 (Fin.succ 0) (Fin.succ 0)] at h11
-        simp only [↓reduceIte] at h11
-        change 0 = pd 1 (pd 1 W) ![0, r, 0, 0] - spatialLaplacian W ![0, r, 0, 0] at h11
-        obtain ⟨hW_sm, hW_d1, _⟩ := staticYukawaProfile_smooth_and_derivs cW bW hlam
-        have hrad := radial_second_pd_and_laplacian hW_sm hax.1
-        have hrad11 := hrad.1 0 0
-        have hradL := hrad.2
-        simp only [↓reduceIte, hax.2] at hrad11 hradL
-        change r ^ 3 * pd 1 (pd 1 W) ![0, r, 0, 0] =
-          (r * deriv (deriv (staticYukawaProfile cW bW lam)) r -
-            deriv (staticYukawaProfile cW bW lam) r) * (r * r) +
-          r ^ 2 * deriv (staticYukawaProfile cW bW lam) r at hrad11
-        change r * spatialLaplacian W ![0, r, 0, 0] =
-          r * deriv (deriv (staticYukawaProfile cW bW lam)) r +
-            2 * deriv (staticYukawaProfile cW bW lam) r at hradL
-        have hdiff0 : r ^ 3 * (pd 1 (pd 1 W) ![0, r, 0, 0] - spatialLaplacian W ![0, r, 0, 0]) =
-            0 := by
-          rw [← h11, mul_zero]
-        have hderiv0 : r ^ 2 * deriv (staticYukawaProfile cW bW lam) r = 0 := by
-          linear_combination -(1 / 2 : ℝ) * (hdiff0 - hrad11 + r ^ 2 * hradL)
-        rw [hW_d1 hr] at hderiv0
-        exact hderiv0
-      have heq1 := h11_at lam hlam
-      have heq2 := h11_at (2 * lam) (by positivity)
-      have hdiv1 : lam / lam = 1 := div_self hlam.ne'
-      have hdiv2 : (2 * lam) / lam = 2 := by field_simp [hlam.ne']
-      rw [hdiv1] at heq1
-      rw [hdiv2] at heq2
-      have hbW_mul : bW * (2 * Real.exp (-1) - 3 * Real.exp (-2)) = 0 := by linarith
-      have hexp_pos : 0 < 2 * Real.exp (-1) - 3 * Real.exp (-2) := by
-        have he1 : (2 : ℝ) < Real.exp 1 := by
-          have := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
-          linarith
-        have hmul : Real.exp 2 * (2 * Real.exp (-1) - 3 * Real.exp (-2)) = 2 * Real.exp 1 - 3 := by
-          rw [mul_sub, show Real.exp 2 * (2 * Real.exp (-1)) = 2 * (Real.exp 2 * Real.exp (-1)) by
-              ring,
-            show Real.exp 2 * (3 * Real.exp (-2)) = 3 * (Real.exp 2 * Real.exp (-2)) by ring,
-            ← Real.exp_add, ← Real.exp_add]
-          norm_num
-        have hpos2 : 0 < Real.exp 2 := Real.exp_pos 2
-        nlinarith
-      have hbW0 : bW = 0 := (mul_eq_zero.mp hbW_mul).resolve_right hexp_pos.ne'
-      have hcW0 : cW = 0 := by rw [hbW0, zero_mul, zero_mul, add_zero] at heq1; exact heq1
-      have hax1 := axisPoint_mem_exteriorDomain hlam
-      have h00_val := h00_eq ![0, lam, 0, 0] hax1.1
-      rw [hzero ![0, lam, 0, 0] hax1.1 0 0, hax1.2] at h00_val
-      have hnum00 : 2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
-        have hfact : -(2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) *
-            (Real.exp (-(lam / lam)) / lam ^ 5) = 0 := by
-          have : -((2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) / lam ^ 4) *
-              Real.exp (-(lam / lam)) / lam =
-              -(2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi)) *
-                (Real.exp (-(lam / lam)) / lam ^ 5) := by
-            field_simp [hlam.ne']
-          rw [← this]
-          exact h00_val.symm
-        have hnz : Real.exp (-(lam / lam)) / lam ^ 5 ≠ 0 :=
-          div_ne_zero (Real.exp_ne_zero _) (pow_ne_zero 5 hlam.ne')
-        have hneg0 := (mul_eq_zero.mp hfact).resolve_right hnz
-        linarith
-      have hnumW : (bPsi - bPhi) * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
-        have hmul := congrArg (lam ^ 2 * ·) hbW0
-        dsimp only [bW, bR] at hmul
-        have heq : lam ^ 2 * (bPsi - bPhi - α * ((4 * bPsi - 2 * bPhi) / lam ^ 2)) =
-            (bPsi - bPhi) * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) := by
-          field_simp [hlam.ne']
-        rw [heq, mul_zero] at hmul
-        exact hmul
-      have hsum_b : (bPhi + bPsi) * lam ^ 2 = 0 := by linarith
-      have hbPsi_eq : bPsi = -bPhi := by
-        have := (mul_eq_zero.mp hsum_b).resolve_right (pow_ne_zero 2 hlam.ne')
-        linarith
-      refine ⟨by dsimp only [cW] at hcW0; linarith, ?_⟩
-      by_cases hbPhi0 : bPhi = 0
-      · exact Or.inl ⟨hbPhi0, by rw [hbPsi_eq, hbPhi0, neg_zero]⟩
-      · right
-        have hα_eq : bPhi * (3 * α - lam ^ 2) = 0 := by
-          rw [hbPsi_eq] at hnum00
-          linarith
-        have h3α : 3 * α = lam ^ 2 := by
-          have := (mul_eq_zero.mp hα_eq).resolve_left hbPhi0
-          linarith
-        have hα_pos : 0 < α := by nlinarith [sq_pos_of_pos hlam]
-        refine ⟨hα_pos, ?_, hbPsi_eq⟩
-        unfold yukawaRange
-        rw [h3α, Real.sqrt_sq hlam.le]
-    · rintro ⟨hcEq, hbranch⟩
-      have h00_coeff : 2 * bPsi * lam ^ 2 - α * (4 * bPsi - 2 * bPhi) = 0 := by
-        rcases hbranch with ⟨rfl, rfl⟩ | ⟨hα, hlam_eq, rfl⟩
-        · ring
-        · have h3α : lam ^ 2 = 3 * α := by
-            rw [hlam_eq, yukawaRange, Real.sq_sqrt (by linarith)]
-          linear_combination -2 * bPhi * h3α
-      have hcW0 : cW = 0 := by dsimp only [cW]; linarith
-      have hbW0 : bW = 0 := by
-        dsimp only [bW, bR]
-        rcases hbranch with ⟨rfl, rfl⟩ | ⟨hα, hlam_eq, rfl⟩
-        · simp
-        · have h3α : lam ^ 2 = 3 * α := by
-            rw [hlam_eq, yukawaRange, Real.sq_sqrt (by linarith)]
-          field_simp [hlam.ne']
-          linear_combination -2 * bPhi * h3α
-      have hW0 : ∀ y : Coordinates, W y = 0 := fun y => by
-        dsimp only [W]
-        rw [hcW0, hbW0]
-        simp [staticYukawaProfile]
-      intro x hx a b
-      refine Fin.cases ?_ (fun i => ?_) a
-      · refine Fin.cases ?_ (fun j => ?_) b
-        · rw [h00_eq x hx, h00_coeff]
-          simp
-        · exact ((hstatic x hx).2.2.2.1 j).1
-      · refine Fin.cases ?_ (fun j => ?_) b
-        · exact ((hstatic x hx).2.2.2.1 i).2
-        · rw [hij_eq x hx i j]
-          have hpd0 : ∀ c d : Fin 4, pd c (pd d W) x = 0 := fun c d => by
-            rw [pd_congr exteriorDomain_isOpen
-              (fun y hy => by rw [pd_congr exteriorDomain_isOpen (fun z _ => hW0 z) hy d,
-                pd_const]) hx c, pd_const]
-          have hlap0 : spatialLaplacian W x = 0 := by
-            unfold spatialLaplacian
-            rw [hpd0 1 1, hpd0 2 2, hpd0 3 3]
-            ring
-          rw [hpd0 i.succ j.succ, hlap0]
-          split_ifs <;> ring
-  refine ⟨hpart1, ?_⟩
-  intro hα hlam_eq
-  have h3α : lam ^ 2 = 3 * α := by
-    rw [hlam_eq, yukawaRange, Real.sq_sqrt (by linarith)]
-  have hpd1_prof : ∀ (c b r : ℝ), 0 < r →
-      4 * Real.pi * r ^ 2 *
-        pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
-      4 * Real.pi * (c + b * Real.exp (-(r / lam)) * (1 + r / lam)) := by
-    intro c b r hr
-    have hax := axisPoint_mem_exteriorDomain hr
-    obtain ⟨hsm, hd1, _⟩ := staticYukawaProfile_smooth_and_derivs c b hlam
-    have hch := (radial_chain_pd hsm).2.2 ![0, r, 0, 0] hax.1 0
-    simp only [hax.2] at hch
-    change r * pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
-      deriv (staticYukawaProfile c b lam) r * r at hch
-    have hpd : pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
-        deriv (staticYukawaProfile c b lam) r := by
-      exact mul_left_cancel₀ hr.ne' (by linarith)
-    rw [hpd, show 4 * Real.pi * r ^ 2 * deriv (staticYukawaProfile c b lam) r =
-        4 * Real.pi * (r ^ 2 * deriv (staticYukawaProfile c b lam) r) by ring, hd1 hr]
-  have hR_tendsto :
-      Tendsto (fun r : ℝ => 4 * Real.pi * r ^ 2 * pd 1 (linScalarCurvature h) ![0, r, 0, 0])
-        (𝓝[>] 0) (𝓝 (4 * Real.pi * bR)) := by
-    have hcont : ContinuousAt
-        (fun r : ℝ => 4 * Real.pi * (bR * Real.exp (-(r / lam)) * (1 + r / lam))) 0 := by
-      fun_prop
-    have hval0 : 4 * Real.pi * (bR * Real.exp (-(0 / lam)) * (1 + 0 / lam)) = 4 * Real.pi * bR := by
-      simp
-    have ht : Tendsto
-        (fun r : ℝ => 4 * Real.pi * (bR * Real.exp (-(r / lam)) * (1 + r / lam)))
-        (𝓝[>] 0) (𝓝 (4 * Real.pi * bR)) := by
-      rw [← hval0]
-      exact hcont.tendsto.mono_left nhdsWithin_le_nhds
-    refine ht.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with r hr
-    have hax := axisPoint_mem_exteriorDomain hr
-    have hpdR : pd 1 (linScalarCurvature h) ![0, r, 0, 0] =
-        pd 1 (fun y => staticYukawaProfile 0 bR lam (spatialRadius y)) ![0, r, 0, 0] :=
-      pd_congr exteriorDomain_isOpen hR_eq hax.1 1
-    rw [hpdR, hpd1_prof 0 bR r hr, zero_add]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · constructor
-    · rintro ⟨hvac, hflux, htend⟩
-      obtain ⟨hcEq, hbr⟩ := hpart1.mp hvac
-      have hbPsi_eq : bPsi = -bPhi := by
-        rcases hbr with ⟨rfl, rfl⟩ | ⟨_, _, hneg⟩
-        · simp
-        · exact hneg
-      have hflux1 := hflux 1 one_pos
-      have hpPhi := hpd1_prof cPhi bPhi 1 one_pos
-      have hpPsi := hpd1_prof cPsi bPsi 1 one_pos
-      have hflux_val : 4 * Real.pi * (cPhi + cPsi) = 8 * Real.pi * G * M := by
-        have hsum : 4 * Real.pi * 1 ^ 2 *
-            (pd 1 (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x)) ![0, 1, 0, 0] +
-              pd 1 (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x)) ![0, 1, 0, 0]) =
-            4 * Real.pi * (cPhi + bPhi * Real.exp (-(1 / lam)) * (1 + 1 / lam)) +
-            4 * Real.pi * (cPsi + bPsi * Real.exp (-(1 / lam)) * (1 + 1 / lam)) := by
-          linear_combination hpPhi + hpPsi
-        rw [hflux1, hbPsi_eq] at hsum
-        linarith
-      have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
-      have hcPhi_eq : cPhi = G * M := by
-        have h8π : 8 * Real.pi ≠ 0 := mul_ne_zero (by norm_num) hπ
-        exact mul_left_cancel₀ h8π (by linear_combination hflux_val + 4 * Real.pi * hcEq)
-      have hlim_eq : 4 * Real.pi * bR = -(8 * Real.pi * G * M / (3 * α)) :=
-        tendsto_nhds_unique hR_tendsto htend
-      have hbR_val : bR = -(2 * bPhi / α) := by
-        dsimp only [bR]
-        rw [hbPsi_eq, h3α]
-        field_simp [hα.ne']
-        ring
-      rw [hbR_val] at hlim_eq
-      have hbPhi_eq : bPhi = G * M / 3 := by
-        have h8π : 8 * Real.pi ≠ 0 := mul_ne_zero (by norm_num) hπ
-        have hmul := congrArg (α * ·) hlim_eq
-        have hl : α * (4 * Real.pi * -(2 * bPhi / α)) = -(8 * Real.pi * bPhi) := by
-          field_simp [hα.ne']; ring
-        have hr : α * -(8 * Real.pi * G * M / (3 * α)) = -(8 * Real.pi * (G * M / 3)) := by
-          field_simp [hα.ne']
-        rw [hl, hr] at hmul
-        exact mul_left_cancel₀ h8π (by linarith)
-      exact ⟨hcPhi_eq, hcEq.symm.trans hcPhi_eq, hbPhi_eq, by rw [hbPsi_eq, hbPhi_eq]⟩
-    · rintro ⟨rfl, rfl, rfl, rfl⟩
-      refine ⟨hpart1.mpr ⟨rfl, Or.inr ⟨hα, hlam_eq, rfl⟩⟩, ?_, ?_⟩
-      · intro r hr
-        have hpPhi := hpd1_prof (G * M) (G * M / 3) r hr
-        have hpPsi := hpd1_prof (G * M) (-(G * M / 3)) r hr
-        linear_combination hpPhi + hpPsi
-      · have hlim_val : 4 * Real.pi * bR = -(8 * Real.pi * G * M / (3 * α)) := by
-          dsimp only [bR]
-          rw [h3α]
-          field_simp [hα.ne']
-          ring
-        rwa [hlim_val] at hR_tendsto
+        cPhi = cPsi ∧ ((bPhi = 0 ∧ bPsi = 0) ∨ (0 < α ∧ lam = yukawaRange α ∧ bPsi = -bPhi)) := by
+    rw [← yukawa_vacuum_classification_on_ball_exterior (R₀ := 0) hlam le_rfl]
+    exact forall_congr' fun x => imp_congr
+      ⟨fun hx => Real.sqrt_pos.mpr hx, fun hx => mem_exteriorDomain_of_radius_gt le_rfl hx⟩ Iff.rfl
+  refine ⟨hpart1, ?_, ?_, ?_, ?_, ?_⟩
   · intro r hr
     unfold staticYukawaProfile
     constructor <;> field_simp [hr.ne'] <;> ring
@@ -1705,7 +1920,724 @@ theorem higherCurvature_static_spherical_yukawa_family
   · exact (tendsto_mul_staticYukawaProfile (G * M) (G * M / 3) hlam).2
   · exact (tendsto_mul_staticYukawaProfile (G * M) (-(G * M / 3)) hlam).2
 
-theorem higherCurvature_yukawa_range_bound_and_strength_comparison :
+private theorem sinh_le_mul_sinh_ratio {u u₀ : ℝ} (hu : 0 ≤ u) (huu₀ : u ≤ u₀) :
+    u₀ * Real.sinh u ≤ u * Real.sinh u₀ := by
+  rcases hu.eq_or_lt with rfl | hu_pos
+  · simp
+  have hu₀_pos : 0 < u₀ := lt_of_lt_of_le hu_pos huu₀
+  have hucosh : ∀ t : ℝ, 0 ≤ t → Real.sinh t ≤ t * Real.cosh t := by
+    intro t ht
+    let p : ℝ → ℝ := fun s => s * Real.cosh s - Real.sinh s
+    have hp_deriv : ∀ s : ℝ, HasDerivAt p (s * Real.sinh s) s := fun s => by
+      have hd := ((hasDerivAt_id' s).fun_mul (Real.hasDerivAt_cosh s)).fun_sub
+        (Real.hasDerivAt_sinh s)
+      convert hd using 1
+      ring
+    have hp_mono : MonotoneOn p (Ici 0) :=
+      monotoneOn_of_deriv_nonneg (convex_Ici 0)
+        (fun s _ => (hp_deriv s).continuousAt.continuousWithinAt)
+        (fun s _ => (hp_deriv s).differentiableAt.differentiableWithinAt)
+        (fun s hs => by
+          rw [(hp_deriv s).deriv]
+          have hs0 : 0 ≤ s := le_of_lt (by simpa [interior_Ici] using hs)
+          exact mul_nonneg hs0 (Real.sinh_nonneg_iff.mpr hs0))
+    have h0le := hp_mono (Set.mem_Ici.mpr le_rfl) ht ht
+    dsimp only [p] at h0le
+    simp only [zero_mul, Real.sinh_zero, sub_zero] at h0le
+    linarith
+  let q : ℝ → ℝ := fun s => Real.sinh s / s
+  have hq_deriv : ∀ s ∈ Ioi (0 : ℝ), HasDerivAt q ((s * Real.cosh s - Real.sinh s) / s ^ 2) s := by
+    intro s hs
+    have hd := (Real.hasDerivAt_sinh s).fun_div (hasDerivAt_id' s) (ne_of_gt hs)
+    convert hd using 1
+    ring
+  have hq_mono : MonotoneOn q (Ioi 0) :=
+    monotoneOn_of_deriv_nonneg (convex_Ioi 0)
+      (fun s hs => (hq_deriv s hs).continuousAt.continuousWithinAt)
+      (fun s hs => (hq_deriv s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+      (fun s hs => by
+        have hs0 : s ∈ Ioi (0 : ℝ) := by simpa [interior_Ioi] using hs
+        rw [(hq_deriv s hs0).deriv]
+        exact div_nonneg (sub_nonneg.mpr (hucosh s (le_of_lt hs0))) (sq_nonneg s))
+  have hle := hq_mono hu_pos hu₀_pos huu₀
+  dsimp only [q] at hle
+  rwa [div_le_div_iff₀ hu_pos hu₀_pos, mul_comm (Real.sinh u) u₀, mul_comm (Real.sinh u₀) u] at hle
+
+private theorem tendsto_yukawaFormFactor {lam : ℝ} (hlam : 0 < lam) :
+    Tendsto (yukawaFormFactor lam) (𝓝[>] 0) (𝓝 1) := by
+  have hslope : Tendsto (fun u : ℝ => Real.sinh u / u) (𝓝[≠] 0) (𝓝 1) := by
+    have hd := hasDerivAt_iff_tendsto_slope_zero.mp (Real.hasDerivAt_sinh 0)
+    rw [Real.cosh_zero] at hd
+    refine hd.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with u _
+    simp [div_eq_inv_mul]
+  have hmap : Tendsto (fun R : ℝ => R / lam) (𝓝[>] 0) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have hcont : ContinuousAt (fun R : ℝ => R / lam) 0 := by fun_prop
+      simpa only [zero_div] using hcont.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with R hR
+      exact (div_pos hR hlam).ne'
+  exact hslope.comp hmap
+
+private theorem radial_smooth_axis_laplacian {f : Coordinates → ℝ} (hf : ContDiff ℝ ∞ f)
+    (hf_rad : ∀ x ∈ exteriorDomain, f x = f ![0, spatialRadius x, 0, 0]) :
+    ContDiff ℝ ∞ (fun r : ℝ => f ![0, r, 0, 0]) ∧
+    (∀ {r : ℝ}, 0 < r →
+      r * spatialLaplacian f ![0, r, 0, 0] =
+        r * deriv (deriv (fun t => f ![0, t, 0, 0])) r + 2 * deriv (fun t => f ![0, t, 0, 0]) r) ∧
+    (∀ x ∈ exteriorDomain,
+      spatialLaplacian f x = spatialLaplacian f ![0, spatialRadius x, 0, 0]) := by
+  have hax_sm : ContDiff ℝ ∞ (fun r : ℝ => (![0, r, 0, 0] : Coordinates)) := by
+    rw [contDiff_pi]
+    intro i
+    fin_cases i
+    · exact contDiff_const
+    · exact contDiff_id
+    · exact contDiff_const
+    · exact contDiff_const
+  have hf_ax : ContDiff ℝ ∞ (fun r : ℝ => f ![0, r, 0, 0]) := hf.comp hax_sm
+  have hlap_eq : ∀ x ∈ exteriorDomain,
+      spatialLaplacian f x =
+        spatialLaplacian (fun y => f ![0, spatialRadius y, 0, 0]) x := fun x hx => by
+    unfold spatialLaplacian
+    have hp : ∀ c : Fin 4, pd c (pd c f) x =
+        pd c (pd c (fun y => f ![0, spatialRadius y, 0, 0])) x := fun c =>
+      pd_congr exteriorDomain_isOpen
+        (fun y hy => pd_congr exteriorDomain_isOpen hf_rad hy c) hx c
+    rw [hp 1, hp 2, hp 3]
+  refine ⟨hf_ax, ?_, ?_⟩
+  · intro r hr
+    have hax := axisPoint_mem_exteriorDomain hr
+    rw [hlap_eq ![0, r, 0, 0] hax.1]
+    have hrad := (radial_second_pd_and_laplacian hf_ax.contDiffOn hax.1).2
+    simpa only [hax.2] using hrad
+  · intro x hx
+    have hr : 0 < spatialRadius x := Real.sqrt_pos.mpr hx
+    have hax := axisPoint_mem_exteriorDomain hr
+    rw [hlap_eq x hx, hlap_eq ![0, spatialRadius x, 0, 0] hax.1]
+    have hrad1 := (radial_second_pd_and_laplacian hf_ax.contDiffOn hx).2
+    have hrad2 := (radial_second_pd_and_laplacian hf_ax.contDiffOn hax.1).2
+    rw [hax.2] at hrad2
+    exact mul_left_cancel₀ hr.ne' (hrad1.trans hrad2.symm)
+
+private theorem linHigherCurvatureOp_congr_on_open {U : Set Coordinates} (hU : IsOpen U)
+    {h₁ h₂ : MetricField} (heq : ∀ y ∈ U, h₁ y = h₂ y) (α : ℝ)
+    {x : Coordinates} (hx : x ∈ U) :
+    linScalarCurvature h₁ x = linScalarCurvature h₂ x ∧
+    ∀ a b : Fin 4, linHigherCurvatureOp α h₁ a b x = linHigherCurvatureOp α h₂ a b x := by
+  have hcomb : ∀ y ∈ U, ∀ e b c : Fin 4, metricDerivComb h₁ e b c y = metricDerivComb h₂ e b c y :=
+    fun y hy e b c => by
+      unfold metricDerivComb
+      rw [pd_congr hU (fun z hz => by rw [heq z hz]) hy b,
+        pd_congr hU (fun z hz => by rw [heq z hz]) hy c,
+        pd_congr hU (fun z hz => by rw [heq z hz]) hy e]
+  have hΓ : ∀ y ∈ U, ∀ a b c : Fin 4, linChristoffel h₁ a b c y = linChristoffel h₂ a b c y :=
+    fun y hy a b c => by
+      unfold linChristoffel
+      congr 1
+      exact Finset.sum_congr rfl fun e _ => by rw [hcomb y hy e b c]
+  have hRiem : ∀ y ∈ U, ∀ a b c d : Fin 4, linRiemann h₁ a b c d y = linRiemann h₂ a b c d y :=
+    fun y hy a b c d => by
+      unfold linRiemann
+      rw [pd_congr hU (fun z hz => hΓ z hz a d b) hy c,
+        pd_congr hU (fun z hz => hΓ z hz a c b) hy d]
+  have hRic : ∀ y ∈ U, ∀ b d : Fin 4, linRicci h₁ b d y = linRicci h₂ b d y :=
+    fun y hy b d => Finset.sum_congr rfl fun a _ => hRiem y hy a b a d
+  have hR : ∀ y ∈ U, linScalarCurvature h₁ y = linScalarCurvature h₂ y :=
+    fun y hy => Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d _ => by
+      rw [hRic y hy b d]
+  have hpd2 : ∀ c d : Fin 4,
+      pd c (pd d (linScalarCurvature h₁)) x = pd c (pd d (linScalarCurvature h₂)) x :=
+    fun c d => pd_congr hU (fun y hy => pd_congr hU hR hy d) hx c
+  have hbox : flatDalembertian (linScalarCurvature h₁) x =
+      flatDalembertian (linScalarCurvature h₂) x := by
+    unfold flatDalembertian
+    exact Finset.sum_congr rfl fun c _ => by rw [hpd2 c c]
+  refine ⟨hR x hx, fun a b => ?_⟩
+  unfold linHigherCurvatureOp linEinstein linQuadraticFR
+  rw [hRic x hx a b, hR x hx, hbox, hpd2 a b]
+
+private theorem dust_body_laplacian_and_trace {α G : ℝ} {Φ Ψ : Coordinates → ℝ} {ρ : ℝ → ℝ}
+    (hΦ : ContDiff ℝ ∞ Φ) (hΨ : ContDiff ℝ ∞ Ψ)
+    (hΦ_stat : ∀ x : Coordinates, pd 0 Φ x = 0)
+    (hΨ_stat : ∀ x : Coordinates, pd 0 Ψ x = 0)
+    (hfield : ∀ x : Coordinates, ∀ a b : Fin 4,
+      linHigherCurvatureOp α (staticIsotropicPerturbation Φ Ψ) a b x =
+        8 * Real.pi * G * staticRadialDustStress ρ x a b) :
+    (∀ x : Coordinates,
+      spatialLaplacian (fun y => Φ y + Ψ y) x = 8 * Real.pi * G * ρ (spatialRadius x)) ∧
+    (∀ x : Coordinates,
+      -linScalarCurvature (staticIsotropicPerturbation Φ Ψ) x +
+          3 * α * spatialLaplacian (linScalarCurvature (staticIsotropicPerturbation Φ Ψ)) x =
+        -(8 * Real.pi * G * ρ (spatialRadius x))) := by
+  let h : MetricField := staticIsotropicPerturbation Φ Ψ
+  have hstatic := staticIsotropic_linHigherCurvatureOp_eq isOpen_univ
+    hΦ.contDiffOn hΨ.contDiffOn (fun y _ => hΦ_stat y) (fun y _ => hΨ_stat y) α
+  refine ⟨fun x => ?_, fun x => ?_⟩
+  · have hst := hstatic x (mem_univ x)
+    have h00 : 2 * spatialLaplacian Ψ x - α * spatialLaplacian (linScalarCurvature h) x =
+        8 * Real.pi * G * ρ (spatialRadius x) := by
+      have hf0 := hfield x 0 0
+      rw [hst.2.2.1] at hf0
+      simpa only [staticRadialDustStress, Matrix.of_apply, and_self, ↓reduceIte] using hf0
+    have hsp : ∀ i : Fin 3,
+        pd i.succ (pd i.succ (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x -
+          spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x = 0 := fun i => by
+      have hfi := hfield x i.succ i.succ
+      rw [hst.2.2.2.2.1 i i] at hfi
+      simpa only [↓reduceIte, staticRadialDustStress, Matrix.of_apply, Fin.succ_ne_zero,
+        and_self, mul_zero] using hfi
+    have hsp1 := hsp 0
+    have hsp2 := hsp 1
+    have hsp3 := hsp 2
+    change pd 1 (pd 1 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x -
+      spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x = 0 at hsp1
+    change pd 2 (pd 2 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x -
+      spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x = 0 at hsp2
+    change pd 3 (pd 3 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x -
+      spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x = 0 at hsp3
+    have hlapW0 : spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x = 0 := by
+      have hdef : spatialLaplacian (fun y => Ψ y - Φ y - α * linScalarCurvature h y) x =
+          pd 1 (pd 1 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x +
+          pd 2 (pd 2 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x +
+          pd 3 (pd 3 (fun y => Ψ y - Φ y - α * linScalarCurvature h y)) x := rfl
+      linarith
+    have hR_sm : ContDiffOn ℝ ∞ (linScalarCurvature h) univ :=
+      ((contDiffOn_const.mul (spatialLaplacian_smooth isOpen_univ hΨ.contDiffOn)).sub
+        (contDiffOn_const.mul (spatialLaplacian_smooth isOpen_univ hΦ.contDiffOn))).congr
+        fun y hy => (hstatic y hy).2.1
+    rw [spatialLaplacian_sub isOpen_univ (hΨ.contDiffOn.sub hΦ.contDiffOn)
+        (contDiffOn_const.mul hR_sm) (mem_univ x),
+      spatialLaplacian_sub isOpen_univ hΨ.contDiffOn hΦ.contDiffOn (mem_univ x),
+      spatialLaplacian_const_mul isOpen_univ α hR_sm (mem_univ x)] at hlapW0
+    rw [spatialLaplacian_add isOpen_univ hΦ.contDiffOn hΨ.contDiffOn (mem_univ x)]
+    linarith
+  · have htr := (hstatic x (mem_univ x)).2.2.2.2.2
+    rw [← htr]
+    unfold flatTrace
+    simp only [Matrix.of_apply]
+    have hsub : ∑ a : Fin 4, ∑ b : Fin 4,
+        CurvedNullToTensor.minkowskiMat a b * linHigherCurvatureOp α h a b x =
+        ∑ a : Fin 4, ∑ b : Fin 4,
+          CurvedNullToTensor.minkowskiMat a b *
+            (8 * Real.pi * G * staticRadialDustStress ρ x a b) :=
+      Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by rw [hfield x a b]
+    rw [hsub]
+    simp only [Fin.sum_univ_four, staticRadialDustStress, Matrix.of_apply,
+      CurvedNullToTensor.minkowskiMat, CurvedNullToTensor.minkowskiDiag]
+    norm_num
+
+private theorem dust_body_mass_matching
+    {G cPhi cPsi bPhi bPsi lam R₀ : ℝ} (hlam : 0 < lam) (hR₀ : 0 < R₀)
+    {Φ Ψ : Coordinates → ℝ} {ρ : ℝ → ℝ}
+    (hΦ : ContDiff ℝ ∞ Φ) (hΨ : ContDiff ℝ ∞ Ψ)
+    (hΦ_rad : ∀ x : Coordinates, Φ x = Φ ![0, spatialRadius x, 0, 0])
+    (hΨ_rad : ∀ x : Coordinates, Ψ x = Ψ ![0, spatialRadius x, 0, 0])
+    (hρ_cont : ContinuousOn ρ (Icc 0 R₀))
+    (hρ_supp : ∀ r : ℝ, R₀ < r → ρ r = 0)
+    (hext_Phi : ∀ x : Coordinates, R₀ < spatialRadius x →
+      Φ x = staticYukawaProfile cPhi bPhi lam (spatialRadius x))
+    (hext_Psi : ∀ x : Coordinates, R₀ < spatialRadius x →
+      Ψ x = staticYukawaProfile cPsi bPsi lam (spatialRadius x))
+    (hcEq : cPhi = cPsi) (hbPsi_eq : bPsi = -bPhi)
+    (hlap_sum : ∀ x : Coordinates,
+      spatialLaplacian (fun y => Φ y + Ψ y) x = 8 * Real.pi * G * ρ (spatialRadius x)) :
+    cPhi = G * (4 * Real.pi * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s) ∧
+    cPsi = G * (4 * Real.pi * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s) := by
+  let M : ℝ := 4 * Real.pi * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s
+  let s : ℝ → ℝ := fun r => Φ ![0, r, 0, 0] + Ψ ![0, r, 0, 0]
+  have hs_rad_ax := radial_smooth_axis_laplacian (hΦ.add hΨ)
+    (fun x _ => by rw [hΦ_rad x, hΨ_rad x])
+  have hs_sm : ContDiff ℝ ∞ s := hs_rad_ax.1
+  let F : ℝ → ℝ := fun r => r ^ 2 * deriv s r
+  have hF_deriv_nonneg : ∀ r : ℝ, 0 ≤ r → HasDerivAt F (8 * Real.pi * G * r ^ 2 * ρ r) r := by
+    intro r hr0
+    have hs1_sm : ContDiff ℝ ∞ (deriv s) := contDiff_deriv_infty_gw hs_sm
+    have hd1 : HasDerivAt (fun t : ℝ => t ^ 2) (2 * r) r := by
+      simpa using (hasDerivAt_pow 2 r)
+    have hd2 : HasDerivAt (deriv s) (deriv (deriv s) r) r :=
+      (hs1_sm.differentiable (by simp) r).hasDerivAt
+    have hFp : HasDerivAt F (2 * r * deriv s r + r ^ 2 * deriv (deriv s) r) r :=
+      hd1.fun_mul hd2
+    rcases hr0.eq_or_lt with rfl | hr_pos
+    · convert hFp using 1
+      ring
+    · have hax := axisPoint_mem_exteriorDomain hr_pos
+      have hlap := hs_rad_ax.2.1 hr_pos
+      have hlap2 := hlap_sum ![0, r, 0, 0]
+      rw [hax.2] at hlap2
+      convert hFp using 1
+      linear_combination r * hlap - r ^ 2 * hlap2
+  have hF_R₀ : F R₀ = 2 * G * M := by
+    have hint : IntervalIntegrable
+        (fun r : ℝ => 8 * Real.pi * G * r ^ 2 * ρ r) MeasureTheory.volume 0 R₀ := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le hR₀.le]
+      exact (continuousOn_const.mul (continuousOn_pow 2)).mul hρ_cont
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun r hr => hF_deriv_nonneg r (by rw [uIcc_of_le hR₀.le] at hr; exact hr.1)) hint
+    have hF0 : F 0 = 0 := by simp [F]
+    have hpull : (∫ r in (0 : ℝ)..R₀, 8 * Real.pi * G * r ^ 2 * ρ r) = 2 * G * M := by
+      have heq : (fun r : ℝ => 8 * Real.pi * G * r ^ 2 * ρ r) =
+          fun r => (8 * Real.pi * G) * (r ^ 2 * ρ r) := funext fun r => by ring
+      rw [heq, intervalIntegral.integral_const_mul]
+      dsimp only [M]
+      ring
+    linarith
+  have hF_ext : F (R₀ + 1) = F R₀ := by
+    have hF_cont : ContinuousOn F (Icc R₀ (R₀ + 1)) := by
+      have hsm : ContDiff ℝ ∞ F := (contDiff_id.pow 2).mul (contDiff_deriv_infty_gw hs_sm)
+      exact hsm.continuous.continuousOn
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by linarith : R₀ ≤ R₀ + 1)
+      hF_cont
+      (fun r hr => by
+        have h0 := hF_deriv_nonneg r (by linarith [hr.1])
+        rw [hρ_supp r hr.1, mul_zero] at h0
+        exact h0)
+      intervalIntegrable_const
+    rw [intervalIntegral.integral_zero] at hftc
+    linarith
+  have hF_R1 : F (R₀ + 1) = cPhi + cPsi := by
+    have hR1_pos : 0 < R₀ + 1 := by linarith
+    have hs_ev : s =ᶠ[𝓝 (R₀ + 1)]
+        fun r => staticYukawaProfile cPhi bPhi lam r + staticYukawaProfile cPsi bPsi lam r := by
+      filter_upwards [isOpen_Ioi.mem_nhds (show R₀ < R₀ + 1 by linarith)] with r hr
+      have hrp : 0 < r := lt_trans hR₀ hr
+      have hax := axisPoint_mem_exteriorDomain hrp
+      dsimp only [s]
+      rw [hext_Phi ![0, r, 0, 0] (by rw [hax.2]; exact hr),
+        hext_Psi ![0, r, 0, 0] (by rw [hax.2]; exact hr), hax.2]
+    obtain ⟨hsmPhi, hdPhi, _⟩ := staticYukawaProfile_smooth_and_derivs cPhi bPhi hlam
+    obtain ⟨hsmPsi, hdPsi, _⟩ := staticYukawaProfile_smooth_and_derivs cPsi bPsi hlam
+    have h1 := ((hsmPhi.contDiffAt (isOpen_Ioi.mem_nhds hR1_pos)).differentiableAt
+      (by simp)).hasDerivAt
+    have h2 := ((hsmPsi.contDiffAt (isOpen_Ioi.mem_nhds hR1_pos)).differentiableAt
+      (by simp)).hasDerivAt
+    have hs_deriv : deriv s (R₀ + 1) =
+        deriv (staticYukawaProfile cPhi bPhi lam) (R₀ + 1) +
+          deriv (staticYukawaProfile cPsi bPsi lam) (R₀ + 1) := by
+      rw [hs_ev.deriv_eq]
+      exact (h1.fun_add h2).deriv
+    dsimp only [F]
+    rw [hs_deriv, mul_add, hdPhi hR1_pos, hdPsi hR1_pos, hbPsi_eq]
+    ring
+  exact ⟨by linarith, by linarith⟩
+
+private theorem dust_body_sinh_integral_bounds {lam R₀ : ℝ} (hlam : 0 < lam) (hR₀ : 0 < R₀)
+    {ρ : ℝ → ℝ} (hρ_cont : ContinuousOn ρ (Icc 0 R₀)) (hρ_nonneg : ∀ s ∈ Icc 0 R₀, 0 ≤ ρ s) :
+    (∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s) ≤
+      lam * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam) ∧
+    R₀ * (lam * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam)) ≤
+      lam * Real.sinh (R₀ / lam) * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s := by
+  have hsc : ContinuousOn (fun s : ℝ => Real.sinh (s / lam)) (Icc 0 R₀) :=
+    (Real.continuous_sinh.comp (continuous_id.div_const lam)).continuousOn
+  have hint_sq : IntervalIntegrable (fun s : ℝ => s ^ 2 * ρ s) MeasureTheory.volume 0 R₀ := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le hR₀.le]
+    exact (continuousOn_pow 2).mul hρ_cont
+  have hint_sh : IntervalIntegrable
+      (fun s : ℝ => s * ρ s * Real.sinh (s / lam)) MeasureTheory.volume 0 R₀ := by
+    refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le hR₀.le]
+    exact (continuousOn_id.mul hρ_cont).mul hsc
+  constructor
+  · rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hR₀.le hint_sq (hint_sh.const_mul lam) fun s hs => ?_
+    have hsle : s / lam ≤ Real.sinh (s / lam) :=
+      Real.self_le_sinh_iff.mpr (div_nonneg hs.1 hlam.le)
+    have hmul : s ≤ lam * Real.sinh (s / lam) := by
+      have h1 := mul_le_mul_of_nonneg_left hsle hlam.le
+      rwa [mul_div_cancel₀ _ hlam.ne'] at h1
+    have hsr : 0 ≤ s * ρ s := mul_nonneg hs.1 (hρ_nonneg s hs)
+    calc s ^ 2 * ρ s = (s * ρ s) * s := by ring
+      _ ≤ (s * ρ s) * (lam * Real.sinh (s / lam)) := mul_le_mul_of_nonneg_left hmul hsr
+      _ = lam * (s * ρ s * Real.sinh (s / lam)) := by ring
+  · rw [← mul_assoc, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hR₀.le (hint_sh.const_mul (R₀ * lam))
+      (hint_sq.const_mul (lam * Real.sinh (R₀ / lam))) fun s hs => ?_
+    have hsr := sinh_le_mul_sinh_ratio (div_nonneg hs.1 hlam.le)
+      (div_le_div_of_nonneg_right hs.2 hlam.le)
+    have hscale : R₀ * Real.sinh (s / lam) ≤ s * Real.sinh (R₀ / lam) := by
+      have h1 := mul_le_mul_of_nonneg_left hsr hlam.le
+      have hl : lam * (R₀ / lam * Real.sinh (s / lam)) = R₀ * Real.sinh (s / lam) := by
+        field_simp [hlam.ne']
+      have hr : lam * (s / lam * Real.sinh (R₀ / lam)) = s * Real.sinh (R₀ / lam) := by
+        field_simp [hlam.ne']
+      linarith
+    have hnonneg : 0 ≤ lam * (s * ρ s) := mul_nonneg hlam.le (mul_nonneg hs.1 (hρ_nonneg s hs))
+    calc R₀ * lam * (s * ρ s * Real.sinh (s / lam))
+        = lam * (s * ρ s) * (R₀ * Real.sinh (s / lam)) := by ring
+      _ ≤ lam * (s * ρ s) * (s * Real.sinh (R₀ / lam)) :=
+          mul_le_mul_of_nonneg_left hscale hnonneg
+      _ = lam * Real.sinh (R₀ / lam) * (s ^ 2 * ρ s) := by ring
+
+private theorem dust_body_wronskian_deriv {α G lam_α : ℝ}
+    (hα : 0 < α) (hlam_α : 0 < lam_α) (hlam_α_sq : lam_α ^ 2 = 3 * α)
+    {R : Coordinates → ℝ} {ρ : ℝ → ℝ}
+    (hR_sm : ContDiff ℝ ∞ R)
+    (hR_rad : ∀ x ∈ exteriorDomain, R x = R ![0, spatialRadius x, 0, 0])
+    (htrace_eq : ∀ x : Coordinates,
+      -R x + 3 * α * spatialLaplacian R x = -(8 * Real.pi * G * ρ (spatialRadius x))) :
+    let u : ℝ → ℝ := fun r => r * R ![0, r, 0, 0]
+    let B : ℝ → ℝ := fun r =>
+      deriv u r * Real.sinh (r / lam_α) - (u r / lam_α) * Real.cosh (r / lam_α)
+    ContDiff ℝ ∞ B ∧
+    ∀ r : ℝ, 0 ≤ r →
+      HasDerivAt B (-(8 * Real.pi * G / (3 * α)) * r * ρ r * Real.sinh (r / lam_α)) r := by
+  intro u B
+  have hR_rad_ax := radial_smooth_axis_laplacian hR_sm hR_rad
+  have hRax := hR_rad_ax.1
+  have hRax1 := contDiff_deriv_infty_gw hRax
+  have hu_sm : ContDiff ℝ ∞ u := contDiff_id.mul hRax
+  have hB_sm : ContDiff ℝ ∞ B := by
+    have hdiv : ContDiff ℝ ∞ (fun r : ℝ => r / lam_α) := contDiff_id.div_const lam_α
+    exact ((contDiff_deriv_infty_gw hu_sm).mul (Real.contDiff_sinh.comp hdiv)).sub
+      ((hu_sm.div_const lam_α).mul (Real.contDiff_cosh.comp hdiv))
+  refine ⟨hB_sm, fun r hr0 => ?_⟩
+  have hu1_eq : deriv u = fun t =>
+      R ![0, t, 0, 0] + t * deriv (fun s => R ![0, s, 0, 0]) t := by
+    funext t
+    have hd := (hasDerivAt_id' t).fun_mul ((hRax.differentiable (by simp) t).hasDerivAt)
+    simpa only [u, one_mul] using hd.deriv
+  have hu2_eq : ∀ t : ℝ, HasDerivAt (deriv u)
+      (2 * deriv (fun s => R ![0, s, 0, 0]) t +
+        t * deriv (deriv (fun s => R ![0, s, 0, 0])) t) t := fun t => by
+    rw [hu1_eq]
+    have h1 := (hRax.differentiable (by simp) t).hasDerivAt
+    have h2 := (hasDerivAt_id' t).fun_mul ((hRax1.differentiable (by simp) t).hasDerivAt)
+    convert h1.fun_add h2 using 1
+    ring
+  have hdiv : HasDerivAt (fun t : ℝ => t / lam_α) (1 / lam_α) r :=
+    (hasDerivAt_id' r).div_const lam_α
+  have hsinh : HasDerivAt (fun t : ℝ => Real.sinh (t / lam_α))
+      (Real.cosh (r / lam_α) * (1 / lam_α)) r := (Real.hasDerivAt_sinh _).comp r hdiv
+  have hcosh : HasDerivAt (fun t : ℝ => Real.cosh (t / lam_α))
+      (Real.sinh (r / lam_α) * (1 / lam_α)) r := (Real.hasDerivAt_cosh _).comp r hdiv
+  have hu_at : HasDerivAt u (deriv u r) r := (hu_sm.differentiable (by simp) r).hasDerivAt
+  have hB_at := ((hu2_eq r).fun_mul hsinh).fun_sub ((hu_at.div_const lam_α).fun_mul hcosh)
+  rcases hr0.eq_or_lt with rfl | hr_pos
+  · convert hB_at using 1
+    simp [u]
+    ring
+  · have hax := axisPoint_mem_exteriorDomain hr_pos
+    have hlap := hR_rad_ax.2.1 hr_pos
+    have htr := htrace_eq ![0, r, 0, 0]
+    rw [hax.2] at htr
+    convert hB_at using 1
+    have hode : 2 * deriv (fun s => R ![0, s, 0, 0]) r +
+        r * deriv (deriv (fun s => R ![0, s, 0, 0])) r - u r / lam_α ^ 2 =
+        -(8 * Real.pi * G / (3 * α)) * r * ρ r := by
+      dsimp only [u]
+      rw [hlam_α_sq]
+      have hmul : 3 * α *
+          (2 * deriv (fun s => R ![0, s, 0, 0]) r +
+            r * deriv (deriv (fun s => R ![0, s, 0, 0])) r -
+            r * R ![0, r, 0, 0] / (3 * α)) =
+          3 * α * (-(8 * Real.pi * G / (3 * α)) * r * ρ r) := by
+        have h1 : 3 * α * (r * R ![0, r, 0, 0] / (3 * α)) =
+            r * R ![0, r, 0, 0] := mul_div_cancel₀ _ (by positivity)
+        have h2 : 3 * α * (-(8 * Real.pi * G / (3 * α)) * r * ρ r) =
+            -(8 * Real.pi * G * r * ρ r) := by
+          field_simp [hα.ne']
+        rw [h2]
+        linear_combination -3 * α * hlap + r * htr - h1
+      exact mul_left_cancel₀ (by positivity : (3 * α : ℝ) ≠ 0) hmul
+    have hsimp :
+        (2 * deriv (fun s => R ![0, s, 0, 0]) r +
+          r * deriv (deriv (fun s => R ![0, s, 0, 0])) r) *
+            Real.sinh (r / lam_α) +
+          deriv u r * (Real.cosh (r / lam_α) * (1 / lam_α)) -
+        (deriv u r / lam_α * Real.cosh (r / lam_α) +
+          u r / lam_α * (Real.sinh (r / lam_α) * (1 / lam_α))) =
+        (2 * deriv (fun s => R ![0, s, 0, 0]) r +
+          r * deriv (deriv (fun s => R ![0, s, 0, 0])) r -
+          u r / lam_α ^ 2) * Real.sinh (r / lam_α) := by
+      field_simp [hlam_α.ne']
+      ring
+    rw [hsimp, hode]
+
+theorem higherCurvature_static_dust_body_yukawa_strength
+    {α G cPhi cPsi bPhi bPsi lam R₀ : ℝ}
+    (hα : 0 < α) (hG : 0 < G) (hlam : 0 < lam) (hR₀ : 0 < R₀)
+    {Φ Ψ : Coordinates → ℝ} {ρ : ℝ → ℝ}
+    (hΦ : ContDiff ℝ ∞ Φ) (hΨ : ContDiff ℝ ∞ Ψ)
+    (hΦ_stat : ∀ x : Coordinates, pd 0 Φ x = 0)
+    (hΨ_stat : ∀ x : Coordinates, pd 0 Ψ x = 0)
+    (hΦ_rad : ∀ x : Coordinates, Φ x = Φ ![0, spatialRadius x, 0, 0])
+    (hΨ_rad : ∀ x : Coordinates, Ψ x = Ψ ![0, spatialRadius x, 0, 0])
+    (hρ_cont : ContinuousOn ρ (Icc 0 R₀))
+    (hρ_nonneg : ∀ s ∈ Icc 0 R₀, 0 ≤ ρ s)
+    (hρ_supp : ∀ r : ℝ, R₀ < r → ρ r = 0)
+    (hM_pos : 0 < 4 * Real.pi * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s)
+    (hext_Phi : ∀ x : Coordinates, R₀ < spatialRadius x →
+      Φ x = staticYukawaProfile cPhi bPhi lam (spatialRadius x))
+    (hext_Psi : ∀ x : Coordinates, R₀ < spatialRadius x →
+      Ψ x = staticYukawaProfile cPsi bPsi lam (spatialRadius x))
+    (hfield : ∀ x : Coordinates, ∀ a b : Fin 4,
+      linHigherCurvatureOp α (staticIsotropicPerturbation Φ Ψ) a b x =
+        8 * Real.pi * G * staticRadialDustStress ρ x a b) :
+    let M := 4 * Real.pi * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s
+    lam = yukawaRange α ∧
+    cPhi = G * M ∧
+    cPsi = G * M ∧
+    bPsi = -bPhi ∧
+    bPhi = (G / 3) * (4 * Real.pi * lam * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam)) ∧
+    (1 / 3) * (G * M) ≤ bPhi ∧
+    bPhi ≤ (1 / 3) * (G * M) * yukawaFormFactor lam R₀ ∧
+    Tendsto (yukawaFormFactor lam) (𝓝[>] 0) (𝓝 1) := by
+  intro M
+  let h : MetricField := staticIsotropicPerturbation Φ Ψ
+  let h_ext : MetricField := staticSphericalYukawaPerturbation cPhi cPsi bPhi bPsi lam
+  have hstatic := staticIsotropic_linHigherCurvatureOp_eq isOpen_univ
+    hΦ.contDiffOn hΨ.contDiffOn (fun y _ => hΦ_stat y) (fun y _ => hΨ_stat y) α
+  have hext_eq_h : ∀ y ∈ {x : Coordinates | R₀ < spatialRadius x}, h y = h_ext y := fun y hy => by
+    dsimp only [h, h_ext, staticSphericalYukawaPerturbation, staticIsotropicPerturbation]
+    rw [hext_Phi y hy, hext_Psi y hy]
+  have hext_vac : ∀ x : Coordinates, R₀ < spatialRadius x →
+      ∀ a b : Fin 4, linHigherCurvatureOp α h_ext a b x = 0 := by
+    intro x hxR a b
+    have hcongr := (linHigherCurvatureOp_congr_on_open (ballExterior_isOpen R₀) hext_eq_h α hxR).2
+      a b
+    rw [← hcongr, hfield x a b]
+    unfold staticRadialDustStress
+    simp only [Matrix.of_apply]
+    split_ifs
+    · rw [hρ_supp (spatialRadius x) hxR, mul_zero]
+    · rw [mul_zero]
+  obtain ⟨hcEq, hbranch⟩ :=
+    (yukawa_vacuum_classification_on_ball_exterior hlam hR₀.le).mp hext_vac
+  have hbPsi_eq : bPsi = -bPhi := by
+    rcases hbranch with ⟨rfl, rfl⟩ | ⟨_, _, hneg⟩
+    · simp
+    · exact hneg
+  obtain ⟨hlap_sum, htrace_eq⟩ := dust_body_laplacian_and_trace hΦ hΨ hΦ_stat hΨ_stat hfield
+  obtain ⟨hcPhi_eq, hcPsi_eq⟩ := dust_body_mass_matching hlam hR₀ hΦ hΨ hΦ_rad hΨ_rad
+    hρ_cont hρ_supp hext_Phi hext_Psi hcEq hbPsi_eq hlap_sum
+  have hΦ_rad_ax := radial_smooth_axis_laplacian hΦ (fun x _ => hΦ_rad x)
+  have hΨ_rad_ax := radial_smooth_axis_laplacian hΨ (fun x _ => hΨ_rad x)
+  have hR_sm : ContDiff ℝ ∞ (linScalarCurvature h) := by
+    have hsmOn : ContDiffOn ℝ ∞ (linScalarCurvature h) univ :=
+      ((contDiffOn_const.mul (spatialLaplacian_smooth isOpen_univ hΨ.contDiffOn)).sub
+        (contDiffOn_const.mul (spatialLaplacian_smooth isOpen_univ hΦ.contDiffOn))).congr
+        fun y hy => (hstatic y hy).2.1
+    exact contDiffOn_univ.mp hsmOn
+  have hR_rad : ∀ x ∈ exteriorDomain,
+      linScalarCurvature h x = linScalarCurvature h ![0, spatialRadius x, 0, 0] := by
+    intro x hx
+    rw [(hstatic x (mem_univ x)).2.1, (hstatic ![0, spatialRadius x, 0, 0] (mem_univ _)).2.1,
+      hΨ_rad_ax.2.2 x hx, hΦ_rad_ax.2.2 x hx]
+  let lam_α : ℝ := yukawaRange α
+  have hlam_α_pos : 0 < lam_α := Real.sqrt_pos.mpr (by linarith)
+  have hlam_α_sq : lam_α ^ 2 = 3 * α := Real.sq_sqrt (by linarith)
+  let u : ℝ → ℝ := fun r => r * linScalarCurvature h ![0, r, 0, 0]
+  let B : ℝ → ℝ := fun r =>
+    deriv u r * Real.sinh (r / lam_α) - (u r / lam_α) * Real.cosh (r / lam_α)
+  obtain ⟨hB_sm, hB_deriv_nonneg⟩ :=
+    dust_body_wronskian_deriv hα hlam_α_pos hlam_α_sq hR_sm hR_rad htrace_eq
+  have hB_R₀ : B R₀ =
+      -(8 * Real.pi * G / (3 * α)) * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α) := by
+    have hint : IntervalIntegrable
+        (fun s : ℝ => -(8 * Real.pi * G / (3 * α)) * s * ρ s * Real.sinh (s / lam_α))
+        MeasureTheory.volume 0 R₀ := by
+      refine ContinuousOn.intervalIntegrable ?_
+      rw [uIcc_of_le hR₀.le]
+      have hsc : ContinuousOn (fun s : ℝ => Real.sinh (s / lam_α)) (Icc 0 R₀) :=
+        (Real.continuous_sinh.comp (continuous_id.div_const lam_α)).continuousOn
+      exact ((continuousOn_const.mul continuousOn_id).mul hρ_cont).mul hsc
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun r hr => hB_deriv_nonneg r (by rw [uIcc_of_le hR₀.le] at hr; exact hr.1)) hint
+    have hB0 : B 0 = 0 := by simp [B, u]
+    have hpull : (∫ s in (0 : ℝ)..R₀,
+        -(8 * Real.pi * G / (3 * α)) * s * ρ s * Real.sinh (s / lam_α)) =
+        -(8 * Real.pi * G / (3 * α)) * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α) := by
+      have heq : (fun s : ℝ => -(8 * Real.pi * G / (3 * α)) * s * ρ s * Real.sinh (s / lam_α)) =
+          fun s => -(8 * Real.pi * G / (3 * α)) * (s * ρ s * Real.sinh (s / lam_α)) :=
+        funext fun s => by ring
+      rw [heq, intervalIntegral.integral_const_mul]
+    linarith
+  have hB_ext : B (R₀ + 1) = B R₀ := by
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le (by linarith : R₀ ≤ R₀ + 1)
+      hB_sm.continuous.continuousOn
+      (fun r hr => by
+        have h0 := hB_deriv_nonneg r (by linarith [hr.1])
+        rw [hρ_supp r hr.1, mul_zero, zero_mul] at h0
+        exact h0)
+      intervalIntegrable_const
+    rw [intervalIntegral.integral_zero] at hftc
+    linarith
+  obtain ⟨hInt_sinh_lb, hInt_sinh_ub⟩ :=
+    dust_body_sinh_integral_bounds hlam_α_pos hR₀ hρ_cont hρ_nonneg
+  have hB_R1_neg : B (R₀ + 1) < 0 := by
+    have hM1 : 0 < ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s := by
+      have h4π : 0 < 4 * Real.pi := by have := Real.pi_pos; positivity
+      nlinarith
+    have hInt_pos : 0 < ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α) :=
+      (mul_pos_iff_of_pos_left hlam_α_pos).mp (lt_of_lt_of_le hM1 hInt_sinh_lb)
+    rw [hB_ext, hB_R₀]
+    have hc : 0 < 8 * Real.pi * G / (3 * α) := by have := Real.pi_pos; positivity
+    nlinarith
+  have hbPhi_ne : bPhi ≠ 0 := by
+    intro hbPhi0
+    have hbPsi0 : bPsi = 0 := by rw [hbPsi_eq, hbPhi0, neg_zero]
+    have hu_ev : u =ᶠ[𝓝 (R₀ + 1)] fun _ => 0 := by
+      filter_upwards [isOpen_Ioi.mem_nhds (show R₀ < R₀ + 1 by linarith)] with r hr
+      have hrp : 0 < r := lt_trans hR₀ hr
+      have hax := axisPoint_mem_exteriorDomain hrp
+      have hR_c := (linHigherCurvatureOp_congr_on_open (ballExterior_isOpen R₀) hext_eq_h α
+        (x := ![0, r, 0, 0]) (by change R₀ < spatialRadius ![0, r, 0, 0]; rw [hax.2]; exact hr)).1
+      have hΦ_sm1 := (staticYukawaProfile_smooth_and_derivs cPhi bPhi hlam).1
+      have hΨ_sm1 := (staticYukawaProfile_smooth_and_derivs cPsi bPsi hlam).1
+      have hΦ_ch := radial_chain_pd hΦ_sm1
+      have hΨ_ch := radial_chain_pd hΨ_sm1
+      have hst_e := (staticIsotropic_linHigherCurvatureOp_eq exteriorDomain_isOpen
+        hΦ_ch.1 hΨ_ch.1 hΦ_ch.2.1 hΨ_ch.2.1 α ![0, r, 0, 0] hax.1).2.1
+      have hR0 : linScalarCurvature h_ext ![0, r, 0, 0] = 0 := by
+        change linScalarCurvature (staticIsotropicPerturbation
+          (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x))
+          (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x))) ![0, r, 0, 0] = 0
+        rw [hst_e, spatialLaplacian_staticYukawaProfile cPsi bPsi hlam hax.1,
+          spatialLaplacian_staticYukawaProfile cPhi bPhi hlam hax.1, hbPhi0, hbPsi0]
+        simp [staticYukawaProfile]
+      dsimp only [u]
+      rw [hR_c, hR0, mul_zero]
+    have hu0 : u (R₀ + 1) = 0 := hu_ev.eq_of_nhds
+    have hdu0 : deriv u (R₀ + 1) = 0 := by rw [hu_ev.deriv_eq, deriv_const]
+    have hB0 : B (R₀ + 1) = 0 := by simp [B, hu0, hdu0]
+    linarith
+  have hlam_eq : lam = lam_α := by
+    rcases hbranch with ⟨h0, _⟩ | ⟨_, hle, _⟩
+    · exact (hbPhi_ne h0).elim
+    · exact hle
+  have hB_R1_val : B (R₀ + 1) = -(2 * bPhi / (α * lam_α)) := by
+    have hu_ev : u =ᶠ[𝓝 (R₀ + 1)] fun r => (2 * bPhi / α) * Real.exp (-(r / lam_α)) := by
+      filter_upwards [isOpen_Ioi.mem_nhds (show R₀ < R₀ + 1 by linarith)] with r hr
+      have hrp : 0 < r := lt_trans hR₀ hr
+      have hax := axisPoint_mem_exteriorDomain hrp
+      have hR_c := (linHigherCurvatureOp_congr_on_open (ballExterior_isOpen R₀) hext_eq_h α
+        (x := ![0, r, 0, 0]) (by change R₀ < spatialRadius ![0, r, 0, 0]; rw [hax.2]; exact hr)).1
+      have hΦ_sm1 := (staticYukawaProfile_smooth_and_derivs cPhi bPhi hlam).1
+      have hΨ_sm1 := (staticYukawaProfile_smooth_and_derivs cPsi bPsi hlam).1
+      have hΦ_ch := radial_chain_pd hΦ_sm1
+      have hΨ_ch := radial_chain_pd hΨ_sm1
+      have hst_e := (staticIsotropic_linHigherCurvatureOp_eq exteriorDomain_isOpen
+        hΦ_ch.1 hΨ_ch.1 hΦ_ch.2.1 hΨ_ch.2.1 α ![0, r, 0, 0] hax.1).2.1
+      have hR_val : linScalarCurvature h_ext ![0, r, 0, 0] =
+          (2 * bPhi / α) * Real.exp (-(r / lam_α)) / r := by
+        change linScalarCurvature (staticIsotropicPerturbation
+          (fun x => staticYukawaProfile cPhi bPhi lam (spatialRadius x))
+          (fun x => staticYukawaProfile cPsi bPsi lam (spatialRadius x))) ![0, r, 0, 0] = _
+        rw [hst_e, spatialLaplacian_staticYukawaProfile cPsi bPsi hlam hax.1,
+          spatialLaplacian_staticYukawaProfile cPhi bPhi hlam hax.1, hax.2, hbPsi_eq, hlam_eq]
+        unfold staticYukawaProfile
+        rw [hlam_α_sq]
+        field_simp [hα.ne', hrp.ne']
+        ring
+      dsimp only [u]
+      rw [hR_c, hR_val, mul_div_cancel₀ _ hrp.ne']
+    have hu_val : u (R₀ + 1) = (2 * bPhi / α) * Real.exp (-((R₀ + 1) / lam_α)) := hu_ev.eq_of_nhds
+    have hdu_val : deriv u (R₀ + 1) =
+        -(2 * bPhi / (α * lam_α)) * Real.exp (-((R₀ + 1) / lam_α)) := by
+      rw [hu_ev.deriv_eq]
+      have hd : HasDerivAt (fun r : ℝ => (2 * bPhi / α) * Real.exp (-(r / lam_α)))
+          (-(2 * bPhi / (α * lam_α)) * Real.exp (-((R₀ + 1) / lam_α))) (R₀ + 1) := by
+        have h1 :=
+          (((hasDerivAt_id' (R₀ + 1)).div_const lam_α).fun_neg.exp).const_mul (2 * bPhi / α)
+        convert h1 using 1
+        field_simp [hα.ne', hlam_α_pos.ne']
+      exact hd.deriv
+    dsimp only [B]
+    rw [hu_val, hdu_val]
+    have hsc : Real.sinh ((R₀ + 1) / lam_α) + Real.cosh ((R₀ + 1) / lam_α) =
+        Real.exp ((R₀ + 1) / lam_α) := by
+      rw [Real.sinh_eq, Real.cosh_eq]
+      ring
+    have hexp1 : Real.exp (-((R₀ + 1) / lam_α)) * Real.exp ((R₀ + 1) / lam_α) = 1 := by
+      rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+    have halg : -(2 * bPhi / (α * lam_α)) * Real.exp (-((R₀ + 1) / lam_α)) *
+          Real.sinh ((R₀ + 1) / lam_α) -
+        (2 * bPhi / α) * Real.exp (-((R₀ + 1) / lam_α)) / lam_α *
+          Real.cosh ((R₀ + 1) / lam_α) =
+        -(2 * bPhi / (α * lam_α)) *
+          (Real.exp (-((R₀ + 1) / lam_α)) *
+            (Real.sinh ((R₀ + 1) / lam_α) + Real.cosh ((R₀ + 1) / lam_α))) := by
+      field_simp [hα.ne', hlam_α_pos.ne']
+      ring
+    rw [halg, hsc, hexp1, mul_one]
+  have hbPhi_exact :
+      bPhi = (G / 3) * (4 * Real.pi * lam * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam)) := by
+    have hEq := hB_R1_val.symm.trans (hB_ext.trans hB_R₀)
+    have hmul := congrArg (fun z => (-(α * lam_α / 2)) * z) hEq
+    have hlhs : -(α * lam_α / 2) * -(2 * bPhi / (α * lam_α)) = bPhi := by
+      field_simp [hα.ne', hlam_α_pos.ne']
+    have hrhs : -(α * lam_α / 2) *
+        (-(8 * Real.pi * G / (3 * α)) * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α)) =
+        (G / 3) * (4 * Real.pi * lam_α * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α)) := by
+      field_simp [hα.ne']
+      ring
+    rw [hlhs, hrhs] at hmul
+    rwa [← hlam_eq] at hmul
+  have hbPhi_lb : (1 / 3) * (G * M) ≤ bPhi := by
+    rw [hbPhi_exact, hlam_eq]
+    have h4πG : 0 ≤ 4 * Real.pi * G / 3 := by have := Real.pi_pos; positivity
+    calc (1 / 3) * (G * M)
+        = (4 * Real.pi * G / 3) * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s := by
+            dsimp only [M]; ring
+      _ ≤ (4 * Real.pi * G / 3) *
+            (lam_α * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α)) :=
+            mul_le_mul_of_nonneg_left hInt_sinh_lb h4πG
+      _ = (G / 3) *
+            (4 * Real.pi * lam_α * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α)) := by
+            ring
+  have hbPhi_ub : bPhi ≤ (1 / 3) * (G * M) * yukawaFormFactor lam R₀ := by
+    have h4πG : 0 ≤ 4 * Real.pi * G / 3 := by have := Real.pi_pos; positivity
+    have hR₀_le : R₀ * bPhi ≤ R₀ * ((1 / 3) * (G * M) * yukawaFormFactor lam R₀) := by
+      rw [hbPhi_exact, hlam_eq]
+      unfold yukawaFormFactor
+      calc R₀ * ((G / 3) *
+              (4 * Real.pi * lam_α * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α)))
+          = (4 * Real.pi * G / 3) *
+              (R₀ * (lam_α * ∫ s in (0 : ℝ)..R₀, s * ρ s * Real.sinh (s / lam_α))) := by ring
+        _ ≤ (4 * Real.pi * G / 3) *
+              (lam_α * Real.sinh (R₀ / lam_α) * ∫ s in (0 : ℝ)..R₀, s ^ 2 * ρ s) :=
+              mul_le_mul_of_nonneg_left hInt_sinh_ub h4πG
+        _ = R₀ * ((1 / 3) * (G * M) * (Real.sinh (R₀ / lam_α) / (R₀ / lam_α))) := by
+              dsimp only [M]
+              field_simp [hR₀.ne', hlam_α_pos.ne']
+    exact le_of_mul_le_mul_left hR₀_le hR₀
+  exact ⟨hlam_eq, hcPhi_eq, hcPsi_eq, hbPsi_eq, hbPhi_exact, hbPhi_lb, hbPhi_ub,
+    tendsto_yukawaFormFactor hlam⟩
+
+private theorem strictAntiOn_yukawaForceKernel :
+    StrictAntiOn (fun u : ℝ => (1 + u) * Real.exp (-u)) (Ioi 0) := by
+  have hd : ∀ u : ℝ, HasDerivAt (fun t : ℝ => (1 + t) * Real.exp (-t)) (-u * Real.exp (-u)) u :=
+    fun u => by
+      have h1 : HasDerivAt (fun t : ℝ => 1 + t) 1 u := (hasDerivAt_id' u).const_add 1
+      have h2 : HasDerivAt (fun t : ℝ => Real.exp (-t)) (-Real.exp (-u)) u := by
+        simpa using (hasDerivAt_id' u).neg.exp
+      convert h1.fun_mul h2 using 1
+      ring
+  refine strictAntiOn_of_deriv_neg (convex_Ioi 0)
+    (fun u _ => (hd u).continuousAt.continuousWithinAt) fun u hu => ?_
+  have hu0 : 0 < u := by simpa [interior_Ioi] using hu
+  rw [(hd u).deriv]
+  have hexp : 0 < Real.exp (-u) := Real.exp_pos (-u)
+  nlinarith
+
+theorem higherCurvature_yukawa_force_strength_relaxation_and_bounds :
+    (∀ c b lam r : ℝ, 0 < c → 0 < lam → 0 < r →
+      pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
+        (c / r ^ 2) * (1 + yukawaForceEnhancement (b / c) lam r)) ∧
+    (∀ c lam r : ℝ, 0 < c → 0 < lam → 0 < r →
+      pd 1 (fun x => staticYukawaProfile c (c / 3) lam (spatialRadius x)) ![0, r, 0, 0] =
+        (c / r ^ 2) * (1 + yukawaForceEnhancement (1 / 3) lam r)) ∧
+    (∀ s₁ s₂ lam r : ℝ, 0 < lam → 0 < r →
+      (s₁ < s₂ ↔ yukawaForceEnhancement s₁ lam r < yukawaForceEnhancement s₂ lam r)) ∧
+    (∀ s lam₁ lam₂ r : ℝ, 0 < s → 0 < lam₁ → lam₁ < lam₂ → 0 < r →
+      yukawaForceEnhancement s lam₁ r < yukawaForceEnhancement s lam₂ r) ∧
+    (∀ s₁ s₂ lam₁ lam₂ r : ℝ, 0 < s₁ → s₁ < s₂ → 0 < lam₁ → 0 < lam₂ → 0 < r →
+      yukawaForceEnhancement s₂ lam₁ r = yukawaForceEnhancement s₁ lam₂ r → lam₁ < lam₂) ∧
+    (∀ lam₁ lam₃ r : ℝ, 0 < lam₁ → 0 < lam₃ → 0 < r →
+      yukawaForceEnhancement 1 lam₁ r = yukawaForceEnhancement (1 / 3) lam₃ r → lam₁ < lam₃) ∧
     (∀ α lam_max : ℝ, 0 < α → 0 < lam_max →
       (yukawaRange α ≤ lam_max ↔ α ≤ lam_max ^ 2 / 3) ∧
       (yukawaRange α < lam_max ↔ α < lam_max ^ 2 / 3)) ∧
@@ -1718,6 +2650,53 @@ theorem higherCurvature_yukawa_range_bound_and_strength_comparison :
     eotWash2020LambdaStrengthOne < yukawaRange (1 / 1000000000) ∧
     yukawaRange (1 / 1000000000) < eotWash2020LambdaTwoSidedOneThirdGrid ∧
     eotWash2020LambdaTwoSidedOneThirdGrid < eotWash2020LambdaPosOneThirdGrid := by
+  have hforce : ∀ c b lam r : ℝ, 0 < c → 0 < lam → 0 < r →
+      pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
+        (c / r ^ 2) * (1 + yukawaForceEnhancement (b / c) lam r) := by
+    intro c b lam r hc hlam hr
+    have hax := axisPoint_mem_exteriorDomain hr
+    obtain ⟨hsm, hd1, _⟩ := staticYukawaProfile_smooth_and_derivs c b hlam
+    have hch := (radial_chain_pd hsm).2.2 ![0, r, 0, 0] hax.1 0
+    simp only [hax.2] at hch
+    change r * pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
+      deriv (staticYukawaProfile c b lam) r * r at hch
+    have hpd : pd 1 (fun x => staticYukawaProfile c b lam (spatialRadius x)) ![0, r, 0, 0] =
+        deriv (staticYukawaProfile c b lam) r := mul_left_cancel₀ hr.ne' (by linarith)
+    rw [hpd]
+    have hmul : r ^ 2 * deriv (staticYukawaProfile c b lam) r =
+        r ^ 2 * ((c / r ^ 2) * (1 + yukawaForceEnhancement (b / c) lam r)) := by
+      rw [hd1 hr]
+      unfold yukawaForceEnhancement
+      field_simp [hc.ne', hr.ne']
+    exact mul_left_cancel₀ (pow_ne_zero 2 hr.ne') hmul
+  have hmono_s : ∀ s₁ s₂ lam r : ℝ, 0 < lam → 0 < r →
+      (s₁ < s₂ ↔ yukawaForceEnhancement s₁ lam r < yukawaForceEnhancement s₂ lam r) := by
+    intro s₁ s₂ lam r hlam hr
+    have hker : 0 < (1 + r / lam) * Real.exp (-(r / lam)) :=
+      mul_pos (by positivity) (Real.exp_pos _)
+    unfold yukawaForceEnhancement
+    rw [mul_assoc s₁, mul_assoc s₂]
+    exact (mul_lt_mul_iff_of_pos_right hker).symm
+  have hmono_lam : ∀ s lam₁ lam₂ r : ℝ, 0 < s → 0 < lam₁ → lam₁ < lam₂ → 0 < r →
+      yukawaForceEnhancement s lam₁ r < yukawaForceEnhancement s lam₂ r := by
+    intro s lam₁ lam₂ r hs h₁ h₁₂ hr
+    have hdiv : r / lam₂ < r / lam₁ := div_lt_div_of_pos_left hr h₁ h₁₂
+    have hk := strictAntiOn_yukawaForceKernel (div_pos hr (lt_trans h₁ h₁₂)) (div_pos hr h₁) hdiv
+    unfold yukawaForceEnhancement
+    rw [mul_assoc s, mul_assoc s]
+    exact mul_lt_mul_of_pos_left hk hs
+  have hrelax : ∀ s₁ s₂ lam₁ lam₂ r : ℝ, 0 < s₁ → s₁ < s₂ → 0 < lam₁ → 0 < lam₂ → 0 < r →
+      yukawaForceEnhancement s₂ lam₁ r = yukawaForceEnhancement s₁ lam₂ r → lam₁ < lam₂ := by
+    intro s₁ s₂ lam₁ lam₂ r hs₁ hs₁₂ h₁ h₂ hr heq
+    by_contra hle
+    push Not at hle
+    have hstep1 : yukawaForceEnhancement s₁ lam₂ r ≤ yukawaForceEnhancement s₁ lam₁ r := by
+      rcases hle.eq_or_lt with rfl | hlt
+      · exact le_rfl
+      · exact (hmono_lam s₁ lam₂ lam₁ r hs₁ h₂ hlt hr).le
+    have hstep2 : yukawaForceEnhancement s₁ lam₁ r < yukawaForceEnhancement s₂ lam₁ r :=
+      (hmono_s s₁ s₂ lam₁ r h₁ hr).mp hs₁₂
+    linarith
   have hbound : ∀ α lam_max : ℝ, 0 < α → 0 < lam_max →
       (yukawaRange α ≤ lam_max ↔ α ≤ lam_max ^ 2 / 3) ∧
       (yukawaRange α < lam_max ↔ α < lam_max ^ 2 / 3) := by
@@ -1728,7 +2707,13 @@ theorem higherCurvature_yukawa_range_bound_and_strength_comparison :
       constructor <;> intro h <;> linarith
     · rw [Real.sqrt_lt' hlam]
       constructor <;> intro h <;> linarith
-  refine ⟨hbound, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hforce, ?_, hmono_s, hmono_lam, hrelax, ?_, hbound, ?_, ?_, ?_, ?_, ?_⟩
+  · intro c lam r hc hlam hr
+    rw [hforce c (c / 3) lam r hc hlam hr]
+    have hdiv : c / 3 / c = 1 / 3 := by field_simp [hc.ne']
+    rw [hdiv]
+  · intro lam₁ lam₃ r h₁ h₃ hr heq
+    exact hrelax (1 / 3) 1 lam₁ lam₃ r (by norm_num) (by norm_num) h₁ h₃ hr heq
   · intro lam₁ lam₃ h₁ h₁₃
     refine ⟨(lam₁ ^ 2 + lam₃ ^ 2) / 6, by positivity, ?_, ?_, ?_, ?_⟩
     · unfold yukawaRange
@@ -1773,12 +2758,24 @@ assert_pure_kernel staticSphericalYukawaPerturbation
 assert_pure_kernel eotWash2020LambdaStrengthOne
 assert_pure_kernel eotWash2020LambdaTwoSidedOneThirdGrid
 assert_pure_kernel eotWash2020LambdaPosOneThirdGrid
+assert_pure_kernel staticRadialDustStress
+assert_pure_kernel yukawaFormFactor
+assert_pure_kernel yukawaForceEnhancement
+assert_pure_kernel exampleCurvedMetricFamily
+assert_pure_kernel exampleCurvedMetricField
+assert_pure_kernel exampleDustStressField
 
 assert_no_sorry higherCurvature_linearized_from_solutions
 assert_pure_kernel higherCurvature_linearized_from_solutions
 assert_statement_coupled higherCurvature_linearized_from_solutions
   [HigherCurvatureSolutions, einsteinMatrix, quadraticFRTensor, linHigherCurvatureOp,
     linScalarCurvature, flatDalembertian, flatTrace]
+
+assert_no_sorry higherCurvature_linearized_from_solutions_witness
+assert_pure_kernel higherCurvature_linearized_from_solutions_witness
+assert_statement_coupled higherCurvature_linearized_from_solutions_witness
+  [exampleCurvedMetricFamily, HigherCurvatureSolutions, einsteinMatrix, quadraticFRTensor,
+    linHigherCurvatureOp, linScalarCurvature, flatDalembertian, flatTrace]
 
 assert_no_sorry staticIsotropic_linHigherCurvatureOp_eq
 assert_pure_kernel staticIsotropic_linHigherCurvatureOp_eq
@@ -1790,12 +2787,19 @@ assert_no_sorry higherCurvature_static_spherical_yukawa_family
 assert_pure_kernel higherCurvature_static_spherical_yukawa_family
 assert_statement_coupled higherCurvature_static_spherical_yukawa_family
   [staticSphericalYukawaPerturbation, exteriorDomain, linHigherCurvatureOp, yukawaRange,
-    staticYukawaProfile, spatialRadius, linScalarCurvature]
+    staticYukawaProfile]
 
-assert_no_sorry higherCurvature_yukawa_range_bound_and_strength_comparison
-assert_pure_kernel higherCurvature_yukawa_range_bound_and_strength_comparison
-assert_statement_coupled higherCurvature_yukawa_range_bound_and_strength_comparison
-  [yukawaRange, eotWash2020LambdaStrengthOne, eotWash2020LambdaTwoSidedOneThirdGrid,
+assert_no_sorry higherCurvature_static_dust_body_yukawa_strength
+assert_pure_kernel higherCurvature_static_dust_body_yukawa_strength
+assert_statement_coupled higherCurvature_static_dust_body_yukawa_strength
+  [staticIsotropicPerturbation, staticRadialDustStress, staticYukawaProfile, spatialRadius,
+    linHigherCurvatureOp, yukawaRange, yukawaFormFactor]
+
+assert_no_sorry higherCurvature_yukawa_force_strength_relaxation_and_bounds
+assert_pure_kernel higherCurvature_yukawa_force_strength_relaxation_and_bounds
+assert_statement_coupled higherCurvature_yukawa_force_strength_relaxation_and_bounds
+  [staticYukawaProfile, spatialRadius, yukawaForceEnhancement, yukawaRange,
+    eotWash2020LambdaStrengthOne, eotWash2020LambdaTwoSidedOneThirdGrid,
     eotWash2020LambdaPosOneThirdGrid]
 
 end PhysProof.HigherCurvatureWeakFieldYukawa
