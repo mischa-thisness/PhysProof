@@ -435,4 +435,13 @@ theorem page_tent_witnesses_and_controls :
       exact Real.log_pos (by norm_num)
     exact ⟨inferInstance, hnot_inv, hint, hval, hlt⟩
 
+assert_no_sorry haar_average_entropy_tent_bounds
+assert_no_sorry page_tent_witnesses_and_controls
+assert_pure_kernel haar_average_entropy_tent_bounds
+assert_pure_kernel page_tent_witnesses_and_controls
+assert_statement_coupled haar_average_entropy_tent_bounds
+  [IsUnitaryInvariant, MState.pure, MState.traceRight, Sᵥₙ]
+assert_statement_coupled page_tent_witnesses_and_controls
+  [IsUnitaryInvariant, MState.pure, MState.traceRight, Sᵥₙ]
+
 end PhysProof.PageCurveTentBounds
