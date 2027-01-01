@@ -11,6 +11,7 @@ contact:
     alias: mischa-thisness
     website: "https://github.com/mischa-thisness"
 repository-code: "https://github.com/mischa-thisness/PhysProof"
+doi: "10.5281/zenodo.25855823"
 repository-artifact: "https://physproof.thisness.us/proofs.json"
 url: "https://physproof.thisness.us/"
 license: CC0-1.0
@@ -116,6 +117,7 @@ references:
         website: "https://github.com/mischa-thisness"
         orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-system"
+    doi: "10.5281/zenodo.25855609"
     url: "https://physproof.thisness.us/#soc"
     license: MIT
     scope: "Layers 1-4 zero-Mathlib ISA and silicon packages imported directly via Lake require for PP-0027, PP-0028, PP-0029, and PP-0248 bridges."
@@ -126,6 +128,7 @@ references:
         website: "https://github.com/mischa-thisness"
         orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-forge"
+    doi: "10.5281/zenodo.25855667"
     url: "https://physproof.thisness.us/#engine"
     license: MIT
     scope: "Layer 6.5 zero-trust off-kernel synthesizer and Gate-0 anti-Goodhart guard suite."
@@ -136,6 +139,7 @@ references:
         website: "https://github.com/mischa-thisness"
         orcid: "https://orcid.org/0009-0007-6862-8864"
     repository-code: "https://github.com/mischa-thisness/physproof-live"
+    doi: "10.5281/zenodo.25628749"
     url: "https://physproof.thisness.us/"
     license: MIT
     scope: "Layers 5 and 7 live observatory, client-side nanoda_lib WebAssembly kernel verifier, and Remote MCP hub."
