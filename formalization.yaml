@@ -3111,4 +3111,14 @@ alignment:
       module: PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
       status: special_case
       note: "PP-0603; gravity-holography; the formula for the curvature is put in; rectangles of light rays only"
+    - source: "Textbook sum (Poisson), known for light between two mirrors: for a spacing and a full width above zero and every real frequency, the sum over all evenly spaced Lorentzian lines equals the sum over all echoes, each weaker than the one before by the factor exp(-pi * width / spacing)"
+      lean: PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+      module: PhysProof.Foundations.Holography.EchoLineWidthBound
+      status: clauses
+      note: "PP-0604; gravity-holography; pure mathematics; no horizon and no measured echo"
+    - source: "Own algebra on the Kerr area formula: if no mass is gained in a merger and the predicted area lies above the initial one, the growth of the area divided by the predicted growth is at most its value for no loss of mass and no final spin, and is equal to it only then"
+      lean: PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+      module: PhysProof.Foundations.Holography.KerrAreaGrowthRatio
+      status: clauses
+      note: "PP-0605; gravity-holography; the area formula is put in; no measured merger"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round nine, first part, 1 January 2027)
+- **2 Modules, 2 Headlines `PP-0604` and `PP-0605` (no axioms of the project, no `sorry`):**
+  - *Lines and echoes (`EchoLineWidthBound.lean`, `PP-0604`):* evenly spaced lines of one Lorentzian shape in a spectrum add up to the same curve as echoes that fade by a fixed factor. So an upper limit on the strength of the first echo is a lower limit on the width of the lines. A textbook sum (Poisson), known for light between two mirrors.
+  - *What is not shown:* that a black hole has such lines, and any measured echo. Lines of other shapes or uneven spacing are not covered.
+  - *How far horizons can grow (`KerrAreaGrowthRatio.lean`, `PP-0605`):* from the area formula for spinning black holes, with no mass gained in the merger. The area can at most double without spin, and grow fourfold at most with spin. If the area doesn't shrink, at most half of the mass can leave as waves, as Hawking showed in 1971.
+  - *What is not shown:* Hawking's area theorem, the area formula itself and every measured merger.
+- **2 References,** each looked up at Crossref and arXiv.
+
 ### Added (round eight, first part, 1 January 2027)
 - **4 Modules, 6 Headlines `PP-0598` to `PP-0603` (no axioms of the project, no `sorry`):**
   - *Entropy by surface for springs (`HarmonicLatticeAreaLawND.lean`, `PP-0598`):* weights joined by springs in an open box of any dimension, with a gap and a finite reach. The entropy of any part, taken from the covariance matrices, is at most one explicit constant times the number of its edge sites. Known since 2006.
