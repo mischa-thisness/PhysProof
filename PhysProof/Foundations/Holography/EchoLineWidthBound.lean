@@ -11,7 +11,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Metatheory.StatementCoupling
 
-/-! Echo Line-Width Bound — Textbook identity equating a periodic Lorentzian comb, the closed-form Poisson kernel, and the exponentially damped cosine echo series, yielding the echo-amplitude lower bound on line width. -/
+/-! Echo Line-Width Bound — Pure math (E0): for D > 0 and G > 0, periodic Lorentzian comb equals Poisson kernel and damped cosine echo series; if D > 0 and exp(-pi*G/D) <= r < 1 then (D/pi) log(1/r) <= G. No GW data. -/
 
 set_option linter.style.longLine false
 

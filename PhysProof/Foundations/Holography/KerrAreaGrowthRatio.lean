@@ -2,7 +2,7 @@ import PhysProof.Foundations.Holography.KerrAreaSpinBridge
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Kerr Area Growth Ratio — Equivalence properties of normalized merger area growth g and exact no-energy-gain upper bounds on final area, fractional growth, g, and Hawking radiative efficiency from KerrAreaSpinBridge. -/
+/-! Kerr Area Growth Ratio — Pure math (E0) from kerrAreaPhysical: sign/unit equivalences for g if aBefore < aPred; area growth ceilings assuming 0 < Mf <= m1+m2; radiative ceilings assuming area non-decrease. No GW data. -/
 
 set_option linter.style.longLine false
 
