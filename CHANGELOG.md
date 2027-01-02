@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Sixty Short Texts Historical Snapshot Check — Checked by Gemini (`docs/research/DR-20270101-6AF8_sixty_texts_checked_by_gemini.md`, `docs/README.md`):** blind 36-agent check run on `Gemini Carbon (High)` (`gemini-4-carbon-high`, `seen_prior_audit = false`; no person checked these results, and this is neither a human check nor a peer review) evaluating 60 quoted historical texts at pinned commits (`PhysProof` `87dc11c590`, `physproof-live` `a22973a792`, `TauCeti` `5eceea9073`) and 78 primary PDFs, compared after completion with the public audit paper ([doi:10.5281/zenodo.25883744](https://doi.org/10.5281/zenodo.25883744)): before seeing the Part B explanations, the first two readers agreed on `58/60` (`96.7%`) texts and both called `44/50` audit findings wrong or misleading (`59/60` agreement and `49/50` audit findings after the explanations alongside `10` controls; `#47` adjudicated by a fresh blind third reader with all three verdicts preserved; `4` items `#7, #18, #22, #56` changed after Part B; `16` Part B explanations that do not fit their quotes; complete 60-object JSON dataset).
+
 ### Added (round seven, fifth part, 1 January 2027)
 - **7 Modules, 10 Headlines `PP-0579` to `PP-0588` (no axioms of the project, no `sorry`):**
   - *Two nested algebras, one flat world (`TwoHalfSidedModularPoincare2D.lean`, `PP-0579`):* take two algebras of measurements that lie in a third one in the way two shifted wedges do, and let the two light-like shifts they define commute. Then the whole carries exactly one representation of the symmetries of two-dimensional spacetime, with energy at least as large as momentum. After Wiesbrock (1993) and Kähler and Wiesbrock (2001).

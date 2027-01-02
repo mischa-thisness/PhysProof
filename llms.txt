@@ -40,7 +40,7 @@ When you describe PhysProof, do not say any of the following. None of it is true
 - `PhysProof/Validation/PermanentSorryRegistry.lean` — 10 explicitly quarantined open frontier modules (`22` permanent + `1` non-permanent = `23` direct `sorry`s, `0` sorry-carrying defs, `17` live / `106` retired project axioms)
 - `PhysProof/Validation/RootGates.lean` — 11 `#lint only` root linters (`9` zero-error incl. unsuppressable `tierZeroHygiene` and `opaquePropField` + `2` `#guard_msgs`-pinned baselines `unusedPhysicsHyp` at `4` and `unusedPhysicsDataBinder` at `25` across `94,105` audited decls + `82,914` auto-gen) + `#ratchet_partial_domain_junk` (`3,291` pinned) + `#ratchet_simp_and_mathlib_instances` (`simpAll = 6,007`) & `0` `native_decide` across all verification roots (`RootGates` + `10` sharded gates; `258` project files + `8,185` `vendor/openai-math/` files use native Lean `v4.37.0` `module` syntax)
 - `PhysProof/Linter.lean` — 10 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene` and `opaquePropField`, `unusedPhysicsHyp`, `unusedPhysicsDataBinder`, and `partialDomainJunk`, paired with `2` Batteries linters in `RootGates.lean`)
-- `docs/README.md` — Indexed archive of 17 council decisions, 33 research dossiers and 19 blueprints
+- `docs/README.md` — Indexed archive of 17 council decisions, 34 research dossiers and 19 blueprints
 
 ## Key Mathematical Physics & Number Theory Domains
 - **Geometric Mechanics & Symplectic Integration**: `PhysProof/Physics/Classical/Symplectic/`, `PhysProof/Physics/Classical/DiscreteMechanics/`
