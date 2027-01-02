@@ -3,6 +3,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import PhysProof.Foundations.Metatheory.StatementCoupling
 import PhysProof.Util.AssertPureKernel
 
 /-! Pendulum Cell Soundness — General real-ODE reach-and-stay soundness for quantized pendulum cell certificates on an idealised frictionless zero-delay ZOH pendulum model. -/
@@ -375,20 +376,22 @@ def IsMirrorPairedNet {p1 p2 : ℕ} (net : Q411Net (2 * p1) (2 * p2)) : Prop :=
     net.w1 o ⟨1, by omega⟩ = net.w1 e ⟨1, by omega⟩ ∧
     net.w1 o ⟨2, by omega⟩ = -net.w1 e ⟨2, by omega⟩ ∧
     net.b1 o = net.b1 e) ∧
-  (∀ (r : Fin p2) (q : Fin p1),
+  (∀ r : Fin p2,
     let er : Fin (2 * p2) := ⟨2 * r.val, by have hr := r.isLt; omega⟩
     let or_ : Fin (2 * p2) := ⟨2 * r.val + 1, by have hr := r.isLt; omega⟩
-    let eq_ : Fin (2 * p1) := ⟨2 * q.val, by have hq := q.isLt; omega⟩
-    let oq : Fin (2 * p1) := ⟨2 * q.val + 1, by have hq := q.isLt; omega⟩
-    net.w2 or_ eq_ = net.w2 er oq ∧
-    net.w2 or_ oq = net.w2 er eq_ ∧
-    net.b2 or_ = net.b2 er) ∧
-  (∀ (k : Fin 9) (r : Fin p2),
-    let er : Fin (2 * p2) := ⟨2 * r.val, by have hr := r.isLt; omega⟩
-    let or_ : Fin (2 * p2) := ⟨2 * r.val + 1, by have hr := r.isLt; omega⟩
-    net.w3 (mirrorFin9 k) er = net.w3 k or_ ∧
-    net.w3 (mirrorFin9 k) or_ = net.w3 k er ∧
-    net.b3 (mirrorFin9 k) = net.b3 k)
+    net.b2 or_ = net.b2 er ∧
+    ∀ q : Fin p1,
+      let eq_ : Fin (2 * p1) := ⟨2 * q.val, by have hq := q.isLt; omega⟩
+      let oq : Fin (2 * p1) := ⟨2 * q.val + 1, by have hq := q.isLt; omega⟩
+      net.w2 or_ eq_ = net.w2 er oq ∧
+      net.w2 or_ oq = net.w2 er eq_) ∧
+  (∀ k : Fin 9,
+    net.b3 (mirrorFin9 k) = net.b3 k ∧
+    ∀ r : Fin p2,
+      let er : Fin (2 * p2) := ⟨2 * r.val, by have hr := r.isLt; omega⟩
+      let or_ : Fin (2 * p2) := ⟨2 * r.val + 1, by have hr := r.isLt; omega⟩
+      net.w3 (mirrorFin9 k) er = net.w3 k or_ ∧
+      net.w3 (mirrorFin9 k) or_ = net.w3 k er)
 
 def mCellLo (mTrig nθ i : ℕ) : Int :=
   fdivInt ((mTrig : Int) * ((i : Int) * 201061888 - (nθ : Int) * 15625))
@@ -2009,8 +2012,7 @@ private lemma mirrorFin9_invol (k : Fin 9) : mirrorFin9 (mirrorFin9 k) = k := by
   have hk := k.isLt
   omega
 
-private lemma q411_mirror_strict_allowed_sound_of_pos {p1 p2 : ℕ}
-    (hp1 : 0 < p1) (hp2 : 0 < p2) (net : Q411Net (2 * p1) (2 * p2))
+theorem q411_mirror_strict_allowed_sound {p1 p2 : ℕ} (net : Q411Net (2 * p1) (2 * p2))
     (box : InputBox3) (sQ cQ wQ : Int)
     (hMir : IsMirrorPairedNet net)
     (hs : (mirrorBox box).sLo ≤ sQ ∧ sQ ≤ (mirrorBox box).sHi)
@@ -2045,10 +2047,10 @@ private lemma q411_mirror_strict_allowed_sound_of_pos {p1 p2 : ℕ}
           evalQ411Hidden1 net sQ cQ wQ c) := by
       apply sumFin_two_mul_swap
       intro q
-      have hm2 := hMir.2.1 r q
+      have hm2 := (hMir.2.1 r).2 q
       have hz1 := hz1_swap q
       dsimp only
-      rw [hz1.1, hz1.2, hm2.1, hm2.2.1]
+      rw [hz1.1, hz1.2, hm2.1, hm2.2]
       exact ⟨rfl, rfl⟩
     have hsum2 : sumFin (2 * p1) (fun c =>
         net.w2 ⟨2 * r.val + 1, by have := r.isLt; omega⟩ c *
@@ -2058,13 +2060,13 @@ private lemma q411_mirror_strict_allowed_sound_of_pos {p1 p2 : ℕ}
           evalQ411Hidden1 net sQ cQ wQ c) := by
       apply sumFin_two_mul_swap
       intro q
-      have hm2 := hMir.2.1 r q
+      have hm2 := (hMir.2.1 r).2 q
       have hz1 := hz1_swap q
       dsimp only
-      rw [hz1.1, hz1.2, hm2.1, hm2.2.1]
+      rw [hz1.1, hz1.2, hm2.1, hm2.2]
       exact ⟨rfl, rfl⟩
     have hb2 : net.b2 ⟨2 * r.val + 1, by have := r.isLt; omega⟩ =
-        net.b2 ⟨2 * r.val, by have := r.isLt; omega⟩ := (hMir.2.1 r ⟨0, hp1⟩).2.2
+        net.b2 ⟨2 * r.val, by have := r.isLt; omega⟩ := (hMir.2.1 r).1
     unfold evalQ411Hidden2
     dsimp only
     exact ⟨by rw [hsum1, hb2], by rw [hsum2, hb2]⟩
@@ -2080,12 +2082,12 @@ private lemma q411_mirror_strict_allowed_sound_of_pos {p1 p2 : ℕ}
         net.w3 k c * evalQ411Hidden2 net sQ cQ wQ c) := by
       apply sumFin_two_mul_swap
       intro r
-      have hm3 := hMir.2.2 k r
+      have hm3 := (hMir.2.2 k).2 r
       have hz2 := hz2_swap r
       dsimp only
-      rw [hz2.1, hz2.2, hm3.1, hm3.2.1]
+      rw [hz2.1, hz2.2, hm3.1, hm3.2]
       exact ⟨rfl, rfl⟩
-    have hb3 := (hMir.2.2 k ⟨0, hp2⟩).2.2
+    have hb3 := (hMir.2.2 k).1
     rw [hsum, hb3]
   set kStar := evalQ411Net net sQ cQ wQ
   have hdiff := q411BoxDiffLb_le net box (-sQ) cQ (-wQ) hmemS hmemC hmemW
@@ -2113,17 +2115,6 @@ private lemma q411_mirror_strict_allowed_sound_of_pos {p1 p2 : ℕ}
     · exact le_of_lt (ha.1 hlt)
     · exact ha.2 (by omega)
   omega
-
-theorem q411_mirror_strict_allowed_sound {p1 p2 : ℕ} (net : Q411Net (2 * p1) (2 * p2))
-    (box : InputBox3) (sQ cQ wQ : Int)
-    (hMir : IsMirrorPairedNet net)
-    (hs : (mirrorBox box).sLo ≤ sQ ∧ sQ ≤ (mirrorBox box).sHi)
-    (hc : (mirrorBox box).cLo ≤ cQ ∧ cQ ≤ (mirrorBox box).cHi)
-    (hw : (mirrorBox box).wLo ≤ wQ ∧ wQ ≤ (mirrorBox box).wHi) :
-    q411BoxIbpStrictAllowed net box (mirrorFin9 (evalQ411Net net sQ cQ wQ)) = true := by
-  by_cases hp : 0 < p1 ∧ 0 < p2
-  · exact q411_mirror_strict_allowed_sound_of_pos hp.1 hp.2 net box sQ cQ wQ hMir hs hc hw
-  · sorry
 
 theorem pendulum_gronwall_cosh_sinh_enclosure
     (θ ω θRef ωRef : ℝ → ℝ) (t₀ τ u rθ rω δ : ℝ)
@@ -2227,7 +2218,7 @@ private lemma toRealQ30_iabs (a : Int) : toRealQ30 (iabsInt a) = |toRealQ30 a| :
     rw [abs_of_nonneg (div_nonneg haR (le_of_lt q30Scale_pos))]
 
 private lemma qmulQ30_err (a b : Int) :
-    |toRealQ30 (qmulQ30 a b) - toRealQ30 a * toRealQ30 b| ≤ 1 / (q30Scale : ℝ) ∧
+    |toRealQ30 (qmulQ30 a b) - toRealQ30 a * toRealQ30 b| ≤ toRealQ30 1 ∧
     |toRealQ30 (qmulQ30 a b)| ≤ |toRealQ30 a| * |toRealQ30 b| := by
   unfold qmulQ30 toRealQ30
   have hQ : (0 : Int) < q30Scale := by decide
@@ -2240,7 +2231,7 @@ private lemma qmulQ30_err (a b : Int) :
         ((tdivInt (a * b) q30Scale : ℝ) - ((a * b : Int) : ℝ) / (q30Scale : ℝ)) /
           (q30Scale : ℝ) := by
       push_cast; field_simp [hQne]
-    rw [h1, abs_div, abs_of_pos hQ0]
+    rw [h1, abs_div, abs_of_pos hQ0, Int.cast_one]
     exact div_le_div_of_nonneg_right ht.1 (le_of_lt hQ0)
   · rw [abs_div, abs_of_pos hQ0, abs_div, abs_of_pos hQ0, abs_div, abs_of_pos hQ0]
     have h2 : |(tdivInt (a * b) q30Scale : ℝ)| ≤ |((a * b : Int) : ℝ)| / (q30Scale : ℝ) := ht.2
@@ -2255,7 +2246,7 @@ private lemma pi_q30_bounds :
     toRealQ30 piLoQ30 < Real.pi ∧
     Real.pi < toRealQ30 piHiQ30 ∧
     |Real.pi - toRealQ30 piMidQ30| ≤ toRealQ30 piRadQ30 ∧
-    |Real.pi / 2 - toRealQ30 halfPiQ30| ≤ 270 / (q30Scale : ℝ) := by
+    |Real.pi / 2 - toRealQ30 halfPiQ30| ≤ toRealQ30 270 := by
   have hlo := Real.pi_gt_d6
   have hhi := Real.pi_lt_d6
   unfold toRealQ30 piLoQ30 piHiQ30 piMidQ30 piRadQ30 halfPiQ30 q30Scale
@@ -2265,7 +2256,7 @@ private lemma pi_q30_bounds :
 
 private lemma torqueReal_uQ_bounds (k : Fin 9) :
     let uQ := tdivInt (((k.val : Int) - 4) * q30Scale) 10
-    |toRealQ30 uQ - torqueReal k| ≤ 1 / (q30Scale : ℝ) ∧ |torqueReal k| ≤ 2 / 5 := by
+    |toRealQ30 uQ - torqueReal k| ≤ toRealQ30 1 ∧ |torqueReal k| ≤ 2 / 5 := by
   intro uQ
   have hk : k.val < 9 := k.isLt
   have hkR : (k.val : ℝ) ≤ 8 := by exact_mod_cast (show k.val ≤ 8 by omega)
@@ -2283,7 +2274,8 @@ private lemma torqueReal_uQ_bounds (k : Fin 9) :
     unfold toRealQ30 torqueReal
     push_cast
     field_simp [hQne]
-  rw [heq, abs_div, abs_of_pos hQ0]
+  have h1Q : toRealQ30 1 = 1 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
+  rw [heq, abs_div, abs_of_pos hQ0, h1Q]
   exact div_le_div_of_nonneg_right ht (le_of_lt hQ0)
 
 private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r ≤ 843314815) :
@@ -2293,11 +2285,12 @@ private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r 
       (qmulQ30 r2 (cInv6Q30 - qmulQ30 r2 (cInv120Q30 - qmulQ30 r2 cInv5040Q30)))
     let cR := q30Scale - qmulQ30 r2
       (cInv2Q30 - qmulQ30 r2 (cInv24Q30 - qmulQ30 r2 (cInv720Q30 - qmulQ30 r2 cInv40320Q30)))
-    |toRealQ30 sR - (rr - rr ^ 3 / 6 + rr ^ 5 / 120 - rr ^ 7 / 5040)| ≤ 6 / (q30Scale : ℝ) ∧
+    |toRealQ30 sR - (rr - rr ^ 3 / 6 + rr ^ 5 / 120 - rr ^ 7 / 5040)| ≤ toRealQ30 6 ∧
     |toRealQ30 cR - (1 - rr ^ 2 / 2 + rr ^ 4 / 24 - rr ^ 6 / 720 + rr ^ 8 / 40320)| ≤
-      6 / (q30Scale : ℝ) := by
+      toRealQ30 6 := by
   intro rr r2 sR cR
   set invQ : ℝ := 1 / (q30Scale : ℝ)
+  have h1Q : toRealQ30 1 = invQ := by unfold toRealQ30 invQ; norm_num
   have hinvQ0 : 0 < invQ := one_div_pos.mpr q30Scale_pos
   have hrr_abs : |rr| ≤ 7854 / 10000 := by
     have h1 : toRealQ30 (-843314815) ≤ rr := toRealQ30_mono hr.1
@@ -2309,7 +2302,7 @@ private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r 
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hrr_abs 2
     norm_num at hsq; linarith
   have hr2_err : |toRealQ30 r2 - rr ^ 2| ≤ invQ := by
-    simpa [sq, invQ] using (qmulQ30_err r r).1
+    simpa [sq, h1Q] using (qmulQ30_err r r).1
   have hr2_abs : |toRealQ30 r2| ≤ 6169 / 10000 := by
     have h := (qmulQ30_err r r).2
     have hsq : |rr| * |rr| ≤ 6169 / 10000 := by rw [← sq, sq_abs]; exact hrr2_le
@@ -2319,7 +2312,8 @@ private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r 
       |toRealQ30 a| ≤ Ba → |vb| ≤ Bb →
       |toRealQ30 (qmulQ30 a b) - va * vb| ≤ invQ + Ba * eb + Bb * ea := by
     intro a b va vb ea eb Ba Bb hea heb hBa hBb
-    have hq : |toRealQ30 (qmulQ30 a b) - toRealQ30 a * toRealQ30 b| ≤ invQ := (qmulQ30_err a b).1
+    have hq : |toRealQ30 (qmulQ30 a b) - toRealQ30 a * toRealQ30 b| ≤ invQ :=
+      h1Q ▸ (qmulQ30_err a b).1
     have hsplit : toRealQ30 (qmulQ30 a b) - va * vb =
         (toRealQ30 (qmulQ30 a b) - toRealQ30 a * toRealQ30 b) +
         toRealQ30 a * (toRealQ30 b - vb) + (toRealQ30 a - va) * vb := by ring
@@ -2334,7 +2328,7 @@ private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r 
         |toRealQ30 a * (toRealQ30 b - vb)| + |(toRealQ30 a - va) * vb| := by
       rw [hsplit]; exact le_trans (abs_add_le _ _) (add_le_add (abs_add_le _ _) le_rfl)
     linarith
-  have hdiv6 : 6 * invQ = 6 / (q30Scale : ℝ) := by dsimp [invQ]; ring
+  have hdiv6 : 6 * invQ = toRealQ30 6 := by dsimp [invQ]; unfold toRealQ30; norm_num; ring
   rw [← hdiv6]
   refine ⟨?_, ?_⟩
   · have hc5040 : |toRealQ30 cInv5040Q30 - 1 / 5040| ≤ (1 / 2) * invQ := by
@@ -2472,8 +2466,10 @@ private lemma sinCosQ30Nonneg_horner_err (r : Int) (hr : -843314815 ≤ r ∧ r 
 
 private lemma sinCosQ30Nonneg_sound (x sHat cHat : Int) (hx : 0 ≤ x)
     (hres : sinCosQ30Nonneg x = some (sHat, cHat)) :
-    |toRealQ30 sHat - Real.sin (toRealQ30 x)| ≤ 1400 / (q30Scale : ℝ) ∧
-    |toRealQ30 cHat - Real.cos (toRealQ30 x)| ≤ 1400 / (q30Scale : ℝ) := by
+    |toRealQ30 sHat - Real.sin (toRealQ30 x)| ≤ toRealQ30 1400 ∧
+    |toRealQ30 cHat - Real.cos (toRealQ30 x)| ≤ toRealQ30 1400 := by
+  have h1400Q : toRealQ30 1400 = 1400 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
+  rw [h1400Q]
   unfold sinCosQ30Nonneg at hres
   set q := fdivInt (x + fdivInt halfPiQ30 2) halfPiQ30
   by_cases hq3 : 3 < q
@@ -2509,10 +2505,11 @@ private lemma sinCosQ30Nonneg_sound (x sHat cHat : Int) (hx : 0 ≤ x)
     set cR := q30Scale - qmulQ30 r2
       (cInv2Q30 - qmulQ30 r2 (cInv24Q30 - qmulQ30 r2 (cInv720Q30 - qmulQ30 r2 cInv40320Q30)))
     have hhorner := sinCosQ30Nonneg_horner_err r hr_int
+    have h6Q : toRealQ30 6 = 6 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
     have hsR_poly : |toRealQ30 sR - (rr - rr ^ 3 / 6 + rr ^ 5 / 120 - rr ^ 7 / 5040)| ≤
-        6 / (q30Scale : ℝ) := hhorner.1
+        6 / (q30Scale : ℝ) := h6Q ▸ hhorner.1
     have hcR_poly : |toRealQ30 cR - (1 - rr ^ 2 / 2 + rr ^ 4 / 24 - rr ^ 6 / 720 +
-        rr ^ 8 / 40320)| ≤ 6 / (q30Scale : ℝ) := hhorner.2
+        rr ^ 8 / 40320)| ≤ 6 / (q30Scale : ℝ) := h6Q ▸ hhorner.2
     have hsin_tay : |Real.sin rr - (rr - rr ^ 3 / 6 + rr ^ 5 / 120 - rr ^ 7 / 5040)| ≤
         350 / (q30Scale : ℝ) := by
       have hb := (sin_cos_taylor_bound 4 rr).2
@@ -2566,6 +2563,8 @@ private lemma sinCosQ30Nonneg_sound (x sHat cHat : Int) (hx : 0 ≤ x)
       have hqR0 : (0 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq0
       have hqR3 : (q : ℝ) ≤ 3 := by exact_mod_cast (show q ≤ 3 by omega)
       have hpi2 := pi_q30_bounds.2.2.2
+      have h270Q : toRealQ30 270 = 270 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
+      rw [h270Q] at hpi2
       rw [abs_sub_comm] at hpi2
       rw [abs_of_nonneg hqR0]
       have h1 := mul_le_mul hqR3 hpi2 (abs_nonneg _) (by norm_num)
@@ -2644,8 +2643,8 @@ private lemma sinCosQ30Nonneg_sound (x sHat cHat : Int) (hx : 0 ≤ x)
       exact ⟨by linarith, by linarith⟩
 
 private lemma sinCosQ30_sound (x sHat cHat : Int) (hres : sinCosQ30 x = some (sHat, cHat)) :
-    |toRealQ30 sHat - Real.sin (toRealQ30 x)| ≤ 1400 / (q30Scale : ℝ) ∧
-    |toRealQ30 cHat - Real.cos (toRealQ30 x)| ≤ 1400 / (q30Scale : ℝ) := by
+    |toRealQ30 sHat - Real.sin (toRealQ30 x)| ≤ toRealQ30 1400 ∧
+    |toRealQ30 cHat - Real.cos (toRealQ30 x)| ≤ toRealQ30 1400 := by
   unfold sinCosQ30 at hres
   by_cases hx : x < 0
   · simp only [hx, ↓reduceIte] at hres
@@ -2767,9 +2766,16 @@ private lemma q30Substep_poly_rem (th0 w0 u t₀ : ℝ)
     intro t
     have hs : HasDerivAt (fun t : ℝ => t - t₀) 1 t := (hasDerivAt_id' t).sub_const t₀
     have hwpp : HasDerivAt wpp a3R t := by
-      convert (hasDerivAt_const t a2R).add (hs.const_mul a3R) using 1; ring
+      convert (hasDerivAt_const t a2R).add (hs.const_mul a3R) using 1
+      simp only [zero_add, mul_one]
     convert ((hθHat_deriv t).cos.mul (hωHat_deriv t)).sub hwpp using 1
-    dsimp [f2]; ring
+    dsimp only [f2, Pi.neg_apply, Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Function.comp_apply]
+    generalize Real.sin (θHat t) = s
+    generalize Real.cos (θHat t) = c
+    generalize ωHat t = w
+    generalize wp t = p
+    generalize a3R = a3
+    ring
   have hf2_deriv : ∀ t : ℝ, HasDerivAt f2 (f3 t) t := by
     intro t
     have hw2 : HasDerivAt (fun t : ℝ => ωHat t ^ 2) (2 * ωHat t * wp t) t := by
@@ -2778,7 +2784,13 @@ private lemma q30Substep_poly_rem (th0 w0 u t₀ : ℝ)
     have ht1 := (hθHat_deriv t).sin.neg.mul hw2
     have ht2 := (hθHat_deriv t).cos.mul (hwp_deriv t)
     convert (ht1.add ht2).sub_const a3R using 1
-    dsimp [f3]; ring
+    dsimp only [f3, Pi.neg_apply, Pi.add_apply, Pi.mul_apply, Pi.sub_apply, Function.comp_apply]
+    generalize Real.cos (θHat t) = c
+    generalize Real.sin (θHat t) = s
+    generalize ωHat t = w
+    generalize wp t = p
+    generalize wpp t = pp
+    ring
   have hf3_le : ∀ t ∈ Set.Icc t₀ (t₀ + substepPeriod), |f3 t| ≤ 383 / 10 := by
     intro t ht
     set s := t - t₀
@@ -2883,9 +2895,9 @@ private lemma q30Substep_poly_rem (th0 w0 u t₀ : ℝ)
 private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
     (hw0_abs : |toRealQ30 cW| ≤ 273 / 100)
     (hu : |u| ≤ 2 / 5)
-    (huQ : |toRealQ30 uQ - u| ≤ 1 / (q30Scale : ℝ))
-    (hs : |toRealQ30 sHat - Real.sin (toRealQ30 cTh)| ≤ 1400 / (q30Scale : ℝ))
-    (hc : |toRealQ30 cHat - Real.cos (toRealQ30 cTh)| ≤ 1400 / (q30Scale : ℝ)) :
+    (huQ : |toRealQ30 uQ - u| ≤ toRealQ30 1)
+    (hs : |toRealQ30 sHat - Real.sin (toRealQ30 cTh)| ≤ toRealQ30 1400)
+    (hc : |toRealQ30 cHat - Real.cos (toRealQ30 cTh)| ≤ toRealQ30 1400) :
     let th0 : ℝ := toRealQ30 cTh
     let w0 : ℝ := toRealQ30 cW
     let a1R : ℝ := Real.sin th0 + u
@@ -2898,19 +2910,20 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
     let cTh' := cTh + tdivInt cW 20 + tdivInt a1 800 + tdivInt a2 48000
     let cW' := cW + tdivInt a1 20 + tdivInt a2 800 + tdivInt a3 48000
     |(th0 + w0 * (1 / 20) + a1R * (1 / 20) ^ 2 / 2 + a2R * (1 / 20) ^ 3 / 6 +
-        a3R * (1 / 20) ^ 4 / 24) - toRealQ30 cTh'| ≤ 2600 / (q30Scale : ℝ) ∧
+        a3R * (1 / 20) ^ 4 / 24) - toRealQ30 cTh'| ≤ toRealQ30 2600 ∧
     |(w0 + a1R * (1 / 20) + a2R * (1 / 20) ^ 2 / 2 + a3R * (1 / 20) ^ 3 / 6) -
-        toRealQ30 cW'| ≤ 100 / (q30Scale : ℝ) := by
+        toRealQ30 cW'| ≤ toRealQ30 100 := by
   intro th0 w0 a1R a2R a3R a1 a2 w2 a3 cTh' cW'
   set invQ : ℝ := 1 / (q30Scale : ℝ)
+  have h1Q : toRealQ30 1 = invQ := by unfold toRealQ30 invQ; norm_num
   have hQ0 : (0 : ℝ) < (q30Scale : ℝ) := q30Scale_pos
   have hinvQ0 : 0 < invQ := one_div_pos.mpr hQ0
-  have huQ' : |toRealQ30 uQ - u| ≤ invQ := huQ
+  have huQ' : |toRealQ30 uQ - u| ≤ invQ := h1Q ▸ huQ
   have hs' : |toRealQ30 sHat - Real.sin th0| ≤ 1400 * invQ := by
-    have : 1400 * invQ = 1400 / (q30Scale : ℝ) := by dsimp [invQ]; ring
+    have : 1400 * invQ = toRealQ30 1400 := by dsimp [invQ]; unfold toRealQ30; norm_num; ring
     linarith
   have hc' : |toRealQ30 cHat - Real.cos th0| ≤ 1400 * invQ := by
-    have : 1400 * invQ = 1400 / (q30Scale : ℝ) := by dsimp [invQ]; ring
+    have : 1400 * invQ = toRealQ30 1400 := by dsimp [invQ]; unfold toRealQ30; norm_num; ring
     linarith
   have ha1R : |a1R| ≤ 7 / 5 := by
     have := abs_add_le (Real.sin th0) u; linarith [Real.abs_sin_le_one th0]
@@ -2935,7 +2948,8 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
     have := abs_add_le (toRealQ30 sHat - Real.sin th0) (toRealQ30 uQ - u)
     linarith
   have ha2_err : |toRealQ30 a2 - a2R| ≤ 3823 * invQ := by
-    have hq : |toRealQ30 (qmulQ30 cHat cW) - toRealQ30 cHat * w0| ≤ invQ := (qmulQ30_err cHat cW).1
+    have hq : |toRealQ30 (qmulQ30 cHat cW) - toRealQ30 cHat * w0| ≤ invQ :=
+      h1Q ▸ (qmulQ30_err cHat cW).1
     have h : toRealQ30 a2 - a2R =
         (toRealQ30 (qmulQ30 cHat cW) - toRealQ30 cHat * w0) +
         (toRealQ30 cHat - Real.cos th0) * w0 := by
@@ -2949,7 +2963,7 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
     linarith
   have ha3_err : |toRealQ30 a3 - a3R| ≤ 14000 * invQ := by
     have hw2_err : |toRealQ30 w2 - w0 ^ 2| ≤ invQ := by
-      simpa [sq, w0, invQ] using (qmulQ30_err cW cW).1
+      simpa [sq, w0, h1Q] using (qmulQ30_err cW cW).1
     have hsHat_abs : |toRealQ30 sHat| ≤ 1001 / 1000 := by
       have h2 := abs_sub_le (toRealQ30 sHat) (Real.sin th0) 0
       simp only [sub_zero] at h2
@@ -2962,7 +2976,7 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
       linarith [Real.abs_cos_le_one th0]
     have ht1 : |toRealQ30 (qmulQ30 sHat w2) - Real.sin th0 * w0 ^ 2| ≤ 10500 * invQ := by
       have hq : |toRealQ30 (qmulQ30 sHat w2) - toRealQ30 sHat * toRealQ30 w2| ≤ invQ :=
-        (qmulQ30_err sHat w2).1
+        h1Q ▸ (qmulQ30_err sHat w2).1
       have hsp : toRealQ30 (qmulQ30 sHat w2) - Real.sin th0 * w0 ^ 2 =
           (toRealQ30 (qmulQ30 sHat w2) - toRealQ30 sHat * toRealQ30 w2) +
           toRealQ30 sHat * (toRealQ30 w2 - w0 ^ 2) +
@@ -2982,7 +2996,7 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
       linarith
     have ht2 : |toRealQ30 (qmulQ30 cHat a1) - Real.cos th0 * a1R| ≤ 3500 * invQ := by
       have hq : |toRealQ30 (qmulQ30 cHat a1) - toRealQ30 cHat * toRealQ30 a1| ≤ invQ :=
-        (qmulQ30_err cHat a1).1
+        h1Q ▸ (qmulQ30_err cHat a1).1
       have hsp : toRealQ30 (qmulQ30 cHat a1) - Real.cos th0 * a1R =
           (toRealQ30 (qmulQ30 cHat a1) - toRealQ30 cHat * toRealQ30 a1) +
           toRealQ30 cHat * (toRealQ30 a1 - a1R) +
@@ -3015,8 +3029,8 @@ private lemma q30Substep_coeff_errs (cTh cW sHat cHat uQ : Int) (u : ℝ)
       unfold toRealQ30; ring
     rw [heq, abs_div, abs_of_pos hQ0]
     exact div_le_div_of_nonneg_right ht (le_of_lt hQ0)
-  have h2600 : 2600 * invQ = 2600 / (q30Scale : ℝ) := by dsimp [invQ]; ring
-  have h100 : 100 * invQ = 100 / (q30Scale : ℝ) := by dsimp [invQ]; ring
+  have h2600 : 2600 * invQ = toRealQ30 2600 := by dsimp [invQ]; unfold toRealQ30; norm_num; ring
+  have h100 : 100 * invQ = toRealQ30 100 := by dsimp [invQ]; unfold toRealQ30; norm_num; ring
   rw [← h2600, ← h100]
   refine ⟨?_, ?_⟩
   · have hd1 := hdiv_err cW 20 (by decide)
@@ -3182,7 +3196,7 @@ private lemma q30Substep_sound (deltaQ30 uQ : Int) (st : Q30SubstepState)
     (hOk' : (q30Substep deltaQ30 uQ st).ok = true)
     (hRth0 : 0 ≤ st.rTh) (hRw0 : 0 ≤ st.rW) (hDQ : 0 ≤ deltaQ30)
     (hδ : δ ≤ toRealQ30 deltaQ30)
-    (huQ : |toRealQ30 uQ - u| ≤ 1 / (q30Scale : ℝ))
+    (huQ : |toRealQ30 uQ - u| ≤ toRealQ30 1)
     (hu : |u| ≤ 2 / 5)
     (hInitθ : |θ t₀ - toRealQ30 st.cTh| ≤ toRealQ30 st.rTh)
     (hInitω : |ω t₀ - toRealQ30 st.cW| ≤ toRealQ30 st.rW)
@@ -3327,14 +3341,16 @@ private lemma q30Substep_sound (deltaQ30 uQ : Int) (st : Q30SubstepState)
       set sagW := cdivInt (iabsInt st.cW + sagWShiftQ30) 3200
       have hcerr := q30Substep_coeff_errs st.cTh st.cW sHat cHat uQ u hw0_abs hu huQ
         hsc_err.1 hsc_err.2
+      have h2600Q : toRealQ30 2600 = 2600 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
+      have h100Q : toRealQ30 100 = 100 / (q30Scale : ℝ) := by unfold toRealQ30; norm_num
       have hcTh'_err : |θHat (t₀ + substepPeriod) - toRealQ30 cTh'| ≤ 2600 / (q30Scale : ℝ) := by
         dsimp only [θHat, substepPeriod, th0, w0, a1R, a2R, a3R, cTh', a1, a2]
         rw [add_sub_cancel_left]
-        exact hcerr.1
+        exact h2600Q ▸ hcerr.1
       have hcW'_err : |ωHat (t₀ + substepPeriod) - toRealQ30 cW'| ≤ 100 / (q30Scale : ℝ) := by
         dsimp only [ωHat, substepPeriod, th0, w0, a1R, a2R, a3R, cW', a1, a2, a3, w2]
         rw [add_sub_cancel_left]
-        exact hcerr.2
+        exact h100Q ▸ hcerr.2
       have hrTh'_ge : toRealQ30 st.rTh * Real.cosh substepPeriod +
           toRealQ30 st.rW * Real.sinh substepPeriod +
           δ * (Real.cosh substepPeriod - 1) +
@@ -4377,11 +4393,13 @@ private lemma stay_forever {h1 h2 mTrig nθ nω : ℕ}
       have hSt' : cert.stay i' j' = true := hC.2.2.2.2.2 i' j' hEnd
       have hhull_end := hflow.2 ((K : ℝ) * decisionPeriod + decisionPeriod)
         ⟨by unfold decisionPeriod; linarith, le_rfl⟩
-      have hloQ : -stayRadius ≤ toRealQ30 (q30FlowStep nθ nω cert.deltaQ30 i j (u K)).thetaHullLo := by
+      have hloQ : -stayRadius ≤
+          toRealQ30 (q30FlowStep nθ nω cert.deltaQ30 i j (u K)).thetaHullLo := by
         have h1 := toRealQ30_mono hC.2.1
         rw [toRealQ30_neg] at h1
         linarith
-      have hhiQ : toRealQ30 (q30FlowStep nθ nω cert.deltaQ30 i j (u K)).thetaHullHi ≤ stayRadius := by
+      have hhiQ : toRealQ30 (q30FlowStep nθ nω cert.deltaQ30 i j (u K)).thetaHullHi ≤
+          stayRadius := by
         have h1 := toRealQ30_mono hC.2.2.1
         linarith
       have hclose_n : |θ ((K : ℝ) * decisionPeriod + decisionPeriod) - (n : ℝ) * (2 * Real.pi)| ≤
@@ -5335,11 +5353,31 @@ theorem pendulum_witnesses_and_controls :
 
 assert_pure_kernel checkTrigTable_sound
 assert_pure_kernel q411_box_ibp_cell_allowed_sound
-assert_pure_kernel q411_mirror_strict_allowed_sound_of_pos
+assert_pure_kernel q411_mirror_strict_allowed_sound
 assert_pure_kernel pendulum_gronwall_cosh_sinh_enclosure
 assert_pure_kernel q30_flow_step_sound
 assert_pure_kernel pendulum_cell_cert_soundness
 assert_pure_kernel pendulum_q30_box_ibp_cert_from_start_box
 assert_pure_kernel pendulum_witnesses_and_controls
+
+assert_statement_coupled checkTrigTable_sound [checkTrigTableEntry, TrigTableValid]
+assert_statement_coupled q411_box_ibp_cell_allowed_sound [CellAllowedByBoxIbp, CellAllowedSound]
+assert_statement_coupled q411_mirror_strict_allowed_sound [
+  IsMirrorPairedNet, mirrorBox, q411BoxIbpStrictAllowed, mirrorFin9, evalQ411Net]
+assert_statement_coupled pendulum_gronwall_cosh_sinh_enclosure [
+  PendulumIntervalODE, Real.cosh, Real.sinh]
+set_option maxHeartbeats 3200000 in
+assert_statement_coupled q30_flow_step_sound [
+  q30FlowStep, PendulumIntervalODE, InFlowEndCells, InCell]
+set_option maxHeartbeats 3200000 in
+assert_statement_coupled pendulum_cell_cert_soundness [
+  CellCertValid, CellAllowedSound, PendulumZOHSolution, SensorConsistent, InCell,
+  targetRadius, stayRadius]
+set_option maxHeartbeats 3200000 in
+assert_statement_coupled pendulum_q30_box_ibp_cert_from_start_box [
+  CellCertValid, CellAllowedByBoxIbp, TrigTableValid, PendulumZOHSolution, SensorConsistent,
+  isStartCell, targetRadius, stayRadius]
+assert_statement_coupled pendulum_witnesses_and_controls [
+  PendulumZOHSolution, PendulumIntervalODE, CellCertValid, q30FlowStep, targetRadius, stayRadius]
 
 end PhysProof.NeuralControl
