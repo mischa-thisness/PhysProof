@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2027-01-02T06:44:29Z",
+  "generated_at_utc": "2027-01-02T17:02:18Z",
   "sources": {
-    "references_bib_sha256": "dd7f169d2870fb88bfdd5912474e3e7cbadbfe266edff3118ceb54566ca60bcf",
-    "tag_registry_sha256": "09ee4460abc05ea217120e03fd7b34eb2e0db528da99cc2fd7fed23f52bda011",
+    "references_bib_sha256": "0ea5763896f27ef3f6439044efcf6edbe57af6d63087a7be8b8013acb89687a0",
+    "tag_registry_sha256": "27803490e000a186885b85f0b0239d945cefd1b05f344a16bd3d4b66e03884d4",
     "validation_dois_sha256": "dc6624807775f7861fd656a5f178d99d55b8e71ade4e0ce293720c4c9e83d2b5",
     "validation_doi_count": 196,
-    "references_bib_count": 583,
-    "total_canonical_entries": 839
+    "references_bib_count": 585,
+    "total_canonical_entries": 841
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -34,6 +34,7 @@
     "Arnold1989": "doi:10.1007/978-1-4757-2063-1",
     "ArtsteinAvidanKarasevOstrover2014": "doi:10.1215/00127094-2794999",
     "Aspect1982": "doi:10.1103/physrevlett.49.91",
+    "AstromFuruta2000": "doi:10.1016/s0005-1098(99)00140-5",
     "AthenodorouTeper2020": "doi:10.1007/jhep11(2020)172",
     "Aurell2011OptimalLandauer": "doi:10.1103/physrevlett.106.250601",
     "AxiomMathStacks2026": "manual:AxiomMathStacks2026",
@@ -470,6 +471,7 @@
     "Robinson2006": "arxiv:gr-qc/0609060",
     "Rokhlin1949": "manual:Rokhlin1949",
     "Rosengren2025": "doi:10.1007/s11139-025-01080-z",
+    "Rouhling2018": "doi:10.1145/3167101",
     "RovelliSmolin1995": "doi:10.1016/0550-3213(95)00150-q",
     "RoySinhaSurya2013": "doi:10.1103/physrevd.87.044046",
     "SahaSinha2024": "doi:10.1103/physrevlett.132.221601",
@@ -9911,6 +9913,35 @@
         ],
         "year": 2019,
         "container": "Science Bulletin"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1016/s0005-1098(99)00140-5": {
+      "canonical_key": "doi:10.1016/s0005-1098(99)00140-5",
+      "kind": "doi",
+      "identifier": "10.1016/s0005-1098(99)00140-5",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "AstromFuruta2000"
+      ],
+      "files": [],
+      "source_sha256": "8775efff9fc34c043819861476d105a6b1dc72415e4d544a75e6d388471f526e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2027-01-02T17:02:18Z",
+      "resolved": {
+        "title": "Swinging up a pendulum by energy control",
+        "authors": [
+          "Åström, K.J.",
+          "Furuta, K."
+        ],
+        "year": 2000,
+        "container": "Automatica"
       },
       "semantic_match": true,
       "notes": ""
@@ -21393,6 +21424,34 @@
         ],
         "year": 1993,
         "container": "Proceedings of the sixth annual conference on Computational learning theory  - COLT '93"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1145/3167101": {
+      "canonical_key": "doi:10.1145/3167101",
+      "kind": "doi",
+      "identifier": "10.1145/3167101",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Rouhling2018"
+      ],
+      "files": [],
+      "source_sha256": "7841039b3b3d594e2d5cd3205b7dda239b5b0a4d5c9c9922369394ea00f89551",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2027-01-02T17:02:18Z",
+      "resolved": {
+        "title": "A formal proof in Coq of a control function for the inverted pendulum",
+        "authors": [
+          "Rouhling, Damien"
+        ],
+        "year": 2018,
+        "container": "Proceedings of the 7th ACM SIGPLAN International Conference on Certified Programs and Proofs"
       },
       "semantic_match": true,
       "notes": ""

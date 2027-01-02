@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round nine, third part, 2 January 2027)
+- **2 Modules, 1 Headline `PP-0610` (no axioms of the project, no `sorry`, no `native_decide`):**
+  - *A network swings it up (`PendulumSwingResult.lean`, `PendulumSwingCertData.lean`):* one trained network of 5,001 whole numbers swings up an ideal pendulum from every start within 0.05 of hanging still. After at most 96 decisions it is within 0.15 of upright, and it stays within 0.3 from then on. Rounded sensors, a table for sine and cosine and a disturbance up to 1/200 are included, and the time between two decisions too. Lean's kernel did the calculation itself.
+  - *What is not shown:* starts farther away, friction, late motors, numbers that overflow, and that the pendulum comes to rest.
+  - `PP-0608` stays unused: the general theorem about certificates still has no example for its start condition.
+- **2 Examples for Conditions (`TagRegistry.lean`):** a pendulum held still at a small lean by a constant push, and a speed that the rounded sensor may read as 1 but not as 0.
+- **2 References,** each looked up at Crossref: a hand-made rule for an inverted pendulum, proved in Coq in 2018, and swinging up by energy control.
+
 ### Added (round eight, last Lean part, and round nine, second part, 1 January 2027)
 - **2 Modules, 3 Headlines `PP-0606`, `PP-0607` and `PP-0609` (no axioms of the project, no `sorry`):**
   - *Order in expanding space (`FourDimDeSitterOrderingFractionGap.lean`, `PP-0606` and `PP-0607`):* the exact chance that two random events in a diamond are in order, for space that expands at a constant rate, in four dimensions. It always lies above the flat value 1/10. For a diamond of one Hubble time, 33,200 events tell the two spaces apart, wrong at most once in twenty. The flat value is known from Myrheim and Meyer, the first correction from Roy, Sinha and Surya.
