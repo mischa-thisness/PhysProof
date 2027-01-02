@@ -53,7 +53,7 @@ theorem echo_amplitude_le_iff_width_ge {D G r : ℝ} (hD : 0 < D) (hr0 : 0 < r) 
   sorry
 
 theorem echo_upper_limit_forces_positive_width {D G r : ℝ}
-    (hD : 0 < D) (hr0 : 0 < r) (hr1 : r < 1)
+    (hD : 0 < D) (hr1 : r < 1)
     (hamp : Real.exp (-(Real.pi * G / D)) ≤ r) :
     0 < (D / Real.pi) * Real.log (1 / r) ∧
     (D / Real.pi) * Real.log (1 / r) ≤ G ∧
