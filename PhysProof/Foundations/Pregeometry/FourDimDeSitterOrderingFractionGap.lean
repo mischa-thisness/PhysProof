@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.DeSitterFourDimDiamondActionLimit
 
-/-! 4D de Sitter Ordering Fraction Gap — Exact ordering fraction on 4D flat-slice de Sitter diamonds, strict > 1/10 + 4r/75 gap, full-N U-statistic exponential tails, and finite-N flat-vs-dS4 decision bounds. -/
+/-! 4D de Sitter Ordering Fraction Gap — Exact ordering fraction on 4D flat-slice de Sitter diamonds, strict bound p2(r) > 1/10 + 4r/75, full-N U-statistic exponential tails, and finite-N flat-vs-dS4 decision bounds. -/
 
 noncomputable section
 
