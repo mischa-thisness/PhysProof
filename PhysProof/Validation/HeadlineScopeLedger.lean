@@ -374,8 +374,9 @@ import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
+import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 465 root headlines (516 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 467 root headlines (518 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3735,6 +3736,20 @@ headline_scope PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.we
   (axioms := [])
   (not_verified := "Cubes with hopping between the chains, stronger hopping, one endless crystal, an upper bound, forces between the particles, and anything about gravity.")
 
+headline_scope PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+  (pillar := "gravity-holography")
+  (source := "After Chan, Král' and others (2020): in 2D, a number averaged over four random events, using only which pairs are in causal order, is zero exactly if the two light-ray coordinates are independent")
+  (grade := special_case "two dimensions, coordinates without single heavy values")
+  (axioms := [])
+  (not_verified := "Three or more dimensions, random numbers of events, coordinates where one value has positive weight, and a test on real data.")
+
+headline_scope PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+  (pillar := "gravity-holography")
+  (source := "Own step after Chan, Král' and others (2020): for events spread evenly over a 2D rectangle of light rays, the order of four at a time gives the average zero exactly if the curvature is zero everywhere")
+  (grade := special_case "rectangles of light rays, volume density twice smooth")
+  (axioms := [])
+  (not_verified := "That the formula used for the curvature follows from the metric, regions of other shape, three or more dimensions, and random numbers of events.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3804,7 +3819,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 465
+assert_headline_scope_count 467
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

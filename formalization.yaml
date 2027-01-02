@@ -3101,4 +3101,14 @@ alignment:
       module: PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
       status: special_case
       note: "PP-0601; many-body-condensed; known physics; slabs through the whole lattice, not cubes"
+    - source: "After Chan, Král' and others (2020): for a probability law on the plane whose two light-ray coordinates have no single value with positive weight, a number averaged over four independent events, which uses only which pairs are in causal order, is never negative and is zero exactly if the two coordinates are independent"
+      lean: PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+      module: PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
+      status: special_case
+      note: "PP-0602; gravity-holography; two dimensions; only the order without its direction is used"
+    - source: "Own step after Chan, Král' and others (2020): take a rectangle of light rays in two dimensions with a positive volume density that is continuous up to the edge and twice smooth inside, and events spread evenly in that volume; a number averaged over four events, which uses only their causal order, is zero exactly if the curvature, by its formula in light-ray coordinates, is zero everywhere inside"
+      lean: PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+      module: PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
+      status: special_case
+      note: "PP-0603; gravity-holography; the formula for the curvature is put in; rectangles of light rays only"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

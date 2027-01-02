@@ -701,6 +701,7 @@ import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
+import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound

@@ -293,6 +293,7 @@ import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
 import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
+import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5909,6 +5910,19 @@ add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMa
 add_to_lit_ref BIB "GioevKlich2006" "slabs and cubes" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
 add_to_lit_ref BIB "Wolf2006Fermions" "no gap: a logarithm" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+
+add_to_phys_tag "PP-0602" "Order alone, 2D test" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+add_to_lit_ref BIB "ChanKralNoelPehovaSharifzadehVolec2020" "a sum of patterns" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+add_to_lit_ref BIB "CrudeleDukesNoel2024" "six patterns suffice" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+add_to_lit_ref BIB "BergsmaDassios2014" "four points, tau star" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+assert_premises_not_refutable PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_fourEvent_atomless_marginals_zero_iff_indep
+
+add_to_phys_tag "PP-0603" "Flatness from order, 2D" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+add_to_lit_ref BIB "ChanKralNoelPehovaSharifzadehVolec2020" "a sum of patterns" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+add_to_lit_ref BIB "Malament1977" "order and light cones" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
+assert_premises_not_refutable PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
