@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round eight, first part, 1 January 2027)
+- **4 Modules, 6 Headlines `PP-0598` to `PP-0603` (no axioms of the project, no `sorry`):**
+  - *Entropy by surface for springs (`HarmonicLatticeAreaLawND.lean`, `PP-0598`):* weights joined by springs in an open box of any dimension, with a gap and a finite reach. The entropy of any part, taken from the covariance matrices, is at most one explicit constant times the number of its edge sites. Known since 2006.
+  - *What is not shown:* that this number is the entropy of the quantum state; endless lattices, closed rings, warm states and fields.
+  - *A test with four points (`FourEventDiamondTest.lean`, `PP-0599`):* for random points in a plane without single heavy coordinate values, one number is zero exactly if the two coordinates are independent. Read as the two light rays through events with one dimension of space. Known in statistics since 1970.
+  - *What is not shown:* three or more dimensions, and random numbers of events.
+  - *Flatness from order, in two dimensions (`FourEventOrderOnlyTest.lean`, `PP-0602` and `PP-0603`):* events spread evenly over a rectangle of light rays. The average of one number, made only from which pairs are linked by cause and effect, is zero exactly if the curvature is zero.
+  - *What is not shown:* three or more dimensions. On regions of other shapes zero doesn't mean flat; an example is in the file. The formula for the curvature is put in.
+  - *Entropy beyond the surface (`GaplessBundle3DAreaViolation.lean`, `PP-0600` and `PP-0601`):* free fermions on chains without a gap, in three dimensions. For a cube cut out of chains that don't touch, and for a slab of weakly linked chains, no multiple of the surface bounds the entropy. Known since 2006.
+  - *What is not shown:* cubes with linked chains, forces between the particles, a bound from above, and anything about gravity.
+- **7 References,** each looked up at Crossref or arXiv.
+
 ### Added (next to OpenAI's gravity proofs, 1 January 2027)
 - **4 Modules, 4 Headlines `PP-0575` to `PP-0578`, 2 Gates (no axioms of the project, no `sorry`):**
   - *Softened gravity has a future (`SoftenedNewtonianCompleteness.lean`, `PP-0577`):* under Newton's attraction, six point masses can fly to infinity in finite time. If the attraction is softened below any fixed short distance, every start of any number of masses has exactly one motion for all times.
