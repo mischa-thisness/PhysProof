@@ -1788,11 +1788,15 @@ assert_pure_kernel PhysProof.Pregeometry.SingleSetSmearingThreshold.smearedSprin
 assert_pure_kernel PhysProof.Pregeometry.SingleSetSmearingThreshold.single_point_smearing_length_threshold
 assert_pure_kernel PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_linearized_from_solutions
 assert_pure_kernel PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
+assert_pure_kernel PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+assert_pure_kernel PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+assert_pure_kernel PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+assert_pure_kernel PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 461 headlines probed: 0 refutable, 0 bumped-universe, 456/456 project premise heads witnessed
+info: 465 headlines probed: 0 refutable, 0 bumped-universe, 456/456 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

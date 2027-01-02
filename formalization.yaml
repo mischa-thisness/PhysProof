@@ -3081,4 +3081,24 @@ alignment:
       module: PhysProof.Physics.Gravity.HigherCurvatureWeakFieldYukawa
       status: special_case
       note: "PP-0597; gravity-holography; no example of such a ball is built; weak fields, static, form outside assumed"
+    - source: "Cramer, Eisert, Plenio and Dreissig (2006): for springs of finite reach on a finite box in any dimension, with all squared frequencies between two positive bounds, the ground state's entropy of any part of the box is at most a constant times the number of its edge sites, with one explicit constant for all boxes"
+      lean: PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+      module: PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
+      status: special_case
+      note: "PP-0598; quantum-info; the entropy is computed from the matrices; the constant is generous"
+    - source: "After Yanagimoto (1970), Bergsma and Dassios (2014, 2026), Král' and Pikhurko (2013) and Chan and others (2020): for a probability law on the plane whose two coordinates have no single value with positive weight, a number averaged over four independent events is never negative and is zero exactly if the two coordinates are independent"
+      lean: PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+      module: PhysProof.Foundations.Pregeometry.FourEventDiamondTest
+      status: special_case
+      note: "PP-0599; gravity-holography; needs both light-ray coordinates of every event, not only the order"
+    - source: "After Wolf (2006) and Gioev and Klich (2006): free fermions without a gap hop along chains that stand side by side on a growing three-dimensional lattice; no constant times the number of edge sites bounds the ground state's entropy of a cube for all large sizes"
+      lean: PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+      module: PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
+      status: special_case
+      note: "PP-0600; many-body-condensed; known physics; the chains do not touch; growing finite lattices"
+    - source: "After Wolf (2006) and Gioev and Klich (2006): if free fermions hop along chains with strength one and between neighbouring chains with a strength below a quarter, no constant times the number of edge sites bounds the ground state's entropy of a full slab across a growing three-dimensional lattice for all large sizes"
+      lean: PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+      module: PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
+      status: special_case
+      note: "PP-0601; many-body-condensed; known physics; slabs through the whole lattice, not cubes"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

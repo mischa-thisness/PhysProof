@@ -290,6 +290,9 @@ import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcent
 import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
+import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
+import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
+import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5879,6 +5882,33 @@ add_to_phys_tag "PP-0597" "Extra pull of about 1/3" PhysProof.HigherCurvatureWea
 add_to_phys_tier kernel_pure "gravity-holography" PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
 add_to_lit_ref BIB "Stelle1978" "extra short-range pull" PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
 assert_premises_not_refutable PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_dust_body_yukawa_strength
+
+add_to_phys_tag "PP-0598" "Spring lattice area law" PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+add_to_lit_ref BIB "CramerEisertPlenioDreissig2006" "the area law" PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+add_to_lit_ref BIB "PlenioEisertDreissigCramer2005" "decay with a gap" PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+assert_premises_not_refutable PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+
+add_to_phys_tag "PP-0599" "Four-event test in 2D" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_lit_ref BIB "Yanagimoto1970" "the combined number" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_lit_ref BIB "BergsmaDassios2014" "four points, tau star" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_lit_ref BIB "BergsmaDassios2026" "written as squares" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_lit_ref BIB "KralPikhurko2013" "four points suffice" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+add_to_lit_ref BIB "ChanKralNoelPehovaSharifzadehVolec2020" "a sum of patterns" PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+assert_premises_not_refutable PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+
+add_to_phys_tag "PP-0600" "No area law in a cube" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+add_to_lit_ref BIB "Wolf2006Fermions" "no gap: a logarithm" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+add_to_lit_ref BIB "GioevKlich2006" "any dimension" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+
+add_to_phys_tag "PP-0601" "No area law in a slab" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+add_to_phys_tier kernel_pure "many-body-condensed" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+add_to_lit_ref BIB "GioevKlich2006" "slabs and cubes" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+add_to_lit_ref BIB "Wolf2006Fermions" "no gap: a logarithm" PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
 
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area

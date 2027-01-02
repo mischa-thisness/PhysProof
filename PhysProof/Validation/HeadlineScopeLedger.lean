@@ -371,8 +371,11 @@ import PhysProof.Foundations.Pregeometry.DeSitterFourDimensionalSingleSetConcent
 import PhysProof.Physics.QFT.HalfSidedModularTranslation
 import PhysProof.Physics.QFT.ChiralCurrentHalfLine
 import PhysProof.Physics.QFT.ChiralIntervalRelativeEntropy
+import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
+import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
+import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 461 root headlines (512 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 465 root headlines (516 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3704,6 +3707,34 @@ headline_scope PhysProof.HigherCurvatureWeakFieldYukawa.higherCurvature_static_d
   (axioms := [])
   (not_verified := "No dust ball that meets all conditions is built. The form outside it is assumed, no force data are fitted, and nothing fixes the size of the term.")
 
+headline_scope PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND.harmonic_lattice_nd_area_law
+  (pillar := "quantum-info")
+  (source := "Cramer, Eisert, Plenio, Dreißig (2006): with a gap and springs of finite reach, the ground state's entropy of any part of a box, in any dimension, is at most a constant times the size of its edge")
+  (grade := special_case "finite boxes of springs, entropy from the matrices")
+  (axioms := [])
+  (not_verified := "That the entropy computed from the matrices is that of the quantum state, endless lattices, warmth, and fields in the continuum. The constant is generous.")
+
+headline_scope PhysProof.Pregeometry.FourEventDiamondTest.fourEventStat_atomless_zero_iff_indep
+  (pillar := "gravity-holography")
+  (source := "After Yanagimoto (1970), Bergsma and Dassios (2014), Král' and Pikhurko (2013): a number averaged over four random events in 2D is zero exactly if their two light-ray coordinates are independent")
+  (grade := special_case "two dimensions, both light-ray coordinates known")
+  (axioms := [])
+  (not_verified := "A test from the order of the events alone, three or more dimensions, random numbers of events, and the link to a curvature tensor.")
+
+headline_scope PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.gapless_bundle_3d_no_uniform_area_law_vonNeumann
+  (pillar := "many-body-condensed")
+  (source := "After Wolf (2006) and Gioev, Klich (2006): for free fermions without a gap on a growing 3D lattice of chains that don't touch, the entropy of a cube outgrows every multiple of its surface")
+  (grade := special_case "chains side by side, no hopping between them")
+  (axioms := [])
+  (not_verified := "Cubes with hopping between the chains, one endless crystal, an upper bound, forces between the particles, and anything about gravity.")
+
+headline_scope PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation.weaklyCoupled_bundle_3d_slab_no_uniform_area_law_vonNeumann
+  (pillar := "many-body-condensed")
+  (source := "After Wolf (2006) and Gioev, Klich (2006): with weak hopping between the chains (below 1/4), the entropy of a slab in a growing 3D lattice of free fermions outgrows every multiple of its surface")
+  (grade := special_case "full slabs, hopping between chains below 1/4")
+  (axioms := [])
+  (not_verified := "Cubes with hopping between the chains, stronger hopping, one endless crystal, an upper bound, forces between the particles, and anything about gravity.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3773,7 +3804,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 461
+assert_headline_scope_count 465
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

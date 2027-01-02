@@ -700,6 +700,7 @@ import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
+import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import PhysProof.Foundations.Pregeometry.FullThreeLayerOscillatingSum4D
 import PhysProof.Foundations.Pregeometry.FullThreeLayerVsTwoDimBound
@@ -953,6 +954,7 @@ import PhysProof.Physics.CondensedMatter.BlochTheory
 import PhysProof.Physics.CondensedMatter.CrystalLattice
 import PhysProof.Physics.CondensedMatter.DiracBerryPhase
 import PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
+import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
 import PhysProof.Physics.CondensedMatter.JosephsonRelation
 import PhysProof.Physics.CondensedMatter.JosephsonTwoMode
@@ -1579,6 +1581,7 @@ import PhysProof.Physics.Quantum.HOMDetectionResponse
 import PhysProof.Physics.Quantum.HOMMeasurementBridge
 import PhysProof.Physics.Quantum.HaarRandomStatePurity
 import PhysProof.Physics.Quantum.HarmonicLatticeAreaLaw1D
+import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import PhysProof.Physics.Quantum.HermiteCompleteness
 import PhysProof.Physics.Quantum.HermiteFunctionSchwartz
