@@ -3136,4 +3136,9 @@ alignment:
       module: PhysProof.Targets.NeuralControl.PendulumCellSoundness
       status: clauses
       note: "PP-0609; classical-pde; one step; no network, no friction and no real pendulum"
+    - source: "Own: one trained network of 5,001 whole numbers swings up every ideal pendulum that starts within 0.05 of hanging still, in at most 96 decisions of 0.2 time units, and then holds it within 0.3 of upright, with rounded sensors, a table for sine and cosine and a bounded disturbance"
+      lean: PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+      module: PhysProof.Targets.NeuralControl.PendulumSwingResult
+      status: clauses
+      note: "PP-0610; classical-pde; one network, one start box; no friction, no overflow, and no real pendulum"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
