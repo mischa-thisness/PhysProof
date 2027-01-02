@@ -5924,6 +5924,17 @@ add_to_lit_ref BIB "ChanKralNoelPehovaSharifzadehVolec2020" "a sum of patterns" 
 add_to_lit_ref BIB "Malament1977" "order and light cones" PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
 assert_premises_not_refutable PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_rect_zero_iff_product_and_zero_gauss_curvature
 
+add_to_phys_tag "PP-0604" "Spectral lines = echoes" PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+add_to_lit_ref BIB "IsmailKoresGeskusPollnau2016" "the same sum, for light" PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+add_to_lit_ref BIB "CardosoFoitKleban2019" "lines of a horizon" PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+assert_premises_not_refutable PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+
+add_to_phys_tag "PP-0605" "Cap on horizon growth" PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+add_to_lit_ref BIB "Hawking1971" "areas and lost mass" PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+assert_premises_not_refutable PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 

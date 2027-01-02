@@ -476,6 +476,8 @@ import PhysProof.Foundations.Convention
 import PhysProof.Foundations.Holography.AreaTheorem
 import PhysProof.Foundations.Holography.AreaTheoremGW250114
 import PhysProof.Foundations.Holography.BekensteinBousso
+import PhysProof.Foundations.Holography.EchoLineWidthBound
+import PhysProof.Foundations.Holography.KerrAreaGrowthRatio
 import PhysProof.Foundations.Holography.KerrAreaSpinBridge
 import PhysProof.Foundations.InformationTheory.BayesLearnerProgress
 import PhysProof.Foundations.InformationTheory.BayesMixture

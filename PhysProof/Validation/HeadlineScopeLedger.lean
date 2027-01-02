@@ -375,8 +375,10 @@ import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
+import PhysProof.Foundations.Holography.EchoLineWidthBound
+import PhysProof.Foundations.Holography.KerrAreaGrowthRatio
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 467 root headlines (518 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 469 root headlines (520 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3750,6 +3752,20 @@ headline_scope PhysProof.Pregeometry.FourEventOrderOnlyTest.orderOnly_conformal_
   (axioms := [])
   (not_verified := "That the formula used for the curvature follows from the metric, regions of other shape, three or more dimensions, and random numbers of events.")
 
+headline_scope PhysProof.Holography.EchoLineWidthBound.lorentzian_comb_tsum_eq_echo_cosine_tsum
+  (pillar := "gravity-holography")
+  (source := "Textbook sum (Poisson), known for light between two mirrors: evenly spaced lines of one Lorentzian shape in frequency add up to the same curve as echoes that fade by a fixed factor.")
+  (grade := clauses "spacing D > 0, width G > 0, every real frequency")
+  (axioms := [])
+  (not_verified := "That a horizon has such lines, lines of other shapes or uneven spacing, and any echo or limit from measured gravitational waves.")
+
+headline_scope PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
+  (pillar := "gravity-holography")
+  (source := "Own algebra on the Kerr area formula: if no mass is gained, the growth of the area, divided by the predicted growth, is largest without any loss of mass and without a final spin.")
+  (grade := clauses "0 < Mf <= m1 + m2, prediction above the start")
+  (axioms := [])
+  (not_verified := "Hawking's area theorem and Einstein's equations, the area formula itself, the fit behind a prediction, and every measured merger.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3819,7 +3835,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 467
+assert_headline_scope_count 469
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
