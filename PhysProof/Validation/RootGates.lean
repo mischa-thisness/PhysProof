@@ -258,7 +258,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene opaquePropField in PhysProof
 
 /--
-error: -- Found 4 errors in 95044 declarations (plus 84527 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 4 errors in 96198 declarations (plus 86436 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -279,7 +279,7 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-error: -- Found 25 errors in 95044 declarations (plus 84527 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 25 errors in 96198 declarations (plus 86436 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsDataBinder` linter reports:
 UNUSED EXPLICIT DATA/TYPE BINDERS FOUND. Bind physical objects genuinely into the specification or remove the vacuous parameter.
@@ -1799,11 +1799,12 @@ assert_pure_kernel PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrow
 assert_pure_kernel PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
 assert_pure_kernel PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
 assert_pure_kernel PhysProof.NeuralControl.q30_flow_step_sound
+assert_pure_kernel PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
 assert_pure_kernel PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
 assert_pure_kernel PhysProof.Gravity.ExactEntropyNoArea.no_area_term
 
 /--
-info: 472 headlines probed: 0 refutable, 0 bumped-universe, 461/461 project premise heads witnessed
+info: 473 headlines probed: 0 refutable, 0 bumped-universe, 462/462 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

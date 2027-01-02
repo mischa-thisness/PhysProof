@@ -377,10 +377,11 @@ import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 import PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
 import PhysProof.Targets.NeuralControl.PendulumCellSoundness
+import PhysProof.Targets.NeuralControl.PendulumSwingResult
 import PhysProof.Foundations.Holography.EchoLineWidthBound
 import PhysProof.Foundations.Holography.KerrAreaGrowthRatio
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 472 root headlines (523 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 473 root headlines (524 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3789,6 +3790,13 @@ headline_scope PhysProof.NeuralControl.q30_flow_step_sound
   (axioms := [])
   (not_verified := "That a motion exists, friction, motor delay, overflow of machine numbers, a check of any network, and any real pendulum.")
 
+headline_scope PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+  (pillar := "classical-pde")
+  (source := "Own: one trained network of 5,001 whole numbers swings up every ideal pendulum within 0.05 of hanging still, in at most 96 decisions, and then holds it within 0.3 of upright, with a disturbance.")
+  (grade := clauses "one network, one start box, rounded sensors, ideal pendulum")
+  (axioms := [])
+  (not_verified := "Starts outside the box, friction, motor delay, overflow of machine numbers, limits on the swing before it arrives, coming to rest, and any real pendulum.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3858,7 +3866,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 472
+assert_headline_scope_count 473
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

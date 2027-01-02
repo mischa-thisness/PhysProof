@@ -296,6 +296,7 @@ import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 import PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
 import PhysProof.Targets.NeuralControl.PendulumCellSoundness
+import PhysProof.Targets.NeuralControl.PendulumSwingResult
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5954,6 +5955,12 @@ add_to_phys_tag "PP-0609" "Pendulum step, enclosed" PhysProof.NeuralControl.q30_
 add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.q30_flow_step_sound
 assert_premises_not_refutable PhysProof.NeuralControl.q30_flow_step_sound
 
+add_to_phys_tag "PP-0610" "Pendulum swing-up, held" PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+add_to_lit_ref BIB "Rouhling2018" "hand-made rule, in Coq" PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+add_to_lit_ref BIB "AstromFuruta2000" "swing-up by energy" PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+assert_premises_not_refutable PhysProof.NeuralControl.mlp64x64_seed101_swingup_from_start_box
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6819,5 +6826,58 @@ register_nontrivial_witness
   PhysProof.TagRegistry.speedTwo_in_last_cell
   PhysProof.TagRegistry.speedTwo_not_in_first_cell
   "speed 2 lies in the last of four cells between -2.5 and 2.5, not in the first"
+
+theorem leaningPendulum_held_still :
+    PhysProof.NeuralControl.PendulumZOHSolution
+      (fun _ => Real.arcsin (1 / 10)) (fun _ => 0) 0 (fun _ => ⟨3, by omega⟩) := by
+  intro k
+  refine ⟨continuousOn_const, continuousOn_const, fun t _ => ⟨hasDerivAt_const t _, 0, hasDerivAt_const t _, ?_⟩⟩
+  rw [Real.sin_arcsin (by norm_num) (by norm_num)]
+  norm_num [PhysProof.NeuralControl.torqueReal]
+
+theorem uprightPendulum_not_held_by_same_push :
+    ¬ PhysProof.NeuralControl.PendulumZOHSolution
+      (fun _ => 0) (fun _ => 0) 0 (fun _ => ⟨3, by omega⟩) := by
+  intro h
+  obtain ⟨-, a, ha, hb⟩ := (h 0).2.2 (1 / 10)
+    (by constructor <;> norm_num [PhysProof.NeuralControl.decisionPeriod])
+  have h0 : a = 0 := ha.unique (hasDerivAt_const _ _)
+  subst h0
+  norm_num [PhysProof.NeuralControl.torqueReal] at hb
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.PendulumZOHSolution
+  PhysProof.TagRegistry.leaningPendulum_held_still
+  PhysProof.TagRegistry.uprightPendulum_not_held_by_same_push
+  "a constant push of -0.1 holds a pendulum still at a small lean, and does not hold it still upright"
+
+theorem slowTurn_read_as_one :
+    PhysProof.NeuralControl.SensorConsistent 1600
+      PhysProof.NeuralControl.rhoTheta PhysProof.NeuralControl.rhoOmega
+      0 (1 / 500) ⟨800, by omega⟩ 1 := by
+  refine ⟨⟨0, ⟨0, ?_⟩, 0, ?_, ?_⟩, ?_⟩
+  · norm_num [PhysProof.NeuralControl.rhoTheta]
+  · norm_num
+  · have h := Real.pi_pos
+    push_cast
+    linarith
+  · unfold PhysProof.NeuralControl.VelSensorConsistent PhysProof.NeuralControl.omegaMax
+      PhysProof.NeuralControl.toRealQ411 PhysProof.NeuralControl.rhoOmega
+    norm_num [abs_le]
+
+theorem slowTurn_not_read_as_zero :
+    ¬ PhysProof.NeuralControl.SensorConsistent 1600
+      PhysProof.NeuralControl.rhoTheta PhysProof.NeuralControl.rhoOmega
+      0 (1 / 500) ⟨800, by omega⟩ 0 := by
+  rintro ⟨-, h⟩
+  unfold PhysProof.NeuralControl.VelSensorConsistent PhysProof.NeuralControl.omegaMax
+    PhysProof.NeuralControl.toRealQ411 PhysProof.NeuralControl.rhoOmega at h
+  norm_num [abs_le] at h
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.SensorConsistent
+  PhysProof.TagRegistry.slowTurn_read_as_one
+  PhysProof.TagRegistry.slowTurn_not_read_as_zero
+  "a speed of 0.002 may be read as 1 (that is 0.0012), and not as 0"
 
 end PhysProof.TagRegistry
