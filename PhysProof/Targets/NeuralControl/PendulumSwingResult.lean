@@ -1,3 +1,4 @@
+import Mathlib.Analysis.ODE.PicardLindelof
 import PhysProof.Targets.NeuralControl.PendulumCellSoundness
 import PhysProof.Targets.NeuralControl.PendulumSwingCertData
 
@@ -73,6 +74,17 @@ theorem mlp64x64_seed101_upright_cert_witness :
       θ 0 = 0 ∧ ω 0 = -(1 / 25) ∧ θ (1 / 10) = -(1 / 500) ∧
       u 0 = ⟨8, by omega⟩ ∧ u 1 = ⟨0, by omega⟩ ∧
       ∀ t : ℝ, 0 ≤ t → |θ t| ≤ targetRadius ∧ |ω t| ≤ targetRadius) := by
+  sorry
+
+theorem mlp64x64_seed101_closed_loop_exists (θ₀ ω₀ : ℝ) :
+    ∃ (θ ω : ℝ → ℝ) (u : ℕ → Fin 9) (m : ℕ → Fin 1600) (wQ : ℕ → Int),
+      PendulumZOHSolution θ ω 0 u ∧
+      θ 0 = θ₀ ∧ ω 0 = ω₀ ∧
+      ∀ k : ℕ,
+        SensorConsistent 1600 rhoTheta rhoOmega
+          (θ ((k : ℝ) * decisionPeriod)) (ω ((k : ℝ) * decisionPeriod)) (m k) (wQ k) ∧
+        u k = evalQ411Net mlp64x64Seed101Net
+          (pendulumTrig1600.sinTab (m k)) (pendulumTrig1600.cosTab (m k)) (wQ k) := by
   sorry
 
 theorem mlp64x64_seed101_upright_stay_forever
