@@ -2,7 +2,7 @@ import PhysProof.Foundations.Holography.KerrAreaSpinBridge
 import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
-/-! Kerr Area Growth Ratio — Pure math (E0) from kerrAreaPhysical: sign/unit equivalences for g if aBefore < aPred; area growth ceilings assuming 0 < Mf <= m1+m2; radiative ceilings assuming area non-decrease. No GW data. -/
+/-! Kerr Area Growth Ratio — Pure math (E0) on kerrAreaPhysical: for G,c!=0, g sign/cap (aBefore<aPred, 0<Mf<=m1+m2), area caps (m1,m2>0, 0<Mf<=m1+m2, |chi_i|<=1), mass-loss cap (m1,m2,Mf>0, non-shrinking area). No GW data. -/
 
 set_option linter.style.longLine false
 
