@@ -815,6 +815,70 @@ def ppDeclSignature (decl : Name) : MetaM String := do
   catch _ =>
     return toString ci.type
 
+private def unfoldProjectHeadExpr (env : Environment) (e : Expr) : Nat → MetaM Expr
+  | 0 => return e
+  | fuel + 1 => do
+    let e0 := e.consumeMData
+    let head := e0.getAppFn
+    match head with
+    | .const c us =>
+      if (`PhysProof).isPrefixOf c then
+        match env.find? c with
+        | some (.defnInfo d) =>
+          if d.levelParams.length == us.length then
+            let body := d.value.instantiateLevelParams d.levelParams us
+            let unfolded := mkAppN body e0.getAppArgs
+            let reduced := unfolded.headBeta
+            unfoldProjectHeadExpr env reduced fuel
+          else
+            return e
+        | _ => return e
+      else
+        return e
+    | _ => return e
+
+def ppUnfoldedSignature (decl : Name) : MetaM String := do
+  let env ← getEnv
+  let some ci := env.find? decl | return ""
+  try
+    let unfolded ← Meta.forallTelescope ci.type fun xs body => do
+      let body' ← unfoldProjectHeadExpr env body 12
+      Meta.mkForallFVars xs body'
+    let fmt ← withOptions (fun o => o.setBool `pp.unicode.fun true) <|
+      Meta.ppExpr unfolded
+    let s := fmt.pretty 100
+    return if s.length > 4096 then (s.take 4096).toString ++ " ..." else s
+  catch _ =>
+    ppDeclSignature decl
+
+def hasPreDividedRatLiteralInCone (env : Environment) (decl : Name) (maxSteps : Nat := 64) : Bool :=
+  Id.run do
+    let mut visited : Std.HashSet Name := {}
+    let mut queue : List Name := [decl]
+    let mut steps : Nat := 0
+    while !queue.isEmpty && steps < maxSteps do
+      match queue with
+      | [] => break
+      | cur :: rest =>
+        queue := rest
+        if visited.contains cur then continue
+        visited := visited.insert cur
+        steps := steps + 1
+        match env.find? cur with
+        | some (.defnInfo d) =>
+          let cs := d.value.getUsedConstants
+          if cs.any (fun c => c == ``Rat.divInt || c == ``Rat.mk') then
+            return true
+          for c in cs do
+            if (`PhysProof).isPrefixOf c && !visited.contains c then
+              queue := c :: queue
+        | some (.thmInfo t) =>
+          for c in t.type.getUsedConstants do
+            if (`PhysProof).isPrefixOf c && !visited.contains c then
+              queue := c :: queue
+        | _ => pure ()
+    return false
+
 def buildEnvManifestJson : TermElabM Json := do
   let t0 ← IO.monoMsNow
   let logPhase := fun (label : String) => do
@@ -1040,6 +1104,8 @@ def buildEnvManifestJson : TermElabM Json := do
     let prem ← PhysProof.ProbePremises.probeDeclarationPremises e.declName
     premByDecl := premByDecl.insert e.declName prem
     let sig ← ppDeclSignature e.declName
+    let unfoldedSig ← ppUnfoldedSignature e.declName
+    let hasRatLit := hasPreDividedRatLiteralInCone env e.declName
     let sigObj := Json.mkObj [
       ("unusedExplicitBinders", toJson (e.signals.unusedExplicitBinders.map toString)),
       ("syntacticallyVacuous", toJson e.signals.syntacticallyVacuous),
@@ -1062,6 +1128,9 @@ def buildEnvManifestJson : TermElabM Json := do
       ("detail", toJson e.detail),
       ("axioms", toJson e.axioms),
       ("signature", toJson sig),
+      ("unfoldedSignature", toJson unfoldedSig),
+      ("hasPreDividedRatLiteral", toJson hasRatLit),
+      ("scopeVector", e.scopeVector.toJson),
       ("signals", sigObj),
       ("premiseProbe", prem.toJson)
     ]

@@ -98,6 +98,102 @@ def computeSignals (decl : Name) : Term.TermElabM Signals := do
   let cheap ← ProbeDegenerate.cheapProof? decl
   return { unusedExplicitBinders := unused, syntacticallyVacuous := vac, cheaplyProvable := cheap }
 
+set_option genInjectivity false
+set_option genSizeOfSpec false
+
+inductive GeneralityAxis where
+  | unrestricted
+  | parameterizedRegime
+  | specialCaseOrSampled
+  | refutationCounterexample
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+inductive CanonicalObjectAxis where
+  | canonicalLaw
+  | algebraicSubstructure
+  | toySurrogate
+  | pureMathNa
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+inductive HypothesisLoadAxis where
+  | standardAxiomsOnly
+  | conditionalProjectAxioms
+  | sorryStatementOnly
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+inductive EmpiricalLeafAxis where
+  | nonEmpirical
+  | e3SummaryOrSampled
+  | e35ReducedHash
+  | e4ExhaustiveKernel
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+inductive TargetBindingAxis where
+  | directHeadline
+  | auxiliaryOrBridge
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+structure ScopeVector where
+  generality : GeneralityAxis
+  canonicalObject : CanonicalObjectAxis
+  hypothesisLoad : HypothesisLoadAxis
+  empiricalLeaf : EmpiricalLeafAxis
+  targetBinding : TargetBindingAxis
+  deriving BEq, Hashable, Inhabited, Repr, DecidableEq
+
+def ScopeVector.derive (pillar : String) (grade : Grade) (axioms : Array String) : ScopeVector :=
+  let gen : GeneralityAxis :=
+    match grade with
+    | .whole | .moreGeneral => .unrestricted
+    | .clauses | .conditionalOn => .parameterizedRegime
+    | .specialCase | .toyModel | .statementOnly => .specialCaseOrSampled
+    | .refutes => .refutationCounterexample
+  let isPureMath := pillar == "number-theory-zeta" || pillar == "operator-spectral"
+  let canon : CanonicalObjectAxis :=
+    match grade with
+    | .toyModel => .toySurrogate
+    | .clauses | .specialCase => .algebraicSubstructure
+    | _ => if isPureMath then .pureMathNa else .canonicalLaw
+  let hyp : HypothesisLoadAxis :=
+    if axioms.contains "sorryAx" || grade == .statementOnly then .sorryStatementOnly
+    else if !axioms.isEmpty || grade == .conditionalOn then .conditionalProjectAxioms
+    else .standardAxiomsOnly
+  let emp : EmpiricalLeafAxis :=
+    if pillar == "empirical-data" then .e3SummaryOrSampled else .nonEmpirical
+  { generality := gen, canonicalObject := canon, hypothesisLoad := hyp,
+    empiricalLeaf := emp, targetBinding := .directHeadline }
+
+def ScopeVector.toJson (sv : ScopeVector) : Json :=
+  let gStr : String := match sv.generality with
+    | .unrestricted => "unrestricted"
+    | .parameterizedRegime => "parameterized_regime"
+    | .specialCaseOrSampled => "special_case_or_sampled"
+    | .refutationCounterexample => "refutation_counterexample"
+  let cStr : String := match sv.canonicalObject with
+    | .canonicalLaw => "canonical_law"
+    | .algebraicSubstructure => "algebraic_substructure"
+    | .toySurrogate => "toy_surrogate"
+    | .pureMathNa => "pure_math_na"
+  let hStr : String := match sv.hypothesisLoad with
+    | .standardAxiomsOnly => "standard_axioms_only"
+    | .conditionalProjectAxioms => "conditional_project_axioms"
+    | .sorryStatementOnly => "sorry_statement_only"
+  let eStr : String := match sv.empiricalLeaf with
+    | .nonEmpirical => "non_empirical"
+    | .e3SummaryOrSampled => "e3_summary_or_sampled"
+    | .e35ReducedHash => "e35_reduced_hash"
+    | .e4ExhaustiveKernel => "e4_exhaustive_kernel"
+  let tStr : String := match sv.targetBinding with
+    | .directHeadline => "direct_headline"
+    | .auxiliaryOrBridge => "auxiliary_or_bridge"
+  Json.mkObj [
+    ("generality_and_bound", Lean.toJson gStr),
+    ("canonical_object_fidelity", Lean.toJson cStr),
+    ("hypothesis_and_axiom_load", Lean.toJson hStr),
+    ("empirical_grade_and_leaf_ratio", Lean.toJson eStr),
+    ("target_declaration_binding", Lean.toJson tStr)
+  ]
+
 structure Entry where
   declName : Name
   pillar : String
@@ -107,6 +203,7 @@ structure Entry where
   notVerified : String := ""
   axioms : Array String
   signals : Signals := {}
+  scopeVector : ScopeVector := ScopeVector.derive "" .whole #[]
   deriving BEq, Inhabited, Repr
 
 initialize headlineScopeExt : SimplePersistentEnvExtension Entry (Array Entry) ←
@@ -187,7 +284,8 @@ def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : St
       declaration gets exactly one"
   let entry : Entry :=
     { declName := decl, pillar := pillar, source := source, grade := grade, detail := detail,
-      notVerified := notVerified, axioms := actual, signals := signals }
+      notVerified := notVerified, axioms := actual, signals := signals,
+      scopeVector := ScopeVector.derive pillar grade actual }
   modifyEnv (headlineScopeExt.addEntry · entry)
 
 declare_syntax_cat headlineScopeVal
@@ -271,6 +369,7 @@ def Entry.toReportJson (e : Entry) : Json :=
     ("detail", toJson e.detail),
     ("notVerified", toJson e.notVerified),
     ("axioms", toJson e.axioms),
+    ("scopeVector", e.scopeVector.toJson),
     ("unusedExplicitBinders", toJson (e.signals.unusedExplicitBinders.map (·.toString))),
     ("syntacticallyVacuous", toJson e.signals.syntacticallyVacuous),
     ("cheaplyProvable", match e.signals.cheaplyProvable with
