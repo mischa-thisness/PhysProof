@@ -702,6 +702,7 @@ import PhysProof.Foundations.Pregeometry.EuclideanEPRLSimplicity
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.FiniteCommutantEvolution
 import PhysProof.Foundations.Pregeometry.FlatFourDimDiamondActionLimit
+import PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
@@ -1776,6 +1777,7 @@ import PhysProof.Targets.NeuralControl.KernelReplay.Quadrotor6DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Symplectic4DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Toffoli3Q6DCert
 import PhysProof.Targets.NeuralControl.KernelReplay.Wave3UnstableCtrlCert
+import PhysProof.Targets.NeuralControl.PendulumCellSoundness
 import PhysProof.Targets.NeuralControl.RealBridge
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness

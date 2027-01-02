@@ -375,10 +375,12 @@ import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
+import PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
+import PhysProof.Targets.NeuralControl.PendulumCellSoundness
 import PhysProof.Foundations.Holography.EchoLineWidthBound
 import PhysProof.Foundations.Holography.KerrAreaGrowthRatio
 
-/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 469 root headlines (520 total with the gates in Shards/). -/
+/-! Headline Scope Ledger — Graded scope and kernel axiom ledger for 472 root headlines (523 total with the gates in Shards/). -/
 
 set_option linter.style.longLine false
 
@@ -3766,6 +3768,27 @@ headline_scope PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRa
   (axioms := [])
   (not_verified := "Hawking's area theorem and Einstein's equations, the area formula itself, the fit behind a prediction, and every measured merger.")
 
+headline_scope PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+  (pillar := "gravity-holography")
+  (source := "Own exact formula for flat-slice de Sitter space in 4D: the chance that two random events in a diamond are in order. Flat value 1/10: Myrheim, Meyer; small-diamond expansion: Roy, Sinha, Surya.")
+  (grade := special_case "every causal diamond in flat-slice de Sitter space (4D)")
+  (axioms := [])
+  (not_verified := "Other curved spacetimes, other shapes of region, other dimensions, a random number of events, and any observation.")
+
+headline_scope PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+  (pillar := "gravity-holography")
+  (source := "Own sample size: in a diamond of one Hubble time, 33,200 random events tell expanding from flat 4D space, each with an error of at most 1 in 20, by the share of ordered pairs alone. Tail: Hoeffding.")
+  (grade := special_case "upright diamonds, H T = 1, fixed number N >= 33200")
+  (axioms := [])
+  (not_verified := "That fewer events don't suffice, an unknown size of the diamond, other curvature, a random number of events, and any observation.")
+
+headline_scope PhysProof.NeuralControl.q30_flow_step_sound
+  (pillar := "classical-pde")
+  (source := "Own bound on whole numbers: one decision of 0.2 time units, with a disturbance, encloses every motion of the ideal pendulum equation that starts in a cell, also between the two samples.")
+  (grade := clauses "one step, result marked ok, constant torque")
+  (axioms := [])
+  (not_verified := "That a motion exists, friction, motor delay, overflow of machine numbers, a check of any network, and any real pendulum.")
+
 headline_scope PhysProof.Gravity.SameFactorForMatter.same_factor_of_exchange
   (pillar := "gravity-holography")
   (source := "Jacobson (1995) for the heat rule on local horizons. The step for two kinds of matter that swap energy is ours.")
@@ -3835,7 +3858,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_of_axiom
   (grade := whole)
   (axioms := ["PhysProof.constructive_yang_mills_existence_axiom"])
 
-assert_headline_scope_count 469
+assert_headline_scope_count 472
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

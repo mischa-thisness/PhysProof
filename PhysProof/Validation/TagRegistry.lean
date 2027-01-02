@@ -294,6 +294,8 @@ import PhysProof.Physics.Quantum.HarmonicLatticeAreaLawND
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 import PhysProof.Physics.CondensedMatter.GaplessBundle3DAreaViolation
 import PhysProof.Foundations.Pregeometry.FourEventOrderOnlyTest
+import PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
+import PhysProof.Targets.NeuralControl.PendulumCellSoundness
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -5935,6 +5937,23 @@ add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Holography.KerrAreaG
 add_to_lit_ref BIB "Hawking1971" "areas and lost mass" PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
 assert_premises_not_refutable PhysProof.Holography.KerrAreaGrowthRatio.kerr_merger_areaGrowthRatio_upper_bound
 
+add_to_phys_tag "PP-0606" "Order in expanding space" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+add_to_lit_ref BIB "Myrheim1978" "flat value 1/10" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+add_to_lit_ref BIB "Meyer1988" "flat value 1/10" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+add_to_lit_ref BIB "RoySinhaSurya2013" "small-diamond expansion" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+assert_premises_not_refutable PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+
+add_to_phys_tag "PP-0607" "Flat or expanding, 4D" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+add_to_phys_tier kernel_pure "gravity-holography" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+add_to_lit_ref BIB "RoySinhaSurya2013" "small-diamond expansion" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+add_to_lit_ref BIB "Hoeffding1963" "tail bound" PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+assert_premises_not_refutable PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+
+add_to_phys_tag "PP-0609" "Pendulum step, enclosed" PhysProof.NeuralControl.q30_flow_step_sound
+add_to_phys_tier kernel_pure "classical-pde" PhysProof.NeuralControl.q30_flow_step_sound
+assert_premises_not_refutable PhysProof.NeuralControl.q30_flow_step_sound
+
 add_to_lit_ref BIB "ElingGuedensJacobson2006" "the first-order step" PhysProof.Gravity.SameFactorEverywhere.density_constant
 add_to_lit_ref BIB "Jacobson1995" "G = 1/(4ħη)" PhysProof.Gravity.StrengthOfGravityFromEntropy.weighing_fixes_entropy_per_area
 
@@ -6745,5 +6764,60 @@ register_nontrivial_witness
   PhysProof.HigherCurvatureWeakFieldYukawa.exampleDustStressField
   PhysProof.TagRegistry.dustBall_density_falls_off
   "a static round ball of dust that gets thinner from the middle outwards"
+
+noncomputable def pendulumArcAngle : ℝ → ℝ :=
+  fun t => 2998 / 10000 + (209 / 20000) * t - (209 / 4000) * t ^ 2
+
+noncomputable def pendulumArcSpeed : ℝ → ℝ :=
+  fun t => 209 / 20000 - (209 / 2000) * t
+
+theorem pendulumArc_solves :
+    PhysProof.NeuralControl.PendulumIntervalODE pendulumArcAngle pendulumArcSpeed 0
+      PhysProof.NeuralControl.decisionPeriod
+      (PhysProof.NeuralControl.torqueReal ⟨0, by omega⟩) (1 / 200) :=
+  PhysProof.NeuralControl.pendulum_witnesses_and_controls.2.2.2.2.2.1
+
+theorem pendulumArc_leaves_between_samples :
+    |pendulumArcAngle 0| ≤ 3 / 10 ∧ |pendulumArcAngle (1 / 5)| ≤ 3 / 10 ∧
+      3 / 10 < |pendulumArcAngle (1 / 10)| := by
+  unfold pendulumArcAngle
+  norm_num
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.PendulumIntervalODE
+  PhysProof.TagRegistry.pendulumArc_solves
+  PhysProof.TagRegistry.pendulumArc_leaves_between_samples
+  "a swing inside 0.3 at both samples and outside 0.3 between them"
+
+theorem quarterTurn_in_cell :
+    PhysProof.NeuralControl.InAngleCellWithShift 4 2 1 (2 * Real.pi + Real.pi / 4) := by
+  have h := Real.pi_pos
+  constructor <;> norm_num <;> linarith
+
+theorem quarterTurn_not_in_first_cell :
+    ¬ PhysProof.NeuralControl.InAngleCellWithShift 4 0 1 (2 * Real.pi + Real.pi / 4) := by
+  have h := Real.pi_pos
+  rintro ⟨-, h2⟩
+  norm_num at h2
+  linarith
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.InAngleCellWithShift
+  PhysProof.TagRegistry.quarterTurn_in_cell
+  PhysProof.TagRegistry.quarterTurn_not_in_first_cell
+  "one full turn and an eighth: in the third of four cells, not in the first"
+
+theorem speedTwo_in_last_cell : PhysProof.NeuralControl.InVelCell 4 3 2 := by
+  constructor <;> norm_num [PhysProof.NeuralControl.omegaMax]
+
+theorem speedTwo_not_in_first_cell : ¬ PhysProof.NeuralControl.InVelCell 4 0 2 := by
+  rintro ⟨-, h2⟩
+  norm_num [PhysProof.NeuralControl.omegaMax] at h2
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.InVelCell
+  PhysProof.TagRegistry.speedTwo_in_last_cell
+  PhysProof.TagRegistry.speedTwo_not_in_first_cell
+  "speed 2 lies in the last of four cells between -2.5 and 2.5, not in the first"
 
 end PhysProof.TagRegistry
