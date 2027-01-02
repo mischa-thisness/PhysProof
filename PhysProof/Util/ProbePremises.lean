@@ -246,6 +246,36 @@ def combinedNonStandardAxioms (a b : Name) : CoreM (Array String) := do
       merged := merged.push ax
   return merged.qsort (· < ·)
 
+def witnessProofCoupled (env : Environment) (targetType witnessDecl nontrivialProof : Name) : Bool :=
+  let targetNorm := (privateToUserName? targetType).getD targetType
+  let witnessNorm := (privateToUserName? witnessDecl).getD witnessDecl
+  let pfNorm := (privateToUserName? nontrivialProof).getD nontrivialProof
+  if witnessNorm == pfNorm then true
+  else
+    let pfConsts : Std.HashSet Name :=
+      match env.find? nontrivialProof with
+      | none => {}
+      | some ci =>
+        let acc := ci.type.getUsedConstants.foldl
+          (fun s c => s.insert ((privateToUserName? c).getD c)) {}
+        match ci.value? with
+        | some v => v.getUsedConstants.foldl
+            (fun s c => s.insert ((privateToUserName? c).getD c)) acc
+        | none => acc
+    if pfConsts.contains witnessNorm then true
+    else
+      match env.find? witnessDecl with
+      | none => false
+      | some wci =>
+        let rawConsts := match wci.value? with
+          | some wv => wci.type.getUsedConstants ++ wv.getUsedConstants
+          | none => wci.type.getUsedConstants
+        let wProj := rawConsts.filter fun c =>
+          let cn := (privateToUserName? c).getD c
+          PhysProof.ProjectScope.isProjectDecl env c &&
+            cn != witnessNorm && cn != targetNorm && !targetNorm.isPrefixOf cn
+        wProj.any fun c => pfConsts.contains ((privateToUserName? c).getD c)
+
 def registerWitness (targetType witnessDecl nontrivialProof : Name) (note : String) :
     TermElabM Unit := do
   if note.isEmpty || note.length > 120 then
@@ -264,6 +294,10 @@ def registerWitness (targetType witnessDecl nontrivialProof : Name) (note : Stri
   if isVac then
     throwError "register_nontrivial_witness failed: '{pfNorm}' has a syntactically \
       vacuous conclusion (assert_not_vacuous refuses it)."
+  let envCoupled ← getEnv
+  unless witnessProofCoupled envCoupled targetType witnessDecl nontrivialProof do
+    throwError "register_nontrivial_witness failed: '{pfNorm}' is not coupled to witness \
+      '{witnessNorm}' (neither its type nor proof references '{witnessNorm}' or its project subject)."
   let axs ← combinedNonStandardAxioms witnessDecl nontrivialProof
   if axs.contains "sorryAx" then
     throwError "register_nontrivial_witness failed: witness '{witnessNorm}' or proof '{pfNorm}' \
@@ -506,11 +540,19 @@ private theorem _pp_sampleNontrivial : _pp_sampleWitness.carrier > 1 := by decid
 
 private theorem _pp_vacuousControl : True := trivial
 
+private theorem _pp_decoupledControl : (1 : Nat) ≠ 2 := by decide
+
 /--
 error: register_nontrivial_witness failed: '_pp_vacuousControl' has a syntactically vacuous conclusion (assert_not_vacuous refuses it).
 -/
 #guard_msgs (whitespace := lax) in
 register_nontrivial_witness _pp_SampleSpace _pp_sampleWitness _pp_vacuousControl "vacuous proof rejected"
+
+/--
+error: register_nontrivial_witness failed: '_pp_decoupledControl' is not coupled to witness '_pp_sampleWitness' (neither its type nor proof references '_pp_sampleWitness' or its project subject).
+-/
+#guard_msgs (whitespace := lax) in
+register_nontrivial_witness _pp_SampleSpace _pp_sampleWitness _pp_decoupledControl "decoupled proof rejected"
 
 private def _pp_wrapped_contradiction : Prop :=
   ∀ (n : Nat), n = 0 → n = 1 → 2 + 2 = 5

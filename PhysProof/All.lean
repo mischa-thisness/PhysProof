@@ -971,6 +971,10 @@ import PhysProof.Physics.CondensedMatter.TorsionalFiniteMotion
 import PhysProof.Physics.CondensedMatter.TorsionalLocalPotential
 import PhysProof.Physics.CondensedMatter.TorsionalPotentialError
 import PhysProof.Physics.CondensedMatter.TorsionalResonance
+import PhysProof.Physics.Contracts.FlagshipBridges
+import PhysProof.Physics.Contracts.QuantumDynamics
+import PhysProof.Physics.Contracts.ScaleCovariance
+import PhysProof.Physics.Contracts.ThermoScaleContract
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
 import PhysProof.Physics.Cosmology.CyclicUniverse.CommensurabilityOrigin
