@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added (round eight, last Lean part, and round nine, second part, 1 January 2027)
+- **2 Modules, 3 Headlines `PP-0606`, `PP-0607` and `PP-0609` (no axioms of the project, no `sorry`):**
+  - *Order in expanding space (`FourDimDeSitterOrderingFractionGap.lean`, `PP-0606` and `PP-0607`):* the exact chance that two random events in a diamond are in order, for space that expands at a constant rate, in four dimensions. It always lies above the flat value 1/10. For a diamond of one Hubble time, 33,200 events tell the two spaces apart, wrong at most once in twenty. The flat value is known from Myrheim and Meyer, the first correction from Roy, Sinha and Surya.
+  - *What is not shown:* other curved spaces, a random number of events, and any observation.
+  - *One checked step of a pendulum (`PendulumCellSoundness.lean`, `PP-0609`):* a calculation with whole numbers encloses every motion of the ideal pendulum equation that starts in a cell, for one decision of 0.2 time units, also between the samples. The file also proves what would follow if a whole certificate passes for a network.
+  - *What is not shown:* that any network passes. None has in Lean yet. Friction, late motors and real pendulums are left out.
+- **3 Examples for Conditions (`TagRegistry.lean`):** one for each condition of the pendulum step, among them an arc that is inside the limit at both samples and outside between them.
+- **2 References,** each looked up at Crossref and arXiv.
+
 ### Added (round nine, first part, 1 January 2027)
 - **2 Modules, 2 Headlines `PP-0604` and `PP-0605` (no axioms of the project, no `sorry`):**
   - *Lines and echoes (`EchoLineWidthBound.lean`, `PP-0604`):* evenly spaced lines of one Lorentzian shape in a spectrum add up to the same curve as echoes that fade by a fixed factor. So an upper limit on the strength of the first echo is a lower limit on the width of the lines. A textbook sum (Poisson), known for light between two mirrors.

@@ -3121,4 +3121,19 @@ alignment:
       module: PhysProof.Foundations.Holography.KerrAreaGrowthRatio
       status: clauses
       note: "PP-0605; gravity-holography; the area formula is put in; no measured merger"
+    - source: "Own exact formula; the value 1/10 for flat space is from Myrheim (1978) and Meyer (1988), the expansion for small diamonds from Roy, Sinha and Surya (2013): in four-dimensional de Sitter space with flat slices, the chance that two events, spread at random by volume in any causal diamond, are in causal order is one explicit function of a single number that the diamond's two end points fix"
+      lean: PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.deSitter4DiamondLaw_exact_orderingFraction
+      module: PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
+      status: special_case
+      note: "PP-0606; gravity-holography; this one family of curved spaces in four dimensions; no observation"
+    - source: "Own sample size with Hoeffding's (1963) bound: for an upright diamond that lasts one Hubble time and at least 33,200 independent random events, the share of pairs in causal order falls on the wrong side of a fixed threshold with probability at most 1/20, for de Sitter space and for flat space"
+      lean: PhysProof.Pregeometry.FourDimDeSitterOrderingFractionGap.upright_deSitter4_unit_curvature_explicit_sample_size
+      module: PhysProof.Foundations.Pregeometry.FourDimDeSitterOrderingFractionGap
+      status: special_case
+      note: "PP-0607; gravity-holography; a fixed number of events; not shown that fewer are too few"
+    - source: "Own bound on whole numbers: if the computed step for a cell of angles and speeds is marked ok, every motion of the ideal pendulum equation with a bounded disturbance and constant torque that starts in the cell stays in the computed box for 0.2 time units and ends in one of the named cells"
+      lean: PhysProof.NeuralControl.q30_flow_step_sound
+      module: PhysProof.Targets.NeuralControl.PendulumCellSoundness
+      status: clauses
+      note: "PP-0609; classical-pde; one step; no network, no friction and no real pendulum"
 acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), vendored openai/math OAIMath (9,616 files, Apache-2.0), and vendored openai/math OAI.MathematicalPhysics.VacuumCollapse (4,298 files, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
