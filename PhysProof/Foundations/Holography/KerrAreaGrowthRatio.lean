@@ -1,4 +1,5 @@
 import PhysProof.Foundations.Holography.KerrAreaSpinBridge
+import PhysProof.Foundations.Metatheory.StatementCoupling
 import Mathlib.Util.AssertNoSorry
 
 /-! Kerr Area Growth Ratio — Equivalence properties of normalized merger area growth g and exact no-energy-gain upper bounds on final area, fractional growth, g, and Hawking radiative efficiency from KerrAreaSpinBridge. -/
@@ -552,6 +553,21 @@ assert_no_sorry spinless_merger_g_explicit_mass_bound
 assert_no_sorry spinning_merger_area_growth_bounds
 assert_no_sorry hawking_radiative_efficiency_ceilings
 assert_no_sorry kerr_area_growth_witnesses_and_controls
+
+assert_statement_coupled areaGrowthRatio_sign_and_prediction_iff
+  [areaGrowthRatio]
+assert_statement_coupled kerrAreaPhysical_le_lossless_spinless
+  [kerrAreaPhysical]
+assert_statement_coupled kerr_merger_areaGrowthRatio_upper_bound
+  [areaGrowthRatio, kerrBinaryInitialArea, kerrAreaPhysical]
+assert_statement_coupled spinless_merger_area_growth_bounds
+  [kerrBinaryInitialArea, kerrAreaDelta, kerrAreaPhysical]
+assert_statement_coupled spinless_merger_g_explicit_mass_bound
+  [areaGrowthRatio, kerrBinaryInitialArea, kerrAreaPhysical]
+assert_statement_coupled spinning_merger_area_growth_bounds
+  [kerrBinaryInitialArea, kerrAreaDelta, kerrAreaPhysical]
+assert_statement_coupled hawking_radiative_efficiency_ceilings
+  [kerrBinaryInitialArea, kerrAreaPhysical, Real.sqrt]
 
 end KerrAreaGrowthRatio
 end Holography

@@ -9,6 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Foundations.Metatheory.StatementCoupling
 
 /-! Echo Line-Width Bound — Textbook identity equating a periodic Lorentzian comb, the closed-form Poisson kernel, and the exponentially damped cosine echo series, yielding the echo-amplitude lower bound on line width. -/
 
@@ -656,6 +657,19 @@ assert_no_sorry echo_amplitude_le_iff_width_ge
 assert_no_sorry echo_upper_limit_forces_positive_width
 assert_no_sorry poisson_kernel_sharp_bounds_and_peak
 assert_no_sorry echo_line_width_witness_and_divergence_controls
+
+assert_statement_coupled lorentzian_comb_hasSum_poisson_kernel
+  [HasSum, Real.sinh, Real.cosh, Real.cos]
+assert_statement_coupled echo_cosine_series_hasSum_poisson_kernel
+  [HasSum, Real.exp, Real.cos, Real.sinh, Real.cosh]
+assert_statement_coupled lorentzian_comb_tsum_eq_echo_cosine_tsum
+  [lorentzianCombTerm, echoCosineTerm]
+assert_statement_coupled echo_amplitude_le_iff_width_ge
+  [Real.exp, Real.log]
+assert_statement_coupled echo_upper_limit_forces_positive_width
+  [Real.exp, Real.log]
+assert_statement_coupled poisson_kernel_sharp_bounds_and_peak
+  [poissonKernelClosed, Real.sinh, Real.cosh]
 
 end EchoLineWidthBound
 end Holography
