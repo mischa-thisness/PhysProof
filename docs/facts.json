@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "f034f8dbc704c35e4a8c954e08356c26638cf4e4",
+  "measured_on_top_of": "a1ede9d51b91b9718931c7f31de431e88beb9cb6",
   "facts": {
     "project_lean_files": {
       "value": "2323",
@@ -43,7 +43,7 @@
       "command": "grep -cE '^ +status: (whole|clauses|special_case|conditional_on|toy_model|refutes)$' formalization.yaml"
     },
     "citation_lock_entries": {
-      "value": "822",
+      "value": "833",
       "command": "python3 -c \"import json; print(len(json.load(open('citation_lock.json', encoding='utf-8'))['entries']))\""
     },
     "bibliography_entries": {
