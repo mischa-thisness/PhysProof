@@ -594,31 +594,21 @@ def CellCertValid {nθ nω : ℕ} (cert : CellCert nθ nω) : Prop :=
       ∀ (i' : Fin nθ) (j' : Fin nω), InFlowEndCells nθ nω res i' j' →
         cert.stay i' j' = true)
 
-theorem argmaxFin9_spec (y : Fin 9 → Int) :
-    ∀ j : Fin 9,
-      y j ≤ y (argmaxFin9 y) ∧
-      (j.val < (argmaxFin9 y).val → y j < y (argmaxFin9 y)) := by
-  sorry
-
 theorem checkTrigTable_sound {mTrig : ℕ} (tbl : TrigTable mTrig) (hm : 0 < mTrig)
     (hChk : ∀ m : Fin mTrig, checkTrigTableEntry tbl m = true) :
-    TrigTableValid tbl (1 / 4096 + 1 / 1000000) := by
+    TrigTableValid tbl (1 / 4096 + 1 / 1000000) ∧
+    ∀ (ρθ θ : ℝ) (m : Fin mTrig), AngleBinConsistent mTrig ρθ θ m →
+      |toRealQ411 (tbl.sinTab m) - Real.sin θ| ≤
+        1 / 4096 + 1 / 1000000 + trigBinHalfWidth mTrig + ρθ ∧
+      |toRealQ411 (tbl.cosTab m) - Real.cos θ| ≤
+        1 / 4096 + 1 / 1000000 + trigBinHalfWidth mTrig + ρθ := by
   sorry
 
-theorem trig_table_sensor_fidelity {mTrig : ℕ} (tbl : TrigTable mTrig)
-    (entryTol ρθ θ : ℝ) (m : Fin mTrig)
-    (hTrig : TrigTableValid tbl entryTol)
-    (hBin : AngleBinConsistent mTrig ρθ θ m) :
-    |toRealQ411 (tbl.sinTab m) - Real.sin θ| ≤ entryTol + trigBinHalfWidth mTrig + ρθ ∧
-    |toRealQ411 (tbl.cosTab m) - Real.cos θ| ≤ entryTol + trigBinHalfWidth mTrig + ρθ := by
-  sorry
-
-theorem q411_box_ibp_sound {h1 h2 : ℕ} (net : Q411Net h1 h2) (box : InputBox3)
-    (sQ cQ wQ : Int)
-    (hs : box.sLo ≤ sQ ∧ sQ ≤ box.sHi)
-    (hc : box.cLo ≤ cQ ∧ cQ ≤ box.cHi)
-    (hw : box.wLo ≤ wQ ∧ wQ ≤ box.wHi) :
-    q411BoxIbpAllowed net box (evalQ411Net net sQ cQ wQ) = true := by
+theorem q411_box_ibp_cell_allowed_sound {h1 h2 mTrig nθ nω : ℕ}
+    (net : Q411Net h1 h2) (tbl : TrigTable mTrig)
+    (allowed : Fin nθ → Fin nω → Fin 9 → Bool)
+    (hBox : CellAllowedByBoxIbp net tbl allowed) :
+    CellAllowedSound net tbl nθ nω rhoTheta rhoOmega allowed := by
   sorry
 
 theorem q411_mirror_strict_allowed_sound {p1 p2 : ℕ} (net : Q411Net (2 * p1) (2 * p2))
@@ -628,13 +618,6 @@ theorem q411_mirror_strict_allowed_sound {p1 p2 : ℕ} (net : Q411Net (2 * p1) (
     (hc : (mirrorBox box).cLo ≤ cQ ∧ cQ ≤ (mirrorBox box).cHi)
     (hw : (mirrorBox box).wLo ≤ wQ ∧ wQ ≤ (mirrorBox box).wHi) :
     q411BoxIbpStrictAllowed net box (mirrorFin9 (evalQ411Net net sQ cQ wQ)) = true := by
-  sorry
-
-theorem q411_box_ibp_cell_allowed_sound {h1 h2 mTrig nθ nω : ℕ}
-    (net : Q411Net h1 h2) (tbl : TrigTable mTrig)
-    (allowed : Fin nθ → Fin nω → Fin 9 → Bool)
-    (hBox : CellAllowedByBoxIbp net tbl allowed) :
-    CellAllowedSound net tbl nθ nω rhoTheta rhoOmega allowed := by
   sorry
 
 theorem pendulum_gronwall_cosh_sinh_enclosure
@@ -656,15 +639,6 @@ theorem pendulum_gronwall_cosh_sinh_enclosure
           δ * Real.sinh (t - t₀) := by
   sorry
 
-theorem pendulum_c2_chord_sag_bound (f f' : ℝ → ℝ) (a b M : ℝ)
-    (hCont : ContinuousOn f (Set.Icc a b))
-    (hDeriv : ∀ t ∈ Set.Ioo a b, HasDerivAt f (f' t) t)
-    (hLip : ∀ t ∈ Set.Ioo a b, ∃ d : ℝ, HasDerivAt f' d t ∧ |d| ≤ M) :
-    ∀ t ∈ Set.Icc a b,
-      min (f a) (f b) - M * (b - a) ^ 2 / 8 ≤ f t ∧
-      f t ≤ max (f a) (f b) + M * (b - a) ^ 2 / 8 := by
-  sorry
-
 theorem q30_flow_step_sound {nθ nω : ℕ} (deltaQ30 : Int)
     (i : Fin nθ) (j : Fin nω) (k : Fin 9)
     (θ ω : ℝ → ℝ) (t₀ δ : ℝ) (kShift : Int)
@@ -682,24 +656,6 @@ theorem q30_flow_step_sound {nθ nω : ℕ} (deltaQ30 : Int)
       θ t - (kShift : ℝ) * (2 * Real.pi) ≤ toRealQ30 res.thetaHullHi ∧
       toRealQ30 res.omegaHullLo ≤ ω t ∧
       ω t ≤ toRealQ30 res.omegaHullHi) := by
-  sorry
-
-theorem pendulum_stay_from_target_box {h1 h2 mTrig nθ nω : ℕ}
-    (hnθ : 0 < nθ) (hnω : 0 < nω)
-    (net : Q411Net h1 h2) (tbl : TrigTable mTrig) (cert : CellCert nθ nω)
-    (ρθ ρω δ : ℝ) (θ ω : ℝ → ℝ) (u : ℕ → Fin 9) (m : ℕ → Fin mTrig) (wQ : ℕ → Int)
-    (n : Int)
-    (hCert : CellCertValid cert)
-    (hAllowed : CellAllowedSound net tbl nθ nω ρθ ρω cert.allowed)
-    (hOde : PendulumZOHSolution θ ω δ u)
-    (hδ : δ ≤ toRealQ30 cert.deltaQ30)
-    (hCtrl : ∀ k : ℕ,
-      SensorConsistent mTrig ρθ ρω
-        (θ ((k : ℝ) * decisionPeriod)) (ω ((k : ℝ) * decisionPeriod)) (m k) (wQ k) ∧
-      u k = evalQ411Net net (tbl.sinTab (m k)) (tbl.cosTab (m k)) (wQ k))
-    (hInit : |θ 0 - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧ |ω 0| ≤ targetRadius) :
-    ∀ t : ℝ, 0 ≤ t →
-      |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius := by
   sorry
 
 theorem pendulum_cell_cert_soundness {h1 h2 mTrig nθ nω : ℕ}
@@ -724,99 +680,75 @@ theorem pendulum_cell_cert_soundness {h1 h2 mTrig nθ nω : ℕ}
           |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius := by
   sorry
 
-theorem pendulum_q30_box_ibp_cert_soundness {h1 h2 mTrig nθ nω : ℕ}
-    (net : Q411Net h1 h2) (tbl : TrigTable mTrig) (cert : CellCert nθ nω)
-    (δ : ℝ) (θ ω : ℝ → ℝ) (u : ℕ → Fin 9) (m : ℕ → Fin mTrig) (wQ : ℕ → Int)
-    (i₀ : Fin nθ) (j₀ : Fin nω)
+theorem pendulum_q30_box_ibp_cert_from_start_box {h1 h2 mTrig nθ nω : ℕ}
+    (hnθ : 0 < nθ) (hnω : 0 < nω)
+    (net : Q411Net h1 h2) (tbl : TrigTable mTrig) (cert : CellCert nθ nω) (entryTol : ℝ)
     (hCert : CellCertValid cert)
     (hBox : CellAllowedByBoxIbp net tbl cert.allowed)
-    (hOde : PendulumZOHSolution θ ω δ u)
-    (hδ : δ ≤ toRealQ30 cert.deltaQ30)
-    (hCtrl : ∀ k : ℕ,
-      SensorConsistent mTrig rhoTheta rhoOmega
-        (θ ((k : ℝ) * decisionPeriod)) (ω ((k : ℝ) * decisionPeriod)) (m k) (wQ k) ∧
-      u k = evalQ411Net net (tbl.sinTab (m k)) (tbl.cosTab (m k)) (wQ k))
-    (hGood : cert.good i₀ j₀ = true)
-    (hInit : InCell nθ nω i₀ j₀ (θ 0) (ω 0)) :
-    ∃ k : ℕ, k ≤ cert.rank i₀ j₀ ∧ k ≤ cert.maxRank ∧
-      ∃ n : Int,
-        |θ ((k : ℝ) * decisionPeriod) - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧
-        |ω ((k : ℝ) * decisionPeriod)| ≤ targetRadius ∧
-        ∀ t : ℝ, (k : ℝ) * decisionPeriod ≤ t →
-          |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius := by
-  sorry
-
-theorem pendulum_cell_cert_from_start_box {h1 h2 mTrig nθ nω : ℕ}
-    (hnθ : 0 < nθ) (hnω : 0 < nω)
-    (net : Q411Net h1 h2) (tbl : TrigTable mTrig) (cert : CellCert nθ nω)
-    (entryTol ρθ ρω δ : ℝ) (θ ω : ℝ → ℝ) (u : ℕ → Fin 9) (m : ℕ → Fin mTrig) (wQ : ℕ → Int)
-    (hCert : CellCertValid cert)
-    (hAllowed : CellAllowedSound net tbl nθ nω ρθ ρω cert.allowed)
     (hStartGood : ∀ (i : Fin nθ) (j : Fin nω), isStartCell nθ nω i j = true →
       cert.good i j = true)
-    (hTrig : TrigTableValid tbl entryTol)
-    (hOde : PendulumZOHSolution θ ω δ u)
-    (hδ : δ ≤ toRealQ30 cert.deltaQ30)
-    (hCtrl : ∀ k : ℕ,
-      SensorConsistent mTrig ρθ ρω
-        (θ ((k : ℝ) * decisionPeriod)) (ω ((k : ℝ) * decisionPeriod)) (m k) (wQ k) ∧
-      u k = evalQ411Net net (tbl.sinTab (m k)) (tbl.cosTab (m k)) (wQ k))
-    (hStart : (∃ n₀ : Int, |θ 0 - (2 * (n₀ : ℝ) + 1) * Real.pi| ≤ startRadius) ∧
-      |ω 0| ≤ startRadius) :
-    (∃ k : ℕ, k ≤ cert.maxRank ∧
-      ∃ n : Int,
-        |θ ((k : ℝ) * decisionPeriod) - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧
-        |ω ((k : ℝ) * decisionPeriod)| ≤ targetRadius ∧
-        ∀ t : ℝ, (k : ℝ) * decisionPeriod ≤ t →
+    (hTrig : TrigTableValid tbl entryTol) :
+    ∀ (δ : ℝ) (θ ω : ℝ → ℝ) (u : ℕ → Fin 9) (m : ℕ → Fin mTrig) (wQ : ℕ → Int),
+      PendulumZOHSolution θ ω δ u →
+      δ ≤ toRealQ30 cert.deltaQ30 →
+      (∀ k : ℕ,
+        SensorConsistent mTrig rhoTheta rhoOmega
+          (θ ((k : ℝ) * decisionPeriod)) (ω ((k : ℝ) * decisionPeriod)) (m k) (wQ k) ∧
+        u k = evalQ411Net net (tbl.sinTab (m k)) (tbl.cosTab (m k)) (wQ k)) →
+      (∀ (i₀ : Fin nθ) (j₀ : Fin nω),
+        cert.good i₀ j₀ = true → InCell nθ nω i₀ j₀ (θ 0) (ω 0) →
+        ∃ k : ℕ, k ≤ cert.rank i₀ j₀ ∧ k ≤ cert.maxRank ∧
+          ∃ n : Int,
+            |θ ((k : ℝ) * decisionPeriod) - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧
+            |ω ((k : ℝ) * decisionPeriod)| ≤ targetRadius ∧
+            ∀ t : ℝ, (k : ℝ) * decisionPeriod ≤ t →
+              |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius) ∧
+      (((∃ n₀ : Int, |θ 0 - (2 * (n₀ : ℝ) + 1) * Real.pi| ≤ startRadius) ∧
+          |ω 0| ≤ startRadius) →
+        ∃ k : ℕ, k ≤ cert.maxRank ∧
+          ∃ n : Int,
+            |θ ((k : ℝ) * decisionPeriod) - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧
+            |ω ((k : ℝ) * decisionPeriod)| ≤ targetRadius ∧
+            ∀ t : ℝ, (k : ℝ) * decisionPeriod ≤ t →
+              |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius) ∧
+      (∀ (n : Int),
+        (|θ 0 - 2 * Real.pi * (n : ℝ)| ≤ targetRadius ∧ |ω 0| ≤ targetRadius) →
+        ∀ t : ℝ, 0 ≤ t →
           |θ t - 2 * Real.pi * (n : ℝ)| ≤ stayRadius ∧ |ω t| ≤ stayRadius) ∧
-    (∀ k : ℕ,
-      |toRealQ411 (tbl.sinTab (m k)) - Real.sin (θ ((k : ℝ) * decisionPeriod))| ≤
-        entryTol + trigBinHalfWidth mTrig + ρθ ∧
-      |toRealQ411 (tbl.cosTab (m k)) - Real.cos (θ ((k : ℝ) * decisionPeriod))| ≤
-        entryTol + trigBinHalfWidth mTrig + ρθ) := by
+      (∀ k : ℕ,
+        |toRealQ411 (tbl.sinTab (m k)) - Real.sin (θ ((k : ℝ) * decisionPeriod))| ≤
+          entryTol + trigBinHalfWidth mTrig + rhoTheta ∧
+        |toRealQ411 (tbl.cosTab (m k)) - Real.cos (θ ((k : ℝ) * decisionPeriod))| ≤
+          entryTol + trigBinHalfWidth mTrig + rhoTheta) := by
   sorry
 
-theorem pendulum_upright_equilibrium_witness :
-    PendulumZOHSolution (fun _ => 0) (fun _ => 0) 0 (fun _ => ⟨4, by omega⟩) ∧
-    (|(0 : ℝ)| ≤ targetRadius ∧ |(0 : ℝ)| ≤ stayRadius) := by
-  sorry
-
-theorem pendulum_switching_zoh_witness :
-    ∃ θ ω : ℝ → ℝ,
+theorem pendulum_witnesses_and_controls :
+    (PendulumZOHSolution (fun _ => 0) (fun _ => 0) 0 (fun _ => ⟨4, by omega⟩) ∧
+      |(0 : ℝ)| ≤ targetRadius ∧ |(0 : ℝ)| ≤ stayRadius) ∧
+    (∃ θ ω : ℝ → ℝ,
       PendulumZOHSolution θ ω (1 / 200)
         (fun k => if k % 2 = 0 then ⟨5, by omega⟩ else ⟨3, by omega⟩) ∧
       θ (1 / 10) = -(1 / 2000) ∧
       ω 0 = -(1 / 100) ∧
-      (∀ t : ℝ, 0 ≤ t → |θ t| ≤ targetRadius ∧ |ω t| ≤ targetRadius) := by
-  sorry
-
-theorem pendulum_uncontrolled_upright_leaves_stay (θ ω : ℝ → ℝ)
-    (hOde : PendulumZOHSolution θ ω 0 (fun _ => ⟨4, by omega⟩))
-    (hInitθ : θ 0 = 1 / 10) (hInitω : ω 0 = 0) :
-    ∃ t ∈ Set.Icc (0 : ℝ) 3, ∀ n : Int, stayRadius < |θ t - 2 * Real.pi * (n : ℝ)| := by
-  sorry
-
-theorem pendulum_self_loop_rejected {nθ nω : ℕ} (cert : CellCert nθ nω)
-    (i : Fin nθ) (j : Fin nω) (k : Fin 9)
-    (hGood : cert.good i j = true)
-    (hNotTarget : isTargetCell nθ nω i j = false)
-    (hAllowed : cert.allowed i j k = true)
-    (hLoop : InFlowEndCells nθ nω (q30FlowStep nθ nω cert.deltaQ30 i j k) i j) :
-    ¬ CellCertValid cert := by
-  sorry
-
-theorem pendulum_passive_hanging_never_reaches_target :
-    PendulumZOHSolution (fun _ => Real.pi) (fun _ => 0) 0 (fun _ => ⟨4, by omega⟩) ∧
-    (∀ n : Int, targetRadius < |Real.pi - 2 * Real.pi * (n : ℝ)|) := by
-  sorry
-
-theorem pendulum_discrete_hit_without_intersample_excursion :
-    let θ : ℝ → ℝ := fun t => 2998 / 10000 + (209 / 20000) * t - (209 / 4000) * t ^ 2
-    let ω : ℝ → ℝ := fun t => 209 / 20000 - (209 / 2000) * t
-    PendulumIntervalODE θ ω 0 decisionPeriod (torqueReal ⟨0, by omega⟩) (1 / 200) ∧
-    (|θ 0| ≤ stayRadius ∧ |ω 0| ≤ stayRadius) ∧
-    (|θ decisionPeriod| ≤ stayRadius ∧ |ω decisionPeriod| ≤ stayRadius) ∧
-    (∀ n : Int, stayRadius < |θ (decisionPeriod / 2) - 2 * Real.pi * (n : ℝ)|) := by
+      (∀ t : ℝ, 0 ≤ t → |θ t| ≤ targetRadius ∧ |ω t| ≤ targetRadius)) ∧
+    (∀ θ ω : ℝ → ℝ,
+      PendulumZOHSolution θ ω 0 (fun _ => ⟨4, by omega⟩) →
+      θ 0 = 1 / 10 → ω 0 = 0 →
+      ∃ t ∈ Set.Icc (0 : ℝ) 3, ∀ n : Int, stayRadius < |θ t - 2 * Real.pi * (n : ℝ)|) ∧
+    (∀ {nθ nω : ℕ} (cert : CellCert nθ nω) (i : Fin nθ) (j : Fin nω) (k : Fin 9),
+      cert.good i j = true →
+      isTargetCell nθ nω i j = false →
+      cert.allowed i j k = true →
+      InFlowEndCells nθ nω (q30FlowStep nθ nω cert.deltaQ30 i j k) i j →
+      ¬ CellCertValid cert) ∧
+    (PendulumZOHSolution (fun _ => Real.pi) (fun _ => 0) 0 (fun _ => ⟨4, by omega⟩) ∧
+      ∀ n : Int, targetRadius < |Real.pi - 2 * Real.pi * (n : ℝ)|) ∧
+    (let θ : ℝ → ℝ := fun t => 2998 / 10000 + (209 / 20000) * t - (209 / 4000) * t ^ 2
+     let ω : ℝ → ℝ := fun t => 209 / 20000 - (209 / 2000) * t
+     PendulumIntervalODE θ ω 0 decisionPeriod (torqueReal ⟨0, by omega⟩) (1 / 200) ∧
+     (|θ 0| ≤ stayRadius ∧ |ω 0| ≤ stayRadius) ∧
+     (|θ decisionPeriod| ≤ stayRadius ∧ |ω decisionPeriod| ≤ stayRadius) ∧
+     (∀ n : Int, stayRadius < |θ (decisionPeriod / 2) - 2 * Real.pi * (n : ℝ)|)) := by
   sorry
 
 end PhysProof.NeuralControl
