@@ -1,6 +1,6 @@
 import PhysProof.Foundations.Pregeometry.FourEventDiamondTest
 
-/-! Order-only four-event diamond test in two dimensions — Characterizes the flat diamond from undirected causal comparability alone via a Bernoulli sum of squares, six-pattern, curvature, and two-valued Hoeffding bounds. -/
+/-! Order-only four-event test in two dimensions — Characterizes uniform copulas and atomless-marginal product laws via undirected comparability sum of squares, six-pattern, conformal-factor, and two-valued Hoeffding bounds. -/
 
 noncomputable section
 
