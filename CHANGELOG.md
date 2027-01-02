@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - **Checksums for Compiled Files Also Watch the New Folder (`.github/scripts/vendored_build.py`):** if a file in `vendor/openai-cosmic-censorship/` changes, downloaded compiled files no longer count and are compiled again. Mischa allowed this on 1 January 2027; it makes the check stricter.
 - **Named Exceptions for 65 Vendored Files:** 63 of these files define proof commands of their own, which our check on vendored files forbids. Mischa allowed exactly these files on 1 January 2027, after Lean's kernel had checked all files of both folders again. `physproof-live/scripts/vendor_exceptions/` holds their names and checksums; one changed byte stops the check. In two more files the letters GPL stand by chance in encoded tables.
+- **Cloud First for Computing (`AGENTS.md`):** heavy builds and numerical runs use the included Colab units first, then prepaid Google Cloud credits, and this project's own computers last. Anything that costs money beyond that still needs Mischa's yes.
 
 ### Fixed (1 January 2027)
 - **Source of a Headline (`HeadlineScopeLedger.lean`, `formalization.yaml`, `PP-0175`):** the criterion that a number is normal if no string of digits is far too frequent was credited to Bailey and Crandall (2002). It isn't in that paper. It goes back to Pyateckii-Shapiro (1951), and Kuipers and Niederreiter (1974) give the textbook form. The theorem doesn't change.
