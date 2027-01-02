@@ -1437,14 +1437,11 @@ end IcosahedronWitness
 
 section CappedAntiprismWitness
 
-/-- Turning about a corner. `0–9`: north cap, `10–59`: upper ring, `60–109`: lower ring,
-`110–119`: south cap. -/
 def capR (d : Fin 120) : Fin 120 :=
   if h : d.val < 10 then ⟨(d.val + 1) % 10, by omega⟩
   else if h' : d.val < 110 then ⟨(d.val / 5) * 5 + (d.val % 5 + 1) % 5, by omega⟩
   else ⟨110 + (d.val - 110 + 1) % 10, by omega⟩
 
-/-- The same gluing as for the icosahedron, with rings of ten corners instead of five. -/
 def capS (d : Fin 120) : Fin 120 :=
   let j := d.val % 5
   if hN : d.val < 10 then ⟨10 + 5 * ((10 - d.val) % 10), by omega⟩
@@ -1479,7 +1476,6 @@ private theorem cap_sameVertex_iff (x y : Fin 120) :
   · rintro ⟨j, hj⟩
     exact ⟨j.val, hj⟩
 
-/-- The corner at which a half-edge starts. -/
 private def capV (d : Fin 120) : ℕ :=
   if d.val < 10 then 0 else if d.val < 110 then d.val / 5 - 1 else 21
 
@@ -1497,7 +1493,6 @@ private theorem cap_simple_all : ∀ x : Fin 120, ∀ j : Fin 10,
     capV (capS x) = capV (capS (capR^[j.val] x)) → capR^[j.val] x = x := by
   decide +kernel
 
-/-- A half-edge with a smaller number, from which one step leads to `d`. -/
 private def capPrev (d : Fin 120) : Fin 120 :=
   if d.val = 110 then 63
   else if 10 ≤ d.val ∧ d.val < 60 ∧ d.val % 5 = 0 then ⟨(10 - (d.val / 5 - 2)) % 10, by omega⟩
@@ -1517,8 +1512,6 @@ private theorem cap_orbit_univ (d : Fin 120) : d ∈ dartOrbit capR capS (0 : Fi
       · rw [h]; exact mem_orbit_r (ih _ he)
       · rw [h]; exact mem_orbit_s (ih _ he)
 
-/-- Two caps of ten triangles, joined by a band of twenty: two corners with ten triangles,
-twenty with five. -/
 theorem cappedAntiprism_simplicial_orbit :
     SimplicialPositiveCurvatureOrbit capR capS (0 : Fin 120) where
   rotate_ten := capR_ten
@@ -1779,8 +1772,6 @@ theorem positive_curvature_regge_witnesses_and_controls :
       fun p _ q _ => hex_simple_edges p q, hex_orbit_infinite⟩⟩
 
 open scoped Classical in
-/-- The bound is met with corners of both kinds: 22 corners (two with ten triangles, twenty with five),
-60 edges, 40 triangles, and angle deficits that add up to two full turns. -/
 theorem cappedAntiprism_regge_witness :
     #(orbitVerticesDeg10 cappedAntiprism_simplicial_orbit) = 2 ∧
     #(orbitVerticesDeg5 cappedAntiprism_simplicial_orbit) = 20 ∧

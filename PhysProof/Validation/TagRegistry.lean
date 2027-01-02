@@ -6677,4 +6677,18 @@ register_nontrivial_witness
   PhysProof.MetricFieldAtlas.openMetricField_nullCone_equiv_and_conformal_factor
   "the light cones of flat space rescaled by exp(2 t^3)"
 
+theorem dustBall_density_falls_off :
+    PhysProof.HigherCurvatureWeakFieldYukawa.exampleDustStressField ![0, 0, 0, 0] 0 0 = 1 ∧
+      PhysProof.HigherCurvatureWeakFieldYukawa.exampleDustStressField ![0, 1, 0, 0] 0 0 < 1 := by
+  constructor <;>
+    simp [PhysProof.HigherCurvatureWeakFieldYukawa.exampleDustStressField,
+      PhysProof.HigherCurvatureWeakFieldYukawa.staticRadialDustStress,
+      PhysProof.HigherCurvatureWeakFieldYukawa.spatialRadius]
+
+register_nontrivial_witness
+  PhysProof.ChainObservationalEquivalence.StressField
+  PhysProof.HigherCurvatureWeakFieldYukawa.exampleDustStressField
+  PhysProof.TagRegistry.dustBall_density_falls_off
+  "a static round ball of dust that gets thinner from the middle outwards"
+
 end PhysProof.TagRegistry
