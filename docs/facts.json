@@ -1,6 +1,6 @@
 {
   "note": "Written by physproof-live/scripts/docs_gate.py. Do not edit.",
-  "measured_on_top_of": "f11cff9e3c682de5a14f0a854bb71bf08566fdc8",
+  "measured_on_top_of": "e8f298058ff995f7ea28baea8b20a6652b1d9f5b",
   "facts": {
     "project_lean_files": {
       "value": "2319",
@@ -67,7 +67,7 @@
       "command": "git ls-files 'docs/council/*.md' | wc -l"
     },
     "research_dossiers": {
-      "value": "34",
+      "value": "36",
       "command": "git ls-files 'docs/research/*.md' | wc -l"
     },
     "blueprints": {
