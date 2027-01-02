@@ -1017,9 +1017,11 @@ theorem bistable_hold_exact_solution_and_contraction
       have hrhs : x₀ * (-(1 / (2 * Real.sqrt (D t)) *
           ((1 - x₀ ^ 2) * (Real.exp (-2 * α * t) * (-2 * α)))) / Real.sqrt (D t) ^ 2) =
           α * x₀ * (D t - x₀ ^ 2) / Real.sqrt (D t) ^ 3 := by
+        have hD_sub : D t - x₀ ^ 2 = (1 - x₀ ^ 2) * Real.exp (-2 * α * t) := by
+          dsimp only [D]
+          ring
+        rw [hD_sub]
         field_simp [hRt_pos.ne']
-        dsimp only [D]
-        ring
       rw [hlhs, hrhs]
     · unfold holdSol
       simp
@@ -1471,69 +1473,79 @@ theorem blind_mass_inversion_separates_gravity_from_mimic
       singleShellAccelX G m₂ d L r_min s - singleShellAccelX G m₁ d L r_min s by ring]
     exact hdiff_eq
 
+def witnessScaleF0 : ℝ :=
+  gravCoupling 1 1 1 2 1 1
+
+def witnessSwitchTime : ℝ :=
+  180 * Real.sqrt 6
+
+def witnessHoldTime : ℝ :=
+  12 * Real.sqrt 6
+
+def witnessCircuit : NandCircuit 3 :=
+  .nand (.nand (.input 0) (.input 1)) (.nand (.input 0) (.input 2))
+
+def witnessEnv : Fin 3 → Bool :=
+  fun i => if i = 0 then true else if i = 1 then false else true
+
 theorem gravitational_restoring_gate_witness :
-    let f₀ : ℝ := gravCoupling 1 1 1 2 1 1
-    let T_sw : ℝ := 180 * Real.sqrt 6
-    let T_hd : ℝ := 12 * Real.sqrt 6
-    let C : NandCircuit 3 := .nand (.nand (.input 0) (.input 1)) (.nand (.input 0) (.input 2))
-    let env : Fin 3 → Bool := fun i => if i = 0 then true else if i = 1 then false else true
-    0 < f₀ ∧
-    6 * Real.sqrt 6 * f₀ = 1 ∧
-    f₀ * T_sw = 30 ∧
-    f₀ * T_hd = 2 ∧
-    (1 : ℝ) ≤ (1 / 4 : ℝ) ^ 2 * Real.exp ((3 / 2 : ℝ) * f₀ * T_hd) ∧
+    0 < witnessScaleF0 ∧
+    6 * Real.sqrt 6 * witnessScaleF0 = 1 ∧
+    witnessScaleF0 * witnessSwitchTime = 30 ∧
+    witnessScaleF0 * witnessHoldTime = 2 ∧
+    (1 : ℝ) ≤ (1 / 4 : ℝ) ^ 2 * Real.exp ((3 / 2 : ℝ) * witnessScaleF0 * witnessHoldTime) ∧
     (∀ (a b c d_bit : Bool),
       ∃ xP xL xR : ℝ,
-        GravGateStep 1 1 1 2 1 T_sw T_hd (bitSign a) (bitSign b) 0 xP ∧
-        GravGateStep 1 1 1 2 1 T_sw T_hd xP (bitSign c) 0 xL ∧
-        GravGateStep 1 1 1 2 1 T_sw T_hd xP (bitSign d_bit) 0 xR ∧
+        GravGateStep 1 1 1 2 1 witnessSwitchTime witnessHoldTime (bitSign a) (bitSign b) 0 xP ∧
+        GravGateStep 1 1 1 2 1 witnessSwitchTime witnessHoldTime xP (bitSign c) 0 xL ∧
+        GravGateStep 1 1 1 2 1 witnessSwitchTime witnessHoldTime xP (bitSign d_bit) 0 xR ∧
         |xP - bitSign (nandBool a b)| ≤ 1 / 4 ∧
         |xL - bitSign (nandBool (nandBool a b) c)| ≤ 1 / 4 ∧
         |xR - bitSign (nandBool (nandBool a b) d_bit)| ≤ 1 / 4) ∧
     (∃ x_out : ℝ,
-      GravCircuitEval 1 1 1 2 1 T_sw T_hd (fun i => bitSign (env i)) C x_out ∧
-      |x_out - bitSign (evalCircuit env C)| ≤ 1 / 4) ∧
+      GravCircuitEval 1 1 1 2 1 witnessSwitchTime witnessHoldTime
+        (fun i => bitSign (witnessEnv i)) witnessCircuit x_out ∧
+      |x_out - bitSign (evalCircuit witnessEnv witnessCircuit)| ≤ 1 / 4) ∧
     (∀ (a b c d_bit : Bool),
       ∃ xP xL xR : ℝ,
-        MimicGateStep 1 1 2 1 f₀ T_sw T_hd (bitSign a) (bitSign b) 0 xP ∧
-        MimicGateStep 1 1 2 1 f₀ T_sw T_hd xP (bitSign c) 0 xL ∧
-        MimicGateStep 1 1 2 1 f₀ T_sw T_hd xP (bitSign d_bit) 0 xR ∧
+        MimicGateStep 1 1 2 1 witnessScaleF0 witnessSwitchTime witnessHoldTime
+          (bitSign a) (bitSign b) 0 xP ∧
+        MimicGateStep 1 1 2 1 witnessScaleF0 witnessSwitchTime witnessHoldTime
+          xP (bitSign c) 0 xL ∧
+        MimicGateStep 1 1 2 1 witnessScaleF0 witnessSwitchTime witnessHoldTime
+          xP (bitSign d_bit) 0 xR ∧
         |xP - bitSign (nandBool a b)| ≤ 1 / 4 ∧
         |xL - bitSign (nandBool (nandBool a b) c)| ≤ 1 / 4 ∧
         |xR - bitSign (nandBool (nandBool a b) d_bit)| ≤ 1 / 4) ∧
-    (singleShellAccelX 1 2 1 2 1 1 - singleShellAccelX 1 1 1 2 1 1 = -f₀ ∧
+    (singleShellAccelX 1 2 1 2 1 1 - singleShellAccelX 1 1 1 2 1 1 = -witnessScaleF0 ∧
       singleShellAccelX 1 2 1 2 1 1 - singleShellAccelX 1 1 1 2 1 1 ≠ 0) := by
-  dsimp only
-  set f₀ : ℝ := gravCoupling 1 1 1 2 1 1
-  set T_sw : ℝ := 180 * Real.sqrt 6
-  set T_hd : ℝ := 12 * Real.sqrt 6
-  set C : NandCircuit 3 := .nand (.nand (.input 0) (.input 1)) (.nand (.input 0) (.input 2))
-  set env : Fin 3 → Bool := fun i => if i = 0 then true else if i = 1 then false else true
   have h6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have h6pos : 0 < Real.sqrt 6 := Real.sqrt_pos.mpr (by norm_num)
   have h6cube : Real.sqrt 6 ^ 3 = 6 * Real.sqrt 6 := by
     calc
       Real.sqrt 6 ^ 3 = Real.sqrt 6 ^ 2 * Real.sqrt 6 := by ring
       _ = 6 * Real.sqrt 6 := by rw [h6]
-  have hf₀_val : f₀ = 1 / (6 * Real.sqrt 6) := by
-    dsimp only [f₀]
-    unfold gravCoupling
+  have hf₀_val : witnessScaleF0 = 1 / (6 * Real.sqrt 6) := by
+    unfold witnessScaleF0 gravCoupling
     rw [show ((1 : ℝ) * 1) ^ 2 + 2 ^ 2 + 1 ^ 2 = 6 by norm_num, h6cube]
     ring
-  have hf₀_pos : 0 < f₀ := by
+  have hf₀_pos : 0 < witnessScaleF0 := by
     rw [hf₀_val]
     positivity
-  have hf₀_prod : 6 * Real.sqrt 6 * f₀ = 1 := by
+  have hf₀_prod : 6 * Real.sqrt 6 * witnessScaleF0 = 1 := by
     rw [hf₀_val]
     field_simp [h6pos.ne']
-  have hsw_eq : f₀ * T_sw = 30 := by
-    dsimp only [T_sw]
-    linarith [show f₀ * (180 * Real.sqrt 6) = 30 * (6 * Real.sqrt 6 * f₀) by ring]
-  have hhd_eq : f₀ * T_hd = 2 := by
-    dsimp only [T_hd]
-    linarith [show f₀ * (12 * Real.sqrt 6) = 2 * (6 * Real.sqrt 6 * f₀) by ring]
-  have hexp3_arg : (3 / 2 : ℝ) * f₀ * T_hd = 3 := by
-    linarith [show (3 / 2 : ℝ) * f₀ * T_hd = (3 / 2 : ℝ) * (f₀ * T_hd) by ring]
+  have hsw_eq : witnessScaleF0 * witnessSwitchTime = 30 := by
+    unfold witnessSwitchTime
+    linarith [show witnessScaleF0 * (180 * Real.sqrt 6) =
+      30 * (6 * Real.sqrt 6 * witnessScaleF0) by ring]
+  have hhd_eq : witnessScaleF0 * witnessHoldTime = 2 := by
+    unfold witnessHoldTime
+    linarith [show witnessScaleF0 * (12 * Real.sqrt 6) =
+      2 * (6 * Real.sqrt 6 * witnessScaleF0) by ring]
+  have hexp3_arg : (3 / 2 : ℝ) * witnessScaleF0 * witnessHoldTime = 3 := by
+    linarith [show (3 / 2 : ℝ) * witnessScaleF0 * witnessHoldTime =
+      (3 / 2 : ℝ) * (witnessScaleF0 * witnessHoldTime) by ring]
   have h16_le : (16 : ℝ) ≤ Real.exp 3 := by
     have h1 : (23 / 20 : ℝ) ≤ Real.exp (3 / 20) := by
       linarith [Real.add_one_le_exp (3 / 20 : ℝ)]
@@ -1545,18 +1557,25 @@ theorem gravitational_restoring_gate_witness :
       norm_num
     have h4 : (16 : ℝ) ≤ (23 / 20 : ℝ) ^ 20 := by norm_num
     linarith
-  have hT_hd_cond : (1 : ℝ) ≤ (1 / 4 : ℝ) ^ 2 * Real.exp ((3 / 2 : ℝ) * f₀ * T_hd) := by
+  have hT_hd_cond :
+      (1 : ℝ) ≤ (1 / 4 : ℝ) ^ 2 * Real.exp ((3 / 2 : ℝ) * witnessScaleF0 * witnessHoldTime) := by
     rw [hexp3_arg]
     linarith
+  have hsw_cond : 30 ≤ gravCoupling 1 1 1 2 1 1 * witnessSwitchTime := by
+    change 30 ≤ witnessScaleF0 * witnessSwitchTime
+    linarith [hsw_eq]
   have h0_mem : (0 : ℝ) ∈ Set.Icc (-2 : ℝ) 2 := by norm_num
-  have hfan := gravitational_two_child_fanout_restored 1 1 1 2 1 (1 / 4) T_sw T_hd
+  have hfan := gravitational_two_child_fanout_restored 1 1 1 2 1 (1 / 4)
+    witnessSwitchTime witnessHoldTime
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
-    (by linarith [hsw_eq]) hT_hd_cond
-  have hcirc := gravitational_nand_circuit_uniform_error 1 1 1 2 1 (1 / 4) T_sw T_hd
+    hsw_cond hT_hd_cond
+  have hcirc := gravitational_nand_circuit_uniform_error 1 1 1 2 1 (1 / 4)
+    witnessSwitchTime witnessHoldTime
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
-    (by linarith [hsw_eq]) hT_hd_cond C env (fun i => bitSign (env i))
+    hsw_cond hT_hd_cond witnessCircuit witnessEnv (fun i => bitSign (witnessEnv i))
     (fun i => by simp)
-  have hmim := mimic_indistinguishable_on_fanout_truth_table 1 1 2 1 f₀ (1 / 4) T_sw T_hd
+  have hmim := mimic_indistinguishable_on_fanout_truth_table 1 1 2 1 witnessScaleF0 (1 / 4)
+    witnessSwitchTime witnessHoldTime
     (by norm_num) hf₀_pos le_rfl (by linarith [hsw_eq]) hT_hd_cond
   have hinv := blind_mass_inversion_separates_gravity_from_mimic 1 1 2 1 1 1 2
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -1580,7 +1599,7 @@ theorem gravitational_restoring_gate_witness :
   · refine ⟨?_, hinv.2.2.2.1⟩
     have hdiff := hinv.2.1 (fun _ => 0)
     simp only [add_zero] at hdiff
-    dsimp only [f₀]
+    unfold witnessScaleF0
     rw [hdiff, show (2 : ℝ) - 1 = 1 by norm_num, gravCoupling_neg]
 
 assert_pure_kernel softenedAccel_x_eq_gravCoupling_sum
@@ -1616,7 +1635,9 @@ assert_statement_coupled mimic_indistinguishable_on_fanout_truth_table
 assert_statement_coupled blind_mass_inversion_separates_gravity_from_mimic
   [singleShellAccelX, gravCoupling, softenedDist, gateConfig]
 assert_statement_coupled gravitational_restoring_gate_witness
-  [gravCoupling, GravGateStep, GravCircuitEval, MimicGateStep, singleShellAccelX, NandCircuit, evalCircuit, bitSign, nandBool]
+  [witnessScaleF0, witnessSwitchTime, witnessHoldTime, witnessCircuit, witnessEnv,
+    gravCoupling, GravGateStep, GravCircuitEval, MimicGateStep, singleShellAccelX,
+    NandCircuit, evalCircuit, bitSign, nandBool]
 
 end
 

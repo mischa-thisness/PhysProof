@@ -5,7 +5,7 @@ import PhysProof.Physics.Gravity.LinearizedGravitationalWaves
 import PhysProof.Physics.Gravity.RaychaudhuriFocusing
 import PhysProof.Util.AssertPureKernel
 
-/-! Gravitational Fan-Out Obstructions — Reversible history bounds, symplectic Manley-Rowe idler action, linearized TT-wave restoration limits, and vacuum shear caustics with explicit witnesses. -/
+/-! Gravitational Fan-Out Obstructions — Reversible history bounds, symplectic Manley-Rowe idler action, linearized TT-wave restoration limits, and 1D scalar vacuum Raychaudhuri shear focusing bounds with explicit witnesses. -/
 
 open Set
 open PhysProof.Symplectic
@@ -16,6 +16,8 @@ open scoped ContDiff
 namespace PhysProof.Physics.Gravity.GravitationalFanoutObstructions
 
 section ReversibleFanout
+
+universe u
 
 def nandBool (a b : Bool) : Bool :=
   !(a && b)
@@ -35,7 +37,7 @@ def nandFanoutToffoli (s : Bool × Bool × Bool × Bool) :
   let (a, b, y₁, y₂) := toffoliCopy34 (toffoliOn123 s)
   (fun i => if i = 0 then y₁ else y₂, (a, b))
 
-theorem reversible_fanout_fiber_injection {α β Anc Hist : Type*} {k : ℕ}
+theorem reversible_fanout_fiber_injection {α β Anc Hist : Type u} {k : ℕ}
     {f : α → β} {F : α × Anc → (Fin k → β) × Hist} {a₀ : Anc}
     (hF : Function.Injective F)
     (hfan : ∀ x : α, (F (x, a₀)).1 = fun _ => f x) (b : β) :
@@ -60,7 +62,7 @@ theorem reversible_fanout_fiber_injection {α β Anc Hist : Type*} {k : ℕ}
     exact hinj x₁ x₂ hx₁.2 hx₂.2 h
   simpa only [Finset.card_univ] using hcard
 
-theorem reversible_nand_fanout_history_lower_bound {Anc Hist : Type*} {k : ℕ}
+theorem reversible_nand_fanout_history_lower_bound {Anc Hist : Type u} {k : ℕ}
     {F : Bool × Bool × Anc → (Fin k → Bool) × Hist} {a₀ : Anc}
     (hF : Function.Injective F)
     (hfan : ∀ a b : Bool, (F (a, b, a₀)).1 = fun _ => nandBool a b) :
@@ -68,51 +70,62 @@ theorem reversible_nand_fanout_history_lower_bound {Anc Hist : Type*} {k : ℕ}
     (F (false, false, a₀)).2 ≠ (F (true, false, a₀)).2 ∧
     (F (false, true, a₀)).2 ≠ (F (true, false, a₀)).2 ∧
     (∀ [Fintype Hist], 3 ≤ Fintype.card Hist) := by
-  let F' : (Bool × Bool) × Anc → (Fin k → Bool) × Hist := fun p => F (p.1.1, p.1.2, p.2)
-  have hF' : Function.Injective F' := by
-    rintro ⟨⟨a₁, b₁⟩, c₁⟩ ⟨⟨a₂, b₂⟩, c₂⟩ h
-    have heq := hF h
+  have hinj : ∀ a₁ b₁ a₂ b₂ : Bool,
+      nandBool a₁ b₁ = true → nandBool a₂ b₂ = true →
+      (F (a₁, b₁, a₀)).2 = (F (a₂, b₂, a₀)).2 → (a₁, b₁) = (a₂, b₂) := by
+    intro a₁ b₁ a₂ b₂ h₁ h₂ hhist
+    have hf1 : (F (a₁, b₁, a₀)).1 = (F (a₂, b₂, a₀)).1 := by
+      rw [hfan a₁ b₁, hfan a₂ b₂, h₁, h₂]
+    have heq := hF (Prod.ext hf1 hhist)
     rcases Prod.mk.inj heq with ⟨rfl, hbc⟩
-    rcases Prod.mk.inj hbc with ⟨rfl, rfl⟩
+    rcases Prod.mk.inj hbc with ⟨rfl, _⟩
     rfl
-  have hfan' : ∀ p : Bool × Bool, (F' (p, a₀)).1 = fun _ => nandBool p.1 p.2 :=
-    fun ⟨a, b⟩ => hfan a b
-  obtain ⟨hinj, hcard⟩ := reversible_fanout_fiber_injection
-    (f := fun p : Bool × Bool => nandBool p.1 p.2) hF' hfan' true
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro h
-    have heq := hinj (false, false) (false, true) rfl rfl h
-    cases heq
+    cases hinj false false false true rfl rfl h
   · intro h
-    have heq := hinj (false, false) (true, false) rfl rfl h
-    cases heq
+    cases hinj false false true false rfl rfl h
   · intro h
-    have heq := hinj (false, true) (true, false) rfl rfl h
-    cases heq
+    cases hinj false true true false rfl rfl h
   · intro _
-    have hsub : ({(false, false), (false, true), (true, false)} : Finset (Bool × Bool)) ⊆
-        Finset.univ.filter (fun p : Bool × Bool => nandBool p.1 p.2 = true) := by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl <;> simp [nandBool]
-    have h3 : 3 ≤ (Finset.univ.filter (fun p : Bool × Bool => nandBool p.1 p.2 = true)).card := by
-      have hc : ({(false, false), (false, true), (true, false)} : Finset (Bool × Bool)).card = 3 := by
-        simp
-      exact hc ▸ Finset.card_le_card hsub
-    have hcard' :
-        (Finset.univ.filter (fun p : Bool × Bool => nandBool p.1 p.2 = true)).card ≤
-          Fintype.card Hist := hcard
-    exact h3.trans hcard'
+    have hcard : ({(false, false), (false, true), (true, false)} : Finset (Bool × Bool)).card ≤
+        (Finset.univ : Finset Hist).card := by
+      refine Finset.card_le_card_of_injOn (fun p : Bool × Bool => (F (p.1, p.2, a₀)).2)
+        (fun _ _ => Finset.mem_univ _) ?_
+      intro p₁ hp₁ p₂ hp₂ h
+      simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hp₁ hp₂
+      have ht₁ : nandBool p₁.1 p₁.2 = true := by
+        rcases hp₁ with rfl | rfl | rfl <;> rfl
+      have ht₂ : nandBool p₂.1 p₂.2 = true := by
+        rcases hp₂ with rfl | rfl | rfl <;> rfl
+      exact hinj p₁.1 p₁.2 p₂.1 p₂.2 ht₁ ht₂ h
+    have h3 : ({(false, false), (false, true), (true, false)} : Finset (Bool × Bool)).card = 3 := by
+      simp
+    simpa only [h3, Finset.card_univ] using hcard
 
-theorem reversible_nand_fanout_no_one_bit_history {Anc : Type*} (a₀ : Anc) (k : ℕ) :
+theorem reversible_nand_fanout_no_one_bit_history {Anc : Type u} (a₀ : Anc) (k : ℕ) :
     ¬ ∃ F : Bool × Bool × Anc → (Fin k → Bool) × Fin 2,
       Function.Injective F ∧
       ∀ a b : Bool, (F (a, b, a₀)).1 = fun _ => nandBool a b := by
   rintro ⟨F, hF, hfan⟩
-  have h3 : 3 ≤ Fintype.card (Fin 2) :=
-    (reversible_nand_fanout_history_lower_bound hF hfan).2.2.2
-  simp only [Fintype.card_fin] at h3
-  omega
+  have hne : ∀ a₁ b₁ a₂ b₂ : Bool,
+      nandBool a₁ b₁ = true → nandBool a₂ b₂ = true →
+      (a₁, b₁) ≠ (a₂, b₂) → (F (a₁, b₁, a₀)).2 ≠ (F (a₂, b₂, a₀)).2 := by
+    intro a₁ b₁ a₂ b₂ h₁ h₂ hdiff hhist
+    have hf1 : (F (a₁, b₁, a₀)).1 = (F (a₂, b₂, a₀)).1 := by
+      rw [hfan a₁ b₁, hfan a₂ b₂, h₁, h₂]
+    have heq := hF (Prod.ext hf1 hhist)
+    rcases Prod.mk.inj heq with ⟨rfl, hbc⟩
+    rcases Prod.mk.inj hbc with ⟨rfl, _⟩
+    exact hdiff rfl
+  have h01 := hne false false false true rfl rfl (by decide)
+  have h02 := hne false false true false rfl rfl (by decide)
+  have h12 := hne false true true false rfl rfl (by decide)
+  revert h01 h02 h12
+  generalize (F (false, false, a₀)).2 = x
+  generalize (F (false, true, a₀)).2 = y
+  generalize (F (true, false, a₀)).2 = z
+  fin_cases x <;> fin_cases y <;> fin_cases z <;> decide
 
 theorem reversible_nand_fanout_toffoli_witness :
     Function.Bijective nandFanoutToffoli ∧
@@ -142,8 +155,8 @@ theorem reversible_nand_fanout_toffoli_witness :
       rw [hs]
     rw [hnf]
     dsimp only [inv]
-    have h0 : (if (0 : Fin 2) = 0 then y₁ else y₂) = y₁ := if_pos rfl
-    have h1 : (if (1 : Fin 2) = 0 then y₁ else y₂) = y₂ := if_neg (by decide)
+    have h0 : (if (0 : Fin 2) = 0 then y₁ else y₂) = y₁ := ite_eq_left rfl
+    have h1 : (if (1 : Fin 2) = 0 then y₁ else y₂) = y₂ := ite_eq_right (by decide)
     rw [h0, h1, ← hs, h34_inv, h123_inv]
   have hright : ∀ t : (Fin 2 → Bool) × (Bool × Bool), nandFanoutToffoli (inv t) = t := by
     rintro ⟨y, a, b⟩
@@ -315,8 +328,7 @@ theorem bogoliubov_three_mode_fanout_witness :
     rw [Matrix.mul_apply]
     simp only [Matrix.transpose_apply, Fin.sum_univ_three]
     fin_cases r <;> fin_cases c <;>
-      simp [bogoliubovFanoutA, bogoliubovFanoutD] <;>
-      norm_num
+      simp [bogoliubovFanoutA, bogoliubovFanoutD]
   have hAD : bogoliubovFanoutA.transpose * bogoliubovFanoutD = 1 := by
     have h := congrArg Matrix.transpose hDA
     simpa [Matrix.transpose_mul] using h
@@ -365,6 +377,21 @@ def ttSuperposedGate (fA fB gA gB : Bool → ℝ → ℝ) (fBias gBias : ℝ →
     (a b : Bool) : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ :=
   ttPlaneWave (fun u => fA a u + fB b u + fBias u) (fun u => gA a u + gB b u + gBias u)
 
+def ttTidalR11 (fA fB gA gB : Bool → ℝ → ℝ) (fBias gBias : ℝ → ℝ)
+    (x : Fin 4 → ℝ) (a b : Bool) : ℝ :=
+  deriv (fun ε => loweredRiemann
+    (perturbedMetric (ttSuperposedGate fA fB gA gB fBias gBias a b) ε) 0 1 0 1 x) 0
+
+def ttTidalR22 (fA fB gA gB : Bool → ℝ → ℝ) (fBias gBias : ℝ → ℝ)
+    (x : Fin 4 → ℝ) (a b : Bool) : ℝ :=
+  deriv (fun ε => loweredRiemann
+    (perturbedMetric (ttSuperposedGate fA fB gA gB fBias gBias a b) ε) 0 2 0 2 x) 0
+
+def ttTidalR12 (fA fB gA gB : Bool → ℝ → ℝ) (fBias gBias : ℝ → ℝ)
+    (x : Fin 4 → ℝ) (a b : Bool) : ℝ :=
+  deriv (fun ε => loweredRiemann
+    (perturbedMetric (ttSuperposedGate fA fB gA gB fBias gBias a b) ε) 0 1 0 2 x) 0
+
 private lemma deriv2_add_three {f₁ f₂ f₃ : ℝ → ℝ}
     (h₁ : ContDiff ℝ ∞ f₁) (h₂ : ContDiff ℝ ∞ f₂) (h₃ : ContDiff ℝ ∞ f₃) (u : ℝ) :
     deriv (deriv (fun t => f₁ t + f₂ t + f₃ t)) u =
@@ -397,32 +424,43 @@ theorem linearized_gr_tt_superposition_restoration_obstruction
     (hgB : ∀ b : Bool, ContDiff ℝ ∞ (gB b))
     (hgBias : ContDiff ℝ ∞ gBias)
     (x : Fin 4 → ℝ) :
-    let h := ttSuperposedGate fA fB gA gB fBias gBias
-    let R₁₁ : Bool → Bool → ℝ := fun a b =>
-      deriv (fun ε => loweredRiemann (perturbedMetric (h a b) ε) 0 1 0 1 x) 0
-    let R₂₂ : Bool → Bool → ℝ := fun a b =>
-      deriv (fun ε => loweredRiemann (perturbedMetric (h a b) ε) 0 2 0 2 x) 0
-    let R₁₂ : Bool → Bool → ℝ := fun a b =>
-      deriv (fun ε => loweredRiemann (perturbedMetric (h a b) ε) 0 1 0 2 x) 0
     (∀ (a b : Bool) (μ ν : Fin 4),
-      HasDerivAt (fun ε => einsteinMatrix (perturbedMetric (h a b) ε) x μ ν) 0 0) ∧
-    (R₁₁ false false + R₁₁ true true = R₁₁ false true + R₁₁ true false) ∧
-    (R₂₂ false false + R₂₂ true true = R₂₂ false true + R₂₂ true false) ∧
-    (R₁₂ false false + R₁₂ true true = R₁₂ false true + R₁₂ true false) ∧
+      HasDerivAt (fun ε => einsteinMatrix
+        (perturbedMetric (ttSuperposedGate fA fB gA gB fBias gBias a b) ε) x μ ν) 0 0) ∧
+    (ttTidalR11 fA fB gA gB fBias gBias x false false +
+        ttTidalR11 fA fB gA gB fBias gBias x true true =
+      ttTidalR11 fA fB gA gB fBias gBias x false true +
+        ttTidalR11 fA fB gA gB fBias gBias x true false) ∧
+    (ttTidalR22 fA fB gA gB fBias gBias x false false +
+        ttTidalR22 fA fB gA gB fBias gBias x true true =
+      ttTidalR22 fA fB gA gB fBias gBias x false true +
+        ttTidalR22 fA fB gA gB fBias gBias x true false) ∧
+    (ttTidalR12 fA fB gA gB fBias gBias x false false +
+        ttTidalR12 fA fB gA gB fBias gBias x true true =
+      ttTidalR12 fA fB gA gB fBias gBias x false true +
+        ttTidalR12 fA fB gA gB fBias gBias x true false) ∧
     (∀ A δ : ℝ,
-      (∀ a b : Bool, |R₁₁ a b - (if nandBool a b then A else -A)| ≤ δ) →
+      (∀ a b : Bool,
+        |ttTidalR11 fA fB gA gB fBias gBias x a b - (if nandBool a b then A else -A)| ≤ δ) →
       A ≤ 2 * δ) ∧
-    ¬ (0 < R₁₁ false true ∧ 0 < R₁₁ true false ∧
-      R₁₁ false false < 0 ∧ R₁₁ true true < 0) ∧
-    ¬ (R₁₁ false true < 0 ∧ R₁₁ true false < 0 ∧
-      0 < R₁₁ false false ∧ 0 < R₁₁ true true) := by
-  intro h R₁₁ R₂₂ R₁₂
+    ¬ (0 < ttTidalR11 fA fB gA gB fBias gBias x false true ∧
+      0 < ttTidalR11 fA fB gA gB fBias gBias x true false ∧
+      ttTidalR11 fA fB gA gB fBias gBias x false false < 0 ∧
+      ttTidalR11 fA fB gA gB fBias gBias x true true < 0) ∧
+    ¬ (ttTidalR11 fA fB gA gB fBias gBias x false true < 0 ∧
+      ttTidalR11 fA fB gA gB fBias gBias x true false < 0 ∧
+      0 < ttTidalR11 fA fB gA gB fBias gBias x false false ∧
+      0 < ttTidalR11 fA fB gA gB fBias gBias x true true) := by
+  set R₁₁ : Bool → Bool → ℝ := ttTidalR11 fA fB gA gB fBias gBias x
+  set R₂₂ : Bool → Bool → ℝ := ttTidalR22 fA fB gA gB fBias gBias x
+  set R₁₂ : Bool → Bool → ℝ := ttTidalR12 fA fB gA gB fBias gBias x
   have hfSum : ∀ a b : Bool, ContDiff ℝ ∞ (fun u => fA a u + fB b u + fBias u) := fun a b =>
     ((hfA a).add (hfB b)).add hfBias
   have hgSum : ∀ a b : Bool, ContDiff ℝ ∞ (fun u => gA a u + gB b u + gBias u) := fun a b =>
     ((hgA a).add (hgB b)).add hgBias
   have heinst : ∀ (a b : Bool) (μ ν : Fin 4),
-      HasDerivAt (fun ε => einsteinMatrix (perturbedMetric (h a b) ε) x μ ν) 0 0 :=
+      HasDerivAt (fun ε => einsteinMatrix
+        (perturbedMetric (ttSuperposedGate fA fB gA gB fBias gBias a b) ε) x μ ν) 0 0 :=
     fun a b μ ν => (ttPlaneWave_linearized_vacuum_einstein (hfSum a b) (hgSum a b) x μ ν).2
   have hR11 : ∀ a b : Bool,
       R₁₁ a b = -(1 / 2) * (deriv (deriv (fA a)) (x 0 - x 3) +
@@ -467,31 +505,57 @@ theorem linearized_gr_tt_superposition_restoration_obstruction
   · rintro ⟨h01, h10, h00, h11⟩
     linarith
 
+def sinusoidalInputProfile (A k : ℝ) (b : Bool) (u : ℝ) : ℝ :=
+  (if b then -A else A) * Real.cos (k * u)
+
+def sinusoidalBiasProfile (A k u : ℝ) : ℝ :=
+  A * Real.cos (k * u)
+
+def sinusoidalZeroProfile : Bool → ℝ → ℝ :=
+  fun _ _ => 0
+
+def sinusoidalTTGate (A k : ℝ) :
+    Bool → Bool → (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℝ :=
+  ttSuperposedGate (sinusoidalInputProfile A k) (sinusoidalInputProfile A k)
+    sinusoidalZeroProfile sinusoidalZeroProfile (sinusoidalBiasProfile A k) (fun _ => 0)
+
 theorem linearized_gr_tt_nand_sign_witness {A k : ℝ} (hA : 0 < A) (hk : k ≠ 0) :
-    let fA : Bool → ℝ → ℝ := fun a u => (if a then -A else A) * Real.cos (k * u)
-    let fB : Bool → ℝ → ℝ := fun b u => (if b then -A else A) * Real.cos (k * u)
-    let fBias : ℝ → ℝ := fun u => A * Real.cos (k * u)
-    let gZ : Bool → ℝ → ℝ := fun _ _ => 0
-    let h := ttSuperposedGate fA fB gZ gZ fBias (fun _ => 0)
-    let R : Bool → Bool → ℝ := fun a b =>
-      deriv (fun ε => loweredRiemann (perturbedMetric (h a b) ε) 0 1 0 1 0) 0
-    let c : ℝ := A * k ^ 2 / 2
-    0 < c ∧
-    (∀ a : Bool, ContDiff ℝ ∞ (fA a)) ∧
-    (∀ b : Bool, ContDiff ℝ ∞ (fB b)) ∧
-    ContDiff ℝ ∞ fBias ∧
+    0 < A * k ^ 2 / 2 ∧
+    (∀ a : Bool, ContDiff ℝ ∞ (sinusoidalInputProfile A k a)) ∧
+    ContDiff ℝ ∞ (sinusoidalBiasProfile A k) ∧
+    (∀ (a : Bool) (u : ℝ),
+      sinusoidalInputProfile A k a u = (if a then -A else A) * Real.cos (k * u)) ∧
     (∀ (a b : Bool) (x : Fin 4 → ℝ) (μ ν : Fin 4),
-      HasDerivAt (fun ε => einsteinMatrix (perturbedMetric (h a b) ε) x μ ν) 0 0) ∧
-    R false false = 3 * c ∧
-    R false true = c ∧
-    R true false = c ∧
-    R true true = -c ∧
-    0 < R false false ∧
-    0 < R false true ∧
-    0 < R true false ∧
-    R true true < 0 ∧
-    (∀ a b : Bool, |R a b - (if nandBool a b then 2 * c else -(2 * c))| = c) := by
-  intro fA fB fBias gZ h R c
+      HasDerivAt (fun ε => einsteinMatrix
+        (perturbedMetric (sinusoidalTTGate A k a b) ε) x μ ν) 0 0) ∧
+    deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k false false) ε) 0 1 0 1 0) 0 =
+      3 * (A * k ^ 2 / 2) ∧
+    deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k false true) ε) 0 1 0 1 0) 0 =
+      A * k ^ 2 / 2 ∧
+    deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k true false) ε) 0 1 0 1 0) 0 =
+      A * k ^ 2 / 2 ∧
+    deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k true true) ε) 0 1 0 1 0) 0 =
+      -(A * k ^ 2 / 2) ∧
+    0 < deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k false false) ε) 0 1 0 1 0) 0 ∧
+    0 < deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k false true) ε) 0 1 0 1 0) 0 ∧
+    0 < deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k true false) ε) 0 1 0 1 0) 0 ∧
+    deriv (fun ε => loweredRiemann
+      (perturbedMetric (sinusoidalTTGate A k true true) ε) 0 1 0 1 0) 0 < 0 ∧
+    (∀ a b : Bool,
+      |deriv (fun ε => loweredRiemann
+        (perturbedMetric (sinusoidalTTGate A k a b) ε) 0 1 0 1 0) 0 -
+        (if nandBool a b then 2 * (A * k ^ 2 / 2) else -(2 * (A * k ^ 2 / 2)))| =
+        A * k ^ 2 / 2) := by
+  let R : Bool → Bool → ℝ := fun a b =>
+    deriv (fun ε => loweredRiemann (perturbedMetric (sinusoidalTTGate A k a b) ε) 0 1 0 1 0) 0
+  set c : ℝ := A * k ^ 2 / 2
   have hcos_smooth : ∀ B : ℝ, ContDiff ℝ ∞ (fun u : ℝ => B * Real.cos (k * u)) := fun B =>
     contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))
   have hcos_d2 : ∀ (B u : ℝ),
@@ -512,29 +576,38 @@ theorem linearized_gr_tt_nand_sign_witness {A k : ℝ} (hA : 0 < A) (hk : k ≠ 
   let coeff : Bool → Bool → ℝ := fun a b =>
     (if a then -A else A) + (if b then -A else A) + A
   have hfeq : ∀ a b : Bool,
-      (fun u => fA a u + fB b u + fBias u) = fun u => coeff a b * Real.cos (k * u) :=
-    fun a b => funext fun u => by dsimp [fA, fB, fBias, coeff]; ring
+      (fun u => sinusoidalInputProfile A k a u + sinusoidalInputProfile A k b u +
+        sinusoidalBiasProfile A k u) = fun u => coeff a b * Real.cos (k * u) :=
+    fun a b => funext fun u => by
+      dsimp [sinusoidalInputProfile, sinusoidalBiasProfile, coeff]
+      ring
   have hgeq : ∀ a b : Bool,
-      (fun u => gZ a u + gZ b u + (fun _ : ℝ => (0 : ℝ)) u) = fun _ => 0 :=
-    fun a b => funext fun u => by simp [gZ]
-  have hfA_sm : ∀ a : Bool, ContDiff ℝ ∞ (fA a) := fun a => hcos_smooth _
-  have hfB_sm : ∀ b : Bool, ContDiff ℝ ∞ (fB b) := fun b => hcos_smooth _
-  have hfBias_sm : ContDiff ℝ ∞ fBias := hcos_smooth A
-  have hfSum : ∀ a b : Bool, ContDiff ℝ ∞ (fun u => fA a u + fB b u + fBias u) := fun a b => by
+      (fun u => sinusoidalZeroProfile a u + sinusoidalZeroProfile b u +
+        (fun _ : ℝ => (0 : ℝ)) u) = fun _ => 0 :=
+    fun a b => funext fun u => by simp [sinusoidalZeroProfile]
+  have hfA_sm : ∀ a : Bool, ContDiff ℝ ∞ (sinusoidalInputProfile A k a) :=
+    fun a => hcos_smooth _
+  have hfBias_sm : ContDiff ℝ ∞ (sinusoidalBiasProfile A k) := hcos_smooth A
+  have hfSum : ∀ a b : Bool, ContDiff ℝ ∞
+      (fun u => sinusoidalInputProfile A k a u + sinusoidalInputProfile A k b u +
+        sinusoidalBiasProfile A k u) := fun a b => by
     rw [hfeq a b]
     exact hcos_smooth (coeff a b)
-  have hgSum : ∀ a b : Bool,
-      ContDiff ℝ ∞ (fun u => gZ a u + gZ b u + (fun _ : ℝ => (0 : ℝ)) u) := fun a b => by
+  have hgSum : ∀ a b : Bool, ContDiff ℝ ∞
+      (fun u => sinusoidalZeroProfile a u + sinusoidalZeroProfile b u +
+        (fun _ : ℝ => (0 : ℝ)) u) := fun a b => by
     rw [hgeq a b]
     exact contDiff_const
   have heinst : ∀ (a b : Bool) (x : Fin 4 → ℝ) (μ ν : Fin 4),
-      HasDerivAt (fun ε => einsteinMatrix (perturbedMetric (h a b) ε) x μ ν) 0 0 :=
+      HasDerivAt (fun ε => einsteinMatrix
+        (perturbedMetric (sinusoidalTTGate A k a b) ε) x μ ν) 0 0 :=
     fun a b x μ ν => (ttPlaneWave_linearized_vacuum_einstein (hfSum a b) (hgSum a b) x μ ν).2
   have hR_eq : ∀ a b : Bool, R a b = coeff a b * k ^ 2 / 2 := by
     intro a b
     have ht := (ttPlaneWave_tidal_quadrupole (hfSum a b) (hgSum a b) (0 : Fin 4 → ℝ)).1.deriv
-    change R a b = -(1 / 2) * deriv (deriv (fun u => fA a u + fB b u + fBias u))
-      ((0 : Fin 4 → ℝ) 0 - (0 : Fin 4 → ℝ) 3) at ht
+    change R a b = -(1 / 2) * deriv (deriv (fun u =>
+      sinusoidalInputProfile A k a u + sinusoidalInputProfile A k b u +
+        sinusoidalBiasProfile A k u)) ((0 : Fin 4 → ℝ) 0 - (0 : Fin 4 → ℝ) 3) at ht
     rw [ht, hfeq a b, hcos_d2]
     simp only [Pi.zero_apply, sub_self, mul_zero, Real.cos_zero, mul_one]
     ring
@@ -553,9 +626,11 @@ theorem linearized_gr_tt_nand_sign_witness {A k : ℝ} (hA : 0 < A) (hk : k ≠ 
     rw [hR_eq]
     simp [coeff, c]
     ring
-  refine ⟨hc_pos, hfA_sm, hfB_sm, hfBias_sm, heinst, h00, h01, h10, h11,
-    by linarith, by linarith, by linarith, by linarith, ?_⟩
+  refine ⟨hc_pos, hfA_sm, hfBias_sm, fun _ _ => rfl, heinst, h00, h01, h10, h11,
+    show 0 < R false false by linarith, show 0 < R false true by linarith,
+    show 0 < R true false by linarith, show R true true < 0 by linarith, ?_⟩
   intro a b
+  change |R a b - (if nandBool a b then 2 * c else -(2 * c))| = c
   cases a <;> cases b
   · rw [h00, show (if nandBool false false then 2 * c else -(2 * c)) = 2 * c by simp [nandBool],
       show 3 * c - 2 * c = c by ring, abs_of_pos hc_pos]
@@ -570,7 +645,10 @@ end LinearizedTTWaveRestoration
 
 section VacuumShearCaustic
 
-theorem vacuum_gw_shear_caustic_bound {L₀ L σ₀ : ℝ}
+def constantShearExpansion (σ₀ l : ℝ) : ℝ :=
+  -Real.sqrt (2 * σ₀) * Real.tan (Real.sqrt (σ₀ / 2) * l)
+
+theorem vacuum_null_shear_caustic_bound {L₀ L σ₀ : ℝ}
     (hL₀ : 0 < L₀) (hL : L₀ ≤ L) (hσ₀ : 0 < σ₀)
     {θ σSq : ℝ → ℝ}
     (hray : NullRaychaudhuriOn 2 (Icc 0 L) θ σSq (fun _ => 0))
@@ -626,15 +704,12 @@ theorem vacuum_gw_shear_caustic_bound {L₀ L σ₀ : ℝ}
     mul_le_mul_of_nonneg_right hneg_ge (sub_nonneg.2 hL)
   exact ⟨hθL₀_le, hθL₀_neg, lt_of_le_of_lt hprod_le hpen⟩
 
-theorem vacuum_gw_constant_shear_witness {σ₀ L : ℝ}
+theorem vacuum_null_constant_shear_witness {σ₀ L : ℝ}
     (hσ₀ : 0 < σ₀) (hL : 0 < L)
     (hbound : Real.sqrt (σ₀ / 2) * L < Real.pi / 2) :
-    let θ : ℝ → ℝ := fun l =>
-      -Real.sqrt (2 * σ₀) * Real.tan (Real.sqrt (σ₀ / 2) * l)
-    NullRaychaudhuriOn 2 (Icc 0 L) θ (fun _ => σ₀) (fun _ => 0) ∧
-    θ 0 = 0 ∧
-    θ L < 0 := by
-  intro θ
+    NullRaychaudhuriOn 2 (Icc 0 L) (constantShearExpansion σ₀) (fun _ => σ₀) (fun _ => 0) ∧
+    constantShearExpansion σ₀ 0 = 0 ∧
+    constantShearExpansion σ₀ L < 0 := by
   set w : ℝ := Real.sqrt (σ₀ / 2)
   set a : ℝ := Real.sqrt (2 * σ₀)
   have hbw : w * L < Real.pi / 2 := hbound
@@ -655,7 +730,8 @@ theorem vacuum_gw_constant_shear_witness {σ₀ L : ℝ}
       have hle : w * l ≤ w * L := mul_le_mul_of_nonneg_left hl.2 hw_pos.le
       linarith
     exact Real.cos_pos_of_mem_Ioo ⟨hlo, hhi⟩
-  have hray : NullRaychaudhuriOn 2 (Icc 0 L) θ (fun _ => σ₀) (fun _ => 0) := by
+  have hray : NullRaychaudhuriOn 2 (Icc 0 L)
+      (constantShearExpansion σ₀) (fun _ => σ₀) (fun _ => 0) := by
     refine ⟨by norm_num, ?_, fun _ _ => hσ₀.le⟩
     intro l hl
     have hcn : Real.cos (w * l) ≠ 0 := (hcos_pos l hl).ne'
@@ -666,8 +742,8 @@ theorem vacuum_gw_constant_shear_witness {σ₀ L : ℝ}
     refine hθd.congr_deriv ?_
     have hsin2 : Real.sin (w * l) ^ 2 = 1 - Real.cos (w * l) ^ 2 := by
       linarith [Real.sin_sq_add_cos_sq (w * l)]
-    have hθl : θ l = -a * (Real.sin (w * l) / Real.cos (w * l)) := by
-      dsimp [θ]
+    have hθl : constantShearExpansion σ₀ l = -a * (Real.sin (w * l) / Real.cos (w * l)) := by
+      dsimp [constantShearExpansion]
       rw [Real.tan_eq_sin_div_cos]
     have hmul : ∀ d : ℝ, -a * (d * w) = -σ₀ * d := fun d => by
       rw [← haw]
@@ -676,8 +752,8 @@ theorem vacuum_gw_constant_shear_witness {σ₀ L : ℝ}
     push_cast
     field_simp [hcn]
     ring
-  have hθ0 : θ 0 = 0 := by simp [θ]
-  have hθL : θ L < 0 := by
+  have hθ0 : constantShearExpansion σ₀ 0 = 0 := by simp [constantShearExpansion]
+  have hθL : constantShearExpansion σ₀ L < 0 := by
     have hsin_pos : 0 < Real.sin (w * L) :=
       Real.sin_pos_of_pos_of_lt_pi (mul_pos hw_pos hL) (by linarith [Real.pi_pos, hbw])
     have hcosL_pos : 0 < Real.cos (w * L) := hcos_pos L (right_mem_Icc.2 hL.le)
@@ -701,8 +777,8 @@ assert_no_sorry symplectic_fanout_idler_action_law
 assert_no_sorry bogoliubov_three_mode_fanout_witness
 assert_no_sorry linearized_gr_tt_superposition_restoration_obstruction
 assert_no_sorry linearized_gr_tt_nand_sign_witness
-assert_no_sorry vacuum_gw_shear_caustic_bound
-assert_no_sorry vacuum_gw_constant_shear_witness
+assert_no_sorry vacuum_null_shear_caustic_bound
+assert_no_sorry vacuum_null_constant_shear_witness
 
 assert_pure_kernel reversible_fanout_fiber_injection
 assert_pure_kernel reversible_nand_fanout_history_lower_bound
@@ -713,8 +789,8 @@ assert_pure_kernel symplectic_fanout_idler_action_law
 assert_pure_kernel bogoliubov_three_mode_fanout_witness
 assert_pure_kernel linearized_gr_tt_superposition_restoration_obstruction
 assert_pure_kernel linearized_gr_tt_nand_sign_witness
-assert_pure_kernel vacuum_gw_shear_caustic_bound
-assert_pure_kernel vacuum_gw_constant_shear_witness
+assert_pure_kernel vacuum_null_shear_caustic_bound
+assert_pure_kernel vacuum_null_constant_shear_witness
 
 assert_statement_coupled reversible_fanout_fiber_injection
   [Function.Injective, Fintype.card]
@@ -732,12 +808,14 @@ assert_statement_coupled bogoliubov_three_mode_fanout_witness
   [IsSymplecticMatrix, bogoliubovFanoutMatrix, PreservesSymplecticForm,
    matrixToPhaseCLM, modeSymplecticForm, modeP, modeQ]
 assert_statement_coupled linearized_gr_tt_superposition_restoration_obstruction
-  [ttSuperposedGate, einsteinMatrix, perturbedMetric, loweredRiemann, nandBool]
+  [ttSuperposedGate, einsteinMatrix, perturbedMetric,
+   ttTidalR11, ttTidalR22, ttTidalR12, nandBool]
 assert_statement_coupled linearized_gr_tt_nand_sign_witness
-  [ttSuperposedGate, einsteinMatrix, perturbedMetric, loweredRiemann, nandBool]
-assert_statement_coupled vacuum_gw_shear_caustic_bound
+  [sinusoidalTTGate, sinusoidalInputProfile, sinusoidalBiasProfile, Real.cos,
+   einsteinMatrix, perturbedMetric, loweredRiemann, nandBool]
+assert_statement_coupled vacuum_null_shear_caustic_bound
   [NullRaychaudhuriOn]
-assert_statement_coupled vacuum_gw_constant_shear_witness
-  [NullRaychaudhuriOn, Real.sqrt, Real.tan, Real.pi]
+assert_statement_coupled vacuum_null_constant_shear_witness
+  [NullRaychaudhuriOn, constantShearExpansion, Real.sqrt, Real.pi]
 
 end PhysProof.Physics.Gravity.GravitationalFanoutObstructions
