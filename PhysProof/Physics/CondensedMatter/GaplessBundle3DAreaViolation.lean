@@ -2,7 +2,7 @@ import PhysProof.Physics.CondensedMatter.GappedFreeFermionAreaLaw
 import PhysProof.Physics.CondensedMatter.FermionicFockEntropyBridge
 import PhysProof.Util.AssertPureKernel
 
-/-! 3D Gapless Fermion Bundle Area-Law Violation — Anisotropic 3D lattice L^2 ln L bounds for `fermiTraceFunctional` and Fock `Sᵥₙ`: chains do not touch on cube, weak hopping on slab; lattice model, not spacetime. -/
+/-! 3D Gapless Fermion Bundle Area-Law Violation — Growing finite 3D tori, half-filled free-fermion L^2 ln L lower bounds (Fock `Sᵥₙ`): uncoupled cube, weakly coupled slab (`|t_perp|<1/4`), gapped control (`m>2+4|t_perp|`). -/
 
 noncomputable section
 
